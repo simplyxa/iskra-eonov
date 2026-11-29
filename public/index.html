@@ -1,2 +1,2150 @@
 <!DOCTYPE html>
-<html lang="ru"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Loading game...</title></head><body><p>Redirecting to full game build...</p><script>location.href='https://iskra-eonov.fly.dev/health'</script><p>If the game is not here yet, download Iskra-Eonov.html from the chat artifacts.</p></body></html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Искра Эонов — Текстовая RPG</title>
+  <style>
+:root {
+  --bg: #0d1117;
+  --bg2: #161b22;
+  --bg3: #21262d;
+  --border: #30363d;
+  --text: #e6edf3;
+  --text-muted: #8b949e;
+  --accent: #58a6ff;
+  --accent2: #1f6feb;
+  --gold: #d4a017;
+  --green: #3fb950;
+  --red: #f85149;
+  --purple: #a371f7;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+/* Экраны */
+.screen {
+  display: none;
+  min-height: 100vh;
+}
+.screen.active {
+  display: block;
+}
+
+/* ===== Титульный экран ===== */
+#screen-title {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem;
+  background: radial-gradient(ellipse at center, #161b22 0%, #0d1117 70%);
+}
+#screen-title.active {
+  display: flex;
+}
+
+.title-logo {
+  font-size: 2.8rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 0.5rem;
+  background: linear-gradient(90deg, #58a6ff, #a371f7, #d4a017);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.title-sub {
+  color: var(--text-muted);
+  margin-bottom: 2.5rem;
+  font-size: 1.1rem;
+}
+
+.title-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+  max-width: 280px;
+}
+
+/* ===== Создание персонажа ===== */
+#screen-create {
+  padding: 1.5rem;
+  max-width: 900px;
+  margin: 0 auto;
+}
+#screen-create h1 {
+  text-align: center;
+  margin-bottom: 1.5rem;
+  color: var(--accent);
+}
+
+.create-form {
+  margin-bottom: 2rem;
+}
+.create-form label {
+  display: block;
+  margin-bottom: 0.4rem;
+  color: var(--text-muted);
+}
+.create-form input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 1rem;
+}
+
+.class-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.class-card {
+  background: var(--bg2);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: 1.2rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.class-card:hover {
+  border-color: var(--accent);
+}
+.class-card.selected {
+  border-color: var(--gold);
+  background: #1c2128;
+  box-shadow: 0 0 0 1px var(--gold);
+}
+.class-card h3 {
+  color: var(--accent);
+  margin-bottom: 0.5rem;
+}
+.class-card p {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+/* ===== Игровой экран ===== */
+#screen-game {
+  display: none;
+  flex-direction: column;
+  height: 100vh;
+  max-height: 100vh;
+}
+#screen-game.active {
+  display: flex;
+}
+
+/* Верхняя панель */
+.top-bar {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: 0.6rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 1.5rem;
+  align-items: center;
+  font-size: 0.9rem;
+}
+.top-bar .stat {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.top-bar .label {
+  color: var(--text-muted);
+}
+.bars {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 140px;
+}
+.bar-wrap {
+  height: 8px;
+  background: var(--bg3);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.bar-hp { background: var(--green); height: 100%; transition: width 0.3s; }
+.bar-energy { background: var(--accent); height: 100%; transition: width 0.3s; }
+
+/* Основная область */
+.main-area {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+.left-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.location-header {
+  padding: 0.8rem 1rem;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+}
+.location-header h2 {
+  font-size: 1.2rem;
+  color: var(--gold);
+}
+
+.location-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem;
+}
+.location-content p {
+  margin-bottom: 1rem;
+  color: var(--text);
+}
+.event-text {
+  margin-top: 1rem;
+  padding: 0.8rem;
+  background: var(--bg3);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  white-space: pre-wrap;
+}
+
+/* Боевая панель */
+#combat-panel {
+  display: none;
+  padding: 1rem;
+  background: #1a1020;
+  border-bottom: 1px solid var(--purple);
+}
+#combat-panel.active {
+  display: block;
+}
+.enemy-info {
+  margin-bottom: 0.8rem;
+}
+.enemy-info .name {
+  font-weight: 600;
+  color: var(--red);
+}
+.combat-log {
+  max-height: 120px;
+  overflow-y: auto;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-top: 0.5rem;
+}
+.combat-log div {
+  margin-bottom: 2px;
+}
+
+/* Правая панель */
+.right-panel {
+  width: 320px;
+  background: var(--bg2);
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--border);
+}
+
+.tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+}
+.tab-btn {
+  flex: 1;
+  padding: 0.7rem 0.4rem;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.85rem;
+  border-bottom: 2px solid transparent;
+}
+.tab-btn.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+.tab-content {
+  display: none;
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.8rem;
+}
+.tab-content.active {
+  display: block;
+}
+
+.quest-item, .inv-item, .ability-item {
+  background: var(--bg3);
+  border-radius: 8px;
+  padding: 0.7rem;
+  margin-bottom: 0.6rem;
+}
+.quest-title, .inv-name, .ability-name {
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+  color: var(--accent);
+}
+.quest-desc, .inv-desc, .ability-desc {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: 0.4rem;
+}
+.quest-item ul {
+  list-style: none;
+  font-size: 0.8rem;
+}
+.quest-item li {
+  padding: 2px 0;
+  color: var(--text-muted);
+}
+.quest-item li.done {
+  color: var(--green);
+  text-decoration: line-through;
+}
+.quest-item li.current {
+  color: var(--gold);
+}
+.ability-cost {
+  font-size: 0.75rem;
+  color: var(--purple);
+  margin-bottom: 0.2rem;
+}
+
+.empty {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  text-align: center;
+  padding: 1rem;
+}
+
+/* Нижняя панель действий */
+.bottom-bar {
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  padding: 0.8rem;
+}
+
+#actions-panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.action-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  width: 100%;
+  margin-bottom: 0.3rem;
+}
+.group-title {
+  width: 100%;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-bottom: 0.2rem;
+}
+
+button {
+  background: var(--bg3);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.55rem 0.9rem;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: all 0.15s;
+}
+button:hover:not(:disabled) {
+  background: var(--accent2);
+  border-color: var(--accent);
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+button.btn-primary {
+  background: var(--accent2);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+button.btn-flee {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+/* Лог */
+#game-log {
+  max-height: 100px;
+  overflow-y: auto;
+  padding: 0.5rem 1rem;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.log-line {
+  margin-bottom: 2px;
+}
+
+/* Адаптив */
+@media (max-width: 800px) {
+  .main-area {
+    flex-direction: column;
+  }
+  .right-panel {
+    width: 100%;
+    max-height: 220px;
+    border-left: none;
+    border-top: 1px solid var(--border);
+  }
+  .left-panel {
+    border-right: none;
+  }
+  .title-logo {
+    font-size: 2rem;
+  }
+}
+  </style>
+</head>
+<body>
+
+  <!-- ===== Титульный экран ===== -->
+  <div id="screen-title" class="screen active">
+    <div class="title-logo">ИСКРА ЭОНОВ</div>
+    <div class="title-sub">Текстовая RPG в мире бессмертных</div>
+    <div class="title-buttons">
+      <button id="btn-continue" class="btn-primary" style="display: none;">Продолжить</button>
+      <button id="btn-new-game" class="btn-primary">Новая игра</button>
+    </div>
+  </div>
+
+  <!-- ===== Создание персонажа ===== -->
+  <div id="screen-create" class="screen">
+    <h1>Создание бессмертного</h1>
+
+    <div class="create-form">
+      <label for="char-name">Имя</label>
+      <input type="text" id="char-name" placeholder="Введите имя..." maxlength="20" />
+      <input type="hidden" id="selected-class" value="" />
+    </div>
+
+    <div class="class-grid">
+      <div class="class-card" data-class="guardian">
+        <h3>Страж Эона</h3>
+        <p>Тяжёлый защитник, чья сила питается самим временем. Высокая живучесть и контроль боя.</p>
+      </div>
+      <div class="class-card" data-class="void_herald">
+        <h3>Вестница Пустоты</h3>
+        <p>Маг, черпающий силу из пустоты между мирами. Высокий магический урон и контроль.</p>
+      </div>
+      <div class="class-card" data-class="dawn_blade">
+        <h3>Клинок Рассвета</h3>
+        <p>Быстрый и точный воин света. Высокая скорость и критические удары.</p>
+      </div>
+      <div class="class-card" data-class="star_priest">
+        <h3>Жрец Звёзд</h3>
+        <p>Поддержка через божественную энергию. Лечение, усиления и ослабления.</p>
+      </div>
+      <div class="class-card" data-class="ether_shadow">
+        <h3>Тень Эфира</h3>
+        <p>Скрытный убийца из-за грани реальности. Высокий разовый урон.</p>
+      </div>
+    </div>
+
+    <div style="text-align: center; margin-top: 1.5rem;">
+      <button id="btn-create" class="btn-primary">Начать путь</button>
+    </div>
+  </div>
+
+  <!-- ===== Игровой экран ===== -->
+  <div id="screen-game" class="screen">
+    <div class="top-bar">
+      <div class="stat"><span class="label">Имя:</span> <span id="stat-name">—</span></div>
+      <div class="stat"><span class="label">Класс:</span> <span id="stat-class">—</span></div>
+      <div class="stat"><span class="label">Ур.</span> <span id="stat-level">1</span></div>
+      <div class="stat"><span class="label">Ранг:</span> <span id="stat-rank">Искра</span></div>
+      <div class="bars">
+        <div style="font-size: 0.75rem; color: var(--text-muted);">
+          HP: <span id="stat-hp">100 / 100</span>
+        </div>
+        <div class="bar-wrap"><div id="bar-hp" class="bar-hp" style="width: 100%"></div></div>
+        <div style="font-size: 0.75rem; color: var(--text-muted);">
+          Энергия: <span id="stat-energy">100 / 100</span>
+        </div>
+        <div class="bar-wrap"><div id="bar-energy" class="bar-energy" style="width: 100%"></div></div>
+      </div>
+      <div class="stat"><span class="label">Опыт:</span> <span id="stat-exp">0 / 100</span></div>
+    </div>
+
+    <div class="main-area">
+      <div class="left-panel">
+        <div class="location-header">
+          <h2 id="location-name">Площадь Пробуждения</h2>
+        </div>
+
+        <div id="combat-panel">
+          <div class="enemy-info">
+            <div class="name" id="enemy-name">Враг</div>
+            <div style="font-size: 0.85rem; margin: 4px 0;">
+              HP: <span id="enemy-hp">0 / 0</span>
+            </div>
+            <div class="bar-wrap"><div id="bar-enemy-hp" class="bar-hp" style="width: 100%; background: var(--red);"></div></div>
+          </div>
+          <div class="combat-log" id="combat-log"></div>
+        </div>
+
+        <div class="location-content">
+          <div id="location-description">
+            <p>Загрузка...</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="right-panel">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="quests" onclick="UI.switchTab('quests')">Квесты</button>
+          <button class="tab-btn" data-tab="inventory" onclick="UI.switchTab('inventory')">Инвентарь</button>
+          <button class="tab-btn" data-tab="abilities" onclick="UI.switchTab('abilities')">Способности</button>
+        </div>
+
+        <div id="tab-quests" class="tab-content active">
+          <div id="quest-list"></div>
+        </div>
+        <div id="tab-inventory" class="tab-content">
+          <div id="inventory-list"></div>
+        </div>
+        <div id="tab-abilities" class="tab-content">
+          <div id="abilities-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-bar">
+      <div id="actions-panel"></div>
+    </div>
+
+    <div id="game-log"></div>
+  </div>
+
+  <script>
+// Классы в стиле Skyforge
+
+const API_BASE = "https://iskra-eonov.fly.dev";
+const SAVE_KEY = "skyforge_text_rpg_save";
+const PLAYER_ID_KEY = "skyforge_text_rpg_player_id";
+
+const CLASSES = {
+  guardian: {
+    id: "guardian",
+    name: "Страж Эона",
+    description: "Тяжёлый защитник, чья сила питается самим временем. Высокая живучесть и контроль боя.",
+    baseStats: {
+      health: 140,
+      energy: 80,
+      power: 12,
+      accuracy: 10,
+      will: 8,
+      vitality: 16,
+      speed: 7
+    },
+    abilities: [
+      {
+        id: "chrono_shield",
+        name: "Хроно-щит",
+        description: "Создаёт щит, поглощающий урон. Восстанавливает немного здоровья.",
+        energyCost: 20,
+        type: "defense",
+        effect: { shield: 40, heal: 15 }
+      },
+      {
+        id: "time_strike",
+        name: "Временной удар",
+        description: "Мощный удар, который замедляет врага.",
+        energyCost: 25,
+        type: "attack",
+        damageMultiplier: 1.6,
+        effect: { slow: 2 }
+      },
+      {
+        id: "flow_slow",
+        name: "Замедление потока",
+        description: "Сильно снижает скорость врага на несколько ходов.",
+        energyCost: 30,
+        type: "control",
+        effect: { slow: 3 }
+      }
+    ]
+  },
+
+  void_herald: {
+    id: "void_herald",
+    name: "Вестница Пустоты",
+    description: "Маг, черпающий силу из пустоты между мирами. Высокий магический урон и контроль.",
+    baseStats: {
+      health: 90,
+      energy: 130,
+      power: 8,
+      accuracy: 12,
+      will: 18,
+      vitality: 8,
+      speed: 10
+    },
+    abilities: [
+      {
+        id: "reality_rift",
+        name: "Разрыв реальности",
+        description: "Наносит сильный магический урон.",
+        energyCost: 30,
+        type: "attack",
+        damageMultiplier: 2.1,
+        effect: {}
+      },
+      {
+        id: "void_whisper",
+        name: "Шёпот пустоты",
+        description: "Ослабляет врага и наносит урон со временем.",
+        energyCost: 25,
+        type: "control",
+        damageMultiplier: 1.2,
+        effect: { weaken: 2, dot: 12 }
+      },
+      {
+        id: "collapse",
+        name: "Коллапс",
+        description: "Мощный взрыв пустоты. Большой урон, но тратит много энергии.",
+        energyCost: 50,
+        type: "attack",
+        damageMultiplier: 2.8,
+        effect: {}
+      }
+    ]
+  },
+
+  dawn_blade: {
+    id: "dawn_blade",
+    name: "Клинок Рассвета",
+    description: "Быстрый и точный воин света. Высокая скорость и критические удары.",
+    baseStats: {
+      health: 110,
+      energy: 100,
+      power: 15,
+      accuracy: 16,
+      will: 9,
+      vitality: 11,
+      speed: 15
+    },
+    abilities: [
+      {
+        id: "light_slash",
+        name: "Рассекающий свет",
+        description: "Быстрая атака с повышенным шансом крита.",
+        energyCost: 18,
+        type: "attack",
+        damageMultiplier: 1.5,
+        effect: { critBonus: 0.25 }
+      },
+      {
+        id: "flash",
+        name: "Вспышка",
+        description: "Ослепляет врага и наносит урон.",
+        energyCost: 22,
+        type: "attack",
+        damageMultiplier: 1.3,
+        effect: { blind: 1 }
+      },
+      {
+        id: "blade_dance",
+        name: "Танец клинков",
+        description: "Серия ударов. Наносит урон несколько раз.",
+        energyCost: 35,
+        type: "attack",
+        damageMultiplier: 0.9,
+        hits: 3,
+        effect: {}
+      }
+    ]
+  },
+
+  star_priest: {
+    id: "star_priest",
+    name: "Жрец Звёзд",
+    description: "Поддержка через божественную энергию. Лечение, усиления и ослабления.",
+    baseStats: {
+      health: 105,
+      energy: 120,
+      power: 9,
+      accuracy: 11,
+      will: 16,
+      vitality: 12,
+      speed: 9
+    },
+    abilities: [
+      {
+        id: "star_blessing",
+        name: "Звёздное благословение",
+        description: "Восстанавливает здоровье и даёт временный щит.",
+        energyCost: 25,
+        type: "heal",
+        effect: { heal: 45, shield: 20 }
+      },
+      {
+        id: "light_chain",
+        name: "Цепь света",
+        description: "Наносит урон и немного лечит вас.",
+        energyCost: 20,
+        type: "attack",
+        damageMultiplier: 1.4,
+        effect: { heal: 15 }
+      },
+      {
+        id: "constellation_judgment",
+        name: "Суд созвездий",
+        description: "Сильное ослабление врага + урон.",
+        energyCost: 35,
+        type: "control",
+        damageMultiplier: 1.5,
+        effect: { weaken: 3 }
+      }
+    ]
+  },
+
+  ether_shadow: {
+    id: "ether_shadow",
+    name: "Тень Эфира",
+    description: "Скрытный убийца из-за грани реальности. Высокий разовый урон и контроль одной цели.",
+    baseStats: {
+      health: 95,
+      energy: 110,
+      power: 14,
+      accuracy: 17,
+      will: 11,
+      vitality: 9,
+      speed: 16
+    },
+    abilities: [
+      {
+        id: "vanish",
+        name: "Исчезновение",
+        description: "Повышает уклонение и следующий удар наносит больше урона.",
+        energyCost: 20,
+        type: "buff",
+        effect: { evadeBonus: 0.4, nextDamageBonus: 0.6 }
+      },
+      {
+        id: "strike_from_nowhere",
+        name: "Удар из ниоткуда",
+        description: "Мощная скрытная атака с высоким шансом крита.",
+        energyCost: 28,
+        type: "attack",
+        damageMultiplier: 2.0,
+        effect: { critBonus: 0.35 }
+      },
+      {
+        id: "death_mark",
+        name: "Метка смерти",
+        description: "Помечает врага. Следующие атаки наносят дополнительный урон.",
+        energyCost: 30,
+        type: "control",
+        effect: { mark: 3, markDamage: 18 }
+      }
+    ]
+  }
+};
+
+const LOCATIONS = {
+  start_plaza: {
+    id: "start_plaza",
+    name: "Площадь Пробуждения",
+    description: "Огромная каменная площадь, парящая среди облаков. В центре возвышается древний обелиск, источающий слабое золотое свечение. Здесь пробудились тысячи бессмертных до тебя. Ветер приносит далёкие отголоски битв.",
+    exits: {
+      north: "training_grounds",
+      east: "temple_of_stars",
+      south: "lower_district",
+      west: "sky_bridge"
+    },
+    actions: [
+      { id: "look_obelisk", name: "Осмотреть обелиск" },
+      { id: "talk_mentor", name: "Поговорить с наставницей Эларой" }
+    ],
+    enemies: [],
+    npcs: ["mentor_elara"]
+  },
+
+  training_grounds: {
+    id: "training_grounds",
+    name: "Тренировочные Арены",
+    description: "Открытое пространство с несколькими аренами из белого камня. Здесь новые бессмертные оттачивают свои силы. В воздухе пахнет озоном и раскалённым металлом.",
+    exits: {
+      south: "start_plaza",
+      north: "advanced_arena"
+    },
+    actions: [
+      { id: "start_training", name: "Начать тренировочный бой" }
+    ],
+    enemies: ["training_dummy"],
+    npcs: []
+  },
+
+  advanced_arena: {
+    id: "advanced_arena",
+    name: "Арена Испытаний",
+    description: "Круглая арена, окружённая колоннами. Здесь сражаются те, кто уже прошёл первые испытания. Пол покрыт следами энергии прошлых боёв.",
+    exits: {
+      south: "training_grounds"
+    },
+    actions: [
+      { id: "challenge_guardian", name: "Вызвать Стража Арены" }
+    ],
+    enemies: ["arena_guardian"],
+    npcs: []
+  },
+
+  temple_of_stars: {
+    id: "temple_of_stars",
+    name: "Храм Звёзд",
+    description: "Величественный храм с высоким куполом, через который видны далёкие созвездия. Мягкий свет льётся с потолка. Здесь жрецы изучают потоки божественной энергии.",
+    exits: {
+      west: "start_plaza",
+      north: "star_garden"
+    },
+    actions: [
+      { id: "pray", name: "Вознести молитву" },
+      { id: "talk_priest", name: "Поговорить со жрецом" }
+    ],
+    enemies: [],
+    npcs: ["star_priest_npc"]
+  },
+
+  star_garden: {
+    id: "star_garden",
+    name: "Сад Созвездий",
+    description: "Тихий сад, где вместо цветов растут кристаллизованные осколки звёздного света. В центре — небольшой фонтан из чистой энергии.",
+    exits: {
+      south: "temple_of_stars"
+    },
+    actions: [
+      { id: "meditate", name: "Медитировать у фонтана" },
+      { id: "gather_starlight", name: "Собрать звёздный осколок" }
+    ],
+    enemies: [],
+    npcs: []
+  },
+
+  lower_district: {
+    id: "lower_district",
+    name: "Нижний Район",
+    description: "Более тёмная и шумная часть парящего города. Здесь обитают те, кто ещё не полностью принял свою божественную природу. Узкие улицы, странные торговцы и запах дыма.",
+    exits: {
+      north: "start_plaza",
+      east: "dark_alley",
+      west: "market_square"
+    },
+    actions: [
+      { id: "explore", name: "Исследовать район" }
+    ],
+    enemies: [],
+    npcs: ["merchant"]
+  },
+
+  market_square: {
+    id: "market_square",
+    name: "Рыночная Площадь",
+    description: "Шумные прилавки, крики торговцев и запах специй. Здесь можно найти почти всё — от простого зелья до странных артефактов сомнительного происхождения.",
+    exits: {
+      east: "lower_district"
+    },
+    actions: [
+      { id: "talk_merchant", name: "Поговорить с торговцем" },
+      { id: "buy_potion", name: "Купить зелье (если есть осколок)" }
+    ],
+    enemies: [],
+    npcs: ["merchant"]
+  },
+
+  dark_alley: {
+    id: "dark_alley",
+    name: "Тёмный Переулок",
+    description: "Узкий переулок, куда почти не достигает свет обелиска. Здесь часто происходят стычки. В воздухе витает напряжение.",
+    exits: {
+      west: "lower_district",
+      east: "void_rift"
+    },
+    actions: [
+      { id: "search", name: "Обыскать переулок" }
+    ],
+    enemies: ["street_thug"],
+    npcs: []
+  },
+
+  void_rift: {
+    id: "void_rift",
+    name: "Разлом Пустоты",
+    description: "Трещина в ткани мира. Из неё тянет холодом и шёпотом чужих миров. Слабые духи пустоты иногда выбираются наружу.",
+    exits: {
+      west: "dark_alley"
+    },
+    actions: [
+      { id: "enter_rift", name: "Приблизиться к разлому" }
+    ],
+    enemies: ["void_wisp"],
+    npcs: []
+  },
+
+  sky_bridge: {
+    id: "sky_bridge",
+    name: "Небесный Мост",
+    description: "Длинный мост из белого камня, соединяющий районы парящего города. Под ногами — бездонная пропасть и облака. Ветер здесь особенно силён.",
+    exits: {
+      east: "start_plaza",
+      west: "watchtower"
+    },
+    actions: [
+      { id: "look_down", name: "Посмотреть вниз" }
+    ],
+    enemies: [],
+    npcs: []
+  },
+
+  watchtower: {
+    id: "watchtower",
+    name: "Дозорная Башня",
+    description: "Высокая башня на краю города. Отсюда виден весь парящий остров и далёкие земли внизу. На вершине дежурит страж.",
+    exits: {
+      east: "sky_bridge"
+    },
+    actions: [
+      { id: "talk_warden", name: "Поговорить со стражем" },
+      { id: "scan_horizon", name: "Осмотреть горизонт" }
+    ],
+    enemies: [],
+    npcs: ["warden"]
+  }
+};
+
+const ENEMIES = {
+  training_dummy: {
+    id: "training_dummy",
+    name: "Тренировочный манекен",
+    description: "Оживлённый каменный манекен для тренировок. Не очень силён, но удары чувствуются.",
+    health: 80, maxHealth: 80, power: 8, accuracy: 9, will: 5, vitality: 10, speed: 6,
+    energy: 50, maxEnergy: 50,
+    abilities: [{ id: "heavy_hit", name: "Тяжёлый удар", damageMultiplier: 1.3, energyCost: 0 }],
+    experience: 40, loot: []
+  },
+  street_thug: {
+    id: "street_thug",
+    name: "Уличный громила",
+    description: "Один из тех, кто ещё не обрёл настоящую силу. Агрессивен и опасен в ближнем бою.",
+    health: 110, maxHealth: 110, power: 13, accuracy: 11, will: 6, vitality: 12, speed: 9,
+    energy: 60, maxEnergy: 60,
+    abilities: [
+      { id: "brutal_strike", name: "Жестокий удар", damageMultiplier: 1.5, energyCost: 15 },
+      { id: "intimidate", name: "Запугивание", damageMultiplier: 0.8, energyCost: 10, effect: { weaken: 1 } }
+    ],
+    experience: 75, loot: ["minor_shard"]
+  },
+  void_wisp: {
+    id: "void_wisp",
+    name: "Огонёк Пустоты",
+    description: "Небольшое проявление пустоты. Быстрое и неуловимое.",
+    health: 70, maxHealth: 70, power: 6, accuracy: 14, will: 15, vitality: 6, speed: 14,
+    energy: 90, maxEnergy: 90,
+    abilities: [{ id: "void_touch", name: "Касание пустоты", damageMultiplier: 1.7, energyCost: 20 }],
+    experience: 60, loot: ["minor_shard"]
+  },
+  arena_guardian: {
+    id: "arena_guardian",
+    name: "Страж Арены",
+    description: "Опытный бессмертный, охраняющий Арену Испытаний. Сильный и выносливый противник.",
+    health: 180, maxHealth: 180, power: 16, accuracy: 13, will: 10, vitality: 15, speed: 10,
+    energy: 100, maxEnergy: 100,
+    abilities: [
+      { id: "shield_bash", name: "Удар щитом", damageMultiplier: 1.4, energyCost: 15 },
+      { id: "power_slash", name: "Мощный удар", damageMultiplier: 1.9, energyCost: 25 }
+    ],
+    experience: 150, loot: ["health_potion", "minor_divine_shard"]
+  }
+};
+
+const QUESTS = {
+  first_awakening: {
+    id: "first_awakening",
+    title: "Первое Пробуждение",
+    description: "Наставница Элара просит доказать, что божественная искра в тебе достаточно сильна.",
+    stages: [
+      { id: 1, text: "Поговори с наставницей Эларой на Площади Пробуждения.", completed: false },
+      { id: 2, text: "Победи тренировочного противника на Аренах.", completed: false },
+      { id: 3, text: "Вернись к Эларе и получи своё первое благословение.", completed: false }
+    ],
+    currentStage: 0,
+    completed: false,
+    rewards: { experience: 150, item: "minor_divine_shard", rankProgress: 1 }
+  },
+  dark_encounter: {
+    id: "dark_encounter",
+    title: "Тень в переулке",
+    description: "В Нижнем Районе происходят странные нападения. Стоит разобраться.",
+    stages: [
+      { id: 1, text: "Исследуй Тёмный Переулок.", completed: false },
+      { id: 2, text: "Победи уличного громилу.", completed: false }
+    ],
+    currentStage: 0,
+    completed: false,
+    rewards: { experience: 120, item: null, rankProgress: 0 }
+  },
+  void_whispers: {
+    id: "void_whispers",
+    title: "Шёпот Пустоты",
+    description: "Разлом Пустоты беспокоит стражей. Нужно проверить, что выходит из трещины.",
+    stages: [
+      { id: 1, text: "Доберись до Разлома Пустоты.", completed: false },
+      { id: 2, text: "Победи Огонёк Пустоты.", completed: false }
+    ],
+    currentStage: 0,
+    completed: false,
+    rewards: { experience: 100, item: "minor_shard", rankProgress: 0 }
+  },
+  arena_trial: {
+    id: "arena_trial",
+    title: "Испытание Арены",
+    description: "Докажи свою силу Стражу Арены Испытаний.",
+    stages: [
+      { id: 1, text: "Найди Арену Испытаний за Тренировочными Аренами.", completed: false },
+      { id: 2, text: "Победи Стража Арены.", completed: false }
+    ],
+    currentStage: 0,
+    completed: false,
+    rewards: { experience: 200, item: "minor_divine_shard", rankProgress: 1 }
+  }
+};
+
+const ITEMS = {
+  minor_divine_shard: {
+    id: "minor_divine_shard",
+    name: "Малый Божественный Осколок",
+    description: "Слабо светящийся осколок чистой божественной энергии. Можно использовать для восстановления сил.",
+    type: "consumable",
+    effect: {
+      heal: 40,
+      energy: 25
+    },
+    stackable: true
+  },
+
+  minor_shard: {
+    id: "minor_shard",
+    name: "Осколок Энергии",
+    description: "Небольшой кристалл, содержащий немного силы.",
+    type: "consumable",
+    effect: {
+      energy: 30
+    },
+    stackable: true
+  },
+
+  health_potion: {
+    id: "health_potion",
+    name: "Зелье Жизни",
+    description: "Простое зелье, восстанавливающее здоровье.",
+    type: "consumable",
+    effect: {
+      heal: 50
+    },
+    stackable: true
+  }
+};
+
+// Боевая система
+
+const Combat = {
+  isActive: false,
+  enemy: null,
+  turn: "player", // player | enemy
+  log: [],
+
+  start(enemyId) {
+    const enemyData = ENEMIES[enemyId];
+    if (!enemyData) return false;
+
+    this.enemy = {
+      ...enemyData,
+      health: enemyData.maxHealth,
+      energy: enemyData.maxEnergy,
+      effects: []
+    };
+
+    this.isActive = true;
+    this.turn = "player";
+    this.log = [];
+    this.addLog(`Бой начался! Противник: ${this.enemy.name}`);
+    return true;
+  },
+
+  addLog(text) {
+    this.log.push(text);
+    if (this.log.length > 12) this.log.shift();
+  },
+
+  // Базовый расчёт урона
+  calculateDamage(attacker, defender, ability = null) {
+    let basePower = attacker.power || 10;
+    let multiplier = 1.0;
+    let critChance = 0.1;
+    let isCrit = false;
+
+    if (ability) {
+      multiplier = ability.damageMultiplier || 1.0;
+      if (ability.effect && ability.effect.critBonus) {
+        critChance += ability.effect.critBonus;
+      }
+    }
+
+    // Учитываем точность
+    const hitChance = Math.min(0.95, 0.7 + (attacker.accuracy - defender.speed) * 0.02);
+    if (Math.random() > hitChance) {
+      return { damage: 0, missed: true, isCrit: false };
+    }
+
+    let damage = Math.floor(basePower * multiplier);
+
+    // Крит
+    if (Math.random() < critChance) {
+      damage = Math.floor(damage * 1.7);
+      isCrit = true;
+    }
+
+    // Защита
+    const defense = Math.floor((defender.vitality || 10) * 0.4);
+    damage = Math.max(1, damage - defense);
+
+    return { damage, missed: false, isCrit };
+  },
+
+  playerAttack(abilityId = null) {
+    if (!this.isActive || this.turn !== "player") return null;
+
+    const player = GameState.player;
+    let ability = null;
+    let energyCost = 0;
+
+    if (abilityId) {
+      ability = player.abilities.find(a => a.id === abilityId);
+      if (!ability) return { error: "Способность не найдена" };
+      energyCost = ability.energyCost || 0;
+      if (player.energy < energyCost) {
+        return { error: "Недостаточно энергии" };
+      }
+    }
+
+    // Тратим энергию
+    if (energyCost > 0) {
+      player.energy -= energyCost;
+    }
+
+    const result = this.calculateDamage(player, this.enemy, ability);
+
+    if (result.missed) {
+      this.addLog(`Вы промахнулись!`);
+    } else {
+      this.enemy.health -= result.damage;
+      let msg = ability 
+        ? `Вы используете «${ability.name}» и наносите ${result.damage} урона`
+        : `Вы атакуете и наносите ${result.damage} урона`;
+      if (result.isCrit) msg += " (КРИТ!)";
+      this.addLog(msg);
+
+      // Эффекты способности
+      if (ability && ability.effect) {
+        this.applyEffect(this.enemy, ability.effect, "enemy");
+        if (ability.effect.heal) {
+          const healAmount = ability.effect.heal;
+          player.health = Math.min(player.maxHealth, player.health + healAmount);
+          this.addLog(`Вы восстанавливаете ${healAmount} здоровья`);
+        }
+        if (ability.effect.shield) {
+          player.shield = (player.shield || 0) + ability.effect.shield;
+          this.addLog(`Вы получаете щит на ${ability.effect.shield} единиц`);
+        }
+      }
+    }
+
+    // Проверка смерти врага
+    if (this.enemy.health <= 0) {
+      this.enemy.health = 0;
+      return this.endCombat(true);
+    }
+
+    this.turn = "enemy";
+    return { success: true };
+  },
+
+  enemyTurn() {
+    if (!this.isActive || this.turn !== "enemy") return;
+
+    const enemy = this.enemy;
+    const player = GameState.player;
+
+    // Простая логика: 70% обычная атака, 30% способность (если есть энергия)
+    let ability = null;
+    if (enemy.abilities && enemy.abilities.length > 0 && enemy.energy >= 15 && Math.random() < 0.35) {
+      ability = enemy.abilities[Math.floor(Math.random() * enemy.abilities.length)];
+      if (enemy.energy >= (ability.energyCost || 0)) {
+        enemy.energy -= (ability.energyCost || 0);
+      } else {
+        ability = null;
+      }
+    }
+
+    const result = this.calculateDamage(enemy, player, ability);
+
+    if (result.missed) {
+      this.addLog(`${enemy.name} промахивается!`);
+    } else {
+      // Учитываем щит игрока
+      let finalDamage = result.damage;
+      if (player.shield && player.shield > 0) {
+        const absorbed = Math.min(player.shield, finalDamage);
+        player.shield -= absorbed;
+        finalDamage -= absorbed;
+        this.addLog(`Щит поглотил ${absorbed} урона`);
+      }
+
+      player.health -= finalDamage;
+      let msg = ability
+        ? `${enemy.name} использует «${ability.name}» и наносит вам ${finalDamage} урона`
+        : `${enemy.name} атакует и наносит вам ${finalDamage} урона`;
+      if (result.isCrit) msg += " (КРИТ!)";
+      this.addLog(msg);
+    }
+
+    if (player.health <= 0) {
+      player.health = 0;
+      return this.endCombat(false);
+    }
+
+    this.turn = "player";
+    // Небольшая регенерация энергии
+    player.energy = Math.min(player.maxEnergy, player.energy + 8);
+    enemy.energy = Math.min(enemy.maxEnergy, enemy.energy + 5);
+  },
+
+  applyEffect(target, effect, who) {
+    if (effect.slow) {
+      this.addLog(`${who === "enemy" ? "Враг" : "Вы"} замедлен(ы)`);
+    }
+    if (effect.weaken) {
+      this.addLog(`${who === "enemy" ? "Враг" : "Вы"} ослаблен(ы)`);
+    }
+    if (effect.dot) {
+      // Упрощённо — сразу наносим часть
+      target.health -= effect.dot;
+      this.addLog(`Урон со временем: ${effect.dot}`);
+    }
+  },
+
+  endCombat(playerWon) {
+    this.isActive = false;
+    const enemyName = this.enemy.name;
+    const exp = this.enemy.experience || 0;
+
+    if (playerWon) {
+      this.addLog(`Вы победили ${enemyName}!`);
+      GameState.player.experience += exp;
+      this.addLog(`Получено опыта: ${exp}`);
+
+      // Проверка уровня
+      Game.checkLevelUp();
+
+      // Награда предметами
+      if (this.enemy.loot && this.enemy.loot.length > 0) {
+        this.enemy.loot.forEach(itemId => {
+          Game.addItem(itemId);
+          this.addLog(`Получен предмет: ${ITEMS[itemId]?.name || itemId}`);
+        });
+      }
+
+      // Прогресс квестов
+      Game.updateQuestsAfterCombat(this.enemy.id);
+    } else {
+      this.addLog(`Вы потерпели поражение...`);
+      // Лёгкое наказание — восстанавливаем немного здоровья
+      GameState.player.health = Math.floor(GameState.player.maxHealth * 0.3);
+    }
+
+    this.enemy = null;
+    return { finished: true, won: playerWon };
+  },
+
+  flee() {
+    if (!this.isActive) return false;
+    const chance = 0.55 + (GameState.player.speed - this.enemy.speed) * 0.03;
+    if (Math.random() < chance) {
+      this.addLog("Вы успешно сбежали!");
+      this.isActive = false;
+      this.enemy = null;
+      return true;
+    } else {
+      this.addLog("Сбежать не удалось!");
+      this.turn = "enemy";
+      return false;
+    }
+  }
+};
+
+// Основное состояние игры и логика
+
+const GameState = {
+  player: null,
+  playerId: null,
+  currentLocation: "start_plaza",
+  quests: {},
+  inventory: {},
+  flags: {},
+  gameStarted: false
+};
+
+const Game = {
+  // Создание персонажа
+  createCharacter(name, classId) {
+    const classData = CLASSES[classId];
+    if (!classData) return false;
+
+    GameState.player = {
+      name: name.trim() || "Бессмертный",
+      classId: classId,
+      className: classData.name,
+      level: 1,
+      experience: 0,
+      experienceToNext: 100,
+      rank: "Искра",
+      rankProgress: 0,
+
+      // Характеристики
+      health: classData.baseStats.health,
+      maxHealth: classData.baseStats.health,
+      energy: classData.baseStats.energy,
+      maxEnergy: classData.baseStats.energy,
+      power: classData.baseStats.power,
+      accuracy: classData.baseStats.accuracy,
+      will: classData.baseStats.will,
+      vitality: classData.baseStats.vitality,
+      speed: classData.baseStats.speed,
+
+      shield: 0,
+      abilities: JSON.parse(JSON.stringify(classData.abilities)), // копия
+      effects: []
+    };
+
+    // Стартовые квесты
+    GameState.quests = {
+      first_awakening: JSON.parse(JSON.stringify(QUESTS.first_awakening))
+    };
+
+    // Стартовый инвентарь
+    GameState.inventory = {
+      health_potion: 2
+    };
+
+    GameState.currentLocation = "start_plaza";
+    GameState.flags = {};
+    GameState.gameStarted = true;
+
+    this.save();
+    return true;
+  },
+
+  // Переход в локацию
+  goTo(locationId) {
+    if (!LOCATIONS[locationId]) return false;
+    if (Combat.isActive) return false;
+
+    GameState.currentLocation = locationId;
+    this.save();
+    return true;
+  },
+
+  // Получить текущую локацию
+  getCurrentLocation() {
+    return LOCATIONS[GameState.currentLocation];
+  },
+
+  // Добавить предмет
+  addItem(itemId, count = 1) {
+    if (!ITEMS[itemId]) return;
+    if (!GameState.inventory[itemId]) {
+      GameState.inventory[itemId] = 0;
+    }
+    GameState.inventory[itemId] += count;
+  },
+
+  // Использовать предмет
+  useItem(itemId) {
+    const item = ITEMS[itemId];
+    if (!item || !GameState.inventory[itemId] || GameState.inventory[itemId] <= 0) {
+      return { success: false, message: "Предмет не найден" };
+    }
+
+    const player = GameState.player;
+
+    if (item.effect.heal) {
+      player.health = Math.min(player.maxHealth, player.health + item.effect.heal);
+    }
+    if (item.effect.energy) {
+      player.energy = Math.min(player.maxEnergy, player.energy + item.effect.energy);
+    }
+
+    GameState.inventory[itemId]--;
+    if (GameState.inventory[itemId] <= 0) {
+      delete GameState.inventory[itemId];
+    }
+
+    this.save();
+    return { 
+      success: true, 
+      message: `Вы использовали «${item.name}»` 
+    };
+  },
+
+  // Проверка повышения уровня
+  checkLevelUp() {
+    const player = GameState.player;
+    while (player.experience >= player.experienceToNext) {
+      player.experience -= player.experienceToNext;
+      player.level += 1;
+      player.experienceToNext = Math.floor(player.experienceToNext * 1.45);
+
+      // Рост характеристик
+      player.maxHealth += 12;
+      player.health = player.maxHealth;
+      player.maxEnergy += 8;
+      player.energy = player.maxEnergy;
+      player.power += 2;
+      player.accuracy += 1;
+      player.will += 1;
+      player.vitality += 2;
+      player.speed += 1;
+
+      UI.addLog(`Уровень повышен! Теперь вы ${player.level} уровня.`);
+    }
+  },
+
+  // Обновление квестов после боя
+  updateQuestsAfterCombat(enemyId) {
+    const q = GameState.quests.first_awakening;
+    if (q && !q.completed) {
+      if (enemyId === "training_dummy" && q.currentStage === 1) {
+        q.stages[1].completed = true;
+        q.currentStage = 2;
+        UI.addLog("Квест обновлён: вернитесь к Эларе.");
+      }
+    }
+
+    const q2 = GameState.quests.dark_encounter;
+    if (q2 && !q2.completed && enemyId === "street_thug") {
+      if (q2.currentStage === 0) {
+        q2.stages[0].completed = true;
+        q2.currentStage = 1;
+      }
+      q2.stages[1].completed = true;
+      q2.completed = true;
+      GameState.player.experience += q2.rewards.experience;
+      UI.addLog(`Квест «${q2.title}» выполнен! +${q2.rewards.experience} опыта`);
+      this.checkLevelUp();
+    }
+
+    const q3 = GameState.quests.void_whispers;
+    if (q3 && !q3.completed && enemyId === "void_wisp") {
+      q3.stages[0].completed = true;
+      q3.stages[1].completed = true;
+      q3.completed = true;
+      GameState.player.experience += q3.rewards.experience;
+      if (q3.rewards.item) this.addItem(q3.rewards.item, 1);
+      UI.addLog(`Квест «${q3.title}» выполнен! +${q3.rewards.experience} опыта`);
+      this.checkLevelUp();
+    }
+
+    const q4 = GameState.quests.arena_trial;
+    if (q4 && !q4.completed && enemyId === "arena_guardian") {
+      q4.stages[0].completed = true;
+      q4.stages[1].completed = true;
+      q4.completed = true;
+      GameState.player.experience += q4.rewards.experience;
+      GameState.player.rankProgress = (GameState.player.rankProgress || 0) + (q4.rewards.rankProgress || 0);
+      if (q4.rewards.item) this.addItem(q4.rewards.item, 1);
+      UI.addLog(`Квест «${q4.title}» выполнен! +${q4.rewards.experience} опыта`);
+      this.checkLevelUp();
+    }
+  },
+
+  // Диалоги и действия
+  handleAction(actionId) {
+    const loc = this.getCurrentLocation();
+    const player = GameState.player;
+
+    switch (actionId) {
+      case "talk_mentor":
+        if (!GameState.flags.talkedToMentor) {
+          GameState.flags.talkedToMentor = true;
+          const q = GameState.quests.first_awakening;
+          if (q && q.currentStage === 0) {
+            q.stages[0].completed = true;
+            q.currentStage = 1;
+          }
+          return {
+            text: `Элара смотрит на вас внимательно:\n\n«Ты пробудился. Божественная искра в тебе ещё слаба, но она есть. Докажи, что достоин силы. Отправляйся на Тренировочные Арены и победи манекен. После этого возвращайся ко мне.»`
+          };
+        } else if (GameState.quests.first_awakening?.currentStage === 2) {
+          // Завершение квеста
+          const q = GameState.quests.first_awakening;
+          q.stages[2].completed = true;
+          q.completed = true;
+          player.experience += q.rewards.experience;
+          this.addItem("minor_divine_shard", 1);
+          player.rankProgress += 1;
+          this.checkLevelUp();
+          GameState.flags.quest1Done = true;
+          return {
+            text: `Элара улыбается:\n\n«Хорошо. Ты сделал первый шаг. Прими этот осколок — он поможет тебе на пути. Теперь ты официально Вступивший на Путь.»\n\nПолучено: 150 опыта, Малый Божественный Осколок.`
+          };
+        } else {
+          return {
+            text: `Элара кивает:\n\n«Продолжай тренироваться. Сила приходит только через испытания.»`
+          };
+        }
+
+      case "look_obelisk":
+        return {
+          text: "Обелиск покрыт древними рунами. При прикосновении вы чувствуете слабый отклик своей искры. Здесь когда-то стояли первые боги."
+        };
+
+      case "start_training":
+        if (Combat.start("training_dummy")) {
+          return { startCombat: true };
+        }
+        return { text: "Не удалось начать бой." };
+
+      case "pray":
+        player.energy = Math.min(player.maxEnergy, player.energy + 20);
+        return {
+          text: "Вы возносите короткую молитву. Энергия слегка восстанавливается (+20 энергии)."
+        };
+
+      case "talk_priest":
+        return {
+          text: "Жрец говорит спокойным голосом:\n\n«Звёзды помнят всех, кто нёс свет. Даже самая маленькая искра может разгореться в солнце.»"
+        };
+
+      case "explore":
+        if (!GameState.flags.foundDarkQuest) {
+          GameState.flags.foundDarkQuest = true;
+          GameState.quests.dark_encounter = JSON.parse(JSON.stringify(QUESTS.dark_encounter));
+          return {
+            text: "Вы замечаете следы борьбы и слышите крик из Тёмного Переулка. Похоже, там нужна помощь.\n\nНовый квест: «Тень в переулке»"
+          };
+        }
+        return {
+          text: "Вы бродите по району. Ничего особенно нового."
+        };
+
+      case "search":
+        if (!GameState.flags.foughtThug) {
+          return {
+            text: "Внезапно из темноты выскакивает уличный громила!",
+            startCombat: "street_thug"
+          };
+        }
+        return {
+          text: "Переулок пуст. Только пыль и старые следы борьбы."
+        };
+
+      case "challenge_guardian":
+        if (!GameState.flags.arenaQuest) {
+          GameState.flags.arenaQuest = true;
+          GameState.quests.arena_trial = JSON.parse(JSON.stringify(QUESTS.arena_trial));
+          GameState.quests.arena_trial.stages[0].completed = true;
+          GameState.quests.arena_trial.currentStage = 1;
+        }
+        return { text: "Страж Арены выходит навстречу!", startCombat: "arena_guardian" };
+
+      case "meditate":
+        GameState.player.energy = Math.min(GameState.player.maxEnergy, GameState.player.energy + 35);
+        return { text: "Вы медитируете у фонтана. Энергия восстанавливается (+35)." };
+
+      case "gather_starlight":
+        if (!GameState.flags.gotStarlight) {
+          GameState.flags.gotStarlight = true;
+          Game.addItem("minor_shard", 1);
+          return { text: "Вы осторожно собираете мерцающий осколок. Получен: Осколок Энергии." };
+        }
+        return { text: "Здесь больше нечего собирать." };
+
+      case "talk_merchant":
+        return { text: "Торговец ухмыляется:\n\n«Зелья, осколки, слухи — всё имеет цену. Принеси Малый Божественный Осколок — обменяю на зелье жизни.»" };
+
+      case "buy_potion":
+        if (GameState.inventory.minor_divine_shard && GameState.inventory.minor_divine_shard > 0) {
+          GameState.inventory.minor_divine_shard--;
+          if (GameState.inventory.minor_divine_shard <= 0) delete GameState.inventory.minor_divine_shard;
+          Game.addItem("health_potion", 1);
+          return { text: "Торговец забирает осколок и протягивает зелье. «Удачной охоты.»" };
+        }
+        return { text: "Торговец качает головой: «Нужен Малый Божественный Осколок.»" };
+
+      case "enter_rift":
+        if (!GameState.flags.voidQuest) {
+          GameState.flags.voidQuest = true;
+          GameState.quests.void_whispers = JSON.parse(JSON.stringify(QUESTS.void_whispers));
+          GameState.quests.void_whispers.stages[0].completed = true;
+          GameState.quests.void_whispers.currentStage = 1;
+        }
+        return { text: "Из разлома вырывается холодный свет — Огонёк Пустоты!", startCombat: "void_wisp" };
+
+      case "look_down":
+        return { text: "Внизу — бесконечные облака и далёкие силуэты земель. Головокружение на секунду охватывает вас, но искра удерживает на мосту." };
+
+      case "talk_warden":
+        if (!GameState.flags.voidQuest) {
+          GameState.flags.voidQuest = true;
+          GameState.quests.void_whispers = JSON.parse(JSON.stringify(QUESTS.void_whispers));
+          return { text: "Страж указывает на восток:\n\n«В Тёмном Переулке открылся Разлом Пустоты. Если чувствуешь силу — проверь его.»\n\nНовый квест: «Шёпот Пустоты»" };
+        }
+        return { text: "Страж кивает: «Горизонт спокоен. Но пустота не спит.»" };
+
+      case "scan_horizon":
+        return { text: "На горизонте видны другие парящие острова. Где-то далеко мерцает золотой свет — возможно, другой обелиск." };
+
+      default:
+        return { text: "Ничего не происходит." };
+    }
+  },
+
+  // Локальное + облачное сохранение
+  save() {
+    const data = {
+      player: GameState.player,
+      currentLocation: GameState.currentLocation,
+      quests: GameState.quests,
+      inventory: GameState.inventory,
+      flags: GameState.flags,
+      gameStarted: GameState.gameStarted,
+      playerId: GameState.playerId || null
+    };
+    localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+
+    // Облако (не блокирует игру)
+    if (GameState.player) {
+      const body = {
+        playerId: GameState.playerId || undefined,
+        name: GameState.player.name,
+        classId: GameState.player.classId,
+        data: data
+      };
+      fetch(API_BASE + "/api/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      })
+        .then(r => r.json())
+        .then(res => {
+          if (res && res.playerId) {
+            GameState.playerId = res.playerId;
+            localStorage.setItem(PLAYER_ID_KEY, res.playerId);
+            // обновить локальный сейв с id
+            data.playerId = res.playerId;
+            localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+          }
+        })
+        .catch(() => { /* офлайн — только localStorage */ });
+    }
+  },
+
+  load() {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return false;
+    try {
+      const data = JSON.parse(raw);
+      GameState.player = data.player;
+      GameState.currentLocation = data.currentLocation;
+      GameState.quests = data.quests || {};
+      GameState.inventory = data.inventory || {};
+      GameState.flags = data.flags || {};
+      GameState.gameStarted = data.gameStarted;
+      GameState.playerId = data.playerId || localStorage.getItem(PLAYER_ID_KEY) || null;
+      return true;
+    } catch (e) {
+      console.error("Ошибка загрузки", e);
+      return false;
+    }
+  },
+
+  async loadFromCloud() {
+    const id = localStorage.getItem(PLAYER_ID_KEY) || GameState.playerId;
+    if (!id) return false;
+    try {
+      const res = await fetch(API_BASE + "/api/load/" + id);
+      if (!res.ok) return false;
+      const remote = await res.json();
+      if (!remote || !remote.data) return false;
+      const data = remote.data;
+      GameState.player = data.player;
+      GameState.currentLocation = data.currentLocation;
+      GameState.quests = data.quests || {};
+      GameState.inventory = data.inventory || {};
+      GameState.flags = data.flags || {};
+      GameState.gameStarted = true;
+      GameState.playerId = remote.playerId || id;
+      localStorage.setItem(SAVE_KEY, JSON.stringify({
+        ...data,
+        playerId: GameState.playerId,
+        gameStarted: true
+      }));
+      localStorage.setItem(PLAYER_ID_KEY, GameState.playerId);
+      return true;
+    } catch (e) {
+      console.error("Облачная загрузка не удалась", e);
+      return false;
+    }
+  },
+
+  deleteSave() {
+    localStorage.removeItem(SAVE_KEY);
+    localStorage.removeItem(PLAYER_ID_KEY);
+    GameState.player = null;
+    GameState.playerId = null;
+    GameState.gameStarted = false;
+  }
+};
+
+// Управление интерфейсом
+
+const UI = {
+  logMessages: [],
+
+  init() {
+    this.bindEvents();
+    this.showScreen("title");
+  },
+
+  bindEvents() {
+    // Кнопки создания персонажа
+    document.querySelectorAll(".class-card").forEach(card => {
+      card.addEventListener("click", () => {
+        document.querySelectorAll(".class-card").forEach(c => c.classList.remove("selected"));
+        card.classList.add("selected");
+        document.getElementById("selected-class").value = card.dataset.class;
+      });
+    });
+
+    document.getElementById("btn-create").addEventListener("click", () => {
+      const name = document.getElementById("char-name").value;
+      const classId = document.getElementById("selected-class").value;
+      if (!classId) {
+        // Показываем подсказку прямо на экране
+        let hint = document.getElementById("class-hint");
+        if (!hint) {
+          hint = document.createElement("p");
+          hint.id = "class-hint";
+          hint.style.cssText = "color:#f85149;text-align:center;margin:1rem 0;";
+          document.querySelector("#screen-create .class-grid").after(hint);
+        }
+        hint.textContent = "Сначала выберите класс (нажмите на карточку)";
+        return;
+      }
+      const hint = document.getElementById("class-hint");
+      if (hint) hint.remove();
+      if (Game.createCharacter(name, classId)) {
+        this.showScreen("game");
+        this.renderAll();
+        this.addLog(`Добро пожаловать, ${GameState.player.name}. Ваш путь начинается.`);
+      }
+    });
+
+    document.getElementById("btn-continue").addEventListener("click", async () => {
+      let ok = Game.load();
+      if (!ok) {
+        this.addLog("Пробуем загрузить из облака...");
+        ok = await Game.loadFromCloud();
+      }
+      if (ok) {
+        this.showScreen("game");
+        this.renderAll();
+        this.addLog("Игра загружена.");
+        // подтянуть свежее из облака в фоне
+        Game.loadFromCloud().then(cloudOk => {
+          if (cloudOk) {
+            this.renderAll();
+            this.addLog("Синхронизировано с облаком.");
+          }
+        });
+      } else {
+        this.addLog("Сохранение не найдено.");
+      }
+    });
+
+    document.getElementById("btn-new-game").addEventListener("click", () => {
+      Game.deleteSave();
+      this.showScreen("create");
+    });
+
+    // Делегирование кликов по действиям
+    document.getElementById("actions-panel").addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+
+      const action = btn.dataset.action;
+      const target = btn.dataset.target;
+
+      if (action === "go") {
+        Game.goTo(target);
+        this.renderAll();
+        this.addLog(`Вы направляетесь в: ${LOCATIONS[target].name}`);
+      } else if (action === "act") {
+        this.handleLocationAction(target);
+      } else if (action === "ability") {
+        this.handleCombatAbility(target);
+      } else if (action === "attack") {
+        this.handleCombatAttack();
+      } else if (action === "flee") {
+        this.handleFlee();
+      } else if (action === "use-item") {
+        this.handleUseItem(target);
+      } else if (action === "show-tab") {
+        this.switchTab(target);
+      }
+    });
+  },
+
+  showScreen(screenId) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.getElementById(`screen-${screenId}`).classList.add("active");
+  },
+
+  addLog(text) {
+    this.logMessages.push(text);
+    if (this.logMessages.length > 40) this.logMessages.shift();
+    this.renderLog();
+  },
+
+  renderLog() {
+    const el = document.getElementById("game-log");
+    if (!el) return;
+    el.innerHTML = this.logMessages.map(m => `<div class="log-line">${m}</div>`).join("");
+    el.scrollTop = el.scrollHeight;
+  },
+
+  renderAll() {
+    this.renderPlayerPanel();
+    this.renderLocation();
+    this.renderQuests();
+    this.renderInventory();
+    this.renderAbilities();
+    this.renderCombat();
+  },
+
+  renderPlayerPanel() {
+    const p = GameState.player;
+    if (!p) return;
+
+    document.getElementById("stat-name").textContent = p.name;
+    document.getElementById("stat-class").textContent = p.className;
+    document.getElementById("stat-level").textContent = p.level;
+    document.getElementById("stat-rank").textContent = p.rank;
+    document.getElementById("stat-hp").textContent = `${p.health} / ${p.maxHealth}`;
+    document.getElementById("stat-energy").textContent = `${p.energy} / ${p.maxEnergy}`;
+    document.getElementById("stat-exp").textContent = `${p.experience} / ${p.experienceToNext}`;
+
+    // Полоски
+    const hpPercent = Math.max(0, (p.health / p.maxHealth) * 100);
+    const enPercent = Math.max(0, (p.energy / p.maxEnergy) * 100);
+    document.getElementById("bar-hp").style.width = hpPercent + "%";
+    document.getElementById("bar-energy").style.width = enPercent + "%";
+  },
+
+  renderLocation() {
+    if (Combat.isActive) return;
+
+    const loc = Game.getCurrentLocation();
+    const descEl = document.getElementById("location-description");
+    const nameEl = document.getElementById("location-name");
+    const actionsEl = document.getElementById("actions-panel");
+
+    nameEl.textContent = loc.name;
+    descEl.innerHTML = `<p>${loc.description}</p>`;
+
+    let html = "";
+
+    // Выходы
+    if (loc.exits) {
+      html += `<div class="action-group"><div class="group-title">Куда пойти</div>`;
+      for (const [dir, locId] of Object.entries(loc.exits)) {
+        const targetLoc = LOCATIONS[locId];
+        html += `<button data-action="go" data-target="${locId}">→ ${targetLoc.name}</button>`;
+      }
+      html += `</div>`;
+    }
+
+    // Действия локации
+    if (loc.actions && loc.actions.length > 0) {
+      html += `<div class="action-group"><div class="group-title">Действия</div>`;
+      loc.actions.forEach(act => {
+        html += `<button data-action="act" data-target="${act.id}">${act.name}</button>`;
+      });
+      html += `</div>`;
+    }
+
+    actionsEl.innerHTML = html;
+  },
+
+  handleLocationAction(actionId) {
+    const result = Game.handleAction(actionId);
+
+    if (result.startCombat === true) {
+      this.renderAll();
+      this.addLog("Бой начался!");
+      return;
+    }
+    if (typeof result.startCombat === "string") {
+      Combat.start(result.startCombat);
+      this.renderAll();
+      this.addLog("Бой начался!");
+      return;
+    }
+
+    if (result.text) {
+      this.addLog(result.text);
+      // Показываем текст и в основном окне тоже
+      document.getElementById("location-description").innerHTML += `<div class="event-text">${result.text.replace(/\n/g, "<br>")}</div>`;
+    }
+
+    this.renderPlayerPanel();
+    this.renderQuests();
+    this.renderInventory();
+    Game.save();
+  },
+
+  renderCombat() {
+    const combatPanel = document.getElementById("combat-panel");
+    const actionsEl = document.getElementById("actions-panel");
+
+    if (!Combat.isActive) {
+      combatPanel.classList.remove("active");
+      return;
+    }
+
+    combatPanel.classList.add("active");
+    const enemy = Combat.enemy;
+    const p = GameState.player;
+
+    document.getElementById("enemy-name").textContent = enemy.name;
+    document.getElementById("enemy-hp").textContent = `${enemy.health} / ${enemy.maxHealth}`;
+    const enemyHpPercent = Math.max(0, (enemy.health / enemy.maxHealth) * 100);
+    document.getElementById("bar-enemy-hp").style.width = enemyHpPercent + "%";
+
+    // Лог боя
+    const combatLog = document.getElementById("combat-log");
+    combatLog.innerHTML = Combat.log.map(l => `<div>${l}</div>`).join("");
+    combatLog.scrollTop = combatLog.scrollHeight;
+
+    // Действия в бою
+    let html = `<div class="action-group"><div class="group-title">Бой</div>`;
+    html += `<button data-action="attack">Обычная атака</button>`;
+
+    p.abilities.forEach(ab => {
+      const canUse = p.energy >= ab.energyCost;
+      html += `<button data-action="ability" data-target="${ab.id}" ${canUse ? "" : "disabled"}>
+        ${ab.name} (${ab.energyCost} энергии)
+      </button>`;
+    });
+
+    html += `<button data-action="flee" class="btn-flee">Попытаться сбежать</button>`;
+    html += `</div>`;
+
+    actionsEl.innerHTML = html;
+  },
+
+  handleCombatAttack() {
+    const result = Combat.playerAttack();
+    if (result?.error) {
+      this.addLog(result.error);
+      return;
+    }
+    this.afterPlayerAction();
+  },
+
+  handleCombatAbility(abilityId) {
+    const result = Combat.playerAttack(abilityId);
+    if (result?.error) {
+      this.addLog(result.error);
+      return;
+    }
+    this.afterPlayerAction();
+  },
+
+  afterPlayerAction() {
+    this.renderPlayerPanel();
+    this.renderCombat();
+
+    if (!Combat.isActive) {
+      // Бой закончился
+      setTimeout(() => {
+        this.renderAll();
+        Game.save();
+      }, 600);
+      return;
+    }
+
+    // Ход врага с небольшой задержкой
+    setTimeout(() => {
+      Combat.enemyTurn();
+      this.renderPlayerPanel();
+      this.renderCombat();
+
+      if (!Combat.isActive) {
+        setTimeout(() => {
+          this.renderAll();
+          Game.save();
+        }, 600);
+      }
+    }, 700);
+  },
+
+  handleFlee() {
+    const success = Combat.flee();
+    this.renderCombat();
+    if (success) {
+      setTimeout(() => {
+        this.renderAll();
+        Game.save();
+      }, 500);
+    } else {
+      // Враг ходит
+      setTimeout(() => {
+        Combat.enemyTurn();
+        this.renderPlayerPanel();
+        this.renderCombat();
+        if (!Combat.isActive) {
+          this.renderAll();
+          Game.save();
+        }
+      }, 700);
+    }
+  },
+
+  renderQuests() {
+    const el = document.getElementById("quest-list");
+    if (!el) return;
+
+    const quests = Object.values(GameState.quests);
+    if (quests.length === 0) {
+      el.innerHTML = "<p class='empty'>Нет активных квестов</p>";
+      return;
+    }
+
+    let html = "";
+    quests.forEach(q => {
+      if (q.completed) return;
+      html += `<div class="quest-item">
+        <div class="quest-title">${q.title}</div>
+        <div class="quest-desc">${q.description}</div>
+        <ul>`;
+      q.stages.forEach((st, idx) => {
+        const done = st.completed ? "done" : (idx === q.currentStage ? "current" : "");
+        html += `<li class="${done}">${st.text}</li>`;
+      });
+      html += `</ul></div>`;
+    });
+
+    el.innerHTML = html || "<p class='empty'>Все квесты выполнены</p>";
+  },
+
+  renderInventory() {
+    const el = document.getElementById("inventory-list");
+    if (!el) return;
+
+    const items = Object.entries(GameState.inventory);
+    if (items.length === 0) {
+      el.innerHTML = "<p class='empty'>Инвентарь пуст</p>";
+      return;
+    }
+
+    let html = "";
+    items.forEach(([id, count]) => {
+      const item = ITEMS[id];
+      if (!item) return;
+      html += `<div class="inv-item">
+        <div class="inv-name">${item.name} ×${count}</div>
+        <div class="inv-desc">${item.description}</div>
+        <button data-action="use-item" data-target="${id}">Использовать</button>
+      </div>`;
+    });
+    el.innerHTML = html;
+  },
+
+  handleUseItem(itemId) {
+    const result = Game.useItem(itemId);
+    this.addLog(result.message);
+    this.renderPlayerPanel();
+    this.renderInventory();
+  },
+
+  renderAbilities() {
+    const el = document.getElementById("abilities-list");
+    if (!el || !GameState.player) return;
+
+    let html = "";
+    GameState.player.abilities.forEach(ab => {
+      html += `<div class="ability-item">
+        <div class="ability-name">${ab.name}</div>
+        <div class="ability-cost">Энергия: ${ab.energyCost}</div>
+        <div class="ability-desc">${ab.description}</div>
+      </div>`;
+    });
+    el.innerHTML = html;
+  },
+
+  switchTab(tabName) {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+
+    document.querySelector(`.tab-btn[data-tab="${tabName}"]`)?.classList.add("active");
+    document.getElementById(`tab-${tabName}`)?.classList.add("active");
+  }
+};
+
+// Точка входа
+
+document.addEventListener("DOMContentLoaded", () => {
+  UI.init();
+
+  // Проверяем, есть ли сохранение
+  const hasSave = localStorage.getItem(SAVE_KEY) || localStorage.getItem(PLAYER_ID_KEY);
+  if (hasSave) {
+    document.getElementById("btn-continue").style.display = "inline-block";
+  }
+});
+  </script>
+</body>
+</html>
