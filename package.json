@@ -1,12 +1,14 @@
 {
   "name": "iskra-eonov",
   "version": "0.1.0",
-  "description": "Искра Эонов API",
+  "description": "Искра Эонов — текстовая RPG и API сохранений",
   "main": "src/index.js",
   "type": "module",
   "scripts": {
     "start": "node src/index.js",
-    "build": "node -e \"console.log('build ok')\""
+    "dev": "node --watch src/index.js",
+    "build": "node -e \"console.log('build ok')\"",
+    "test:db": "node scripts/test-db.js"
   },
   "dependencies": {
     "@neondatabase/serverless": "^0.10.4",

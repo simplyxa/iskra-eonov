@@ -552,7 +552,11 @@ button.btn-flee {
   <script>
 // Классы в стиле Skyforge
 
-const API_BASE = "https://iskra-eonov.fly.dev";
+// Тот же origin, что и страница: Fly и локальный node пишут в свой API.
+// На file:// облако не вызываем, отдельный статический сервер в прод не попадает.
+const API_BASE = (location.protocol === "http:" || location.protocol === "https:")
+  ? location.origin
+  : "";
 const SAVE_KEY = "skyforge_text_rpg_save";
 const PLAYER_ID_KEY = "skyforge_text_rpg_player_id";
 
@@ -1655,7 +1659,7 @@ const Game = {
     localStorage.setItem(SAVE_KEY, JSON.stringify(data));
 
     // Облако (не блокирует игру)
-    if (GameState.player) {
+    if (API_BASE && GameState.player) {
       const body = {
         playerId: GameState.playerId || undefined,
         name: GameState.player.name,
@@ -1701,6 +1705,7 @@ const Game = {
   },
 
   async loadFromCloud() {
+    if (!API_BASE) return false;
     const id = localStorage.getItem(PLAYER_ID_KEY) || GameState.playerId;
     if (!id) return false;
     try {
