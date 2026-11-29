@@ -11,6 +11,29 @@ dotenv.config();
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(__dirname, "..", "public");
 
+function ensureGameHtml() {
+  const target = path.join(publicDir, "index.html");
+  try {
+    const cur = fs.readFileSync(target, "utf8");
+    if (cur.length > 10000 && cur.includes("API_BASE")) return;
+  } catch {}
+  try {
+    let html = "";
+    for (let i = 0; i < 10; i++) {
+      const part = path.join(publicDir, `part${i}.txt`);
+      if (!fs.existsSync(part)) break;
+      html += fs.readFileSync(part, "utf8");
+    }
+    if (html.length > 1000) {
+      fs.writeFileSync(target, html);
+      console.log("Assembled game HTML", html.length);
+    }
+  } catch (e) {
+    console.error("Game assemble failed", e);
+  }
+}
+ensureGameHtml();
+
 const port = process.env.PORT || 3000;
 const databaseUrl = process.env.DATABASE_URL;
 
@@ -140,6 +163,7 @@ const server = http.createServer(async (req, res) => {
 
     if (method === "GET" && (reqPath === "/play" || reqPath === "/play/" || reqPath === "/game" || reqPath === "/play/index.html")) {
       try {
+        ensureGameHtml();
         const html = fs.readFileSync(path.join(publicDir, "index.html"), "utf8");
         res.writeHead(200, {
           "Content-Type": "text/html; charset=utf-8",
