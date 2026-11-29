@@ -6,7 +6,7 @@
   "source_html": "public/index.html",
   "output_dir": "/workspace/aeonira-art",
   "webp_quality": 80,
-  "total_webp_bytes": 2804798,
+  "total_webp_bytes": 3245382,
   "locations": {
     "start_plaza": {
       "id": "start_plaza",
@@ -344,53 +344,142 @@
     "original_bytes": 570048
   },
   "unmapped": {
-    "npcs": [
-      {
-        "id": "mentor_elara",
-        "name": "Наставница Элара",
-        "location": "start_plaza",
-        "note": "No portrait in this set; out of scope."
-      },
-      {
-        "id": "star_priest_npc",
-        "name": "Жрец (диалог в Храме Звёзд)",
-        "location": "temple_of_stars",
-        "note": "No portrait in this set; out of scope. Distinct from the playable class star_priest."
-      },
-      {
-        "id": "merchant",
-        "name": "Торговец",
-        "location": [
-          "lower_district",
-          "market_square"
-        ],
-        "note": "No portrait in this set; out of scope."
-      },
-      {
-        "id": "warden",
-        "name": "Страж Дозорной Башни",
-        "location": "watchtower",
-        "note": "No portrait in this set; out of scope. Distinct from class guardian and enemy arena_guardian."
-      }
-    ],
-    "items": [
-      {
-        "id": "minor_divine_shard",
-        "name": "Малый Божественный Осколок"
-      },
-      {
-        "id": "minor_shard",
-        "name": "Осколок Энергии"
-      },
-      {
-        "id": "health_potion",
-        "name": "Зелье Жизни"
-      }
-    ],
-    "note": "NPCs, items, abilities, and ranks exist in the game but were out of scope for this art set.",
+    "note": "All locations, classes, enemies, NPCs, and items from public/index.html on main are now covered. Abilities and the text-only rank «Искра» still have no dedicated art.",
+    "abilities": "Class and enemy abilities remain text-only; no icons generated.",
     "rank": {
       "current": "Искра",
       "note": "Rank is text-only in the game; no rank art generated."
+    }
+  },
+  "npcs": {
+    "mentor_elara": {
+      "id": "mentor_elara",
+      "name": "Наставница Элара",
+      "file": "npc_mentor_elara.webp",
+      "width": 768,
+      "height": 1024,
+      "bytes": 114754,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/71fec49920dfb39e2e7f953e24ff2006d0d4e14081a308f7d01c81c561441687.jpg",
+      "original_px": [
+        864,
+        1152
+      ],
+      "original_bytes": 426796,
+      "location": "start_plaza"
+    },
+    "star_priest_npc": {
+      "id": "star_priest_npc",
+      "name": "Жрец Храма Звёзд",
+      "file": "npc_star_priest_npc.webp",
+      "width": 768,
+      "height": 1024,
+      "bytes": 82502,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/2bcdde121818a621e65b67aca92d3702f813f9b2c765cfa166b2c2483941f30d.jpg",
+      "original_px": [
+        864,
+        1152
+      ],
+      "original_bytes": 364271,
+      "location": "temple_of_stars",
+      "note": "Visually distinct from the playable class star_priest: older, long silver beard, hood and staff, no spiked crown."
+    },
+    "merchant": {
+      "id": "merchant",
+      "name": "Торговец",
+      "file": "npc_merchant.webp",
+      "width": 768,
+      "height": 1024,
+      "bytes": 125600,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/5eb714eb1efe05fc981d20b08b09d149de8df3de78dfd78a565f1b7cf1421ef0.jpg",
+      "original_px": [
+        864,
+        1152
+      ],
+      "original_bytes": 452995,
+      "location": [
+        "lower_district",
+        "market_square"
+      ]
+    },
+    "warden": {
+      "id": "warden",
+      "name": "Страж Дозорной Башни",
+      "file": "npc_warden.webp",
+      "width": 768,
+      "height": 1024,
+      "bytes": 102336,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/ca438f41571dd52c47a3d42802bee1f9675205e1148752c591110f075d1c461e.jpg",
+      "original_px": [
+        864,
+        1152
+      ],
+      "original_bytes": 418622,
+      "location": "watchtower",
+      "note": "Visually distinct from class guardian and enemy arena_guardian: open face, no helmet, spear and spyglass, wind cloak."
+    }
+  },
+  "items": {
+    "minor_divine_shard": {
+      "id": "minor_divine_shard",
+      "name": "Малый Божественный Осколок",
+      "file": "item_minor_divine_shard.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 6174,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/76730f471fdd8eeb2d51099ddf20d090bdb90fad841e2768953c15fd5e7701ba.jpg",
+      "original_px": [
+        1024,
+        1024
+      ],
+      "original_bytes": 301657,
+      "type": "consumable",
+      "effect": {
+        "heal": 40,
+        "energy": 25
+      }
+    },
+    "minor_shard": {
+      "id": "minor_shard",
+      "name": "Осколок Энергии",
+      "file": "item_minor_shard.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 4090,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/c3f939e95bb6af4c3606c1e894a32d7e2bdec1336114dba0f94b21378fa596d3.jpg",
+      "original_px": [
+        1024,
+        1024
+      ],
+      "original_bytes": 242897,
+      "type": "consumable",
+      "effect": {
+        "energy": 30
+      }
+    },
+    "health_potion": {
+      "id": "health_potion",
+      "name": "Зелье Жизни",
+      "file": "item_health_potion.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 5128,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/d2668ea12a0d89472d8dbf67b4e0b29fd888223774bb27627a7115b0a0ace301.jpg",
+      "original_px": [
+        1024,
+        1024
+      ],
+      "original_bytes": 258269,
+      "type": "consumable",
+      "effect": {
+        "heal": 50
+      }
     }
   }
 }
