@@ -1,0 +1,18 @@
+{
+  "name": "iskra-eonov",
+  "version": "0.1.0",
+  "description": "Искра Эонов API",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "build": "node -e \"console.log('build ok')\""
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^0.10.4",
+    "dotenv": "^16.4.5"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

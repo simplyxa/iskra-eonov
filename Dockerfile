@@ -2,11 +2,10 @@ FROM node:20-alpine
 
 WORKDIR /app
 
-# Backend lives in /backend in the repo
-COPY backend/package.json ./
+COPY package.json ./
 RUN npm install --omit=dev
 
-COPY backend/src ./src
+COPY src ./src
 
 ENV NODE_ENV=production
 ENV PORT=3000
