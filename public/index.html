@@ -6,18 +6,18 @@
   <title>Aeonira — Текстовая RPG</title>
   <style>
 :root {
-  --bg: #0d1117;
-  --bg2: #161b22;
-  --bg3: #21262d;
-  --border: #30363d;
-  --text: #e6edf3;
-  --text-muted: #8b949e;
-  --accent: #58a6ff;
-  --accent2: #1f6feb;
-  --gold: #d4a017;
-  --green: #3fb950;
-  --red: #f85149;
-  --purple: #a371f7;
+  --bg: #0b1214;
+  --bg2: #121c1f;
+  --bg3: #1a282c;
+  --border: #2c4246;
+  --text: #e7f2f1;
+  --text-muted: #8aa3a6;
+  --accent: #3ec8c0;
+  --accent2: #146e6c;
+  --gold: #d4a24a;
+  --green: #3fb980;
+  --red: #e15b55;
+  --purple: #7eb8c9;
 }
 
 * {
@@ -51,10 +51,26 @@ body {
   justify-content: center;
   text-align: center;
   padding: 2rem;
-  background: radial-gradient(ellipse at center, #161b22 0%, #0d1117 70%);
+  background-color: #0b1214;
+  background-image:
+    linear-gradient(to bottom, rgba(8, 14, 16, 0.35) 0%, rgba(8, 14, 16, 0.78) 55%, rgba(8, 14, 16, 0.92) 100%),
+    url("/art/title.webp");
+  background-size: cover;
+  background-position: center;
 }
 #screen-title.active {
   display: flex;
+}
+.title-emblem {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 50%;
+  margin-bottom: 0.75rem;
+  box-shadow: none;
+}
+.title-emblem.art-failed {
+  display: none;
 }
 
 .title-logo {
@@ -62,7 +78,7 @@ body {
   font-weight: 700;
   letter-spacing: 2px;
   margin-bottom: 0.5rem;
-  background: linear-gradient(90deg, #58a6ff, #a371f7, #d4a017);
+  background: linear-gradient(90deg, #3ec8c0, #e7d7a1, #d4a24a);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -156,8 +172,21 @@ body {
 }
 .class-card.selected {
   border-color: var(--gold);
-  background: #1c2128;
+  background: #152226;
   box-shadow: 0 0 0 1px var(--gold);
+}
+.class-portrait {
+  display: block;
+  width: 100%;
+  height: 168px;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 8px;
+  margin-bottom: 0.75rem;
+  background: var(--bg3);
+}
+.class-portrait.art-failed {
+  display: none;
 }
 .class-card h3 {
   color: var(--accent);
@@ -229,13 +258,80 @@ body {
 }
 
 .location-header {
-  padding: 0.8rem 1rem;
+  position: relative;
+  min-height: 200px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
   background: var(--bg2);
   border-bottom: 1px solid var(--border);
+}
+.loc-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+}
+.loc-bg-next {
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+.loc-bg-next.show {
+  opacity: 1;
+}
+.loc-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(8, 14, 16, 0.94) 0%, rgba(8, 14, 16, 0.5) 46%, rgba(8, 14, 16, 0.18) 100%);
+  pointer-events: none;
+}
+.location-header h2,
+.now-line,
+.quest-hint {
+  position: relative;
+  z-index: 1;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
 }
 .location-header h2 {
   font-size: 1.2rem;
   color: var(--gold);
+}
+.player-portrait {
+  width: 36px;
+  height: 48px;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 4px;
+  border: 1px solid var(--gold);
+  flex: none;
+}
+.player-portrait.art-failed,
+.player-portrait:not([src]),
+.enemy-portrait:not([src]) {
+  display: none;
+}
+.enemy-row {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+.enemy-portrait {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--gold);
+  flex: none;
+  background: var(--bg3);
+}
+.enemy-portrait.art-failed {
+  display: none;
+}
+.enemy-info {
+  flex: 1;
+  min-width: 0;
 }
 .now-line {
   color: var(--gold);
@@ -289,8 +385,8 @@ body {
 #combat-panel {
   display: none;
   padding: 1rem;
-  background: #1a1020;
-  border-bottom: 1px solid var(--purple);
+  background: #121c1f;
+  border-bottom: 1px solid var(--border);
 }
 #combat-panel.active {
   display: block;
@@ -513,6 +609,13 @@ button.btn-flee {
   .title-logo {
     font-size: 2rem;
   }
+  .location-header {
+    min-height: 160px;
+    height: 160px;
+  }
+  .class-portrait {
+    height: 140px;
+  }
   #game-log {
     max-height: none;
   }
@@ -523,6 +626,7 @@ button.btn-flee {
 
   <!-- ===== Титульный экран ===== -->
   <div id="screen-title" class="screen active">
+    <img class="title-emblem art" src="/art/emblem.webp" alt="" onerror="this.classList.add('art-failed')" />
     <div class="title-logo">AEONIRA</div>
     <div class="title-sub">Текстовая RPG в мире бессмертных</div>
     <p class="title-lead">Ходите по локациям, говорите с людьми и сражайтесь.</p>
@@ -545,26 +649,31 @@ button.btn-flee {
 
     <div class="class-grid">
       <div class="class-card" data-class="guardian">
+        <img class="class-portrait art" src="/art/class_guardian.webp" alt="" loading="lazy" onerror="this.classList.add('art-failed')" />
         <h3>Страж Эона</h3>
         <p class="class-stats">HP 140 · Энергия 80 · Роль: защита</p>
         <p>Тяжёлый защитник, чья сила питается самим временем. Высокая живучесть и контроль боя.</p>
       </div>
       <div class="class-card" data-class="void_herald">
+        <img class="class-portrait art" src="/art/class_void_herald.webp" alt="" loading="lazy" onerror="this.classList.add('art-failed')" />
         <h3>Вестница Пустоты</h3>
         <p class="class-stats">HP 90 · Энергия 130 · Роль: магия</p>
         <p>Маг, черпающий силу из пустоты между мирами. Высокий магический урон и контроль.</p>
       </div>
       <div class="class-card" data-class="dawn_blade">
+        <img class="class-portrait art" src="/art/class_dawn_blade.webp" alt="" loading="lazy" onerror="this.classList.add('art-failed')" />
         <h3>Клинок Рассвета</h3>
         <p class="class-stats">HP 110 · Энергия 100 · Роль: скорость</p>
         <p>Быстрый и точный воин света. Высокая скорость и критические удары.</p>
       </div>
       <div class="class-card" data-class="star_priest">
+        <img class="class-portrait art" src="/art/class_star_priest.webp" alt="" loading="lazy" onerror="this.classList.add('art-failed')" />
         <h3>Жрец Звёзд</h3>
         <p class="class-stats">HP 105 · Энергия 120 · Роль: поддержка</p>
         <p>Поддержка через божественную энергию. Лечение, усиления и ослабления.</p>
       </div>
       <div class="class-card" data-class="ether_shadow">
+        <img class="class-portrait art" src="/art/class_ether_shadow.webp" alt="" loading="lazy" onerror="this.classList.add('art-failed')" />
         <h3>Тень Эфира</h3>
         <p class="class-stats">HP 95 · Энергия 110 · Роль: скрытность</p>
         <p>Скрытный убийца из-за грани реальности. Высокий разовый урон.</p>
@@ -581,6 +690,7 @@ button.btn-flee {
   <!-- ===== Игровой экран ===== -->
   <div id="screen-game" class="screen">
     <div class="top-bar">
+      <img id="player-portrait" class="player-portrait art" alt="" onerror="this.classList.add('art-failed')" />
       <div class="stat"><span class="label">Имя:</span> <span id="stat-name">—</span></div>
       <div class="stat"><span class="label">Класс:</span> <span id="stat-class">—</span></div>
       <div class="stat"><span class="label">Ур.</span> <span id="stat-level">1</span></div>
@@ -604,7 +714,10 @@ button.btn-flee {
 
     <div class="main-area">
       <div class="left-panel">
-        <div class="location-header">
+        <div class="location-header" id="location-header">
+          <div class="loc-bg" id="loc-bg"></div>
+          <div class="loc-bg loc-bg-next" id="loc-bg-next"></div>
+          <div class="loc-shade"></div>
           <h2 id="location-name">Площадь Пробуждения</h2>
           <div id="now-line" class="now-line" hidden></div>
           <div id="quest-hint" class="quest-hint" hidden></div>
@@ -612,12 +725,15 @@ button.btn-flee {
 
         <div id="combat-panel">
           <div id="turn-label" class="turn-label"></div>
+          <div class="enemy-row">
+          <img id="enemy-portrait" class="enemy-portrait art" alt="" onerror="this.classList.add('art-failed')" />
           <div class="enemy-info">
             <div class="name" id="enemy-name">Враг</div>
             <div style="font-size: 0.85rem; margin: 4px 0;">
               HP: <span id="enemy-hp">0 / 0</span>
             </div>
             <div class="bar-wrap"><div id="bar-enemy-hp" class="bar-hp" style="width: 100%; background: var(--red);"></div></div>
+          </div>
           </div>
         </div>
 
@@ -664,6 +780,55 @@ const API_BASE = (location.protocol === "http:" || location.protocol === "https:
   : "";
 const SAVE_KEY = "skyforge_text_rpg_save";
 const PLAYER_ID_KEY = "skyforge_text_rpg_player_id";
+
+const Art = {
+  seen: new Set(),
+  file(kind, id) {
+    if (!/^[a-z0-9_]+$/.test(id || "")) return "";
+    return `/art/${kind}_${id}.webp`;
+  },
+  preload(url) {
+    if (!url || this.seen.has(url)) return;
+    this.seen.add(url);
+    const img = new Image();
+    img.decoding = "async";
+    img.src = url;
+  },
+  setImg(el, url) {
+    if (!el) return;
+    if (!url) {
+      el.classList.add("art-failed");
+      return;
+    }
+    el.classList.remove("art-failed");
+    if (el.getAttribute("src") !== url) el.src = url;
+  },
+  showLocation(id) {
+    const url = this.file("loc", id);
+    const current = document.getElementById("loc-bg");
+    const next = document.getElementById("loc-bg-next");
+    if (!current || !next || !url || current.dataset.url === url) return;
+    const img = new Image();
+    img.onload = () => {
+      next.style.backgroundImage = `url("${url}")`;
+      requestAnimationFrame(() => next.classList.add("show"));
+      window.setTimeout(() => {
+        current.style.backgroundImage = `url("${url}")`;
+        current.dataset.url = url;
+        next.classList.remove("show");
+        next.style.backgroundImage = "";
+      }, 460);
+    };
+    img.onerror = () => {
+      current.style.backgroundImage = "";
+      current.dataset.url = "";
+      next.classList.remove("show");
+      next.style.backgroundImage = "";
+    };
+    img.src = url;
+    this.seen.add(url);
+  }
+};
 
 const CLASSES = {
   guardian: {
@@ -2054,6 +2219,7 @@ const UI = {
     document.getElementById("stat-hp").textContent = `${p.health} / ${p.maxHealth}`;
     document.getElementById("stat-energy").textContent = `${p.energy} / ${p.maxEnergy}`;
     document.getElementById("stat-exp").textContent = `${p.experience} / ${p.experienceToNext}`;
+    Art.setImg(document.getElementById("player-portrait"), Art.file("class", p.classId));
 
     // Полоски
     const hpPercent = Math.max(0, (p.health / p.maxHealth) * 100);
@@ -2072,6 +2238,9 @@ const UI = {
 
     nameEl.textContent = loc.name;
     descEl.innerHTML = `<p>${loc.description}</p>`;
+    Art.showLocation(loc.id);
+    if (loc.exits) Object.values(loc.exits).forEach(id => Art.preload(Art.file("loc", id)));
+    if (loc.enemies) loc.enemies.forEach(id => Art.preload(Art.file("enemy", id)));
 
     const focus = this.questFocus();
     const nowEl = document.getElementById("now-line");
@@ -2152,6 +2321,7 @@ const UI = {
     const p = GameState.player;
 
     document.getElementById("enemy-name").textContent = enemy.name;
+    Art.setImg(document.getElementById("enemy-portrait"), Art.file("enemy", enemy.id));
     document.getElementById("enemy-hp").textContent = `${enemy.health} / ${enemy.maxHealth}`;
     const enemyHpPercent = Math.max(0, (enemy.health / enemy.maxHealth) * 100);
     document.getElementById("bar-enemy-hp").style.width = enemyHpPercent + "%";
@@ -2331,6 +2501,10 @@ const UI = {
 
 document.addEventListener("DOMContentLoaded", () => {
   UI.init();
+  Art.preload(Art.file("loc", "start_plaza"));
+  ["guardian", "void_herald", "dawn_blade", "star_priest", "ether_shadow"].forEach(id => {
+    Art.preload(Art.file("class", id));
+  });
 
   // Проверяем, есть ли сохранение
   const hasSave = localStorage.getItem(SAVE_KEY) || localStorage.getItem(PLAYER_ID_KEY);

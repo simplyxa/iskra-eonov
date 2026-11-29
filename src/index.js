@@ -10,6 +10,7 @@ dotenv.config();
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(__dirname, "..", "public");
+const artDir = path.resolve(publicDir, "art");
 const gameFile = path.join(publicDir, "index.html");
 
 const port = process.env.PORT || 3000;
@@ -50,6 +51,36 @@ function readBody(req) {
     });
     req.on("error", reject);
   });
+}
+
+function serveArt(res, reqPath) {
+  if (reqPath !== "/art" && !reqPath.startsWith("/art/")) return false;
+  const name = path.basename(reqPath);
+  if (reqPath !== "/art/" + name || !/^[a-z0-9_]+\.(webp|json)$/.test(name)) {
+    send(res, 404, { error: "Not found" });
+    return true;
+  }
+  const filePath = path.resolve(artDir, name);
+  if (filePath !== artDir + path.sep + name) {
+    send(res, 404, { error: "Not found" });
+    return true;
+  }
+  let data;
+  try {
+    data = fs.readFileSync(filePath);
+  } catch {
+    send(res, 404, { error: "Not found" });
+    return true;
+  }
+  const isWebp = name.endsWith(".webp");
+  res.writeHead(200, {
+    "Content-Type": isWebp ? "image/webp" : "application/json; charset=utf-8",
+    "Content-Length": data.length,
+    "Cache-Control": isWebp ? "public, max-age=86400" : "public, max-age=300",
+    "X-Content-Type-Options": "nosniff",
+  });
+  res.end(data);
+  return true;
 }
 
 function send(res, status, data) {
@@ -151,6 +182,8 @@ const server = http.createServer(async (req, res) => {
         return send(res, 404, { error: "Game file not found", detail: String(e.message || e) });
       }
     }
+
+    if (method === "GET" && serveArt(res, reqPath)) return;
 
     send(res, 404, { error: "Not found" });
   } catch (err) {
