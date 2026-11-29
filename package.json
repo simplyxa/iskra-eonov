@@ -1,7 +1,7 @@
 {
-  "name": "iskra-eonov",
+  "name": "aeonira",
   "version": "0.1.0",
-  "description": "Искра Эонов — текстовая RPG и API сохранений",
+  "description": "Aeonira — текстовая RPG и API сохранений",
   "main": "src/index.js",
   "type": "module",
   "scripts": {
