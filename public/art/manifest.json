@@ -1,12 +1,18 @@
 {
   "game": "Aeonira",
   "repo": "simplyxa/iskra-eonov",
-  "branch": "cursor/ux-first-quest-6c99",
-  "style": "Dark fantasy digital painting like Skyforge; teal+gold; painterly; volumetric light; no text",
+  "branch": "main",
+  "style": "Dark techno-fantasy digital painting: ancient gods and gothic architecture fused with dark machinery, glowing cyan circuit-runes, power armor, energy shields and plasma weapons, holographic sigils, golden divine sparks, teal/cyan/gold palette, painterly Skyforge-like, no text. Anatomically correct poses; nothing clips through shields or objects.",
   "source_html": "public/index.html",
   "output_dir": "/workspace/aeonira-art",
   "webp_quality": 80,
-  "total_webp_bytes": 2804798,
+  "total_webp_bytes": 3571978,
+  "style_version": "techno-fantasy-v1",
+  "concept_references": {
+    "plaza": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/83d7bdcff0eb6f58bf4960795351df13bb53829edd60c494b003d3de8e9740b0.jpg",
+    "guardian": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/1e5ffeffac0508d958956f30d9be4ab852212638632b5fcb8090c4b33b49ccef.jpg"
+  },
+  "redone_for_anatomy": [],
   "locations": {
     "start_plaza": {
       "id": "start_plaza",
@@ -14,14 +20,14 @@
       "file": "loc_start_plaza.webp",
       "width": 1280,
       "height": 720,
-      "bytes": 113712,
+      "bytes": 177462,
       "reused_concept": true,
-      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/b6a251375570e3d9aade6bdffe39dd1f7e8aa08343d3edab2e19d7df6573fa56.jpg",
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/83d7bdcff0eb6f58bf4960795351df13bb53829edd60c494b003d3de8e9740b0.jpg",
       "original_px": [
         1280,
         720
       ],
-      "original_bytes": 370517
+      "original_bytes": 486615
     },
     "training_grounds": {
       "id": "training_grounds",
@@ -29,14 +35,14 @@
       "file": "loc_training_grounds.webp",
       "width": 1280,
       "height": 720,
-      "bytes": 162784,
+      "bytes": 182402,
       "reused_concept": false,
-      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/bd12a3396e0f1e79de706b555dd4cec673df5069e649f4d54fe0e9eccafc5102.jpg",
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/df49ad9272beeba04ba43f53daf9c9460be2a836d3efe300bf769499965e461b.jpg",
       "original_px": [
         1280,
         720
       ],
-      "original_bytes": 452721
+      "original_bytes": 481215
     },
     "advanced_arena": {
       "id": "advanced_arena",
@@ -44,14 +50,14 @@
       "file": "loc_advanced_arena.webp",
       "width": 1280,
       "height": 720,
-      "bytes": 160396,
+      "bytes": 178468,
       "reused_concept": false,
-      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/449d0e0ffa8ee77a0dcf05736bde79bb309ea24cc278a1edc489cedf2e88731f.jpg",
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/7ee550ca15334839257c041c87736e2eba2928e98090a86d39d43904d194a66d.jpg",
       "original_px": [
         1280,
         720
       ],
-      "original_bytes": 443542
+      "original_bytes": 485487
     },
     "temple_of_stars": {
       "id": "temple_of_stars",
@@ -59,14 +65,14 @@
       "file": "loc_temple_of_stars.webp",
       "width": 1280,
       "height": 720,
-      "bytes": 145082,
+      "bytes": 168340,
       "reused_concept": false,
-      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/4b0df2a9862992f5986aa65305f77918eceb1b6a5fef0c014b732269d77c06e6.jpg",
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/e02dac834e9c575990164ce8ea34e4e09bd7ed2526e5bb5581b9f0034431b4c7.jpg",
       "original_px": [
         1280,
         720
       ],
-      "original_bytes": 434215
+      "original_bytes": 475262
     },
     "star_garden": {
       "id": "star_garden",
@@ -74,14 +80,14 @@
       "file": "loc_star_garden.webp",
       "width": 1280,
       "height": 720,
-      "bytes": 145352,
+      "bytes": 180430,
       "reused_concept": false,
-      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/26d927669cb322a75770ef00ab0bc551b4c1e6744fd5b7faa5413aa22bf80ac8.jpg",
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/fe2da8fab337fa95103add39292a3dcf8bf6bc15eea5115ac9f57b88c531eaf0.jpg",
       "original_px": [
         1280,
         720
       ],
-      "original_bytes": 433180
+      "original_bytes": 477694
     },
     "lower_district": {
       "id": "lower_district",
@@ -89,14 +95,14 @@
       "file": "loc_lower_district.webp",
       "width": 1280,
       "height": 720,
-      "bytes": 136182,
+      "bytes": 165584,
       "reused_concept": false,
-      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/2f9eac510aa9e4fdffdfec398fca32cfdeb1759e07501582cdc8a66da2dde1e5.jpg",
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/1c60af013d12f45823e02ec0a46786dad013214409b6befbf2a99239d15f67f5.jpg",
       "original_px": [
         1280,
         720
       ],
-      "original_bytes": 417545
+      "original_bytes": 467479
     },
     "market_square": {
       "id": "market_square",
@@ -104,14 +110,14 @@
       "file": "loc_market_square.webp",
       "width": 1280,
       "height": 720,
-      "bytes": 177876,
+      "bytes": 189980,
       "reused_concept": false,
-      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/abd373013b3f53f04826adb4931b1cba4e78a1698dbc0963b4eb8a21d33408ab.jpg",
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/127b64bb19819d7e1b7a6e0eae3799940e81c0a41372843c42ddf61fe30bc820.jpg",
       "original_px": [
         1280,
         720
       ],
-      "original_bytes": 476204
+      "original_bytes": 491851
     },
     "dark_alley": {
       "id": "dark_alley",
@@ -119,14 +125,14 @@
       "file": "loc_dark_alley.webp",
       "width": 1280,
       "height": 720,
-      "bytes": 122408,
+      "bytes": 141158,
       "reused_concept": false,
-      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/3bcebd7c67233637ce14a4da022a508bea1b6de1dbe3a54283d21d99cec05bd2.jpg",
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/c87a53e1c1e7a6105458d8b088791f7bd2e0740156deb1e3bffc126bcb7d01bd.jpg",
       "original_px": [
         1280,
         720
       ],
-      "original_bytes": 391321
+      "original_bytes": 431456
     },
     "void_rift": {
       "id": "void_rift",
@@ -134,14 +140,14 @@
       "file": "loc_void_rift.webp",
       "width": 1280,
       "height": 720,
-      "bytes": 155652,
+      "bytes": 160380,
       "reused_concept": false,
-      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/75e44ada42a22ded983a1d4f87c20308b60125b5b7cda3f1995a9c1950de7379.jpg",
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/cc6a0d917d83fa124470898143640fa45fae09068c1e6b1fe34300efab32d850.jpg",
       "original_px": [
         1280,
         720
       ],
-      "original_bytes": 445665
+      "original_bytes": 457131
     },
     "sky_bridge": {
       "id": "sky_bridge",
@@ -149,14 +155,14 @@
       "file": "loc_sky_bridge.webp",
       "width": 1280,
       "height": 720,
-      "bytes": 173562,
+      "bytes": 177276,
       "reused_concept": false,
-      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/f7d66305bba91e0259f976e6f35c6210f115ef1dff21b304748d39481a215671.jpg",
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/0ad49ddd82c3b850821283a59b84b4299af609e7aecdc4528ee9075f10ccdb8d.jpg",
       "original_px": [
         1280,
         720
       ],
-      "original_bytes": 464634
+      "original_bytes": 478444
     },
     "watchtower": {
       "id": "watchtower",
@@ -164,14 +170,14 @@
       "file": "loc_watchtower.webp",
       "width": 1280,
       "height": 720,
-      "bytes": 144710,
+      "bytes": 175344,
       "reused_concept": false,
-      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/e4ac437a5006f3632e91c6d5f1c3dff12d32d3a0b0831ab97c3a8ad968dc94db.jpg",
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/58e0461b50933ef8377355122b68c0182a3cc5c8bba6288a12ade146c4a0937d.jpg",
       "original_px": [
         1280,
         720
       ],
-      "original_bytes": 431721
+      "original_bytes": 475826
     }
   },
   "classes": {
@@ -181,14 +187,14 @@
       "file": "class_guardian.webp",
       "width": 768,
       "height": 1024,
-      "bytes": 156570,
+      "bytes": 142870,
       "reused_concept": true,
-      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/5591d721f107b6d95daa1040262af8c933d7665711dced15e1b60033b7fa8a9a.jpg",
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/1e5ffeffac0508d958956f30d9be4ab852212638632b5fcb8090c4b33b49ccef.jpg",
       "original_px": [
         864,
         1152
       ],
-      "original_bytes": 543126
+      "original_bytes": 495892
     },
     "void_herald": {
       "id": "void_herald",
@@ -196,14 +202,14 @@
       "file": "class_void_herald.webp",
       "width": 768,
       "height": 1024,
-      "bytes": 122530,
+      "bytes": 121568,
       "reused_concept": false,
-      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/05a0668da121ddc40d9fa2ea34cd2b1aed1d5ca645e8be182de0efa11b826118.jpg",
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/d15966e7aaad84f33ca98c29e7da54edf8dae6180169b0b960859657549ba1d1.jpg",
       "original_px": [
         864,
         1152
       ],
-      "original_bytes": 452730
+      "original_bytes": 444384
     },
     "dawn_blade": {
       "id": "dawn_blade",
@@ -211,14 +217,14 @@
       "file": "class_dawn_blade.webp",
       "width": 768,
       "height": 1024,
-      "bytes": 140272,
+      "bytes": 145368,
       "reused_concept": false,
-      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/a2a38e0c9581a21e245b931cc8272d5d6108a8d075396753e95ff824066cc5bb.jpg",
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/f92a4778607ef0cedbf5261ba7b64efa217943e741932ec24c9552b8147f547f.jpg",
       "original_px": [
         864,
         1152
       ],
-      "original_bytes": 503326
+      "original_bytes": 499413
     },
     "star_priest": {
       "id": "star_priest",
@@ -226,14 +232,14 @@
       "file": "class_star_priest.webp",
       "width": 768,
       "height": 1024,
-      "bytes": 107424,
+      "bytes": 113020,
       "reused_concept": false,
-      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/fff7217695831c5b96ae31c90d5bb732d9639efd7e78757f18a90303dd1d15f3.jpg",
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/27b689afe0e8d37d79895938ecd40d3d2e276d997ad4fb63b5c6865211bd1544.jpg",
       "original_px": [
         864,
         1152
       ],
-      "original_bytes": 421064
+      "original_bytes": 424177
     },
     "ether_shadow": {
       "id": "ether_shadow",
@@ -241,14 +247,14 @@
       "file": "class_ether_shadow.webp",
       "width": 768,
       "height": 1024,
-      "bytes": 98006,
+      "bytes": 118724,
       "reused_concept": false,
-      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/16dcc1b17f5b053a291e1345e93210d112ca317ddd7eadae4e98916170146b18.jpg",
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/30231074bc23dda244ae719ada2f833707d02f287f0e557c967361701a1f335f.jpg",
       "original_px": [
         864,
         1152
       ],
-      "original_bytes": 407462
+      "original_bytes": 441833
     }
   },
   "enemies": {
@@ -258,14 +264,14 @@
       "file": "enemy_training_dummy.webp",
       "width": 768,
       "height": 768,
-      "bytes": 65798,
+      "bytes": 74578,
       "reused_concept": false,
-      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/e9483b2dfb9251b0a87e41f8ec374047ce335b75d38e56dbaf04c272b5c4dde6.jpg",
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/2bc69b4bc1611bbc45c2499aae4e526bcc223d4b5c9d2bada980ea4bf0eb7397.jpg",
       "original_px": [
         1024,
         1024
       ],
-      "original_bytes": 356321
+      "original_bytes": 386039
     },
     "street_thug": {
       "id": "street_thug",
@@ -273,14 +279,14 @@
       "file": "enemy_street_thug.webp",
       "width": 768,
       "height": 768,
-      "bytes": 61306,
+      "bytes": 74624,
       "reused_concept": false,
-      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/59ffadc4f5ee9a7dd1bbc408c41863058f57510ba39d7b23f566da5dd88dee89.jpg",
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/581d43a5f26f943dc5b686d68046e1530bf9c35efc883af7618a3e79752de100.jpg",
       "original_px": [
         1024,
         1024
       ],
-      "original_bytes": 362704
+      "original_bytes": 394525
     },
     "void_wisp": {
       "id": "void_wisp",
@@ -288,14 +294,14 @@
       "file": "enemy_void_wisp.webp",
       "width": 768,
       "height": 768,
-      "bytes": 58140,
+      "bytes": 79400,
       "reused_concept": false,
-      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/75154332e3c885a38535c870cd1d735593d557e0b9014365c25ceb053bcf5256.jpg",
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/5d60b49849f8f12e673c4d22406b60863f54b367d9f29714b7a8ad9a0713f1af.jpg",
       "original_px": [
         1024,
         1024
       ],
-      "original_bytes": 334113
+      "original_bytes": 403693
     },
     "arena_guardian": {
       "id": "arena_guardian",
@@ -303,14 +309,145 @@
       "file": "enemy_arena_guardian.webp",
       "width": 768,
       "height": 768,
-      "bytes": 104500,
+      "bytes": 97918,
       "reused_concept": false,
-      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/0916b691b991eef6ed566545050c3a84c23fd0b4a5769361beb15c052d9bc063.jpg",
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/4997bcfeca9b0a5019a33c8d7fbfbd3b3bea98e718a74276cc3157750b433ff4.jpg",
       "original_px": [
         1024,
         1024
       ],
-      "original_bytes": 493554
+      "original_bytes": 466761
+    }
+  },
+  "npcs": {
+    "mentor_elara": {
+      "id": "mentor_elara",
+      "name": "Наставница Элара",
+      "file": "npc_mentor_elara.webp",
+      "width": 768,
+      "height": 1024,
+      "bytes": 89848,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/0edda3e21f5b3e6c7181d3bd9263e569e54edc6481071f910f3fe478058d52d5.jpg",
+      "original_px": [
+        864,
+        1152
+      ],
+      "original_bytes": 372724,
+      "location": "start_plaza"
+    },
+    "star_priest_npc": {
+      "id": "star_priest_npc",
+      "name": "Жрец Храма Звёзд",
+      "file": "npc_star_priest_npc.webp",
+      "width": 768,
+      "height": 1024,
+      "bytes": 106070,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/12885a79c8e8ce66cfd91f2e394b14ff92929c234c2112252fd3accc6bafa674.jpg",
+      "original_px": [
+        864,
+        1152
+      ],
+      "original_bytes": 415155,
+      "location": "temple_of_stars",
+      "note": "Visually distinct from the playable class star_priest: older, long silver beard, hood and staff, no spiked crown."
+    },
+    "merchant": {
+      "id": "merchant",
+      "name": "Торговец",
+      "file": "npc_merchant.webp",
+      "width": 768,
+      "height": 1024,
+      "bytes": 101702,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/d57c09e0c87bc8b300b5932b410b581fafabf62d60efd63ac1bfa0aac6bb6d63.jpg",
+      "original_px": [
+        864,
+        1152
+      ],
+      "original_bytes": 403593,
+      "location": [
+        "lower_district",
+        "market_square"
+      ]
+    },
+    "warden": {
+      "id": "warden",
+      "name": "Страж Дозорной Башни",
+      "file": "npc_warden.webp",
+      "width": 768,
+      "height": 1024,
+      "bytes": 88068,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/3ad57250c23280072255c935de36cde304525280061a79844eaa99f6a7c810c3.jpg",
+      "original_px": [
+        864,
+        1152
+      ],
+      "original_bytes": 369511,
+      "location": "watchtower",
+      "note": "Visually distinct from class guardian and enemy arena_guardian: open face, no helmet, spear and spyglass, wind cloak."
+    }
+  },
+  "items": {
+    "minor_divine_shard": {
+      "id": "minor_divine_shard",
+      "name": "Малый Божественный Осколок",
+      "file": "item_minor_divine_shard.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 6442,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/0bfafe00c489d2a0c5ffb3825a9884afdabd2a9b05256bc1682df7f95a314a9a.jpg",
+      "original_px": [
+        1024,
+        1024
+      ],
+      "original_bytes": 296580,
+      "type": "consumable",
+      "effect": {
+        "heal": 40,
+        "energy": 25
+      }
+    },
+    "minor_shard": {
+      "id": "minor_shard",
+      "name": "Осколок Энергии",
+      "file": "item_minor_shard.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 3792,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/0e994d2212bf1599a7cd00a49439871bf55b0d46b545710170615d16ed340852.jpg",
+      "original_px": [
+        1024,
+        1024
+      ],
+      "original_bytes": 204026,
+      "type": "consumable",
+      "effect": {
+        "energy": 30
+      }
+    },
+    "health_potion": {
+      "id": "health_potion",
+      "name": "Зелье Жизни",
+      "file": "item_health_potion.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 6598,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/c93fc4edde2e2abbf48ea4fdc26fd5c4f224c691ba64a0d7bb57f594d978a526.jpg",
+      "original_px": [
+        1024,
+        1024
+      ],
+      "original_bytes": 254571,
+      "type": "consumable",
+      "effect": {
+        "heal": 50
+      }
     }
   },
   "title": {
@@ -319,14 +456,14 @@
     "file": "title.webp",
     "width": 1280,
     "height": 720,
-    "bytes": 127288,
+    "bytes": 172152,
     "reused_concept": false,
-    "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/53d4e14e1cc4ee2f8b0abbe9680bbabafdc10873ff3882ee25de85984d29a435.jpg",
+    "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/4811b66079bb4dee33cb1e795155ade6b6f1a359707a231ef5526e8218b6b167.jpg",
     "original_px": [
       1280,
       720
     ],
-    "original_bytes": 401619
+    "original_bytes": 471170
   },
   "emblem": {
     "id": "emblem",
@@ -334,60 +471,18 @@
     "file": "emblem.webp",
     "width": 768,
     "height": 768,
-    "bytes": 125248,
+    "bytes": 132412,
     "reused_concept": false,
-    "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/4a8eb370be3b9f5f63a28e2b67801763dca5e0e0a9b5b89d48c9842c0c951ba3.jpg",
+    "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/f4386e45f5907553dd626193ef8f29fde250e7f952061e8aef192a19ec05572d.jpg",
     "original_px": [
       1024,
       1024
     ],
-    "original_bytes": 570048
+    "original_bytes": 583892
   },
   "unmapped": {
-    "npcs": [
-      {
-        "id": "mentor_elara",
-        "name": "Наставница Элара",
-        "location": "start_plaza",
-        "note": "No portrait in this set; out of scope."
-      },
-      {
-        "id": "star_priest_npc",
-        "name": "Жрец (диалог в Храме Звёзд)",
-        "location": "temple_of_stars",
-        "note": "No portrait in this set; out of scope. Distinct from the playable class star_priest."
-      },
-      {
-        "id": "merchant",
-        "name": "Торговец",
-        "location": [
-          "lower_district",
-          "market_square"
-        ],
-        "note": "No portrait in this set; out of scope."
-      },
-      {
-        "id": "warden",
-        "name": "Страж Дозорной Башни",
-        "location": "watchtower",
-        "note": "No portrait in this set; out of scope. Distinct from class guardian and enemy arena_guardian."
-      }
-    ],
-    "items": [
-      {
-        "id": "minor_divine_shard",
-        "name": "Малый Божественный Осколок"
-      },
-      {
-        "id": "minor_shard",
-        "name": "Осколок Энергии"
-      },
-      {
-        "id": "health_potion",
-        "name": "Зелье Жизни"
-      }
-    ],
-    "note": "NPCs, items, abilities, and ranks exist in the game but were out of scope for this art set.",
+    "note": "All locations, classes, enemies, NPCs, and items from public/index.html on main are now covered. Abilities and the text-only rank «Искра» still have no dedicated art.",
+    "abilities": "Class and enemy abilities remain text-only; no icons generated.",
     "rank": {
       "current": "Искра",
       "note": "Rank is text-only in the game; no rank art generated."
