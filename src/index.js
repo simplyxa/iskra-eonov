@@ -1,9 +1,15 @@
 import http from "http";
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
 import { randomUUID } from "crypto";
 import { neon } from "@neondatabase/serverless";
 import dotenv from "dotenv";
 
 dotenv.config();
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const publicDir = path.join(__dirname, "..", "public");
 
 const port = process.env.PORT || 3000;
 const databaseUrl = process.env.DATABASE_URL;
@@ -59,7 +65,7 @@ function send(res, status, data) {
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
-  const path = url.pathname;
+  const reqPath = url.pathname;
   const method = req.method || "GET";
 
   if (method === "OPTIONS") {
@@ -72,20 +78,21 @@ const server = http.createServer(async (req, res) => {
   }
 
   try {
-    if (method === "GET" && path === "/") {
+    if (method === "GET" && reqPath === "/") {
       return send(res, 200, {
         name: "Искра Эонов API",
         status: "ok",
-        version: "0.1.0",
+        version: "0.2.0",
+        play: "/play",
       });
     }
 
-    if (method === "GET" && path === "/health") {
+    if (method === "GET" && reqPath === "/health") {
       const rows = await sql`SELECT 1 as ok`;
       return send(res, 200, { status: "ok", db: rows[0]?.ok === 1 });
     }
 
-    if (method === "POST" && path === "/api/save") {
+    if (method === "POST" && reqPath === "/api/save") {
       const body = await readBody(req);
       const { playerId, name, classId, data } = body;
       if (!name || !classId || !data) {
@@ -104,8 +111,8 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { success: true, playerId: id });
     }
 
-    if (method === "GET" && path.startsWith("/api/load/")) {
-      const playerId = path.slice("/api/load/".length);
+    if (method === "GET" && reqPath.startsWith("/api/load/")) {
+      const playerId = reqPath.slice("/api/load/".length);
       const rows = await sql`
         SELECT id, name, class_id, data, updated_at
         FROM players WHERE id = ${playerId}
@@ -123,12 +130,25 @@ const server = http.createServer(async (req, res) => {
       });
     }
 
-    if (method === "GET" && path === "/api/players") {
+    if (method === "GET" && reqPath === "/api/players") {
       const rows = await sql`
         SELECT id, name, class_id, updated_at
         FROM players ORDER BY updated_at DESC LIMIT 50
       `;
       return send(res, 200, rows);
+    }
+
+    if (method === "GET" && (reqPath === "/play" || reqPath === "/play/" || reqPath === "/game" || reqPath === "/play/index.html")) {
+      try {
+        const html = fs.readFileSync(path.join(publicDir, "index.html"), "utf8");
+        res.writeHead(200, {
+          "Content-Type": "text/html; charset=utf-8",
+          "Cache-Control": "no-cache",
+        });
+        return res.end(html);
+      } catch (e) {
+        return send(res, 404, { error: "Game file not found", detail: String(e.message || e) });
+      }
     }
 
     send(res, 404, { error: "Not found" });
