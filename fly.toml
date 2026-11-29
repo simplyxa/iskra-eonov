@@ -1,17 +1,21 @@
-app = "iskra-eonov"
-primary_region = "iad"
+# fly.toml app configuration file generated for iskra-eonov on 2026-11-29T14:33:21Z
+#
+# See https://docs.fly.io/reference/configuration for information about how to use this file.
+#
+
+app = 'iskra-eonov'
+primary_region = 'iad'
 
 [build]
-
 [http_service]
   internal_port = 3000
   force_https = true
-  auto_stop_machines = "stop"
+  auto_stop_machines = 'stop'
   auto_start_machines = true
   min_machines_running = 0
-  processes = ["app"]
+  processes = ['app']
 
 [[vm]]
-  memory = "256mb"
-  cpu_kind = "shared"
+  memory = '256mb'
+  cpu_kind = 'shared'
   cpus = 1
