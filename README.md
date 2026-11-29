@@ -7,7 +7,7 @@
 ```
 iskra-eonov/
 ├── public/index.html    ← игра (единственный фронтенд)
-├── src/index.js         ← HTTP-сервер: API и страницы /play, /game
+├── src/index.js         ← HTTP-сервер: игра на / и API
 ├── scripts/test-db.js   ← проверка Neon: запись и удаление тестовой строки
 ├── Dockerfile
 ├── fly.toml             ← приложение iskra-eonov, регион iad
@@ -39,7 +39,7 @@ npm install
 DATABASE_URL="postgresql://..." npm start
 ```
 
-Игра: http://localhost:3000/play (то же отдают `/play/`, `/game` и `/play/index.html`).
+Игра: http://localhost:3000/ (то же отдают `/play`, `/play/`, `/game` и `/play/index.html`).
 
 Полезные команды:
 
@@ -67,12 +67,13 @@ npm run build      # ничего не собирает, печатает build 
 
 | Метод | Путь | Описание |
 |---|---|---|
-| GET | `/` | статус |
+| GET | `/` | игра |
+| GET | `/api` | статус сервиса |
 | GET | `/health` | сервер и `SELECT 1` |
 | POST | `/api/save` | сохранить персонажа (`name`, `classId`, `data`, необязательный `playerId`) |
 | GET | `/api/load/:playerId` | загрузить персонажа |
 | GET | `/api/players` | последние 50 записей |
-| GET | `/play`, `/game` | сама игра |
+| GET | `/play`, `/game` | та же игра, что и на `/` |
 
 Таблица `players`: `id UUID`, `name`, `class_id`, `data JSONB`, `created_at`, `updated_at`. Создаётся при старте.
 
@@ -94,7 +95,7 @@ fly deploy
 
 Push в `main` запускает `.github/workflows/fly.yml` (`flyctl deploy --remote-only`). Чтобы этот шаг проходил, в репозитории GitHub должен быть секрет **`FLY_API_TOKEN`** (токен `fly tokens create deploy`). Без него Actions падает с `no access token available`, и на сайт остаётся предыдущий образ.
 
-После деплоя: https://iskra-eonov.fly.dev/play . Игра на этом адресе сохраняется в API того же хоста.
+После деплоя игра открывается с корня: https://iskra-eonov.fly.dev/ . Сохранения идут в API того же хоста.
 
 ## Известные ограничения
 

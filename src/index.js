@@ -79,12 +79,12 @@ const server = http.createServer(async (req, res) => {
   }
 
   try {
-    if (method === "GET" && reqPath === "/") {
+    if (method === "GET" && reqPath === "/api") {
       return send(res, 200, {
         name: "Искра Эонов API",
         status: "ok",
         version: "0.2.0",
-        play: "/play",
+        play: "/",
       });
     }
 
@@ -139,7 +139,7 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, rows);
     }
 
-    if (method === "GET" && (reqPath === "/play" || reqPath === "/play/" || reqPath === "/game" || reqPath === "/play/index.html")) {
+    if (method === "GET" && (reqPath === "/" || reqPath === "/play" || reqPath === "/play/" || reqPath === "/game" || reqPath === "/play/index.html")) {
       try {
         const html = fs.readFileSync(gameFile, "utf8");
         res.writeHead(200, {
