@@ -6,18 +6,18 @@
   <title>Aeonira — Текстовая RPG</title>
   <style>
 :root {
-  --bg: #0d1117;
-  --bg2: #161b22;
-  --bg3: #21262d;
-  --border: #30363d;
-  --text: #e6edf3;
-  --text-muted: #8b949e;
-  --accent: #58a6ff;
-  --accent2: #1f6feb;
-  --gold: #d4a017;
-  --green: #3fb950;
-  --red: #f85149;
-  --purple: #a371f7;
+  --bg: #0b1214;
+  --bg2: #121c1f;
+  --bg3: #1a282c;
+  --border: #2c4246;
+  --text: #e7f2f1;
+  --text-muted: #8aa3a6;
+  --accent: #3ec8c0;
+  --accent2: #146e6c;
+  --gold: #d4a24a;
+  --green: #3fb980;
+  --red: #e15b55;
+  --purple: #7eb8c9;
 }
 
 * {
@@ -51,10 +51,26 @@ body {
   justify-content: center;
   text-align: center;
   padding: 2rem;
-  background: radial-gradient(ellipse at center, #161b22 0%, #0d1117 70%);
+  background-color: #0b1214;
+  background-image:
+    linear-gradient(to bottom, rgba(8, 14, 16, 0.35) 0%, rgba(8, 14, 16, 0.78) 55%, rgba(8, 14, 16, 0.92) 100%),
+    url("/art/title.webp");
+  background-size: cover;
+  background-position: center;
 }
 #screen-title.active {
   display: flex;
+}
+.title-emblem {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 50%;
+  margin-bottom: 0.75rem;
+  box-shadow: none;
+}
+.title-emblem.art-failed {
+  display: none;
 }
 
 .title-logo {
@@ -62,7 +78,7 @@ body {
   font-weight: 700;
   letter-spacing: 2px;
   margin-bottom: 0.5rem;
-  background: linear-gradient(90deg, #58a6ff, #a371f7, #d4a017);
+  background: linear-gradient(90deg, #3ec8c0, #e7d7a1, #d4a24a);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -70,8 +86,32 @@ body {
 
 .title-sub {
   color: var(--text-muted);
-  margin-bottom: 2.5rem;
+  margin-bottom: 0.6rem;
   font-size: 1.1rem;
+}
+.title-lead {
+  color: var(--text);
+  margin-bottom: 0.35rem;
+  font-size: 1rem;
+  max-width: 28rem;
+}
+.title-note {
+  color: var(--text-muted);
+  margin-bottom: 1.5rem;
+  font-size: 0.95rem;
+}
+.class-stats {
+  color: var(--gold);
+  font-size: 0.8rem;
+  margin-bottom: 0.35rem;
+}
+.class-hint {
+  text-align: center;
+  color: var(--text-muted);
+  margin: 0.75rem 0 0;
+}
+.class-hint.error {
+  color: var(--red);
 }
 
 .title-buttons {
@@ -132,8 +172,21 @@ body {
 }
 .class-card.selected {
   border-color: var(--gold);
-  background: #1c2128;
+  background: #152226;
   box-shadow: 0 0 0 1px var(--gold);
+}
+.class-portrait {
+  display: block;
+  width: 100%;
+  height: 168px;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 8px;
+  margin-bottom: 0.75rem;
+  background: var(--bg3);
+}
+.class-portrait.art-failed {
+  display: none;
 }
 .class-card h3 {
   color: var(--accent);
@@ -205,13 +258,109 @@ body {
 }
 
 .location-header {
-  padding: 0.8rem 1rem;
+  position: relative;
+  min-height: 200px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
   background: var(--bg2);
   border-bottom: 1px solid var(--border);
+}
+.loc-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+}
+.loc-bg-next {
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+.loc-bg-next.show {
+  opacity: 1;
+}
+.loc-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(8, 14, 16, 0.94) 0%, rgba(8, 14, 16, 0.5) 46%, rgba(8, 14, 16, 0.18) 100%);
+  pointer-events: none;
+}
+.location-header h2,
+.now-line,
+.quest-hint {
+  position: relative;
+  z-index: 1;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
 }
 .location-header h2 {
   font-size: 1.2rem;
   color: var(--gold);
+}
+.player-portrait {
+  width: 36px;
+  height: 48px;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 4px;
+  border: 1px solid var(--gold);
+  flex: none;
+}
+.player-portrait.art-failed,
+.player-portrait:not([src]),
+.enemy-portrait:not([src]) {
+  display: none;
+}
+.enemy-row {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+.enemy-portrait {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--gold);
+  flex: none;
+  background: var(--bg3);
+}
+.enemy-portrait.art-failed {
+  display: none;
+}
+.enemy-info {
+  flex: 1;
+  min-width: 0;
+}
+.now-line {
+  color: var(--gold);
+  font-size: 0.92rem;
+  margin-top: 0.35rem;
+}
+.quest-hint {
+  color: var(--accent);
+  font-size: 0.9rem;
+  margin-top: 0.25rem;
+}
+.soft-warn {
+  color: var(--gold);
+  font-size: 0.85rem;
+  margin: 0 0 0.6rem;
+}
+.turn-label {
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  margin-bottom: 0.35rem;
+}
+.abilities-note {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  margin-bottom: 0.6rem;
+}
+.side-toggle {
+  display: none;
 }
 
 .location-content {
@@ -236,8 +385,8 @@ body {
 #combat-panel {
   display: none;
   padding: 1rem;
-  background: #1a1020;
-  border-bottom: 1px solid var(--purple);
+  background: #121c1f;
+  border-bottom: 1px solid var(--border);
 }
 #combat-panel.active {
   display: block;
@@ -390,6 +539,14 @@ button.btn-primary {
   border-color: var(--accent);
   font-weight: 600;
 }
+button.btn-quiet {
+  background: transparent;
+  color: var(--text-muted);
+}
+button.btn-quiet:hover:not(:disabled) {
+  background: var(--bg3);
+  color: var(--text);
+}
 button.btn-flee {
   border-color: var(--red);
   color: var(--red);
@@ -397,7 +554,7 @@ button.btn-flee {
 
 /* Лог */
 #game-log {
-  max-height: 100px;
+  max-height: 140px;
   overflow-y: auto;
   padding: 0.5rem 1rem;
   background: var(--bg);
@@ -409,22 +566,58 @@ button.btn-flee {
   margin-bottom: 2px;
 }
 
-/* Адаптив */
-@media (max-width: 800px) {
+/* Узкий экран: рассказ и кнопки сверху, панели ниже и по желанию */
+@media (max-width: 600px) {
+  #screen-game.active {
+    height: auto;
+    max-height: none;
+    min-height: 100vh;
+  }
   .main-area {
+    flex: none;
     flex-direction: column;
+    overflow: visible;
+  }
+  .left-panel {
+    flex: none;
+    overflow: visible;
+    border-right: none;
+  }
+  .location-content {
+    flex: none;
+    overflow: visible;
   }
   .right-panel {
     width: 100%;
-    max-height: 220px;
+    max-height: none;
     border-left: none;
     border-top: 1px solid var(--border);
   }
-  .left-panel {
-    border-right: none;
+  .side-toggle {
+    display: block;
+    width: 100%;
+    border: none;
+    border-radius: 0;
+    text-align: left;
+  }
+  .side-body {
+    display: none;
+  }
+  .right-panel.open .side-body {
+    display: block;
   }
   .title-logo {
     font-size: 2rem;
+  }
+  .location-header {
+    min-height: 160px;
+    height: 160px;
+  }
+  .class-portrait {
+    height: 140px;
+  }
+  #game-log {
+    max-height: none;
   }
 }
   </style>
@@ -433,8 +626,11 @@ button.btn-flee {
 
   <!-- ===== Титульный экран ===== -->
   <div id="screen-title" class="screen active">
+    <img class="title-emblem art" src="/art/emblem.webp" alt="" onerror="this.classList.add('art-failed')" />
     <div class="title-logo">AEONIRA</div>
     <div class="title-sub">Текстовая RPG в мире бессмертных</div>
+    <p class="title-lead">Ходите по локациям, говорите с людьми и сражайтесь.</p>
+    <p class="title-note">Прогресс сохраняется сам.</p>
     <div class="title-buttons">
       <button id="btn-continue" class="btn-primary" style="display: none;">Продолжить</button>
       <button id="btn-new-game" class="btn-primary">Новая игра</button>
@@ -453,26 +649,38 @@ button.btn-flee {
 
     <div class="class-grid">
       <div class="class-card" data-class="guardian">
+        <img class="class-portrait art" src="/art/class_guardian.webp" alt="" loading="lazy" onerror="this.classList.add('art-failed')" />
         <h3>Страж Эона</h3>
+        <p class="class-stats">HP 140 · Энергия 80 · Роль: защита</p>
         <p>Тяжёлый защитник, чья сила питается самим временем. Высокая живучесть и контроль боя.</p>
       </div>
       <div class="class-card" data-class="void_herald">
+        <img class="class-portrait art" src="/art/class_void_herald.webp" alt="" loading="lazy" onerror="this.classList.add('art-failed')" />
         <h3>Вестница Пустоты</h3>
+        <p class="class-stats">HP 90 · Энергия 130 · Роль: магия</p>
         <p>Маг, черпающий силу из пустоты между мирами. Высокий магический урон и контроль.</p>
       </div>
       <div class="class-card" data-class="dawn_blade">
+        <img class="class-portrait art" src="/art/class_dawn_blade.webp" alt="" loading="lazy" onerror="this.classList.add('art-failed')" />
         <h3>Клинок Рассвета</h3>
+        <p class="class-stats">HP 110 · Энергия 100 · Роль: скорость</p>
         <p>Быстрый и точный воин света. Высокая скорость и критические удары.</p>
       </div>
       <div class="class-card" data-class="star_priest">
+        <img class="class-portrait art" src="/art/class_star_priest.webp" alt="" loading="lazy" onerror="this.classList.add('art-failed')" />
         <h3>Жрец Звёзд</h3>
+        <p class="class-stats">HP 105 · Энергия 120 · Роль: поддержка</p>
         <p>Поддержка через божественную энергию. Лечение, усиления и ослабления.</p>
       </div>
       <div class="class-card" data-class="ether_shadow">
+        <img class="class-portrait art" src="/art/class_ether_shadow.webp" alt="" loading="lazy" onerror="this.classList.add('art-failed')" />
         <h3>Тень Эфира</h3>
+        <p class="class-stats">HP 95 · Энергия 110 · Роль: скрытность</p>
         <p>Скрытный убийца из-за грани реальности. Высокий разовый урон.</p>
       </div>
     </div>
+
+    <p id="class-hint" class="class-hint">Выберите карточку</p>
 
     <div style="text-align: center; margin-top: 1.5rem;">
       <button id="btn-create" class="btn-primary">Начать путь</button>
@@ -482,30 +690,43 @@ button.btn-flee {
   <!-- ===== Игровой экран ===== -->
   <div id="screen-game" class="screen">
     <div class="top-bar">
+      <img id="player-portrait" class="player-portrait art" alt="" onerror="this.classList.add('art-failed')" />
       <div class="stat"><span class="label">Имя:</span> <span id="stat-name">—</span></div>
       <div class="stat"><span class="label">Класс:</span> <span id="stat-class">—</span></div>
       <div class="stat"><span class="label">Ур.</span> <span id="stat-level">1</span></div>
-      <div class="stat"><span class="label">Ранг:</span> <span id="stat-rank">Искра</span></div>
+      <div class="stat" title="Ранг бессмертного. «Искра» — первая ступень.">
+        <span class="label">Ранг:</span> <span id="stat-rank">Искра</span>
+      </div>
       <div class="bars">
-        <div style="font-size: 0.75rem; color: var(--text-muted);">
-          HP: <span id="stat-hp">100 / 100</span>
+        <div class="stat" title="Здоровье">
+          <span class="label">HP:</span> <span id="stat-hp">100 / 100</span>
         </div>
         <div class="bar-wrap"><div id="bar-hp" class="bar-hp" style="width: 100%"></div></div>
-        <div style="font-size: 0.75rem; color: var(--text-muted);">
-          Энергия: <span id="stat-energy">100 / 100</span>
+        <div class="stat" title="Нужна для приёмов в бою">
+          <span class="label">Энергия:</span> <span id="stat-energy">100 / 100</span>
         </div>
         <div class="bar-wrap"><div id="bar-energy" class="bar-energy" style="width: 100%"></div></div>
       </div>
-      <div class="stat"><span class="label">Опыт:</span> <span id="stat-exp">0 / 100</span></div>
+      <div class="stat" title="Очки до следующего уровня">
+        <span class="label">Опыт:</span> <span id="stat-exp">0 / 100</span>
+      </div>
     </div>
 
     <div class="main-area">
       <div class="left-panel">
-        <div class="location-header">
+        <div class="location-header" id="location-header">
+          <div class="loc-bg" id="loc-bg"></div>
+          <div class="loc-bg loc-bg-next" id="loc-bg-next"></div>
+          <div class="loc-shade"></div>
           <h2 id="location-name">Площадь Пробуждения</h2>
+          <div id="now-line" class="now-line" hidden></div>
+          <div id="quest-hint" class="quest-hint" hidden></div>
         </div>
 
         <div id="combat-panel">
+          <div id="turn-label" class="turn-label"></div>
+          <div class="enemy-row">
+          <img id="enemy-portrait" class="enemy-portrait art" alt="" onerror="this.classList.add('art-failed')" />
           <div class="enemy-info">
             <div class="name" id="enemy-name">Враг</div>
             <div style="font-size: 0.85rem; margin: 4px 0;">
@@ -513,17 +734,20 @@ button.btn-flee {
             </div>
             <div class="bar-wrap"><div id="bar-enemy-hp" class="bar-hp" style="width: 100%; background: var(--red);"></div></div>
           </div>
-          <div class="combat-log" id="combat-log"></div>
+          </div>
         </div>
 
         <div class="location-content">
           <div id="location-description">
             <p>Загрузка...</p>
           </div>
+          <div id="actions-panel"></div>
         </div>
       </div>
 
-      <div class="right-panel">
+      <div class="right-panel" id="right-panel">
+        <button type="button" id="side-toggle" class="side-toggle">Квест, инвентарь, способности</button>
+        <div class="side-body">
         <div class="tabs">
           <button class="tab-btn active" data-tab="quests" onclick="UI.switchTab('quests')">Квесты</button>
           <button class="tab-btn" data-tab="inventory" onclick="UI.switchTab('inventory')">Инвентарь</button>
@@ -539,11 +763,8 @@ button.btn-flee {
         <div id="tab-abilities" class="tab-content">
           <div id="abilities-list"></div>
         </div>
+        </div>
       </div>
-    </div>
-
-    <div class="bottom-bar">
-      <div id="actions-panel"></div>
     </div>
 
     <div id="game-log"></div>
@@ -559,6 +780,55 @@ const API_BASE = (location.protocol === "http:" || location.protocol === "https:
   : "";
 const SAVE_KEY = "skyforge_text_rpg_save";
 const PLAYER_ID_KEY = "skyforge_text_rpg_player_id";
+
+const Art = {
+  seen: new Set(),
+  file(kind, id) {
+    if (!/^[a-z0-9_]+$/.test(id || "")) return "";
+    return `/art/${kind}_${id}.webp`;
+  },
+  preload(url) {
+    if (!url || this.seen.has(url)) return;
+    this.seen.add(url);
+    const img = new Image();
+    img.decoding = "async";
+    img.src = url;
+  },
+  setImg(el, url) {
+    if (!el) return;
+    if (!url) {
+      el.classList.add("art-failed");
+      return;
+    }
+    el.classList.remove("art-failed");
+    if (el.getAttribute("src") !== url) el.src = url;
+  },
+  showLocation(id) {
+    const url = this.file("loc", id);
+    const current = document.getElementById("loc-bg");
+    const next = document.getElementById("loc-bg-next");
+    if (!current || !next || !url || current.dataset.url === url) return;
+    const img = new Image();
+    img.onload = () => {
+      next.style.backgroundImage = `url("${url}")`;
+      requestAnimationFrame(() => next.classList.add("show"));
+      window.setTimeout(() => {
+        current.style.backgroundImage = `url("${url}")`;
+        current.dataset.url = url;
+        next.classList.remove("show");
+        next.style.backgroundImage = "";
+      }, 460);
+    };
+    img.onerror = () => {
+      current.style.backgroundImage = "";
+      current.dataset.url = "";
+      next.classList.remove("show");
+      next.style.backgroundImage = "";
+    };
+    img.src = url;
+    this.seen.add(url);
+  }
+};
 
 const CLASSES = {
   guardian: {
@@ -806,7 +1076,7 @@ const LOCATIONS = {
       north: "advanced_arena"
     },
     actions: [
-      { id: "start_training", name: "Начать тренировочный бой" }
+      { id: "start_training", name: "Тренировочный бой с манекеном" }
     ],
     enemies: ["training_dummy"],
     npcs: []
@@ -1110,6 +1380,7 @@ const Combat = {
   addLog(text) {
     this.log.push(text);
     if (this.log.length > 12) this.log.shift();
+    if (typeof UI !== "undefined") UI.addLog(text);
   },
 
   // Базовый расчёт урона
@@ -1760,6 +2031,9 @@ const UI = {
         document.querySelectorAll(".class-card").forEach(c => c.classList.remove("selected"));
         card.classList.add("selected");
         document.getElementById("selected-class").value = card.dataset.class;
+        const hint = document.getElementById("class-hint");
+        hint.classList.remove("error");
+        hint.textContent = "Выбрано: " + card.querySelector("h3").textContent;
       });
     });
 
@@ -1767,19 +2041,14 @@ const UI = {
       const name = document.getElementById("char-name").value;
       const classId = document.getElementById("selected-class").value;
       if (!classId) {
-        // Показываем подсказку прямо на экране
-        let hint = document.getElementById("class-hint");
-        if (!hint) {
-          hint = document.createElement("p");
-          hint.id = "class-hint";
-          hint.style.cssText = "color:#f85149;text-align:center;margin:1rem 0;";
-          document.querySelector("#screen-create .class-grid").after(hint);
-        }
+        const hint = document.getElementById("class-hint");
+        hint.classList.add("error");
         hint.textContent = "Сначала выберите класс (нажмите на карточку)";
         return;
       }
       const hint = document.getElementById("class-hint");
-      if (hint) hint.remove();
+      hint.classList.remove("error");
+      hint.textContent = "Выберите карточку";
       if (Game.createCharacter(name, classId)) {
         this.showScreen("game");
         this.renderAll();
@@ -1811,7 +2080,22 @@ const UI = {
 
     document.getElementById("btn-new-game").addEventListener("click", () => {
       Game.deleteSave();
+      document.getElementById("selected-class").value = "";
+      document.querySelectorAll(".class-card").forEach(c => c.classList.remove("selected"));
+      const hint = document.getElementById("class-hint");
+      hint.classList.remove("error");
+      hint.textContent = "Выберите карточку";
       this.showScreen("create");
+    });
+
+    document.getElementById("side-toggle").addEventListener("click", () => {
+      document.getElementById("right-panel").classList.toggle("open");
+    });
+
+    document.getElementById("inventory-list").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-action='use-item']");
+      if (!btn) return;
+      this.handleUseItem(btn.dataset.target);
     });
 
     // Делегирование кликов по действиям
@@ -1823,6 +2107,9 @@ const UI = {
       const target = btn.dataset.target;
 
       if (action === "go") {
+        if (target === "advanced_arena" && !this.dummyBeaten()) {
+          this.addLog("На Арене Испытаний сильный страж. Сначала лучше победить манекен.");
+        }
         Game.goTo(target);
         this.renderAll();
         this.addLog(`Вы направляетесь в: ${LOCATIONS[target].name}`);
@@ -1853,11 +2140,63 @@ const UI = {
     this.renderLog();
   },
 
+  escapeHtml(text) {
+    return String(text)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  },
+
   renderLog() {
     const el = document.getElementById("game-log");
     if (!el) return;
-    el.innerHTML = this.logMessages.map(m => `<div class="log-line">${m}</div>`).join("");
+    el.innerHTML = this.logMessages.map(m => `<div class="log-line">${this.escapeHtml(m).replace(/\n/g, "<br>")}</div>`).join("");
     el.scrollTop = el.scrollHeight;
+  },
+
+  dummyBeaten() {
+    const q = GameState.quests && GameState.quests.first_awakening;
+    if (!q) return true;
+    if (q.completed) return true;
+    return q.currentStage >= 2 || !!(q.stages && q.stages[1] && q.stages[1].completed);
+  },
+
+  // Подсказки только пока идёт «Первое Пробуждение».
+  questFocus() {
+    const q = GameState.quests && GameState.quests.first_awakening;
+    if (!q || q.completed || !GameState.player) return null;
+    const here = GameState.currentLocation;
+    const stage = q.currentStage;
+    const step = q.stages[stage];
+    const focus = {
+      now: step ? step.text : "",
+      hint: "",
+      primaryAction: null,
+      primaryGo: null
+    };
+    if (stage === 0) {
+      focus.hint = "Поговорите с наставницей Эларой.";
+      if (here === "start_plaza") focus.primaryAction = "talk_mentor";
+      else focus.primaryGo = "start_plaza";
+    } else if (stage === 1) {
+      if (here === "training_grounds") {
+        focus.hint = "Начните бой с манекеном.";
+        focus.primaryAction = "start_training";
+      } else {
+        focus.hint = "Идите на Тренировочные Арены.";
+        focus.primaryGo = "training_grounds";
+      }
+    } else if (stage === 2) {
+      if (here === "start_plaza") focus.primaryAction = "talk_mentor";
+      else focus.primaryGo = "start_plaza";
+    }
+    return focus;
+  },
+
+  buttonClass(kind, id, focus) {
+    if (!focus) return "";
+    const primary = (kind === "go" && focus.primaryGo === id) || (kind === "act" && focus.primaryAction === id);
+    return primary ? "btn-primary" : "btn-quiet";
   },
 
   renderAll() {
@@ -1880,6 +2219,7 @@ const UI = {
     document.getElementById("stat-hp").textContent = `${p.health} / ${p.maxHealth}`;
     document.getElementById("stat-energy").textContent = `${p.energy} / ${p.maxEnergy}`;
     document.getElementById("stat-exp").textContent = `${p.experience} / ${p.experienceToNext}`;
+    Art.setImg(document.getElementById("player-portrait"), Art.file("class", p.classId));
 
     // Полоски
     const hpPercent = Math.max(0, (p.health / p.maxHealth) * 100);
@@ -1898,15 +2238,40 @@ const UI = {
 
     nameEl.textContent = loc.name;
     descEl.innerHTML = `<p>${loc.description}</p>`;
+    Art.showLocation(loc.id);
+    if (loc.exits) Object.values(loc.exits).forEach(id => Art.preload(Art.file("loc", id)));
+    if (loc.enemies) loc.enemies.forEach(id => Art.preload(Art.file("enemy", id)));
+
+    const focus = this.questFocus();
+    const nowEl = document.getElementById("now-line");
+    const hintEl = document.getElementById("quest-hint");
+    if (focus && focus.now) {
+      nowEl.hidden = false;
+      nowEl.textContent = "Сейчас: " + focus.now;
+    } else {
+      nowEl.hidden = true;
+      nowEl.textContent = "";
+    }
+    if (focus && focus.hint) {
+      hintEl.hidden = false;
+      hintEl.textContent = focus.hint;
+    } else {
+      hintEl.hidden = true;
+      hintEl.textContent = "";
+    }
 
     let html = "";
+    if (loc.id === "training_grounds" && !this.dummyBeaten()) {
+      html += `<p class="soft-warn">На Арене Испытаний сильный страж. Сначала победите манекен.</p>`;
+    }
 
     // Выходы
     if (loc.exits) {
       html += `<div class="action-group"><div class="group-title">Куда пойти</div>`;
       for (const [dir, locId] of Object.entries(loc.exits)) {
         const targetLoc = LOCATIONS[locId];
-        html += `<button data-action="go" data-target="${locId}">→ ${targetLoc.name}</button>`;
+        const cls = this.buttonClass("go", locId, focus);
+        html += `<button class="${cls}" data-action="go" data-target="${locId}">→ ${targetLoc.name}</button>`;
       }
       html += `</div>`;
     }
@@ -1915,7 +2280,8 @@ const UI = {
     if (loc.actions && loc.actions.length > 0) {
       html += `<div class="action-group"><div class="group-title">Действия</div>`;
       loc.actions.forEach(act => {
-        html += `<button data-action="act" data-target="${act.id}">${act.name}</button>`;
+        const cls = this.buttonClass("act", act.id, focus);
+        html += `<button class="${cls}" data-action="act" data-target="${act.id}">${act.name}</button>`;
       });
       html += `</div>`;
     }
@@ -1926,27 +2292,18 @@ const UI = {
   handleLocationAction(actionId) {
     const result = Game.handleAction(actionId);
 
-    if (result.startCombat === true) {
+    if (result.startCombat === true || typeof result.startCombat === "string") {
+      if (typeof result.startCombat === "string") Combat.start(result.startCombat);
       this.renderAll();
-      this.addLog("Бой начался!");
-      return;
-    }
-    if (typeof result.startCombat === "string") {
-      Combat.start(result.startCombat);
-      this.renderAll();
-      this.addLog("Бой начался!");
       return;
     }
 
-    if (result.text) {
-      this.addLog(result.text);
-      // Показываем текст и в основном окне тоже
-      document.getElementById("location-description").innerHTML += `<div class="event-text">${result.text.replace(/\n/g, "<br>")}</div>`;
-    }
+    if (result.text) this.addLog(result.text);
 
     this.renderPlayerPanel();
     this.renderQuests();
     this.renderInventory();
+    this.renderLocation();
     Game.save();
   },
 
@@ -1964,18 +2321,18 @@ const UI = {
     const p = GameState.player;
 
     document.getElementById("enemy-name").textContent = enemy.name;
+    Art.setImg(document.getElementById("enemy-portrait"), Art.file("enemy", enemy.id));
     document.getElementById("enemy-hp").textContent = `${enemy.health} / ${enemy.maxHealth}`;
     const enemyHpPercent = Math.max(0, (enemy.health / enemy.maxHealth) * 100);
     document.getElementById("bar-enemy-hp").style.width = enemyHpPercent + "%";
-
-    // Лог боя
-    const combatLog = document.getElementById("combat-log");
-    combatLog.innerHTML = Combat.log.map(l => `<div>${l}</div>`).join("");
-    combatLog.scrollTop = combatLog.scrollHeight;
+    const turnEl = document.getElementById("turn-label");
+    turnEl.textContent = Combat.turn === "player" ? "Ваш ход" : "Ход противника";
+    const hintEl = document.getElementById("quest-hint");
+    if (hintEl) hintEl.hidden = true;
 
     // Действия в бою
     let html = `<div class="action-group"><div class="group-title">Бой</div>`;
-    html += `<button data-action="attack">Обычная атака</button>`;
+    html += `<button class="btn-primary" data-action="attack">Обычная атака</button>`;
 
     p.abilities.forEach(ab => {
       const canUse = p.energy >= ab.energyCost;
@@ -2113,13 +2470,14 @@ const UI = {
     this.addLog(result.message);
     this.renderPlayerPanel();
     this.renderInventory();
+    if (Combat.isActive) this.renderCombat();
   },
 
   renderAbilities() {
     const el = document.getElementById("abilities-list");
     if (!el || !GameState.player) return;
 
-    let html = "";
+    let html = `<p class="abilities-note">Приёмы доступны в бою.</p>`;
     GameState.player.abilities.forEach(ab => {
       html += `<div class="ability-item">
         <div class="ability-name">${ab.name}</div>
@@ -2143,6 +2501,10 @@ const UI = {
 
 document.addEventListener("DOMContentLoaded", () => {
   UI.init();
+  Art.preload(Art.file("loc", "start_plaza"));
+  ["guardian", "void_herald", "dawn_blade", "star_priest", "ether_shadow"].forEach(id => {
+    Art.preload(Art.file("class", id));
+  });
 
   // Проверяем, есть ли сохранение
   const hasSave = localStorage.getItem(SAVE_KEY) || localStorage.getItem(PLAYER_ID_KEY);
