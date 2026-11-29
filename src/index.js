@@ -56,6 +56,7 @@ function readBody(req) {
 function serveArt(res, reqPath) {
   if (reqPath !== "/art" && !reqPath.startsWith("/art/")) return false;
   const name = path.basename(reqPath);
+  // npc_mentor_elara.webp и item_health_potion.webp входят в тот же шаблон.
   if (reqPath !== "/art/" + name || !/^[a-z0-9_]+\.(webp|json)$/.test(name)) {
     send(res, 404, { error: "Not found" });
     return true;

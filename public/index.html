@@ -326,8 +326,75 @@ body {
   flex: none;
   background: var(--bg3);
 }
-.enemy-portrait.art-failed {
-  display: none;
+.enemy-portrait.art-failed,
+.art-failed {
+  display: none !important;
+}
+.npc-card,
+.log-line-rich {
+  display: flex;
+  gap: 0.65rem;
+  align-items: flex-start;
+}
+.npc-card {
+  margin: 0.35rem 0 0.8rem;
+}
+.npc-portrait,
+.log-portrait {
+  width: 72px;
+  height: 96px;
+  object-fit: cover;
+  object-position: center 12%;
+  border-radius: 8px;
+  border: 1px solid var(--gold);
+  flex: none;
+  background: var(--bg3);
+}
+.npc-name {
+  color: var(--gold);
+  font-weight: 600;
+  margin-bottom: 0.15rem;
+}
+.npc-line,
+.log-body {
+  font-size: 0.9rem;
+  min-width: 0;
+}
+.npc-line {
+  white-space: pre-wrap;
+}
+.npc-here {
+  color: var(--text-muted);
+}
+.ware-list,
+.log-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.4rem;
+}
+.ware {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.inv-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.3rem;
+}
+.item-icon,
+.log-item-icon {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex: none;
+  background: var(--bg3);
+  border: 1px solid var(--border);
 }
 .enemy-info {
   flex: 1;
@@ -616,6 +683,11 @@ button.btn-flee {
   .class-portrait {
     height: 140px;
   }
+  .npc-portrait,
+  .log-portrait {
+    width: 64px;
+    height: 84px;
+  }
   #game-log {
     max-height: none;
   }
@@ -741,6 +813,7 @@ button.btn-flee {
           <div id="location-description">
             <p>Загрузка...</p>
           </div>
+          <div id="npc-row"></div>
           <div id="actions-panel"></div>
         </div>
       </div>
@@ -828,6 +901,17 @@ const Art = {
     img.src = url;
     this.seen.add(url);
   }
+};
+
+const NPCS = {
+  mentor_elara: { name: "Наставница Элара" },
+  star_priest_npc: { name: "Жрец звёзд" },
+  merchant: { name: "Торговец" },
+  warden: { name: "Страж башни" }
+};
+
+const NPC_WARES = {
+  merchant: ["health_potion", "minor_divine_shard"]
 };
 
 const CLASSES = {
@@ -1557,7 +1641,7 @@ const Combat = {
       if (this.enemy.loot && this.enemy.loot.length > 0) {
         this.enemy.loot.forEach(itemId => {
           Game.addItem(itemId);
-          this.addLog(`Получен предмет: ${ITEMS[itemId]?.name || itemId}`);
+          UI.addLog(`Получен предмет: ${ITEMS[itemId]?.name || itemId}`, null, [itemId]);
         });
       }
 
@@ -1757,7 +1841,7 @@ const Game = {
       q3.completed = true;
       GameState.player.experience += q3.rewards.experience;
       if (q3.rewards.item) this.addItem(q3.rewards.item, 1);
-      UI.addLog(`Квест «${q3.title}» выполнен! +${q3.rewards.experience} опыта`);
+      UI.addLog(`Квест «${q3.title}» выполнен! +${q3.rewards.experience} опыта`, null, q3.rewards.item ? [q3.rewards.item] : []);
       this.checkLevelUp();
     }
 
@@ -1769,7 +1853,7 @@ const Game = {
       GameState.player.experience += q4.rewards.experience;
       GameState.player.rankProgress = (GameState.player.rankProgress || 0) + (q4.rewards.rankProgress || 0);
       if (q4.rewards.item) this.addItem(q4.rewards.item, 1);
-      UI.addLog(`Квест «${q4.title}» выполнен! +${q4.rewards.experience} опыта`);
+      UI.addLog(`Квест «${q4.title}» выполнен! +${q4.rewards.experience} опыта`, null, q4.rewards.item ? [q4.rewards.item] : []);
       this.checkLevelUp();
     }
   },
@@ -1789,6 +1873,7 @@ const Game = {
             q.currentStage = 1;
           }
           return {
+            npc: "mentor_elara",
             text: `Элара смотрит на вас внимательно:\n\n«Ты пробудился. Божественная искра в тебе ещё слаба, но она есть. Докажи, что достоин силы. Отправляйся на Тренировочные Арены и победи манекен. После этого возвращайся ко мне.»`
           };
         } else if (GameState.quests.first_awakening?.currentStage === 2) {
@@ -1802,10 +1887,13 @@ const Game = {
           this.checkLevelUp();
           GameState.flags.quest1Done = true;
           return {
+            npc: "mentor_elara",
+            items: ["minor_divine_shard"],
             text: `Элара улыбается:\n\n«Хорошо. Ты сделал первый шаг. Прими этот осколок — он поможет тебе на пути. Теперь ты официально Вступивший на Путь.»\n\nПолучено: 150 опыта, Малый Божественный Осколок.`
           };
         } else {
           return {
+            npc: "mentor_elara",
             text: `Элара кивает:\n\n«Продолжай тренироваться. Сила приходит только через испытания.»`
           };
         }
@@ -1829,6 +1917,7 @@ const Game = {
 
       case "talk_priest":
         return {
+          npc: "star_priest_npc",
           text: "Жрец говорит спокойным голосом:\n\n«Звёзды помнят всех, кто нёс свет. Даже самая маленькая искра может разгореться в солнце.»"
         };
 
@@ -1872,21 +1961,33 @@ const Game = {
         if (!GameState.flags.gotStarlight) {
           GameState.flags.gotStarlight = true;
           Game.addItem("minor_shard", 1);
-          return { text: "Вы осторожно собираете мерцающий осколок. Получен: Осколок Энергии." };
+          return { text: "Вы осторожно собираете мерцающий осколок. Получен: Осколок Энергии.", items: ["minor_shard"] };
         }
         return { text: "Здесь больше нечего собирать." };
 
       case "talk_merchant":
-        return { text: "Торговец ухмыляется:\n\n«Зелья, осколки, слухи — всё имеет цену. Принеси Малый Божественный Осколок — обменяю на зелье жизни.»" };
+        return {
+          npc: "merchant",
+          items: ["health_potion", "minor_divine_shard"],
+          text: "Торговец ухмыляется:\n\n«Зелья, осколки, слухи — всё имеет цену. Принеси Малый Божественный Осколок — обменяю на зелье жизни.»"
+        };
 
       case "buy_potion":
         if (GameState.inventory.minor_divine_shard && GameState.inventory.minor_divine_shard > 0) {
           GameState.inventory.minor_divine_shard--;
           if (GameState.inventory.minor_divine_shard <= 0) delete GameState.inventory.minor_divine_shard;
           Game.addItem("health_potion", 1);
-          return { text: "Торговец забирает осколок и протягивает зелье. «Удачной охоты.»" };
+          return {
+            npc: "merchant",
+            items: ["minor_divine_shard", "health_potion"],
+            text: "Торговец забирает осколок и протягивает зелье. «Удачной охоты.»"
+          };
         }
-        return { text: "Торговец качает головой: «Нужен Малый Божественный Осколок.»" };
+        return {
+          npc: "merchant",
+          items: ["minor_divine_shard"],
+          text: "Торговец качает головой: «Нужен Малый Божественный Осколок.»"
+        };
 
       case "enter_rift":
         if (!GameState.flags.voidQuest) {
@@ -1904,9 +2005,12 @@ const Game = {
         if (!GameState.flags.voidQuest) {
           GameState.flags.voidQuest = true;
           GameState.quests.void_whispers = JSON.parse(JSON.stringify(QUESTS.void_whispers));
-          return { text: "Страж указывает на восток:\n\n«В Тёмном Переулке открылся Разлом Пустоты. Если чувствуешь силу — проверь его.»\n\nНовый квест: «Шёпот Пустоты»" };
+          return {
+            npc: "warden",
+            text: "Страж указывает на восток:\n\n«В Тёмном Переулке открылся Разлом Пустоты. Если чувствуешь силу — проверь его.»\n\nНовый квест: «Шёпот Пустоты»"
+          };
         }
-        return { text: "Страж кивает: «Горизонт спокоен. Но пустота не спит.»" };
+        return { npc: "warden", text: "Страж кивает: «Горизонт спокоен. Но пустота не спит.»" };
 
       case "scan_horizon":
         return { text: "На горизонте видны другие парящие острова. Где-то далеко мерцает золотой свет — возможно, другой обелиск." };
@@ -2134,9 +2238,16 @@ const UI = {
     document.getElementById(`screen-${screenId}`).classList.add("active");
   },
 
-  addLog(text) {
-    this.logMessages.push(text);
+  addLog(text, npcId, itemIds) {
+    const items = Array.isArray(itemIds) ? itemIds.filter(id => /^[a-z0-9_]+$/.test(id)) : [];
+    const entry = { text: String(text), npcId: npcId || null, items };
+    this.logMessages.push(entry);
     if (this.logMessages.length > 40) this.logMessages.shift();
+    if (entry.npcId) {
+      this.npcLines = this.npcLines || {};
+      this.npcLines[entry.npcId] = entry.text;
+    }
+    items.forEach(id => Art.preload(Art.file("item", id)));
     this.renderLog();
   },
 
@@ -2150,8 +2261,51 @@ const UI = {
   renderLog() {
     const el = document.getElementById("game-log");
     if (!el) return;
-    el.innerHTML = this.logMessages.map(m => `<div class="log-line">${this.escapeHtml(m).replace(/\n/g, "<br>")}</div>`).join("");
+    el.innerHTML = this.logMessages.map(raw => {
+      const m = typeof raw === "string" ? { text: raw, npcId: null, items: [] } : raw;
+      const portrait = m.npcId
+        ? `<img class="log-portrait art" src="${Art.file("npc", m.npcId)}" alt="" onerror="this.classList.add('art-failed')">`
+        : "";
+      const icons = (m.items || []).map(id => {
+        const name = ITEMS[id] ? ITEMS[id].name : id;
+        return `<img class="log-item-icon art" src="${Art.file("item", id)}" alt="${this.escapeHtml(name)}" title="${this.escapeHtml(name)}" onerror="this.classList.add('art-failed')">`;
+      }).join("");
+      const rich = portrait || icons ? " log-line-rich" : "";
+      return `<div class="log-line${rich}">${portrait}<div class="log-body">${this.escapeHtml(m.text).replace(/\n/g, "<br>")}${icons ? `<span class="log-items">${icons}</span>` : ""}</div></div>`;
+    }).join("");
     el.scrollTop = el.scrollHeight;
+  },
+
+  renderNpcs(loc) {
+    const row = document.getElementById("npc-row");
+    if (!row) return;
+    const ids = (loc && loc.npcs) || [];
+    if (!ids.length) {
+      row.innerHTML = "";
+      return;
+    }
+    row.innerHTML = ids.map(id => {
+      const npc = NPCS[id];
+      if (!npc) return "";
+      Art.preload(Art.file("npc", id));
+      const line = this.npcLines && this.npcLines[id];
+      const wares = (NPC_WARES[id] || []).map(itemId => {
+        Art.preload(Art.file("item", itemId));
+        const name = ITEMS[itemId] ? ITEMS[itemId].name : itemId;
+        return `<span class="ware"><img class="item-icon art" src="${Art.file("item", itemId)}" alt="" onerror="this.classList.add('art-failed')"><span>${this.escapeHtml(name)}</span></span>`;
+      }).join("");
+      const body = line
+        ? this.escapeHtml(line).replace(/\n/g, "<br>")
+        : `<span class="npc-here">Здесь</span>`;
+      return `<div class="npc-card">
+        <img class="npc-portrait art" src="${Art.file("npc", id)}" alt="" onerror="this.classList.add('art-failed')">
+        <div class="npc-copy">
+          <div class="npc-name">${this.escapeHtml(npc.name)}</div>
+          <div class="npc-line">${body}</div>
+          ${wares ? `<div class="ware-list">${wares}</div>` : ""}
+        </div>
+      </div>`;
+    }).join("");
   },
 
   dummyBeaten() {
@@ -2241,6 +2395,7 @@ const UI = {
     Art.showLocation(loc.id);
     if (loc.exits) Object.values(loc.exits).forEach(id => Art.preload(Art.file("loc", id)));
     if (loc.enemies) loc.enemies.forEach(id => Art.preload(Art.file("enemy", id)));
+    this.renderNpcs(loc);
 
     const focus = this.questFocus();
     const nowEl = document.getElementById("now-line");
@@ -2298,7 +2453,7 @@ const UI = {
       return;
     }
 
-    if (result.text) this.addLog(result.text);
+    if (result.text) this.addLog(result.text, result.npc, result.items);
 
     this.renderPlayerPanel();
     this.renderQuests();
@@ -2456,8 +2611,12 @@ const UI = {
     items.forEach(([id, count]) => {
       const item = ITEMS[id];
       if (!item) return;
+      Art.preload(Art.file("item", id));
       html += `<div class="inv-item">
-        <div class="inv-name">${item.name} ×${count}</div>
+        <div class="inv-head">
+          <img class="item-icon art" src="${Art.file("item", id)}" alt="" onerror="this.classList.add('art-failed')">
+          <div class="inv-name">${item.name} ×${count}</div>
+        </div>
         <div class="inv-desc">${item.description}</div>
         <button data-action="use-item" data-target="${id}">Использовать</button>
       </div>`;
