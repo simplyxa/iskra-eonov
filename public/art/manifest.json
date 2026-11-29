@@ -1,0 +1,396 @@
+{
+  "game": "Aeonira",
+  "repo": "simplyxa/iskra-eonov",
+  "branch": "cursor/ux-first-quest-6c99",
+  "style": "Dark fantasy digital painting like Skyforge; teal+gold; painterly; volumetric light; no text",
+  "source_html": "public/index.html",
+  "output_dir": "/workspace/aeonira-art",
+  "webp_quality": 80,
+  "total_webp_bytes": 2804798,
+  "locations": {
+    "start_plaza": {
+      "id": "start_plaza",
+      "name": "Площадь Пробуждения",
+      "file": "loc_start_plaza.webp",
+      "width": 1280,
+      "height": 720,
+      "bytes": 113712,
+      "reused_concept": true,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/b6a251375570e3d9aade6bdffe39dd1f7e8aa08343d3edab2e19d7df6573fa56.jpg",
+      "original_px": [
+        1280,
+        720
+      ],
+      "original_bytes": 370517
+    },
+    "training_grounds": {
+      "id": "training_grounds",
+      "name": "Тренировочные Арены",
+      "file": "loc_training_grounds.webp",
+      "width": 1280,
+      "height": 720,
+      "bytes": 162784,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/bd12a3396e0f1e79de706b555dd4cec673df5069e649f4d54fe0e9eccafc5102.jpg",
+      "original_px": [
+        1280,
+        720
+      ],
+      "original_bytes": 452721
+    },
+    "advanced_arena": {
+      "id": "advanced_arena",
+      "name": "Арена Испытаний",
+      "file": "loc_advanced_arena.webp",
+      "width": 1280,
+      "height": 720,
+      "bytes": 160396,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/449d0e0ffa8ee77a0dcf05736bde79bb309ea24cc278a1edc489cedf2e88731f.jpg",
+      "original_px": [
+        1280,
+        720
+      ],
+      "original_bytes": 443542
+    },
+    "temple_of_stars": {
+      "id": "temple_of_stars",
+      "name": "Храм Звёзд",
+      "file": "loc_temple_of_stars.webp",
+      "width": 1280,
+      "height": 720,
+      "bytes": 145082,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/4b0df2a9862992f5986aa65305f77918eceb1b6a5fef0c014b732269d77c06e6.jpg",
+      "original_px": [
+        1280,
+        720
+      ],
+      "original_bytes": 434215
+    },
+    "star_garden": {
+      "id": "star_garden",
+      "name": "Сад Созвездий",
+      "file": "loc_star_garden.webp",
+      "width": 1280,
+      "height": 720,
+      "bytes": 145352,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/26d927669cb322a75770ef00ab0bc551b4c1e6744fd5b7faa5413aa22bf80ac8.jpg",
+      "original_px": [
+        1280,
+        720
+      ],
+      "original_bytes": 433180
+    },
+    "lower_district": {
+      "id": "lower_district",
+      "name": "Нижний Район",
+      "file": "loc_lower_district.webp",
+      "width": 1280,
+      "height": 720,
+      "bytes": 136182,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/2f9eac510aa9e4fdffdfec398fca32cfdeb1759e07501582cdc8a66da2dde1e5.jpg",
+      "original_px": [
+        1280,
+        720
+      ],
+      "original_bytes": 417545
+    },
+    "market_square": {
+      "id": "market_square",
+      "name": "Рыночная Площадь",
+      "file": "loc_market_square.webp",
+      "width": 1280,
+      "height": 720,
+      "bytes": 177876,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/abd373013b3f53f04826adb4931b1cba4e78a1698dbc0963b4eb8a21d33408ab.jpg",
+      "original_px": [
+        1280,
+        720
+      ],
+      "original_bytes": 476204
+    },
+    "dark_alley": {
+      "id": "dark_alley",
+      "name": "Тёмный Переулок",
+      "file": "loc_dark_alley.webp",
+      "width": 1280,
+      "height": 720,
+      "bytes": 122408,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/3bcebd7c67233637ce14a4da022a508bea1b6de1dbe3a54283d21d99cec05bd2.jpg",
+      "original_px": [
+        1280,
+        720
+      ],
+      "original_bytes": 391321
+    },
+    "void_rift": {
+      "id": "void_rift",
+      "name": "Разлом Пустоты",
+      "file": "loc_void_rift.webp",
+      "width": 1280,
+      "height": 720,
+      "bytes": 155652,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/75e44ada42a22ded983a1d4f87c20308b60125b5b7cda3f1995a9c1950de7379.jpg",
+      "original_px": [
+        1280,
+        720
+      ],
+      "original_bytes": 445665
+    },
+    "sky_bridge": {
+      "id": "sky_bridge",
+      "name": "Небесный Мост",
+      "file": "loc_sky_bridge.webp",
+      "width": 1280,
+      "height": 720,
+      "bytes": 173562,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/f7d66305bba91e0259f976e6f35c6210f115ef1dff21b304748d39481a215671.jpg",
+      "original_px": [
+        1280,
+        720
+      ],
+      "original_bytes": 464634
+    },
+    "watchtower": {
+      "id": "watchtower",
+      "name": "Дозорная Башня",
+      "file": "loc_watchtower.webp",
+      "width": 1280,
+      "height": 720,
+      "bytes": 144710,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/e4ac437a5006f3632e91c6d5f1c3dff12d32d3a0b0831ab97c3a8ad968dc94db.jpg",
+      "original_px": [
+        1280,
+        720
+      ],
+      "original_bytes": 431721
+    }
+  },
+  "classes": {
+    "guardian": {
+      "id": "guardian",
+      "name": "Страж Эона",
+      "file": "class_guardian.webp",
+      "width": 768,
+      "height": 1024,
+      "bytes": 156570,
+      "reused_concept": true,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/5591d721f107b6d95daa1040262af8c933d7665711dced15e1b60033b7fa8a9a.jpg",
+      "original_px": [
+        864,
+        1152
+      ],
+      "original_bytes": 543126
+    },
+    "void_herald": {
+      "id": "void_herald",
+      "name": "Вестница Пустоты",
+      "file": "class_void_herald.webp",
+      "width": 768,
+      "height": 1024,
+      "bytes": 122530,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/05a0668da121ddc40d9fa2ea34cd2b1aed1d5ca645e8be182de0efa11b826118.jpg",
+      "original_px": [
+        864,
+        1152
+      ],
+      "original_bytes": 452730
+    },
+    "dawn_blade": {
+      "id": "dawn_blade",
+      "name": "Клинок Рассвета",
+      "file": "class_dawn_blade.webp",
+      "width": 768,
+      "height": 1024,
+      "bytes": 140272,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/a2a38e0c9581a21e245b931cc8272d5d6108a8d075396753e95ff824066cc5bb.jpg",
+      "original_px": [
+        864,
+        1152
+      ],
+      "original_bytes": 503326
+    },
+    "star_priest": {
+      "id": "star_priest",
+      "name": "Жрец Звёзд",
+      "file": "class_star_priest.webp",
+      "width": 768,
+      "height": 1024,
+      "bytes": 107424,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/fff7217695831c5b96ae31c90d5bb732d9639efd7e78757f18a90303dd1d15f3.jpg",
+      "original_px": [
+        864,
+        1152
+      ],
+      "original_bytes": 421064
+    },
+    "ether_shadow": {
+      "id": "ether_shadow",
+      "name": "Тень Эфира",
+      "file": "class_ether_shadow.webp",
+      "width": 768,
+      "height": 1024,
+      "bytes": 98006,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/16dcc1b17f5b053a291e1345e93210d112ca317ddd7eadae4e98916170146b18.jpg",
+      "original_px": [
+        864,
+        1152
+      ],
+      "original_bytes": 407462
+    }
+  },
+  "enemies": {
+    "training_dummy": {
+      "id": "training_dummy",
+      "name": "Тренировочный манекен",
+      "file": "enemy_training_dummy.webp",
+      "width": 768,
+      "height": 768,
+      "bytes": 65798,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/e9483b2dfb9251b0a87e41f8ec374047ce335b75d38e56dbaf04c272b5c4dde6.jpg",
+      "original_px": [
+        1024,
+        1024
+      ],
+      "original_bytes": 356321
+    },
+    "street_thug": {
+      "id": "street_thug",
+      "name": "Уличный громила",
+      "file": "enemy_street_thug.webp",
+      "width": 768,
+      "height": 768,
+      "bytes": 61306,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/59ffadc4f5ee9a7dd1bbc408c41863058f57510ba39d7b23f566da5dd88dee89.jpg",
+      "original_px": [
+        1024,
+        1024
+      ],
+      "original_bytes": 362704
+    },
+    "void_wisp": {
+      "id": "void_wisp",
+      "name": "Огонёк Пустоты",
+      "file": "enemy_void_wisp.webp",
+      "width": 768,
+      "height": 768,
+      "bytes": 58140,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/75154332e3c885a38535c870cd1d735593d557e0b9014365c25ceb053bcf5256.jpg",
+      "original_px": [
+        1024,
+        1024
+      ],
+      "original_bytes": 334113
+    },
+    "arena_guardian": {
+      "id": "arena_guardian",
+      "name": "Страж Арены",
+      "file": "enemy_arena_guardian.webp",
+      "width": 768,
+      "height": 768,
+      "bytes": 104500,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/0916b691b991eef6ed566545050c3a84c23fd0b4a5769361beb15c052d9bc063.jpg",
+      "original_px": [
+        1024,
+        1024
+      ],
+      "original_bytes": 493554
+    }
+  },
+  "title": {
+    "id": "title",
+    "name": "Aeonira key art",
+    "file": "title.webp",
+    "width": 1280,
+    "height": 720,
+    "bytes": 127288,
+    "reused_concept": false,
+    "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/53d4e14e1cc4ee2f8b0abbe9680bbabafdc10873ff3882ee25de85984d29a435.jpg",
+    "original_px": [
+      1280,
+      720
+    ],
+    "original_bytes": 401619
+  },
+  "emblem": {
+    "id": "emblem",
+    "name": "Golden spark emblem",
+    "file": "emblem.webp",
+    "width": 768,
+    "height": 768,
+    "bytes": 125248,
+    "reused_concept": false,
+    "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/4a8eb370be3b9f5f63a28e2b67801763dca5e0e0a9b5b89d48c9842c0c951ba3.jpg",
+    "original_px": [
+      1024,
+      1024
+    ],
+    "original_bytes": 570048
+  },
+  "unmapped": {
+    "npcs": [
+      {
+        "id": "mentor_elara",
+        "name": "Наставница Элара",
+        "location": "start_plaza",
+        "note": "No portrait in this set; out of scope."
+      },
+      {
+        "id": "star_priest_npc",
+        "name": "Жрец (диалог в Храме Звёзд)",
+        "location": "temple_of_stars",
+        "note": "No portrait in this set; out of scope. Distinct from the playable class star_priest."
+      },
+      {
+        "id": "merchant",
+        "name": "Торговец",
+        "location": [
+          "lower_district",
+          "market_square"
+        ],
+        "note": "No portrait in this set; out of scope."
+      },
+      {
+        "id": "warden",
+        "name": "Страж Дозорной Башни",
+        "location": "watchtower",
+        "note": "No portrait in this set; out of scope. Distinct from class guardian and enemy arena_guardian."
+      }
+    ],
+    "items": [
+      {
+        "id": "minor_divine_shard",
+        "name": "Малый Божественный Осколок"
+      },
+      {
+        "id": "minor_shard",
+        "name": "Осколок Энергии"
+      },
+      {
+        "id": "health_potion",
+        "name": "Зелье Жизни"
+      }
+    ],
+    "note": "NPCs, items, abilities, and ranks exist in the game but were out of scope for this art set.",
+    "rank": {
+      "current": "Искра",
+      "note": "Rank is text-only in the game; no rank art generated."
+    }
+  }
+}
