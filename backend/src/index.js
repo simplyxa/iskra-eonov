@@ -1,129 +1,146 @@
-import express from "express";
-import cors from "cors";
-import dotenv from "dotenv";
-import pg from "pg";
+import http from "http";
 import { randomUUID } from "crypto";
+import { neon } from "@neondatabase/serverless";
+import dotenv from "dotenv";
 
 dotenv.config();
 
-const app = express();
 const port = process.env.PORT || 3000;
+const databaseUrl = process.env.DATABASE_URL;
 
-app.use(cors());
-app.use(express.json({ limit: "1mb" }));
-
-// --- Database ---
-const pool = new pg.Pool({
-  connectionString: process.env.DATABASE_URL,
-  ssl: process.env.NODE_ENV === "production" ? { rejectUnauthorized: false } : false,
-});
-
-async function initDb() {
-  const client = await pool.connect();
-  try {
-    await client.query(`
-      CREATE TABLE IF NOT EXISTS players (
-        id UUID PRIMARY KEY,
-        name TEXT NOT NULL,
-        class_id TEXT NOT NULL,
-        data JSONB NOT NULL,
-        created_at TIMESTAMPTZ DEFAULT NOW(),
-        updated_at TIMESTAMPTZ DEFAULT NOW()
-      );
-    `);
-    console.log("DB ready");
-  } finally {
-    client.release();
-  }
+if (!databaseUrl) {
+  console.error("DATABASE_URL is not set");
+  process.exit(1);
 }
 
-// --- Routes ---
+const sql = neon(databaseUrl);
 
-app.get("/", (req, res) => {
-  res.json({
-    name: "Искра Эонов API",
-    status: "ok",
-    version: "0.1.0",
-  });
-});
+async function initDb() {
+  await sql`
+    CREATE TABLE IF NOT EXISTS players (
+      id UUID PRIMARY KEY,
+      name TEXT NOT NULL,
+      class_id TEXT NOT NULL,
+      data JSONB NOT NULL,
+      created_at TIMESTAMPTZ DEFAULT NOW(),
+      updated_at TIMESTAMPTZ DEFAULT NOW()
+    )
+  `;
+  console.log("DB ready");
+}
 
-app.get("/health", (req, res) => {
-  res.json({ status: "ok" });
-});
-
-// Создать / сохранить персонажа
-app.post("/api/save", async (req, res) => {
-  try {
-    const { playerId, name, classId, data } = req.body;
-
-    if (!name || !classId || !data) {
-      return res.status(400).json({ error: "name, classId and data are required" });
-    }
-
-    const id = playerId || randomUUID();
-
-    await pool.query(
-      `INSERT INTO players (id, name, class_id, data, updated_at)
-       VALUES ($1, $2, $3, $4, NOW())
-       ON CONFLICT (id) DO UPDATE SET
-         name = EXCLUDED.name,
-         class_id = EXCLUDED.class_id,
-         data = EXCLUDED.data,
-         updated_at = NOW()`,
-      [id, name, classId, data]
-    );
-
-    res.json({ success: true, playerId: id });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Failed to save" });
-  }
-});
-
-// Загрузить персонажа
-app.get("/api/load/:playerId", async (req, res) => {
-  try {
-    const { playerId } = req.params;
-    const result = await pool.query(
-      `SELECT id, name, class_id, data, updated_at FROM players WHERE id = $1`,
-      [playerId]
-    );
-
-    if (result.rows.length === 0) {
-      return res.status(404).json({ error: "Player not found" });
-    }
-
-    const row = result.rows[0];
-    res.json({
-      playerId: row.id,
-      name: row.name,
-      classId: row.class_id,
-      data: row.data,
-      updatedAt: row.updated_at,
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    req.on("data", (c) => chunks.push(c));
+    req.on("end", () => {
+      try {
+        const raw = Buffer.concat(chunks).toString("utf8");
+        resolve(raw ? JSON.parse(raw) : {});
+      } catch (e) {
+        reject(e);
+      }
     });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Failed to load" });
-  }
-});
+    req.on("error", reject);
+  });
+}
 
-// Простой список (для отладки)
-app.get("/api/players", async (req, res) => {
+function send(res, status, data) {
+  const body = JSON.stringify(data);
+  res.writeHead(status, {
+    "Content-Type": "application/json; charset=utf-8",
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Content-Length": Buffer.byteLength(body),
+  });
+  res.end(body);
+}
+
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
+  const path = url.pathname;
+  const method = req.method || "GET";
+
+  if (method === "OPTIONS") {
+    res.writeHead(204, {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type",
+    });
+    return res.end();
+  }
+
   try {
-    const result = await pool.query(
-      `SELECT id, name, class_id, updated_at FROM players ORDER BY updated_at DESC LIMIT 50`
-    );
-    res.json(result.rows);
+    if (method === "GET" && path === "/") {
+      return send(res, 200, {
+        name: "Искра Эонов API",
+        status: "ok",
+        version: "0.1.0",
+      });
+    }
+
+    if (method === "GET" && path === "/health") {
+      const rows = await sql`SELECT 1 as ok`;
+      return send(res, 200, { status: "ok", db: rows[0]?.ok === 1 });
+    }
+
+    if (method === "POST" && path === "/api/save") {
+      const body = await readBody(req);
+      const { playerId, name, classId, data } = body;
+      if (!name || !classId || !data) {
+        return send(res, 400, { error: "name, classId and data are required" });
+      }
+      const id = playerId || randomUUID();
+      await sql`
+        INSERT INTO players (id, name, class_id, data, updated_at)
+        VALUES (${id}, ${name}, ${classId}, ${data}, NOW())
+        ON CONFLICT (id) DO UPDATE SET
+          name = EXCLUDED.name,
+          class_id = EXCLUDED.class_id,
+          data = EXCLUDED.data,
+          updated_at = NOW()
+      `;
+      return send(res, 200, { success: true, playerId: id });
+    }
+
+    if (method === "GET" && path.startsWith("/api/load/")) {
+      const playerId = path.slice("/api/load/".length);
+      const rows = await sql`
+        SELECT id, name, class_id, data, updated_at
+        FROM players WHERE id = ${playerId}
+      `;
+      if (!rows.length) {
+        return send(res, 404, { error: "Player not found" });
+      }
+      const row = rows[0];
+      return send(res, 200, {
+        playerId: row.id,
+        name: row.name,
+        classId: row.class_id,
+        data: row.data,
+        updatedAt: row.updated_at,
+      });
+    }
+
+    if (method === "GET" && path === "/api/players") {
+      const rows = await sql`
+        SELECT id, name, class_id, updated_at
+        FROM players ORDER BY updated_at DESC LIMIT 50
+      `;
+      return send(res, 200, rows);
+    }
+
+    send(res, 404, { error: "Not found" });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: "Failed to list" });
+    send(res, 500, { error: "Internal error", detail: String(err.message || err) });
   }
 });
 
-// --- Start ---
 initDb()
   .then(() => {
-    app.listen(port, "0.0.0.0", () => {
+    server.listen(port, "0.0.0.0", () => {
       console.log(`Server running on port ${port}`);
     });
   })
