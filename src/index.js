@@ -81,7 +81,7 @@ const server = http.createServer(async (req, res) => {
   try {
     if (method === "GET" && reqPath === "/api") {
       return send(res, 200, {
-        name: "Искра Эонов API",
+        name: "Aeonira API",
         status: "ok",
         version: "0.2.0",
         play: "/",
