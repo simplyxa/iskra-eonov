@@ -94,7 +94,29 @@ export function emptyTalents() {
     equipped: [null, null, null, null],
     respecs: 0,
     shopSkills: [],
+    skillLevels: {},
   };
+}
+
+export const SKILL_PLUS_MAX = 5;
+
+export function allSkillIds() {
+  const ids = new Set([...SHOP_SKILL_IDS, ...TREE_ACTIVE_IDS]);
+  Object.values(CLASS_SKILL_IDS).forEach((list) => list.forEach((id) => ids.add(id)));
+  Object.values(CLASS_GROWTH_IDS).forEach((list) => list.forEach((row) => ids.add(row.id)));
+  return ids;
+}
+
+export function sanitizeSkillLevels(raw) {
+  const src = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+  const allowed = allSkillIds();
+  const out = {};
+  for (const [id, lv] of Object.entries(src)) {
+    if (typeof id !== "string" || !allowed.has(id)) continue;
+    const n = clampInt(lv, 0, SKILL_PLUS_MAX, 0);
+    out[id] = n;
+  }
+  return out;
 }
 
 function branchOf(id) {
@@ -211,6 +233,7 @@ export function sanitizeTalents(data) {
     : [];
   out.shopSkills = shop;
   out.respecs = clampInt(src.respecs, 0, 99, 0);
+  out.skillLevels = sanitizeSkillLevels(src.skillLevels);
   out.equipped = Array.isArray(src.equipped) ? src.equipped.slice() : [];
   if (src.loadoutV === 1) out.loadoutV = 1;
   sanitizeLoadout(player, out);
@@ -229,6 +252,7 @@ export function resetTalents(data) {
     ? [...new Set(prev.shopSkills.filter((id) => typeof id === "string" && SHOP_SKILL_IDS.has(id)))]
     : [];
   out.respecs = clampInt(prev.respecs, 0, 99, 0);
+  out.skillLevels = sanitizeSkillLevels(prev.skillLevels);
   const rawEquip = Array.isArray(prev.equipped) ? prev.equipped : [];
   const equipped = [];
   const seen = new Set();

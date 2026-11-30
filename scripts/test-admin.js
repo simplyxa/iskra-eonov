@@ -14,7 +14,7 @@ import {
   HUNT_STAMINA_MAX,
 } from "../src/admin.js";
 import { adminLoginsFromEnv, BAN_MESSAGE } from "../src/auth.js";
-import { talentPointsEarned, sanitizeTalents, resetTalents, emptyTalents } from "../src/talents.js";
+import { talentPointsEarned, sanitizeTalents, resetTalents, emptyTalents, sanitizeSkillLevels, SKILL_PLUS_MAX } from "../src/talents.js";
 
 let failed = 0;
 function check(name, cond) {
@@ -185,7 +185,32 @@ const reset = resetTalents({
 });
 check("reset refunds tree and keeps shop skill", reset.player.talents.points === 11 && reset.player.talents.earned === 11 && !reset.player.talents.nodes.might_power && reset.player.talents.shopSkills[0] === "void_curse" && reset.player.talents.equipped[0] === "void_curse" && reset.player.talents.equipped[1] === null && reset.player.talents.equipped.length === 4);
 
-check("empty talents shape", emptyTalents().equipped.length === 4 && emptyTalents().points === 0);
+check("empty talents shape", emptyTalents().equipped.length === 4 && emptyTalents().points === 0 && emptyTalents().skillLevels && typeof emptyTalents().skillLevels === "object");
+
+const leveled = sanitizeTalents({
+  player: {
+    classId: "guardian",
+    rank: "Искра",
+    level: 2,
+    talents: {
+      loadoutV: 1,
+      equipped: ["chrono_shield"],
+      skillLevels: { chrono_shield: 3, time_strike: 9, fake_skill: 2, void_curse: 1 },
+    },
+  },
+});
+const lv = leveled.player.talents.skillLevels;
+check("sanitize keeps skill levels 0–5 and drops unknown ids", lv.chrono_shield === 3 && lv.time_strike === SKILL_PLUS_MAX && lv.void_curse === 1 && !("fake_skill" in lv));
+check("sanitize defaults missing skillLevels to an object", Object.keys(sanitizeTalents({ player: { level: 1, talents: {} } }).player.talents.skillLevels).length === 0);
+
+const resetKeeps = resetTalents({
+  player: {
+    level: 10,
+    talents: { nodes: { might_power: 3 }, shopSkills: ["void_curse"], skillLevels: { void_curse: 4, chrono_shield: 2 } },
+  },
+});
+check("reset keeps skill upgrade levels", resetKeeps.player.talents.skillLevels.void_curse === 4 && resetKeeps.player.talents.skillLevels.chrono_shield === 2);
+check("sanitizeSkillLevels clamps", sanitizeSkillLevels({ aeon_blade: -2, second_breath: 5 }).second_breath === 5 && sanitizeSkillLevels({ aeon_blade: -2 }).aeon_blade === 0);
 
 const migrated = sanitizeTalents({
   player: {
