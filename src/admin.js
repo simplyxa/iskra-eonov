@@ -20,6 +20,13 @@ export const ITEM_CATALOG = [
   { id: "wraith_greaves", name: "Поножи Призрака", type: "armor" },
   { id: "echo_boots", name: "Сапоги Эха", type: "armor" },
   { id: "cog_guard", name: "Щит Шестерни", type: "armor" },
+  { id: "res_ether_dust", name: "Эфирная пыль", type: "resource" },
+  { id: "res_crystal_shard", name: "Осколки кристалла", type: "resource" },
+  { id: "res_rune_ingot", name: "Рунические слитки", type: "resource" },
+  { id: "res_void_thread", name: "Нить пустоты", type: "resource" },
+  { id: "res_sky_glass", name: "Небесное стекло", type: "resource" },
+  { id: "res_spark_core", name: "Ядро искры", type: "resource" },
+  { id: "res_scrap_ether", name: "Обломки эфира", type: "resource" },
 ];
 
 export const CLASS_NAMES = {
@@ -107,6 +114,17 @@ export function publicEvent(row) {
 
 
 const ITEM_IDS = new Set(ITEM_CATALOG.map((item) => item.id));
+
+export const HUNT_STAMINA_MAX = 100;
+
+export function refillStamina(data) {
+  if (!data || typeof data !== "object") return data;
+  data.staminaMax = HUNT_STAMINA_MAX;
+  data.stamina = HUNT_STAMINA_MAX;
+  data.staminaAt = Date.now();
+  return data;
+}
+
 const SECRET_KEYS = new Set([
   "password",
   "password_hash",
@@ -317,6 +335,8 @@ export function publicPlayer(row, { includeSave = false } = {}) {
     act: actOf(data),
     etherit: Number.isFinite(Number(data.etherit)) ? Math.trunc(Number(data.etherit)) : 0,
     gold: Number.isFinite(Number(data.gold)) ? Math.trunc(Number(data.gold)) : 0,
+    stamina: Number.isFinite(Number(data.stamina)) ? Math.max(0, Math.trunc(Number(data.stamina))) : HUNT_STAMINA_MAX,
+    staminaMax: Number.isFinite(Number(data.staminaMax)) ? Math.max(1, Math.trunc(Number(data.staminaMax))) : HUNT_STAMINA_MAX,
     talentPoints: Number.isFinite(Number(hero.talents?.points)) ? Math.trunc(Number(hero.talents.points)) : 0,
     talentEarned: Number.isFinite(Number(hero.talents?.earned))
       ? Math.trunc(Number(hero.talents.earned))
@@ -790,7 +810,7 @@ export async function handleAdmin(req, res, ctx) {
     return send(req, res, 404, { error: "Not found" });
   }
 
-  const playerAction = rest.match(/^\/players\/([0-9a-f-]+)\/(edit|grant-item|reset-quests|reset-talents|ban|delete)$/i);
+  const playerAction = rest.match(/^\/players\/([0-9a-f-]+)\/(edit|grant-item|reset-quests|reset-talents|refill-stamina|ban|delete)$/i);
   if (!playerAction || !isUuid(playerAction[1])) {
     return send(req, res, 404, { error: "Not found" });
   }
@@ -870,6 +890,16 @@ export async function handleAdmin(req, res, ctx) {
       earned: data.player?.talents?.earned,
       points: data.player?.talents?.points,
     });
+    const fresh = await loadPlayerRow(sql, row.id);
+    return send(req, res, 200, { success: true, updatedAt: saved.updatedAt, player: publicPlayer(fresh, { includeSave: true }) });
+  }
+
+  if (action === "refill-stamina") {
+    if (!row) return send(req, res, 400, { error: "У этого аккаунта ещё нет героя" });
+    const data = cloneData(row);
+    refillStamina(data);
+    const saved = await writeSave(sql, row, data);
+    await insertAudit(sql, ctx, admin, "player.refill_stamina", row.id, { stamina: data.stamina });
     const fresh = await loadPlayerRow(sql, row.id);
     return send(req, res, 200, { success: true, updatedAt: saved.updatedAt, player: publicPlayer(fresh, { includeSave: true }) });
   }

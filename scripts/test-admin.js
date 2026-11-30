@@ -9,6 +9,9 @@ import {
   eventIsLive,
   publicEvent,
   EVENT_ICON_KEYS,
+  refillStamina,
+  ITEM_CATALOG,
+  HUNT_STAMINA_MAX,
 } from "../src/admin.js";
 import { adminLoginsFromEnv, BAN_MESSAGE } from "../src/auth.js";
 import { talentPointsEarned, sanitizeTalents, resetTalents, emptyTalents } from "../src/talents.js";
@@ -183,6 +186,17 @@ const reset = resetTalents({
 check("reset refunds tree and keeps shop skill", reset.player.talents.points === 11 && reset.player.talents.earned === 11 && !reset.player.talents.nodes.might_power && reset.player.talents.shopSkills[0] === "void_curse" && reset.player.talents.equipped[0] === "void_curse" && reset.player.talents.equipped[1] === null);
 
 check("empty talents shape", emptyTalents().equipped.length === 2 && emptyTalents().points === 0);
+
+const lowStam = refillStamina({ stamina: 12, staminaMax: 100, staminaAt: 1 });
+check("refill stamina fills to max", lowStam.stamina === HUNT_STAMINA_MAX && lowStam.staminaMax === HUNT_STAMINA_MAX && lowStam.staminaAt > 1);
+check("resource catalog includes hunt mats", ITEM_CATALOG.some((i) => i.id === "res_ether_dust") && ITEM_CATALOG.some((i) => i.id === "res_spark_core"));
+const stamPlayer = publicPlayer({
+  id: "00000000-0000-0000-0000-000000000099",
+  data: { player: { level: 4, name: "Бессмертный" }, gold: 10, stamina: 17, staminaMax: 100 },
+  name: "Бессмертный",
+});
+check("publicPlayer exposes stamina", stamPlayer.stamina === 17 && stamPlayer.staminaMax === 100);
+
 
 if (failed) {
   console.error(`\n${failed} test(s) failed`);

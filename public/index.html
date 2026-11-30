@@ -420,7 +420,14 @@ body {
   white-space: nowrap;
 }
  .combat-page-top .turn-label { position: static; flex: none; }
-.combat-page-top .hunt-bar { margin-left: auto; }
+.combat-page-top { flex-wrap: wrap; }
+.combat-loc { flex: 1 1 auto; }
+.combat-page-top .hunt-bar {
+  margin-left: 0;
+  max-width: 100%;
+  width: 100%;
+  justify-content: flex-end;
+}
 .btn-combat-pause {
   flex: none;
   font-size: 0.72rem;
@@ -955,6 +962,115 @@ html.reduce-motion .fighter-enemy.is-telegraph .fighter-art-wrap { animation: no
 .loot-item.r-uncommon { box-shadow: 0 0 0 1px #3fb980, 0 0 14px rgba(63,185,128,0.35); }
 .loot-item.r-rare { box-shadow: 0 0 0 1px #5aa8ff, 0 0 16px rgba(90,168,255,0.4); }
 .loot-item.r-legendary { box-shadow: 0 0 0 1px #d4a24a, 0 0 18px rgba(212,162,74,0.5); }
+
+.loot-item.r-epic { box-shadow: 0 0 0 1px #b57cff, 0 0 16px rgba(181,124,255,0.45); }
+.hunt-bar {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 100%;
+}
+.hunt-live, .hunt-stam {
+  font-size: 0.68rem;
+  color: #c5d0d2;
+  background: rgba(8,12,14,0.72);
+  border-radius: 999px;
+  padding: 3px 8px;
+  white-space: nowrap;
+}
+.hunt-wave.is-boss, .hunt-bar.is-boss .hunt-wave {
+  color: #f0d48a;
+  box-shadow: 0 0 10px rgba(212,162,74,0.35);
+}
+#view-hunt { padding: 12px 14px 24px; box-sizing: border-box; }
+.hunt-picker-head h2 { margin: 0 0 10px; font-size: 1.15rem; }
+.btn-back {
+  background: transparent;
+  border: 0;
+  color: #c9d3d6;
+  padding: 0 0 8px;
+  font-size: 0.9rem;
+}
+.hunt-stam-line {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 0 0 14px;
+  padding: 8px 10px;
+  background: rgba(8,12,14,0.55);
+  border: 1px solid rgba(90,200,220,0.18);
+  border-radius: 12px;
+}
+.hunt-stam-icon { width: 36px; height: 36px; object-fit: contain; }
+.hunt-stam-val { font-weight: 600; color: #e8eef0; }
+.hunt-stam-sub { font-size: 0.75rem; color: #9aa7ab; margin-top: 2px; }
+.hunt-zone-list { display: flex; flex-direction: column; gap: 12px; }
+.hunt-zone-card {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid rgba(212,162,74,0.22);
+  background: rgba(8,12,14,0.72);
+}
+.hunt-zone-card.is-locked { opacity: 0.62; filter: saturate(0.7); }
+.hunt-zone-art {
+  background-size: cover;
+  background-position: center;
+  min-height: 132px;
+}
+.hunt-zone-body { padding: 10px 12px 12px; }
+.hunt-zone-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.hunt-zone-body h3 { margin: 0; font-size: 0.98rem; }
+.hunt-zone-lv { font-size: 0.72rem; color: #e8d5a3; white-space: nowrap; }
+.hunt-zone-body p { margin: 6px 0; font-size: 0.8rem; color: #c5d0d2; }
+.hunt-zone-drops { font-size: 0.75rem; color: #9ec9c4; margin-bottom: 8px; }
+.hunt-zone-lock { font-size: 0.78rem; color: #b9a27a; }
+.inv-tabs { display: flex; gap: 6px; margin: 0 0 12px; }
+.inv-tab {
+  flex: 1;
+  font-size: 0.78rem;
+  padding: 7px 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(8,12,14,0.5);
+  color: #c5d0d2;
+}
+.inv-tab.is-on { background: rgba(90,168,255,0.16); border-color: rgba(90,168,255,0.4); color: #e8eef0; }
+.inv-warn {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(212,162,74,0.12);
+  border: 1px solid rgba(212,162,74,0.3);
+  color: #e8d5a3;
+  font-size: 0.8rem;
+}
+.inv-item.r-common, .equip-slot.r-common { box-shadow: inset 0 0 0 1px rgba(180,190,190,0.25); }
+.inv-item.r-uncommon, .equip-slot.r-uncommon { box-shadow: inset 0 0 0 1px rgba(63,185,128,0.45); }
+.inv-item.r-rare, .equip-slot.r-rare { box-shadow: inset 0 0 0 1px rgba(90,168,255,0.5); }
+.inv-item.r-epic, .equip-slot.r-epic { box-shadow: inset 0 0 0 1px rgba(181,124,255,0.55); }
+.inv-item.r-legendary, .equip-slot.r-legendary { box-shadow: inset 0 0 0 1px rgba(212,162,74,0.6); }
+.inv-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.inv-actions button, .loot-item button {
+  font-size: 0.75rem;
+  padding: 4px 8px;
+}
+.loot-item { align-items: flex-start; }
+.loot-item .loot-copy { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
+.loot-item .loot-cmp { font-size: 0.72rem; color: #9aa7ab; }
+.hunt-summary-res { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.hunt-res-chip {
+  display: flex; align-items: center; gap: 6px;
+  background: rgba(8,12,14,0.6);
+  border: 1px solid rgba(90,200,220,0.2);
+  border-radius: 999px;
+  padding: 3px 8px 3px 3px;
+  font-size: 0.75rem;
+}
+.hunt-res-chip img { width: 22px; height: 22px; object-fit: contain; }
+.hunt-note { font-size: 0.78rem; color: #c5b48a; margin: 6px 0 0; }
+
 @keyframes loot-drop {
   to { opacity: 1; transform: none; }
 }
@@ -2859,6 +2975,8 @@ html.reduce-motion .home-sheet { transition: none !important; }
             <button type="button" id="btn-combat-pause" class="btn-combat-pause" aria-label="Пауза">Пауза</button>
             <div class="hunt-bar" id="hunt-bar" hidden>
               <span class="hunt-wave" id="hunt-wave">Волна 1</span>
+              <span class="hunt-live" id="hunt-live"></span>
+              <span class="hunt-stam" id="hunt-stam"></span>
               <button type="button" id="btn-hunt-speed">x1</button>
               <button type="button" id="btn-hunt-stop">Стоп</button>
             </div>
@@ -2929,8 +3047,13 @@ html.reduce-motion .home-sheet { transition: none !important; }
         <div id="skillshop-root"></div>
       </section>
 
+      <section id="view-hunt" class="game-view scroll-view">
+        <div id="hunt-root"></div>
+      </section>
+
       <section id="view-backpack" class="game-view scroll-view">
         <h2 style="font-size:1.1rem;margin-bottom:0.6rem;">Рюкзак</h2>
+        <div id="inventory-tabs" class="inv-tabs" hidden></div>
         <div id="inventory-list"></div>
       </section>
 
@@ -3021,6 +3144,9 @@ html.reduce-motion .home-sheet { transition: none !important; }
       <div class="hunt-summary-row"><span>Побед</span><strong id="hunt-kills">0</strong></div>
       <div class="hunt-summary-row"><span>Опыт</span><strong id="hunt-exp">0</strong></div>
       <div class="hunt-summary-row"><span>Золото</span><strong id="hunt-gold">0</strong></div>
+      <div class="hunt-summary-row"><span>Время</span><strong id="hunt-time">0:00</strong></div>
+      <div id="hunt-res" class="hunt-summary-res"></div>
+      <p id="hunt-note" class="hunt-note" hidden></p>
       <div id="hunt-items" class="loot-items"></div>
       <div class="modal-actions">
         <button type="button" class="btn-primary" id="btn-hunt-continue">Готово</button>
@@ -5011,7 +5137,197 @@ const ENEMIES = {
       { id: "eclipse", name: "Затмение", damageMultiplier: 1.3, energyCost: 24, cooldown: 12, effect: { blind: 2 } }
     ],
     experience: 400, loot: ["spark_lens", "minor_divine_shard"]
-  }
+  },
+
+  alley_cutpurse: {
+    id: "alley_cutpurse",
+    name: "Карманник переулков",
+    description: "Худая фигура в капюшоне с двумя короткими клинками. Бьёт быстро и ищет слабое место.",
+    health: 90, maxHealth: 110, power: 11, accuracy: 13, will: 6, vitality: 8, speed: 13,
+    energy: 55, maxEnergy: 55,
+    abilities: [{ id: "cutpurse_slash", name: "Парный порез", damageMultiplier: 0.8, energyCost: 12, cooldown: 8, hits: 2 }],
+    experience: 22, loot: []
+  },
+  rust_rat: {
+    id: "rust_rat",
+    name: "Ржавый пёс-шестерня",
+    description: "Механический зверь с шестернями в пасти. Кидается тяжело, но не слишком ловок.",
+    health: 120, maxHealth: 140, power: 12, accuracy: 9, will: 4, vitality: 12, speed: 8,
+    energy: 40, maxEnergy: 40,
+    abilities: [{ id: "rust_lunge", name: "Ржавый бросок", damageMultiplier: 1.4, energyCost: 12, cooldown: 9 }],
+    experience: 24, loot: []
+  },
+  alley_captain: {
+    id: "alley_captain",
+    name: "Капитан переулков",
+    description: "Громила в латном плаще, командует уличными шайками Нижнего Района.",
+    health: 200, maxHealth: 220, power: 15, accuracy: 12, will: 8, vitality: 14, speed: 9,
+    energy: 80, maxEnergy: 80,
+    abilities: [
+      { id: "captain_blow", name: "Удар капитана", damageMultiplier: 1.55, energyCost: 16, cooldown: 8 },
+      { id: "street_roar", name: "Уличный рык", damageMultiplier: 0.7, energyCost: 12, cooldown: 12, effect: { weaken: 2 } }
+    ],
+    experience: 55, loot: []
+  },
+  brass_scout: {
+    id: "brass_scout",
+    name: "Латунный разведчик",
+    description: "Лёгкий страж с тонким клинком и повязкой на глазах. Ищет зазоры в стойке.",
+    health: 160, maxHealth: 200, power: 15, accuracy: 14, will: 8, vitality: 10, speed: 13,
+    energy: 70, maxEnergy: 70,
+    abilities: [{ id: "brass_jab", name: "Латунный укол", damageMultiplier: 1.25, energyCost: 12, cooldown: 8, effect: { mark: 2 } }],
+    experience: 40, loot: []
+  },
+  cog_drone: {
+    id: "cog_drone",
+    name: "Шестерённый дрон",
+    description: "Медный шар с бирюзовым глазом. Летает низко и бьёт точечным импульсом.",
+    health: 130, maxHealth: 170, power: 14, accuracy: 15, will: 10, vitality: 7, speed: 15,
+    energy: 80, maxEnergy: 80,
+    abilities: [{ id: "pulse_beam", name: "Импульс", damageMultiplier: 1.35, energyCost: 14, cooldown: 8 }],
+    experience: 38, loot: []
+  },
+  rust_brute: {
+    id: "rust_brute",
+    name: "Ржавый крушитель",
+    description: "Тяжёлая машина с шестернёй вместо кулака. Удар медленный, но тяжёлый.",
+    health: 240, maxHealth: 280, power: 18, accuracy: 10, will: 6, vitality: 16, speed: 6,
+    energy: 60, maxEnergy: 60,
+    abilities: [{ id: "gear_smash", name: "Удар шестернёй", damageMultiplier: 1.7, energyCost: 16, cooldown: 10, effect: { slow: 2 } }],
+    experience: 48, loot: []
+  },
+  cog_overseer: {
+    id: "cog_overseer",
+    name: "Надзиратель Шестерни",
+    description: "Старший механизм Крипты со посохом-шестернёй. Замедляет и держит строй.",
+    health: 360, maxHealth: 400, power: 20, accuracy: 13, will: 12, vitality: 16, speed: 8,
+    energy: 110, maxEnergy: 110,
+    abilities: [
+      { id: "overseer_lock", name: "Замок зубцов", damageMultiplier: 1.2, energyCost: 16, cooldown: 10, effect: { slow: 2 } },
+      { id: "brass_sermon", name: "Латунная проповедь", damageMultiplier: 1.5, energyCost: 20, cooldown: 12 }
+    ],
+    experience: 95, loot: []
+  },
+  dock_haunter: {
+    id: "dock_haunter",
+    name: "Призрак причала",
+    description: "Мокрый плащ и крюк вместо руки. Выходит из тумана Эха.",
+    health: 260, maxHealth: 310, power: 18, accuracy: 13, will: 12, vitality: 12, speed: 11,
+    energy: 80, maxEnergy: 80,
+    abilities: [{ id: "hook_drag", name: "Крюк", damageMultiplier: 1.3, energyCost: 14, cooldown: 9, effect: { slow: 2 } }],
+    experience: 62, loot: []
+  },
+  echo_siren: {
+    id: "echo_siren",
+    name: "Сирена Эха",
+    description: "Певица в капюшоне, голос которой режет эфир и слух.",
+    health: 240, maxHealth: 300, power: 17, accuracy: 15, will: 16, vitality: 9, speed: 13,
+    energy: 110, maxEnergy: 110,
+    abilities: [{ id: "siren_note", name: "Режущая нота", damageMultiplier: 1.15, energyCost: 16, cooldown: 10, effect: { dot: 10, weaken: 2 } }],
+    experience: 64, loot: []
+  },
+  choir_warden: {
+    id: "choir_warden",
+    name: "Страж Хора",
+    description: "Тяжёлый страж сводов Хора со щитом-резонатором и светящимся клинком.",
+    health: 480, maxHealth: 540, power: 22, accuracy: 14, will: 14, vitality: 16, speed: 9,
+    energy: 120, maxEnergy: 120,
+    abilities: [
+      { id: "choir_bash", name: "Удар резонатора", damageMultiplier: 1.45, energyCost: 16, cooldown: 9, effect: { stun: 1 } },
+      { id: "warden_hymn", name: "Гимн стража", damageMultiplier: 1.2, energyCost: 18, cooldown: 12, effect: { shield: 40 } }
+    ],
+    experience: 145, loot: []
+  },
+  rift_lurker: {
+    id: "rift_lurker",
+    name: "Скрытень Разлома",
+    description: "Призрак из трещины времени. Руки как ленты эфира, удар обжигает холодом.",
+    health: 340, maxHealth: 400, power: 22, accuracy: 16, will: 15, vitality: 11, speed: 14,
+    energy: 100, maxEnergy: 100,
+    abilities: [{ id: "rift_grasp", name: "Хватка разлома", damageMultiplier: 1.25, energyCost: 16, cooldown: 10, effect: { slow: 2, weaken: 1 } }],
+    experience: 88, loot: []
+  },
+  hollow_knight: {
+    id: "hollow_knight",
+    name: "Полый рыцарь",
+    description: "Доспех без лица, внутри только пустота. Держит длинный клинок ровно.",
+    health: 420, maxHealth: 480, power: 24, accuracy: 15, will: 10, vitality: 15, speed: 11,
+    energy: 90, maxEnergy: 90,
+    abilities: [{ id: "hollow_cut", name: "Полый разрез", damageMultiplier: 1.6, energyCost: 18, cooldown: 10 }],
+    experience: 96, loot: []
+  },
+  rift_stalker: {
+    id: "rift_stalker",
+    name: "Ловчий Разлома",
+    description: "Фиолетовая тень с края Пустоты. Перед сильным ударом вспыхивает целиком.",
+    health: 620, maxHealth: 700, power: 26, accuracy: 16, will: 16, vitality: 14, speed: 13,
+    energy: 130, maxEnergy: 130,
+    abilities: [
+      { id: "void_pounce", name: "Прыжок пустоты", damageMultiplier: 1.7, energyCost: 20, cooldown: 10 },
+      { id: "rift_veil", name: "Пелена разлома", damageMultiplier: 0.9, energyCost: 16, cooldown: 12, effect: { blind: 2 } }
+    ],
+    experience: 200, loot: []
+  },
+  sky_spear: {
+    id: "sky_spear",
+    name: "Небесный копейщик",
+    description: "Крылатый страж мостов Бастиона. Копьё светится бирюзой.",
+    health: 480, maxHealth: 560, power: 26, accuracy: 16, will: 12, vitality: 14, speed: 14,
+    energy: 100, maxEnergy: 100,
+    abilities: [{ id: "sky_lunge", name: "Выпад с моста", damageMultiplier: 1.5, energyCost: 16, cooldown: 9, effect: { mark: 2 } }],
+    experience: 118, loot: []
+  },
+  bastion_golem: {
+    id: "bastion_golem",
+    name: "Голем Бастиона",
+    description: "Каменная машина с ядром-стеклом в груди. Шаги гулко отзываются на мосту.",
+    health: 640, maxHealth: 720, power: 28, accuracy: 12, will: 10, vitality: 18, speed: 7,
+    energy: 80, maxEnergy: 80,
+    abilities: [{ id: "bastion_slam", name: "Удар моста", damageMultiplier: 1.8, energyCost: 20, cooldown: 12, effect: { slow: 2 } }],
+    experience: 126, loot: []
+  },
+  sky_warden: {
+    id: "sky_warden",
+    name: "Страж Бастиона",
+    description: "Тёмный страж небесных ворот с длинным клинком и плащом из искры.",
+    health: 820, maxHealth: 900, power: 30, accuracy: 16, will: 14, vitality: 17, speed: 12,
+    energy: 140, maxEnergy: 140,
+    abilities: [
+      { id: "sky_arc", name: "Дуга неба", damageMultiplier: 1.55, energyCost: 20, cooldown: 10 },
+      { id: "warden_veil", name: "Пелена стража", damageMultiplier: 1.1, energyCost: 16, cooldown: 12, effect: { shield: 55, slow: 1 } }
+    ],
+    experience: 270, loot: []
+  },
+  crown_shade: {
+    id: "crown_shade",
+    name: "Тень короны",
+    description: "Золотая тень с окраин Трона. Лицо скрыто венцом трещин.",
+    health: 640, maxHealth: 760, power: 30, accuracy: 17, will: 16, vitality: 14, speed: 14,
+    energy: 120, maxEnergy: 120,
+    abilities: [{ id: "crown_lash", name: "Удар венца", damageMultiplier: 1.35, energyCost: 18, cooldown: 9, effect: { mark: 2, markDamage: 12 } }],
+    experience: 150, loot: []
+  },
+  throne_keeper: {
+    id: "throne_keeper",
+    name: "Хранитель трона",
+    description: "Страж окраин Трона Искры с тяжёлым топором и золотым свечением швов.",
+    health: 780, maxHealth: 880, power: 32, accuracy: 15, will: 14, vitality: 18, speed: 10,
+    energy: 110, maxEnergy: 110,
+    abilities: [{ id: "throne_cleave", name: "Раскол трона", damageMultiplier: 1.75, energyCost: 22, cooldown: 11, effect: { weaken: 2 } }],
+    experience: 165, loot: []
+  },
+  crown_echo: {
+    id: "crown_echo",
+    name: "Эхо Короны",
+    description: "Отголосок Короны Пустоты на окраине Трона. Ещё не финал, но уже бьёт по-царски.",
+    health: 1050, maxHealth: 1150, power: 34, accuracy: 17, will: 18, vitality: 16, speed: 13,
+    energy: 160, maxEnergy: 160,
+    abilities: [
+      { id: "echo_cut", name: "Двойное эхо", damageMultiplier: 0.9, energyCost: 20, cooldown: 10, hits: 2, effect: { mark: 3 } },
+      { id: "echo_eclipse", name: "Малое затмение", damageMultiplier: 1.4, energyCost: 24, cooldown: 12, effect: { blind: 2 } }
+    ],
+    experience: 350, loot: []
+  },
 };
 
 const UNIQUE_ENEMIES = {
@@ -5380,6 +5696,735 @@ const SLOT_GLYPH = {
 
 // Боевая система
 
+
+const HUNT_STAMINA_MAX = 100;
+const HUNT_STAMINA_MS = 3 * 60 * 1000;
+const HUNT_GEAR_CAP = 60;
+const HUNT_GEAR_WARN = 50;
+const HUNT_BOSS_EVERY = 10;
+const HUNT_DEATH_GOLD_PENALTY = 0.15;
+const HUNT_RARITIES = ["common", "uncommon", "rare", "epic", "legendary"];
+const HUNT_RARITY_NAME = {
+  common: "Обычный",
+  uncommon: "Необычный",
+  rare: "Редкий",
+  epic: "Эпический",
+  legendary: "Легендарный"
+};
+const HUNT_PLUS_RES = [0, 2, 3, 4, 6, 9];
+const HUNT_LOC_MAP = {
+  start_plaza: "lower_streets",
+  training_grounds: "lower_streets",
+  dark_alley: "lower_streets",
+  lower_district: "lower_streets",
+  gear_crypt: "rust_gears",
+  echo_docks: "echo_piers",
+  void_rift: "void_fringe",
+  advanced_arena: "sky_bastion",
+  watchtower: "sky_bastion",
+  spark_throne: "spark_crown"
+};
+
+const HUNT_RESOURCES = {
+  res_ether_dust: { id: "res_ether_dust", name: "Эфирная пыль", description: "Мелкая пыль, осевшая в переулках Нижнего Района. Идёт на усиление снаряжения с этих улиц.", type: "resource", stackable: true },
+  res_crystal_shard: { id: "res_crystal_shard", name: "Осколки кристалла", description: "Осколки латунного кристалла из Крипты Шестерней.", type: "resource", stackable: true },
+  res_rune_ingot: { id: "res_rune_ingot", name: "Рунические слитки", description: "Слитки с рунами Эха, выплавленные у причалов.", type: "resource", stackable: true },
+  res_void_thread: { id: "res_void_thread", name: "Нить пустоты", description: "Тонкая нить, намотанная из края Разлома.", type: "resource", stackable: true },
+  res_sky_glass: { id: "res_sky_glass", name: "Небесное стекло", description: "Осколок стекла с Небесного Бастиона, в котором держится свет.", type: "resource", stackable: true },
+  res_spark_core: { id: "res_spark_core", name: "Ядро искры", description: "Плотное ядро эфира с окраин Трона Искры.", type: "resource", stackable: true },
+  res_scrap_ether: { id: "res_scrap_ether", name: "Обломки эфира", description: "Общие обломки, которые остаются после разбора снаряжения.", type: "resource", stackable: true }
+};
+
+const HUNT_ZONES = [
+  {
+    id: "lower_streets",
+    name: "Нижние улицы",
+    desc: "Туманные переулки Нижнего Района, где эфир ещё пахнет дымом и ржавчиной.",
+    levelMin: 1, levelMax: 5, itemLevel: 3,
+    locArt: "hunt_lower_streets",
+    resource: "res_ether_dust",
+    setName: "Нижних",
+    xp: 24, gold: 4,
+    enemies: [
+      { id: "street_thug", name: "Уличный громила", scale: 0.82 },
+      { id: "void_wisp", name: "Уличный огонёк", scale: 0.55 },
+      { id: "alley_cutpurse" },
+      { id: "rust_rat" }
+    ],
+    miniboss: { id: "alley_captain" }
+  },
+  {
+    id: "rust_gears",
+    name: "Ржавые шестерни",
+    desc: "Коридоры Крипты Шестерней: зубцы, пар и латунное сердце машины.",
+    levelMin: 5, levelMax: 10, itemLevel: 8,
+    locArt: "hunt_rust_gears",
+    resource: "res_crystal_shard",
+    setName: "Шестерни",
+    xp: 42, gold: 7,
+    enemies: [
+      { id: "gear_sentry", name: "Страж-шестерня", scale: 0.7 },
+      { id: "brass_scout" },
+      { id: "cog_drone" },
+      { id: "rust_brute" }
+    ],
+    miniboss: { id: "cog_overseer" }
+  },
+  {
+    id: "echo_piers",
+    name: "Причалы Эха",
+    desc: "Причалы Эха и своды Хора, где вода поёт чужим голосом.",
+    levelMin: 10, levelMax: 15, itemLevel: 13,
+    locArt: "hunt_echo_piers",
+    resource: "res_rune_ingot",
+    setName: "Эха",
+    xp: 66, gold: 11,
+    enemies: [
+      { id: "void_chorister", name: "Хорист Пустоты", scale: 0.62 },
+      { id: "dock_haunter" },
+      { id: "echo_siren" }
+    ],
+    miniboss: { id: "choir_warden" }
+  },
+  {
+    id: "void_fringe",
+    name: "Край Разлома",
+    desc: "Край Разлома Пустоты, где часовые тени выходят из трещин времени.",
+    levelMin: 15, levelMax: 20, itemLevel: 18,
+    locArt: "hunt_void_fringe",
+    resource: "res_void_thread",
+    setName: "Разлома",
+    xp: 92, gold: 15,
+    enemies: [
+      { id: "clockwork_wraith", name: "Часовой призрак", scale: 0.72 },
+      { id: "void_wisp", name: "Большой всполох", scale: 1.15 },
+      { id: "rift_lurker" },
+      { id: "hollow_knight" }
+    ],
+    miniboss: { id: "rift_stalker" }
+  },
+  {
+    id: "sky_bastion",
+    name: "Небесный Бастион",
+    desc: "Мосты и дозорные башни Небесного Бастиона, открытые ветру и искре.",
+    levelMin: 20, levelMax: 25, itemLevel: 23,
+    locArt: "hunt_sky_bastion",
+    resource: "res_sky_glass",
+    setName: "Бастиона",
+    xp: 122, gold: 20,
+    enemies: [
+      { id: "arena_guardian", name: "Страж Арены", scale: 0.78 },
+      { id: "sky_spear" },
+      { id: "bastion_golem" },
+      { id: "gear_sentry", name: "Небесный страж-шестерня", scale: 1.15 }
+    ],
+    miniboss: { id: "sky_warden" }
+  },
+  {
+    id: "spark_crown",
+    name: "Корона Искры",
+    desc: "Окраины Трона Искры, где корона Пустоты ещё бросает золотую тень.",
+    levelMin: 25, levelMax: 0, itemLevel: 28,
+    locArt: "hunt_spark_crown",
+    resource: "res_spark_core",
+    setName: "Искры",
+    xp: 158, gold: 26,
+    enemies: [
+      { id: "clockwork_wraith", name: "Часовой призрак", scale: 1.05 },
+      { id: "void_chorister", name: "Хорист венца", scale: 1.05 },
+      { id: "crown_shade" },
+      { id: "throne_keeper" }
+    ],
+    miniboss: { id: "crown_echo" }
+  }
+];
+
+const Hunt = {
+  zones: HUNT_ZONES,
+
+  get(id) {
+    return HUNT_ZONES.find(z => z.id === id) || null;
+  },
+
+  resolveZone(locationId) {
+    if (!locationId) return null;
+    if (this.get(locationId)) return this.get(locationId);
+    const mapped = HUNT_LOC_MAP[locationId];
+    return mapped ? this.get(mapped) : null;
+  },
+
+  playerLevel() {
+    const n = Number(GameState.player && GameState.player.level) || 1;
+    return Math.max(1, n);
+  },
+
+  unlocked(zone) {
+    if (!zone) return false;
+    return this.playerLevel() >= (zone.levelMin || 1);
+  },
+
+  rangeLabel(zone) {
+    if (!zone.levelMax) return zone.levelMin + "+";
+    return zone.levelMin + "–" + zone.levelMax;
+  },
+
+  ensure() {
+    if (typeof GameState.staminaMax !== "number" || !Number.isFinite(GameState.staminaMax) || GameState.staminaMax < 1) {
+      GameState.staminaMax = HUNT_STAMINA_MAX;
+    }
+    if (typeof GameState.stamina !== "number" || !Number.isFinite(GameState.stamina) || GameState.stamina < 0) {
+      GameState.stamina = GameState.staminaMax;
+    }
+    if (typeof GameState.staminaAt !== "number" || !Number.isFinite(GameState.staminaAt) || GameState.staminaAt < 0) {
+      GameState.staminaAt = Date.now();
+    }
+    if (!GameState.itemCatalog || typeof GameState.itemCatalog !== "object") GameState.itemCatalog = {};
+    const now = Date.now();
+    const elapsed = Math.max(0, now - GameState.staminaAt);
+    const gained = Math.floor(elapsed / HUNT_STAMINA_MS);
+    if (gained > 0 && GameState.stamina < GameState.staminaMax) {
+      GameState.stamina = Math.min(GameState.staminaMax, GameState.stamina + gained);
+      GameState.staminaAt += gained * HUNT_STAMINA_MS;
+    }
+    if (GameState.stamina >= GameState.staminaMax) GameState.staminaAt = now;
+  },
+
+  stamina() {
+    this.ensure();
+    return GameState.stamina;
+  },
+
+  staminaMax() {
+    this.ensure();
+    return GameState.staminaMax;
+  },
+
+  staminaNextMs() {
+    this.ensure();
+    if (GameState.stamina >= GameState.staminaMax) return 0;
+    return Math.max(0, HUNT_STAMINA_MS - (Date.now() - GameState.staminaAt));
+  },
+
+  spendStamina(n) {
+    this.ensure();
+    const cost = Math.max(1, n | 0);
+    if (GameState.stamina < cost) return false;
+    if (GameState.stamina >= GameState.staminaMax) GameState.staminaAt = Date.now();
+    GameState.stamina -= cost;
+    return true;
+  },
+
+  refillStamina() {
+    this.ensure();
+    GameState.stamina = GameState.staminaMax;
+    GameState.staminaAt = Date.now();
+  },
+
+  pruneCatalog() {
+    const cat = GameState.itemCatalog || {};
+    Object.keys(cat).forEach(id => {
+      if (cat[id] && cat[id].base && this.itemStillHeld(id)) return;
+      if (!this.itemStillHeld(id)) delete cat[id];
+    });
+  },
+
+  uniqueGearCount() {
+    const inv = GameState.inventory || {};
+    const eq = (GameState.player && GameState.player.equipment) || {};
+    const ids = new Set();
+    Object.keys(inv).forEach(id => {
+      const def = Game.itemDef(id);
+      if (def && def.slot && inv[id] > 0) ids.add(id);
+    });
+    Object.values(eq).forEach(id => { if (id) ids.add(id); });
+    return ids.size;
+  },
+
+  inventoryFull() {
+    return this.uniqueGearCount() >= HUNT_GEAR_CAP;
+  },
+
+  start(zoneId) {
+    this.ensure();
+    const zone = this.get(zoneId);
+    if (!zone || !GameState.player) return false;
+    if (!this.unlocked(zone)) return false;
+    if (this.stamina() < 1) return false;
+    Combat.hunt = true;
+    Combat.huntStop = false;
+    Combat.huntSpeed = Combat.huntSpeed || 1;
+    Combat.huntSession = {
+      zoneId: zone.id,
+      locationId: zone.id,
+      locArt: zone.locArt,
+      zoneName: zone.name,
+      kills: 0,
+      exp: 0,
+      gold: 0,
+      items: [],
+      resources: {},
+      waves: 0,
+      minibosses: 0,
+      startedAt: Date.now(),
+      time: 0,
+      penaltyGold: 0,
+      endedBy: null,
+      salvaged: 0
+    };
+    Combat.huntRoster = zone.enemies.slice();
+    Combat.turnCount = 0;
+    Combat.fightTime = 0;
+    GameState.player.effects = [];
+    return this.spawnWave();
+  },
+
+  isMiniWave(wave) {
+    return wave > 0 && wave % HUNT_BOSS_EVERY === 0;
+  },
+
+  spawnWave() {
+    const session = Combat.huntSession;
+    const zone = session && this.get(session.zoneId);
+    if (!session || !zone) return false;
+    if (!this.spendStamina(1)) {
+      Combat.huntStop = true;
+      session.endedBy = session.endedBy || "stamina";
+      return false;
+    }
+    session.waves += 1;
+    const mini = this.isMiniWave(session.waves);
+    if (mini) session.minibosses += 1;
+    const tpl = mini ? zone.miniboss : zone.enemies[(session.waves - 1) % zone.enemies.length];
+    const enemy = this.makeEnemy(zone, tpl, session.waves, mini);
+    if (!enemy) return false;
+    if (session.waves > 1 && GameState.player) {
+      const p = GameState.player;
+      const missing = Math.max(0, p.maxHealth - p.health);
+      p.health = Math.min(p.maxHealth, p.health + Math.ceil(missing * 0.18));
+      p.energy = Math.min(p.maxEnergy, p.energy + Math.ceil(p.maxEnergy * 0.2));
+    }
+    const first = session.waves === 1;
+    const ok = Combat.beginFight(enemy);
+    if (ok && !first) Combat.waveHold = 0.45;
+    if (typeof Game !== "undefined") Game.save();
+    return ok;
+  },
+
+  makeEnemy(zone, tpl, wave, mini) {
+    if (!tpl) return null;
+    const base = ENEMIES[tpl.id];
+    if (!base) return null;
+    const waveScale = (tpl.scale || 1) * (1 + (wave - 1) * 0.035) * (mini ? 1.7 : 1);
+    const powerScale = (tpl.scale || 1) * (1 + (wave - 1) * 0.028) * (mini ? 1.32 : 1);
+    const xp = Math.max(1, Math.round((zone.xp || 20) * (mini ? 2.2 : 1) * (1 + (wave - 1) * 0.03)));
+    const gold = Math.max(1, Math.round((zone.gold || 3) * (mini ? 2.4 : 1) * (1 + (wave - 1) * 0.025)));
+    const maxHealth = Math.max(8, Math.round((base.maxHealth || base.health || 80) * waveScale));
+    return {
+      ...JSON.parse(JSON.stringify(base)),
+      id: mini ? ("boss_hunt_" + tpl.id) : ("hunt_" + tpl.id),
+      name: tpl.name || base.name,
+      maxHealth,
+      health: maxHealth,
+      attack: Math.round((base.attack || base.power || 5) * powerScale),
+      power: Math.round((base.power || 5) * powerScale),
+      accuracy: Math.round((base.accuracy || 10) * (1 + (wave - 1) * 0.01)),
+      speed: base.speed,
+      energy: base.maxEnergy,
+      shield: 0,
+      effects: [],
+      attackCharge: 0,
+      isHunt: true,
+      isMiniBoss: !!mini,
+      huntFrom: tpl.id,
+      experience: xp,
+      goldReward: gold,
+      loot: [],
+      lootChance: 0
+    };
+  },
+
+  rollRarity(mini) {
+    const roll = Math.random() * 100;
+    if (mini) {
+      if (roll < 2) return "legendary";
+      if (roll < 10) return "epic";
+      if (roll < 35) return "rare";
+      if (roll < 60) return "uncommon";
+      if (roll < 85) return "common";
+      return null;
+    }
+    if (roll < 0.08) return "legendary";
+    if (roll < 0.48) return "epic";
+    if (roll < 1.98) return "rare";
+    if (roll < 5.98) return "uncommon";
+    if (roll < 13.98) return "common";
+    return null;
+  },
+
+  newItemId() {
+    for (let i = 0; i < 12; i += 1) {
+      const id = "h_" + Math.random().toString(16).slice(2, 10);
+      if (/^h_[a-z0-9]+$/.test(id) && !ITEMS[id] && !GameState.itemCatalog[id]) return id;
+    }
+    return "h_" + Date.now().toString(16).slice(-8);
+  },
+
+  bonusFor(slot, rarity, level) {
+    const mul = { common: 1, uncommon: 1.25, rare: 1.55, epic: 1.95, legendary: 2.5 }[rarity] || 1;
+    const lv = 0.55 + level * 0.28;
+    const n = (base) => Math.max(1, Math.round(base * lv * mul));
+    const tables = {
+      helm: { vitality: 0.8, maxHealth: 4 },
+      amulet: { accuracy: 0.7, crit: 0.012 },
+      shoulders: { vitality: 0.9, maxHealth: 2 },
+      chest: { vitality: 1, maxHealth: 6 },
+      gloves: { power: 0.7, accuracy: 0.5 },
+      belt: { power: 0.5, vitality: 0.5, maxHealth: 3 },
+      legs: { vitality: 0.9, maxHealth: 5 },
+      boots: { speed: 0.6, accuracy: 0.4 },
+      mainhand: { power: 1.35 },
+      offhand: { vitality: 0.9, maxHealth: 5 }
+    };
+    const src = tables[slot] || { vitality: 0.7 };
+    const out = {};
+    Object.entries(src).forEach(([k, v]) => {
+      if (k === "crit") out.crit = Math.round(v * mul * (0.7 + level * 0.04) * 1000) / 1000;
+      else out[k] = n(v);
+    });
+    return out;
+  },
+
+  applyPlus(bonus, plus) {
+    const p = Math.max(0, Math.min(5, plus | 0));
+    if (!p) return { ...bonus };
+    const out = {};
+    Object.entries(bonus || {}).forEach(([k, v]) => {
+      if (k === "crit") out[k] = Math.round(v * (1 + 0.08 * p) * 1000) / 1000;
+      else out[k] = Math.max(Number(v) || 0, Math.round((Number(v) || 0) * (1 + 0.08 * p)));
+    });
+    return out;
+  },
+
+  rollGear(zone, rarity, wave) {
+    const slot = EQUIP_SLOTS[Math.floor(Math.random() * EQUIP_SLOTS.length)];
+    const level = Math.max(1, (zone.itemLevel || zone.levelMin || 1) + Math.floor((wave || 1) / 10));
+    const bonus = this.bonusFor(slot, rarity, level);
+    const id = this.newItemId();
+    GameState.itemCatalog[id] = { s: slot, r: rarity, l: level, b: bonus, p: 0, z: zone.id };
+    return id;
+  },
+
+  expand(id, rec) {
+    if (!rec) return null;
+    if (rec.base && typeof ITEMS !== "undefined" && ITEMS[rec.base]) {
+      const base = ITEMS[rec.base];
+      const plus = rec.p || 0;
+      const bonus = this.applyPlus(rec.b || base.bonus || {}, plus);
+      return {
+        ...base,
+        bonus,
+        plus,
+        rarity: rec.r || "common",
+        level: rec.l || 1,
+        name: base.name + (plus ? (" +" + plus) : ""),
+        icon: rec.base,
+        hunt: false
+      };
+    }
+    const slot = rec.s;
+    const rarity = rec.r || "common";
+    const plus = rec.p || 0;
+    const zone = this.get(rec.z);
+    const bonus = this.applyPlus(rec.b || {}, plus);
+    const setName = (zone && zone.setName) || "охоты";
+    const huntSlots = { mainhand: "Клинок", offhand: "Щит" };
+    const slotName = huntSlots[slot] || (typeof SLOT_NAMES !== "undefined" && SLOT_NAMES[slot]) || slot;
+    const name = slotName + " «" + setName + "»" + (plus ? (" +" + plus) : "");
+    const type = slot === "mainhand" ? "weapon" : (slot === "amulet" ? "trinket" : "armor");
+    return {
+      id,
+      name,
+      description: (HUNT_RARITY_NAME[rarity] || "") + " предмет " + this.rangeLabel(zone || { levelMin: rec.l || 1, levelMax: rec.l || 1 }) + " уровня. Добыт в охоте" + (zone ? (" («" + zone.name + "»)") : "") + ".",
+      type,
+      slot,
+      bonus,
+      rarity,
+      plus,
+      level: rec.l || 1,
+      zoneId: rec.z,
+      icon: "hunt_" + slot,
+      stackable: false,
+      hunt: true
+    };
+  },
+
+  itemArt(def, id) {
+    if (def && def.icon) return def.icon;
+    return id;
+  },
+
+  grantKillRewards(enemy, session) {
+    const zone = session && this.get(session.zoneId);
+    if (!zone || !enemy) return { items: [], resources: {} };
+    const mini = !!enemy.isMiniBoss;
+    const got = { items: [], resources: {} };
+    const resChance = mini ? 1 : 0.5;
+    if (Math.random() < resChance) {
+      const n = mini ? (2 + Math.floor(Math.random() * 3)) : (1 + (Math.random() < 0.35 ? 1 : 0));
+      this.addResource(zone.resource, n, session, got);
+    }
+    if (mini && Math.random() < 0.55) this.addResource("res_scrap_ether", 1 + Math.floor(Math.random() * 2), session, got);
+    else if (!mini && Math.random() < 0.18) this.addResource("res_scrap_ether", 1, session, got);
+    const rarity = this.rollRarity(mini);
+    if (rarity) {
+      if (this.inventoryFull()) {
+        const salvage = this.salvageYield(rarity, 0, zone);
+        Object.entries(salvage).forEach(([id, n]) => this.addResource(id, n, session, got));
+        session.salvaged = (session.salvaged || 0) + 1;
+      } else {
+        const id = this.rollGear(zone, rarity, session.waves);
+        Game.addItem(id, 1);
+        got.items.push(id);
+      }
+    }
+    return got;
+  },
+
+  addResource(id, n, session, got) {
+    if (!HUNT_RESOURCES[id] && !ITEMS[id]) return;
+    Game.addItem(id, n);
+    if (session) {
+      session.resources = session.resources || {};
+      session.resources[id] = (session.resources[id] || 0) + n;
+    }
+    if (got) {
+      got.resources[id] = (got.resources[id] || 0) + n;
+    }
+  },
+
+  salvageYield(rarity, plus, zone) {
+    const table = {
+      common: { scrap: 1, zone: 0 },
+      uncommon: { scrap: 1, zone: 1 },
+      rare: { scrap: 2, zone: 2 },
+      epic: { scrap: 3, zone: 3 },
+      legendary: { scrap: 5, zone: 4 }
+    };
+    const row = table[rarity] || table.common;
+    const out = {};
+    const scrap = row.scrap + (plus || 0);
+    if (scrap) out.res_scrap_ether = scrap;
+    if (row.zone && zone && zone.resource) out[zone.resource] = row.zone;
+    return out;
+  },
+
+  salvageItem(itemId) {
+    const def = Game.itemDef(itemId);
+    if (!def || !def.slot) return { success: false, message: "Это нельзя разобрать" };
+    if (!GameState.inventory[itemId]) return { success: false, message: "Предмета нет в сумке" };
+    const eq = GameState.player && GameState.player.equipment;
+    if (eq && Object.values(eq).includes(itemId)) return { success: false, message: "Сначала снимите предмет" };
+    const zone = this.get(def.zoneId);
+    const yieldMap = this.salvageYield(def.rarity || itemRarity(itemId), def.plus || 0, zone);
+    GameState.inventory[itemId] -= 1;
+    if (GameState.inventory[itemId] <= 0) delete GameState.inventory[itemId];
+    if (GameState.itemCatalog && GameState.itemCatalog[itemId] && !this.itemStillHeld(itemId)) {
+      delete GameState.itemCatalog[itemId];
+    }
+    Object.entries(yieldMap).forEach(([id, n]) => Game.addItem(id, n));
+    if (typeof Game !== "undefined") Game.save();
+    const bits = Object.entries(yieldMap).map(([id, n]) => (Game.itemDef(id).name + " ×" + n));
+    return { success: true, message: "Разобрано: " + bits.join(", "), yield: yieldMap };
+  },
+
+  itemStillHeld(id) {
+    if ((GameState.inventory[id] || 0) > 0) return true;
+    const eq = GameState.player && GameState.player.equipment;
+    return !!(eq && Object.values(eq).includes(id));
+  },
+
+  enhanceCost(def, nextPlus) {
+    const plus = nextPlus;
+    const resN = HUNT_PLUS_RES[plus] || 9;
+    const gold = 25 * plus * Math.max(1, def.level || 1);
+    const zone = this.get(def.zoneId);
+    const resId = (zone && zone.resource) || "res_scrap_ether";
+    return { gold, resId, resN, plus };
+  },
+
+  canEnhance(itemId) {
+    const def = Game.itemDef(itemId);
+    if (!def || !def.slot) return { ok: false, message: "Это нельзя усилить" };
+    const plus = def.plus || 0;
+    if (plus >= 5) return { ok: false, message: "Уже максимальное усиление +5" };
+    return { ok: true, def, plus, cost: this.enhanceCost(def, plus + 1) };
+  },
+
+  enhanceItem(itemId) {
+    const check = this.canEnhance(itemId);
+    if (!check.ok) return { success: false, message: check.message };
+    const { def, cost } = check;
+    if ((GameState.gold || 0) < cost.gold) return { success: false, message: "Не хватает золота (" + cost.gold + ")" };
+    if ((GameState.inventory[cost.resId] || 0) < cost.resN) {
+      const rname = (Game.itemDef(cost.resId) || {}).name || cost.resId;
+      return { success: false, message: "Не хватает ресурса: " + rname + " ×" + cost.resN };
+    }
+    GameState.gold -= cost.gold;
+    GameState.inventory[cost.resId] -= cost.resN;
+    if (GameState.inventory[cost.resId] <= 0) delete GameState.inventory[cost.resId];
+    if (def.hunt && GameState.itemCatalog[itemId]) {
+      GameState.itemCatalog[itemId].p = (GameState.itemCatalog[itemId].p || 0) + 1;
+    } else if (ITEMS[itemId]) {
+      // story gear: store a plus overlay in catalog as a shadow record
+      const rec = GameState.itemCatalog[itemId] || {
+        s: def.slot,
+        r: itemRarity(itemId),
+        l: Math.max(1, this.playerLevel()),
+        b: { ...(def.bonus || {}) },
+        p: 0,
+        z: null,
+        base: itemId
+      };
+      rec.p = (rec.p || 0) + 1;
+      GameState.itemCatalog[itemId] = rec;
+    }
+    if (typeof Game !== "undefined") {
+      Game.recomputeGear();
+      Game.save();
+    }
+    const now = Game.itemDef(itemId);
+    return { success: true, message: "Усилено до «" + now.name + "»" };
+  },
+
+  applyDeathPenalty(session) {
+    if (!session || session.penaltyGold) return session;
+    const cut = Math.floor((session.gold || 0) * HUNT_DEATH_GOLD_PENALTY);
+    if (cut > 0) {
+      GameState.gold = Math.max(0, (GameState.gold || 0) - cut);
+      session.gold = Math.max(0, (session.gold || 0) - cut);
+      session.penaltyGold = cut;
+    } else {
+      session.penaltyGold = 0;
+    }
+    return session;
+  },
+
+  finish(reason) {
+    const session = Combat.huntSession;
+    if (session) {
+      session.endedBy = reason || session.endedBy || "stop";
+      session.time = Combat.fightTime || 0;
+      if (reason === "death") this.applyDeathPenalty(session);
+    }
+    if (typeof Game !== "undefined") Game.save();
+  },
+
+  bonusBits(bonus) {
+    const b = bonus || {};
+    const bits = [];
+    if (b.power) bits.push("+" + b.power + " сила");
+    if (b.vitality) bits.push("+" + b.vitality + " защита");
+    if (b.maxHealth) bits.push("+" + b.maxHealth + " здоровье");
+    if (b.accuracy) bits.push("+" + b.accuracy + " точность");
+    if (b.speed) bits.push("+" + b.speed + " скорость");
+    if (b.will) bits.push("+" + b.will + " воля");
+    if (b.crit) bits.push("+" + Math.round(b.crit * 100) + "% крит");
+    return bits;
+  },
+
+  score(bonus) {
+    const b = bonus || {};
+    return (b.power || 0) * 3 + (b.vitality || 0) * 2 + (b.maxHealth || 0) * 0.12 + (b.accuracy || 0) * 2 + (b.speed || 0) * 2.5 + (b.will || 0) * 1.5 + (b.crit || 0) * 40;
+  },
+
+  compareText(itemId) {
+    const def = Game.itemDef(itemId);
+    if (!def || !def.slot || !GameState.player) return "";
+    const wornId = GameState.player.equipment && GameState.player.equipment[def.slot];
+    if (!wornId) return "Слот пуст — можно надеть.";
+    const worn = Game.itemDef(wornId);
+    if (!worn) return "";
+    const d = this.score(def.bonus) - this.score(worn.bonus);
+    const sign = d > 0.15 ? "лучше" : (d < -0.15 ? "слабее" : "сходно");
+    return "На вас: «" + worn.name + "» (" + (this.bonusBits(worn.bonus).join(", ") || "без бонусов") + ") — новый " + sign + ".";
+  },
+
+  syncHud() {
+    const bar = document.getElementById("hunt-bar");
+    if (!bar) return;
+    const on = !!(typeof Combat !== "undefined" && Combat.hunt);
+    bar.hidden = !on;
+    if (!on) return;
+    const s = Combat.huntSession || {};
+    const wave = document.getElementById("hunt-wave");
+    const mini = this.isMiniWave(s.waves);
+    if (wave) {
+      wave.textContent = (mini ? "Мини-босс · " : "") + "Волна " + (s.waves || 1);
+      wave.classList.toggle("is-boss", !!mini);
+    }
+    const live = document.getElementById("hunt-live");
+    if (live) live.textContent = "+" + (s.exp || 0) + " опыта · +" + (s.gold || 0) + " зол.";
+    const stam = document.getElementById("hunt-stam");
+    if (stam) stam.textContent = "Вын. " + this.stamina() + "/" + this.staminaMax();
+    const spd = document.getElementById("btn-hunt-speed");
+    if (spd) spd.textContent = "x" + (Combat.huntSpeed || 1);
+    bar.classList.toggle("is-boss", !!mini);
+  },
+
+  renderPicker() {
+    this.ensure();
+    const root = document.getElementById("hunt-root");
+    if (!root) return;
+    const stam = this.stamina();
+    const max = this.staminaMax();
+    const next = this.staminaNextMs();
+    const nextTxt = stam >= max ? "полная" : ("+" + 1 + " через " + Math.ceil(next / 60000) + " мин");
+    let html = `<div class="hunt-picker-head">
+      <button type="button" class="btn-back" id="btn-hunt-back">Назад</button>
+      <h2>Охота</h2>
+      <div class="hunt-stam-line">
+        <img class="hunt-stam-icon art" src="${Art.named("ui_stamina.webp")}" alt="" onerror="this.classList.add('art-failed')">
+        <div>
+          <div class="hunt-stam-val">Выносливость ${stam} / ${max}</div>
+          <div class="hunt-stam-sub">1 волна = 1 выносливость · восстановление 1 / 3 мин (${nextTxt})</div>
+        </div>
+      </div>
+    </div><div class="hunt-zone-list">`;
+    HUNT_ZONES.forEach(zone => {
+      const open = this.unlocked(zone);
+      const res = ITEMS[zone.resource] || HUNT_RESOURCES[zone.resource];
+      html += `<article class="hunt-zone-card${open ? "" : " is-locked"}" data-zone="${zone.id}">
+        <div class="hunt-zone-art" style="background-image:url('${Art.file("loc", zone.locArt)}')"></div>
+        <div class="hunt-zone-body">
+          <div class="hunt-zone-top">
+            <h3>${this.esc(zone.name)}</h3>
+            <span class="hunt-zone-lv">${open ? "ур. " + this.rangeLabel(zone) : "с " + zone.levelMin + " ур."}</span>
+          </div>
+          <p>${this.esc(zone.desc)}</p>
+          <div class="hunt-zone-drops">Добыча: ${this.esc(res && res.name || "")}, снаряжение «${this.esc(zone.setName)}»</div>
+          ${open
+            ? (stam < 1
+              ? `<button type="button" disabled>Нет выносливости</button>`
+              : `<button type="button" class="btn-primary" data-action="start-hunt" data-zone="${zone.id}">В зону</button>`)
+            : `<div class="hunt-zone-lock">Откроется на ${zone.levelMin} уровне</div>`}
+        </div>
+      </article>`;
+    });
+    html += `</div>`;
+    root.innerHTML = html;
+  },
+
+  esc(s) {
+    if (typeof UI !== "undefined" && UI.escapeHtml) return UI.escapeHtml(String(s || ""));
+    return String(s || "").replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+  }
+};
+
+Object.keys(HUNT_RESOURCES).forEach(id => {
+  if (!ITEMS[id]) ITEMS[id] = HUNT_RESOURCES[id];
+});
+
+
 const Combat = {
   isActive: false,
   enemy: null,
@@ -5460,17 +6505,26 @@ const Combat = {
   },
 
   huntAvailable(locationId) {
+    if (typeof Hunt !== "undefined") {
+      const zone = Hunt.resolveZone(locationId) || Hunt.get(locationId);
+      if (zone) return Hunt.unlocked(zone);
+      return Hunt.zones.some(z => Hunt.unlocked(z));
+    }
     const roster = HUNT_ROSTERS[locationId] || [];
     return roster.some(row => !row.requireDefeat || Game.isDefeated(row.requireDefeat));
   },
 
   startHunt(locationId) {
+    if (typeof Hunt !== "undefined") {
+      const zone = Hunt.resolveZone(locationId) || Hunt.get(locationId);
+      if (zone) return Hunt.start(zone.id);
+    }
     const roster = (HUNT_ROSTERS[locationId] || []).filter(row => !row.requireDefeat || Game.isDefeated(row.requireDefeat));
     if (!roster.length || !GameState.player) return false;
     this.hunt = true;
     this.huntStop = false;
     this.huntSpeed = this.huntSpeed || 1;
-    this.huntSession = { locationId, kills: 0, exp: 0, gold: 0, items: [], waves: 0 };
+    this.huntSession = { locationId, kills: 0, exp: 0, gold: 0, items: [], resources: {}, waves: 0, startedAt: Date.now() };
     this.huntRoster = roster;
     this.turnCount = 0;
     this.fightTime = 0;
@@ -5479,6 +6533,9 @@ const Combat = {
   },
 
   spawnHuntWave() {
+    if (this.huntSession && this.huntSession.zoneId && typeof Hunt !== "undefined") {
+      return Hunt.spawnWave();
+    }
     if (!this.huntRoster || !this.huntRoster.length) return false;
     this.huntSession.waves += 1;
     const tpl = this.huntRoster[(this.huntSession.waves - 1) % this.huntRoster.length];
@@ -5502,7 +6559,10 @@ const Combat = {
       lootChance: tpl.lootChance != null ? tpl.lootChance : 0.4
     };
     if (this.huntSession.waves > 1 && GameState.player) {
-      GameState.player.energy = Math.min(GameState.player.maxEnergy, GameState.player.energy + Math.ceil(GameState.player.maxEnergy * 0.2));
+      const p = GameState.player;
+      const missing = Math.max(0, p.maxHealth - p.health);
+      p.health = Math.min(p.maxHealth, p.health + Math.ceil(missing * 0.18));
+      p.energy = Math.min(p.maxEnergy, p.energy + Math.ceil(p.maxEnergy * 0.2));
     }
     const first = this.huntSession.waves === 1;
     const ok = this.beginFight(enemy);
@@ -5712,11 +6772,11 @@ const Combat = {
     }
     if (!this.isActive) return;
     const player = GameState.player;
-    const auto = this.autoAttack || this.hunt;
+    const auto = this.autoAttack;
     if (auto && player && (this.playerCharge || 0) >= this.attackPeriod(player, false) - 1e-6) {
-      if ((this.hunt || this.simAI) && this.tryHuntAbility()) return;
+      if ((this.autoSkills || this.simAI) && this.tryHuntAbility()) return;
       this.queuePlayerAction(null);
-    } else if ((this.hunt || this.simAI) && this.isActive) {
+    } else if ((this.autoSkills || this.simAI) && this.isActive) {
       this.tryHuntAbility();
     }
   },
@@ -5745,7 +6805,7 @@ const Combat = {
 
   tryHuntAbility() {
     const player = GameState.player;
-    if (!player || !(this.hunt || this.simAI)) return false;
+    if (!player || !(this.autoSkills || this.simAI)) return false;
     const hpRatio = player.health / Math.max(1, player.maxHealth);
     const roster = (typeof Talents !== "undefined" ? Talents.combatAbilities() : (player.abilities || []));
     const list = roster.filter(ab => (ab.cdLeft || 0) <= 0 && (this.abilityGcd || 0) <= 0.05 && player.energy >= (ab.energyCost || 0));
@@ -6062,7 +7122,7 @@ const Combat = {
 
     let ability = null;
     if (abilityId) {
-      ability = player.abilities.find(a => a.id === abilityId);
+      ability = ((typeof Talents !== "undefined" ? Talents.combatAbilities() : player.abilities) || []).find(a => a.id === abilityId);
       if (!ability) return { error: "Способность не найдена" };
       if ((ability.cdLeft || 0) > 0.05) return { error: "Способность ещё перезаряжается" };
       if ((this.abilityGcd || 0) > 0.05) return { error: "Ещё рано для умения" };
@@ -6110,6 +7170,21 @@ const Combat = {
     return this.autoAttack;
   },
 
+  loadAutoSkills() {
+    try {
+      this.autoSkills = localStorage.getItem("skyforge_text_rpg_auto_skills") === "1";
+    } catch {
+      this.autoSkills = false;
+    }
+    return this.autoSkills;
+  },
+
+  setAutoSkills(on) {
+    this.autoSkills = !!on;
+    try { localStorage.setItem("skyforge_text_rpg_auto_skills", this.autoSkills ? "1" : "0"); } catch {}
+    return this.autoSkills;
+  },
+
   togglePause() {
     if (!this.isActive || this.showingResult) return this.paused;
     this.paused = !this.paused;
@@ -6147,12 +7222,24 @@ const Combat = {
 
       Game.checkLevelUp();
 
-      if (enemy.loot && enemy.loot.length > 0) {
+      if (this.hunt && this.huntSession && this.huntSession.zoneId && typeof Hunt !== "undefined") {
+        const extra = Hunt.grantKillRewards(enemy, this.huntSession);
+        (extra.items || []).forEach(itemId => {
+          items.push(itemId);
+          const def = Game.itemDef(itemId);
+          if (typeof UI !== "undefined") UI.addLog(`Получен предмет: ${def?.name || itemId}`, null, [itemId]);
+        });
+        Object.entries(extra.resources || {}).forEach(([id, n]) => {
+          const def = Game.itemDef(id);
+          if (typeof UI !== "undefined") UI.addLog(`Добыто: ${(def && def.name) || id} ×${n}`);
+        });
+      } else if (enemy.loot && enemy.loot.length > 0) {
         enemy.loot.forEach(itemId => {
           if (enemy.isHunt && Math.random() > (enemy.lootChance ?? 0.4)) return;
           Game.addItem(itemId);
           items.push(itemId);
-          if (typeof UI !== "undefined") UI.addLog(`Получен предмет: ${ITEMS[itemId]?.name || itemId}`, null, [itemId]);
+          const def = Game.itemDef(itemId);
+          if (typeof UI !== "undefined") UI.addLog(`Получен предмет: ${def?.name || itemId}`, null, [itemId]);
         });
       }
 
@@ -6160,6 +7247,7 @@ const Combat = {
     } else {
       this.addLog(`Вы потерпели поражение...`, { ui: true });
       GameState.player.health = Math.floor(GameState.player.maxHealth * 0.3);
+      if (this.hunt && typeof Hunt !== "undefined") Hunt.finish("death");
     }
 
     const result = {
@@ -6179,6 +7267,7 @@ const Combat = {
       this.huntSession.exp += result.exp;
       this.huntSession.gold += result.gold;
       this.huntSession.items.push(...items);
+      if (typeof Hunt !== "undefined") Hunt.syncHud();
     }
 
     GameState.player.effects = [];
@@ -6198,6 +7287,7 @@ const Combat = {
       this.enemy = null;
       this.lastResult = { finished: true, won: false, lost: false, fled: true, hunt: !!this.hunt, exp: 0, gold: 0, items: [] };
       this.showingResult = !!this.hunt;
+      if (this.hunt && typeof Hunt !== "undefined") Hunt.finish("flee");
       return true;
     }
     this.addLog("Сбежать не удалось!", { ui: true });
@@ -6239,13 +7329,19 @@ const HUNT_ROSTERS = {
 };
 
 function itemRarity(id) {
+  const rec = typeof GameState !== "undefined" && GameState.itemCatalog && GameState.itemCatalog[id];
+  if (rec && rec.r) return rec.r;
   if (["spark_lens", "spark_helm", "cog_blade", "choir_mail", "cog_guard"].includes(id)) return "legendary";
   if (["brass_shoulders", "gear_gloves", "wraith_greaves", "echo_boots", "choir_belt"].includes(id)) return "rare";
   if (id === "minor_divine_shard") return "uncommon";
+  if (id && String(id).startsWith("res_")) return "uncommon";
+  const raw = typeof ITEMS !== "undefined" && ITEMS[id];
+  if (raw && raw.rarity) return raw.rarity;
   return "common";
 }
 
 function goldFor(enemy) {
+  if (enemy && enemy.goldReward != null) return Math.max(0, Math.round(Number(enemy.goldReward) || 0));
   return Math.max(1, Math.floor((enemy.experience || 10) / 8));
 }
 
@@ -6437,7 +7533,7 @@ const BattleFX = {
       else done();
     });
   },
-  fillLootItems(root, items, animate) {
+  fillLootItems(root, items, animate, actions) {
     if (!root) return Promise.resolve();
     root.innerHTML = "";
     if (!items || !items.length) {
@@ -6449,17 +7545,61 @@ const BattleFX = {
     }
     const jobs = [];
     items.forEach((id, i) => {
-      const item = (typeof ITEMS !== "undefined" && ITEMS[id]) || { name: id };
+      const def = (typeof Game !== "undefined" && Game.itemDef) ? Game.itemDef(id) : ((typeof ITEMS !== "undefined" && ITEMS[id]) || { name: id });
       const rarity = itemRarity(id);
       const row = document.createElement("div");
       row.className = "loot-item r-" + rarity;
       const img = document.createElement("img");
       img.alt = "";
-      if (typeof Art !== "undefined") Art.setImg(img, Art.file("item", id));
+      const artId = (typeof Hunt !== "undefined" && Hunt.itemArt) ? Hunt.itemArt(def, id) : id;
+      if (typeof Art !== "undefined") Art.setImg(img, Art.file("item", artId), Art.named("item_minor_shard.webp"));
+      const copy = document.createElement("div");
+      copy.className = "loot-copy";
       const name = document.createElement("span");
-      name.textContent = item.name || id;
+      name.textContent = (def && def.name) || id;
+      copy.appendChild(name);
+      if (def && def.bonus && typeof Hunt !== "undefined") {
+        const bits = Hunt.bonusBits(def.bonus);
+        if (bits.length) {
+          const b = document.createElement("span");
+          b.className = "loot-cmp";
+          b.textContent = bits.join(", ");
+          copy.appendChild(b);
+        }
+      }
+      if (actions && def && def.slot && typeof Hunt !== "undefined") {
+        const cmp = document.createElement("span");
+        cmp.className = "loot-cmp";
+        cmp.textContent = Hunt.compareText(id);
+        copy.appendChild(cmp);
+        const tools = document.createElement("div");
+        tools.className = "inv-actions";
+        const wear = document.createElement("button");
+        wear.type = "button";
+        wear.textContent = "Надеть";
+        wear.addEventListener("click", () => {
+          const res = Game.equipItem(id);
+          if (typeof UI !== "undefined") {
+            UI.addLog(res.message);
+            UI.renderPlayerPanel();
+            UI.renderInventory();
+          }
+          wear.disabled = !res.success;
+          cmp.textContent = res.success ? "Надето." : Hunt.compareText(id);
+        });
+        const sal = document.createElement("button");
+        sal.type = "button";
+        sal.textContent = "Разобрать";
+        sal.addEventListener("click", () => {
+          const res = Hunt.salvageItem(id);
+          if (typeof UI !== "undefined") UI.addLog(res.message);
+          if (res.success) row.remove();
+        });
+        tools.append(wear, sal);
+        copy.appendChild(tools);
+      }
       row.appendChild(img);
-      row.appendChild(name);
+      row.appendChild(copy);
       root.appendChild(row);
       if (!animate || this.reduced()) {
         row.classList.add("is-in");
@@ -6471,6 +7611,7 @@ const BattleFX = {
     });
     return Promise.all(jobs);
   },
+
   async showLoot() {
     const r = Combat.lastResult || {};
     Combat.showingResult = true;
@@ -6495,7 +7636,8 @@ const BattleFX = {
     await this.waitModal("defeat", "btn-defeat-continue");
   },
   async showHuntSummary() {
-    const s = Combat.huntSession || { kills: 0, exp: 0, gold: 0, items: [], waves: 0 };
+    const s = Combat.huntSession || { kills: 0, exp: 0, gold: 0, items: [], waves: 0, resources: {} };
+    if (typeof Hunt !== "undefined" && s && !s.endedBy) Hunt.finish(Combat.lastResult && Combat.lastResult.lost ? "death" : "stop");
     Combat.showingResult = true;
     Combat.hunt = false;
     Combat.huntStop = false;
@@ -6503,7 +7645,39 @@ const BattleFX = {
     document.getElementById("hunt-exp").textContent = String(s.exp || 0);
     document.getElementById("hunt-gold").textContent = String(s.gold || 0);
     document.getElementById("hunt-waves").textContent = String(s.waves || 0);
-    await this.fillLootItems(document.getElementById("hunt-items"), s.items || [], false);
+    const timeEl = document.getElementById("hunt-time");
+    if (timeEl && typeof UI !== "undefined") timeEl.textContent = UI.formatFightTime(s.time || Combat.fightTime || 0);
+    const resEl = document.getElementById("hunt-res");
+    if (resEl) {
+      resEl.innerHTML = "";
+      Object.entries(s.resources || {}).forEach(([id, n]) => {
+        const def = Game.itemDef(id) || { name: id };
+        const chip = document.createElement("div");
+        chip.className = "hunt-res-chip";
+        const img = document.createElement("img");
+        if (typeof Art !== "undefined") Art.setImg(img, Art.file("item", id), Art.named("item_minor_shard.webp"));
+        const span = document.createElement("span");
+        span.textContent = (def.name || id) + " ×" + n;
+        chip.append(img, span);
+        resEl.append(chip);
+      });
+    }
+    const note = document.getElementById("hunt-note");
+    if (note) {
+      const bits = [];
+      if (s.endedBy === "death" && s.penaltyGold) bits.push("После гибели удержано " + s.penaltyGold + " золота. Остальная добыча сохранена.");
+      else if (s.endedBy === "death") bits.push("Добыча этой охоты сохранена.");
+      if (s.endedBy === "stamina") bits.push("Выносливость закончилась — охота завершена, добыча сохранена.");
+      if (s.salvaged) bits.push("Рюкзак был полон: " + s.salvaged + " предмет(а) сразу разобраны на ресурсы.");
+      note.hidden = !bits.length;
+      note.textContent = bits.join(" ");
+    }
+    const title = document.getElementById("hunt-title");
+    if (title) {
+      title.textContent = s.endedBy === "death" ? "Охота окончена — гибель" : "Охота окончена";
+    }
+    UI.openModal("hunt");
+    await this.fillLootItems(document.getElementById("hunt-items"), s.items || [], false, true);
     await this.waitModal("hunt", "btn-hunt-continue");
     Combat.huntSession = null;
   },
@@ -6658,17 +7832,25 @@ const Game = {
   },
 
   // Добавить предмет
-  addItem(itemId, count = 1) {
-    if (!ITEMS[itemId]) return;
-    if (!GameState.inventory[itemId]) {
-      GameState.inventory[itemId] = 0;
+  itemDef(itemId) {
+    if (!itemId) return null;
+    if (typeof Hunt !== "undefined" && GameState.itemCatalog && GameState.itemCatalog[itemId]) {
+      return Hunt.expand(itemId, GameState.itemCatalog[itemId]);
     }
+    return (typeof ITEMS !== "undefined" && ITEMS[itemId]) || null;
+  },
+
+  addItem(itemId, count = 1) {
+    const def = this.itemDef(itemId);
+    if (!def) return false;
+    if (!GameState.inventory[itemId]) GameState.inventory[itemId] = 0;
     GameState.inventory[itemId] += count;
+    return true;
   },
 
   // Использовать предмет
   useItem(itemId) {
-    const item = ITEMS[itemId];
+    const item = this.itemDef(itemId);
     if (!item || !GameState.inventory[itemId] || GameState.inventory[itemId] <= 0) {
       return { success: false, message: "Предмет не найден" };
     }
@@ -6808,7 +7990,7 @@ const Game = {
     player.speed = (player.speed || 0) - (prev.speed || 0);
     const next = { power: 0, vitality: 0, maxHealth: 0, accuracy: 0, crit: 0, speed: 0 };
     Object.values(player.equipment).forEach(id => {
-      const bonus = ITEMS[id] && ITEMS[id].bonus;
+      const bonus = this.itemDef(id) && this.itemDef(id).bonus;
       if (!bonus) return;
       next.power += bonus.power || 0;
       next.vitality += bonus.vitality || 0;
@@ -6829,7 +8011,7 @@ const Game = {
   },
 
   equipItem(itemId) {
-    const item = ITEMS[itemId];
+    const item = this.itemDef(itemId);
     if (!item || !item.slot) return { success: false, message: "Это нельзя надеть" };
     if (!GameState.inventory[itemId]) return { success: false, message: "Предмета нет в сумке" };
     this.ensureEquipment();
@@ -6852,7 +8034,8 @@ const Game = {
     this.addItem(id, 1);
     this.recomputeGear();
     this.save();
-    return { success: true, message: `Вы сняли «${ITEMS[id].name}»` };
+    const taken = this.itemDef(id);
+    return { success: true, message: `Вы сняли «${(taken && taken.name) || id}»` };
   },
 
   merchantStock() {
@@ -7384,6 +8567,7 @@ const Game = {
     this.ensureEquipment();
     this.ensureGender();
     if (typeof Talents !== "undefined" && GameState.player) Talents.ensure();
+    if (typeof Hunt !== "undefined") Hunt.ensure();
   },
 
   ensureGender() {
@@ -7408,6 +8592,7 @@ const Game = {
 
   stampSave(updatedAt) {
     this.ensureMeta();
+    if (typeof Hunt !== "undefined" && Hunt.pruneCatalog) Hunt.pruneCatalog();
     const data = {
       player: GameState.player,
       currentLocation: GameState.currentLocation,
@@ -7420,6 +8605,10 @@ const Game = {
       gold: GameState.gold,
       playTimeMs: GameState.playTimeMs,
       startedAt: GameState.startedAt,
+      stamina: GameState.stamina,
+      staminaMax: GameState.staminaMax,
+      staminaAt: GameState.staminaAt,
+      itemCatalog: GameState.itemCatalog || {},
       updatedAt: updatedAt || new Date().toISOString()
     };
     localStorage.setItem(SAVE_KEY, JSON.stringify(data));
@@ -7440,6 +8629,10 @@ const Game = {
     GameState.gold = data.gold;
     GameState.playTimeMs = data.playTimeMs;
     GameState.startedAt = data.startedAt || null;
+    GameState.stamina = data.stamina;
+    GameState.staminaMax = data.staminaMax;
+    GameState.staminaAt = data.staminaAt;
+    GameState.itemCatalog = data.itemCatalog && typeof data.itemCatalog === "object" ? data.itemCatalog : {};
     this.ensureMeta();
     this.ensureStory();
     GameState.playerId = playerId || data.playerId || localStorage.getItem(PLAYER_ID_KEY) || null;
@@ -7770,7 +8963,7 @@ const SceneMenus = {
     battles: {
       title: "Сражения",
       items: [
-        { id: "hunt", icon: "ui_hunt", name: "Охота", desc: "Автобой волнами на площадке." },
+        { id: "hunt", icon: "ui_hunt", name: "Охота", desc: "Зоны для опыта, ресурсов и снаряжения." },
         { id: "campaign", icon: "ui_campaign", name: "Поход", desc: "Сюжетные локации и задания." },
         { id: "arena", icon: "ui_arena", name: "Арена", desc: "Дуэль с героем другого игрока.", soon: true },
         { id: "live_arena", icon: "ui_live_arena", name: "Живая арена", desc: "Оба бойца на одной сцене.", soon: true },
@@ -7860,13 +9053,7 @@ const SceneMenus = {
     }
     this.close();
     if (item.id === "hunt") {
-      const loc = (typeof Game !== "undefined" && Game.arenaLocation) ? Game.arenaLocation() : "training_grounds";
-      if (!Combat.huntAvailable(loc) || !Combat.startHunt(loc)) {
-        if (typeof UI !== "undefined") UI.addLog("Здесь пока некого искать.");
-        return;
-      }
-      if (typeof UI !== "undefined") UI.showCombatPage();
-      if (typeof BattleFX !== "undefined") BattleFX.onCombatStart();
+      if (typeof UI !== "undefined") UI.switchView("hunt");
       return;
     }
     if (item.id === "campaign") {
@@ -8350,7 +9537,7 @@ const UI = {
   init() {
     Sound.load();
     Prefs.load();
-    if (typeof Combat !== "undefined") Combat.loadAutoAttack();
+    if (typeof Combat !== "undefined") { Combat.loadAutoAttack(); Combat.loadAutoSkills(); }
     this.bindEvents();
     Sound.syncUI();
     Prefs.syncUI();
@@ -8442,6 +9629,41 @@ const UI = {
         this.renderPlayerPanel();
         this.renderInventory();
       }
+      if (btn.dataset.action === "salvage") {
+        const result = Hunt.salvageItem(btn.dataset.target);
+        this.addLog(result.message);
+        this.renderPlayerPanel();
+        this.renderInventory();
+      }
+      if (btn.dataset.action === "enhance") {
+        const result = Hunt.enhanceItem(btn.dataset.target);
+        this.addLog(result.message);
+        this.renderPlayerPanel();
+        this.renderInventory();
+        this.renderCharacter();
+      }
+    });
+    document.getElementById("inventory-tabs")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-inv-tab]");
+      if (!btn) return;
+      this.invTab = btn.dataset.invTab;
+      this.renderInventory();
+    });
+    document.getElementById("hunt-root")?.addEventListener("click", (e) => {
+      if (e.target.closest("#btn-hunt-back")) {
+        this.switchView("home");
+        return;
+      }
+      const btn = e.target.closest("[data-action='start-hunt']");
+      if (!btn) return;
+      const ok = Hunt.start(btn.dataset.zone);
+      if (!ok) {
+        this.addLog(Hunt.stamina() < 1 ? "Недостаточно выносливости." : "Эта зона ещё закрыта.");
+        Hunt.renderPicker();
+        return;
+      }
+      this.showCombatPage();
+      if (typeof BattleFX !== "undefined") BattleFX.onCombatStart();
     });
 
     // Делегирование кликов по действиям
@@ -8456,6 +9678,9 @@ const UI = {
       else if (action === "use-item") this.handleUseItem(target);
       else if (action === "auto-attack") {
         Combat.setAutoAttack(!Combat.autoAttack);
+        this.updateCombatLive();
+      } else if (action === "auto-skills") {
+        Combat.setAutoSkills(!Combat.autoSkills);
         this.updateCombatLive();
       }
     };
@@ -8478,13 +9703,7 @@ const UI = {
       } else if (action === "act") {
         this.handleLocationAction(target);
       } else if (action === "hunt") {
-        const ok = Combat.startHunt(target || GameState.currentLocation);
-        if (!ok) {
-          this.addLog("Здесь пока некого искать.");
-          return;
-        }
-        this.showCombatPage();
-        if (typeof BattleFX !== "undefined") BattleFX.onCombatStart();
+        this.switchView("hunt");
       } else if (action === "ability") {
         this.handleCombatAbility(target);
       } else if (action === "attack") {
@@ -8986,9 +10205,9 @@ const UI = {
       html += `</div>`;
     }
 
-    if (!Combat.isActive && Combat.huntAvailable && Combat.huntAvailable(loc.id)) {
+    if (!Combat.isActive) {
       html += `<div class="action-group"><div class="group-title">Охота</div>`;
-      html += `<button class="btn-primary" data-action="hunt" data-target="${loc.id}">Охота</button>`;
+      html += `<button class="btn-primary" data-action="hunt">Охота: зоны и добыча</button>`;
       html += `</div>`;
     }
 
@@ -9041,14 +10260,14 @@ const UI = {
     if (!combatView) return;
     const first = !this._combatPageOpen;
     if (first) {
-      const views = ["home", "pantheon", "character", "backpack", "chat"];
+      const views = ["home", "pantheon", "character", "backpack", "chat", "talents", "skillshop", "hunt"];
       this._returnView = views.find(id => document.getElementById("view-" + id)?.classList.contains("active")) || "home";
       const sheet = document.getElementById("home-sheet");
       this._returnSheet = !!(sheet && !sheet.hidden && sheet.classList.contains("open"));
     }
     this._combatPageOpen = true;
     this.closeHomeSheet();
-    ["home", "pantheon", "character", "backpack", "chat"].forEach(id => {
+    ["home", "pantheon", "character", "backpack", "chat", "talents", "skillshop", "hunt"].forEach(id => {
       document.getElementById("view-" + id)?.classList.remove("active");
     });
     combatView.classList.add("active");
@@ -9140,9 +10359,10 @@ const UI = {
     if (!enemy || !p) return;
 
     const locEl = document.getElementById("combat-loc-name");
+    const huntZone = Combat.hunt && Combat.huntSession && typeof Hunt !== "undefined" ? Hunt.get(Combat.huntSession.zoneId) : null;
     const locId = GameState.currentLocation;
     const loc = locId && typeof LOCATIONS !== "undefined" ? LOCATIONS[locId] : null;
-    if (locEl) locEl.textContent = (loc && loc.name) || "Бой";
+    if (locEl) locEl.textContent = (huntZone && huntZone.name) || (loc && loc.name) || "Бой";
 
     const enName = document.getElementById("enemy-name");
     const heroName = document.getElementById("hero-battle-name");
@@ -9152,16 +10372,12 @@ const UI = {
     Art.setImg(document.getElementById("enemy-portrait"), Art.file("enemy", enemyArtId), Art.file("enemy", "training_dummy"));
     Art.setImg(document.getElementById("hero-portrait"), Art.classFile(p.classId || p.class, p.gender), Art.file("class", "guardian"));
     const bg = document.getElementById("battle-bg");
-    if (bg && locId) bg.style.backgroundImage = `url("${Art.file("loc", locId)}")`;
+    const bgArt = (huntZone && huntZone.locArt) || locId;
+    if (bg && bgArt) bg.style.backgroundImage = `url("${Art.file("loc", bgArt)}")`;
 
     const huntBar = document.getElementById("hunt-bar");
-    if (huntBar) {
-      huntBar.hidden = !Combat.hunt;
-      const wave = document.getElementById("hunt-wave");
-      if (wave && Combat.huntSession) wave.textContent = "Волна " + Combat.huntSession.waves;
-      const spd = document.getElementById("btn-hunt-speed");
-      if (spd) spd.textContent = "x" + (Combat.huntSpeed || 1);
-    }
+    if (typeof Hunt !== "undefined") Hunt.syncHud();
+    else if (huntBar) huntBar.hidden = !Combat.hunt;
 
     if (typeof BattleFX !== "undefined") BattleFX.syncBars(snap);
 
@@ -9173,7 +10389,8 @@ const UI = {
       html += `<button type="button" class="btn-primary btn-attack" id="btn-combat-attack" data-action="attack" ${locked ? "disabled" : ""}><span class="charge-fill"></span><span class="btn-attack-label">Атака</span></button>`;
       html += `<button type="button" class="btn-flee" data-action="flee" ${locked ? "disabled" : ""}>Сбежать</button>`;
       html += `</div><div class="combat-act-tools">`;
-      html += `<button type="button" id="btn-auto-attack" data-action="auto-attack" class="${Combat.autoAttack || Combat.hunt ? "is-on" : ""}">Автоудар</button>`;
+      html += `<button type="button" id="btn-auto-attack" data-action="auto-attack" class="${Combat.autoAttack ? "is-on" : ""}">Автоудар</button>`;
+      html += `<button type="button" id="btn-auto-skills" data-action="auto-skills" class="${Combat.autoSkills ? "is-on" : ""}">Автоумения</button>`;
       html += `</div><div class="combat-act-abilities">`;
       const combatAbs = (typeof Talents !== "undefined" ? Talents.combatAbilities() : (p.abilities || []));
       combatAbs.forEach(ab => {
@@ -9199,6 +10416,7 @@ const UI = {
     const p = GameState.player;
     const enemy = Combat.enemy || Combat.displayEnemy;
 
+    if (typeof Hunt !== "undefined" && Combat.hunt) Hunt.syncHud();
     const turnEl = document.getElementById("turn-label");
     if (turnEl) {
       const paused = Combat.paused || Combat._visPaused;
@@ -9214,9 +10432,15 @@ const UI = {
 
     const autoBtn = document.getElementById("btn-auto-attack");
     if (autoBtn) {
-      const on = !!(Combat.autoAttack || Combat.hunt);
+      const on = !!Combat.autoAttack;
       autoBtn.classList.toggle("is-on", on);
       autoBtn.textContent = on ? "Автоудар вкл." : "Автоудар";
+    }
+    const skillBtn = document.getElementById("btn-auto-skills");
+    if (skillBtn) {
+      const on = !!Combat.autoSkills;
+      skillBtn.classList.toggle("is-on", on);
+      skillBtn.textContent = on ? "Автоумения вкл." : "Автоумения";
     }
 
     if (p) {
@@ -9347,10 +10571,12 @@ const UI = {
       const res = result || Combat.lastResult;
       if (Combat.hunt && res && res.won && !Combat.huntStop) {
         if (typeof BattleFX !== "undefined") await BattleFX.delay(300);
-        Combat.spawnHuntWave();
-        this.renderCombat({ snap: true, forceActions: true });
-        if (typeof BattleFX !== "undefined") BattleFX.slideEnemyIn();
-        return;
+        const next = Combat.spawnHuntWave();
+        if (next) {
+          this.renderCombat({ snap: true, forceActions: true });
+          if (typeof BattleFX !== "undefined") BattleFX.slideEnemyIn();
+          return;
+        }
       }
       if (typeof BattleFX !== "undefined") await BattleFX.showOutcome();
       else {
@@ -9410,53 +10636,106 @@ const UI = {
 
   renderInventory() {
     const el = document.getElementById("inventory-list");
+    const tabsEl = document.getElementById("inventory-tabs");
     if (!el) return;
-
-    const items = Object.entries(GameState.inventory);
-    const slots = (GameState.player && GameState.player.equipment) || {};
-    let html = `<div class="equip-board">`;
-    EQUIP_SLOTS.forEach(slot => {
-      const id = slots[slot];
-      const item = id && ITEMS[id];
-      html += `<div class="equip-slot"><div class="group-title">${SLOT_NAMES[slot]}</div>`;
-      if (item) {
-        const bonus = item.bonus || {};
-        const bits = [];
-        if (bonus.power) bits.push(`+${bonus.power} сила`);
-        if (bonus.vitality) bits.push(`+${bonus.vitality} защита`);
-        if (bonus.maxHealth) bits.push(`+${bonus.maxHealth} здоровье`);
-        if (bonus.accuracy) bits.push(`+${bonus.accuracy} точность`);
-        if (bonus.speed) bits.push(`+${bonus.speed} скорость`);
-        if (bonus.crit) bits.push(`+${Math.round(bonus.crit * 100)}% крит`);
-        html += `<div class="inv-head"><img class="item-icon art" src="${Art.file("item", id)}" data-fallback="${Art.named("item_minor_shard.webp")}" alt="" onerror="if(this.dataset.fallback&&this.src.indexOf('item_minor_shard')<0){this.src=this.dataset.fallback}else{this.classList.add('art-failed')}">`;
-        html += `<div class="inv-name">${this.escapeHtml(item.name)}</div></div>`;
-        if (bits.length) html += `<div class="inv-desc">${this.escapeHtml(bits.join(", "))}</div>`;
-        html += `<button data-action="unequip" data-target="${slot}">Снять</button>`;
-      } else html += `<p class="empty">Пусто</p>`;
-      html += `</div>`;
-    });
-    html += `</div>`;
-    if (items.length === 0) {
-      el.innerHTML = html + "<p class='empty'>В сумке пусто</p>";
-      return;
+    const tab = this.invTab || "gear";
+    if (tabsEl) {
+      tabsEl.hidden = false;
+      tabsEl.innerHTML = ["gear", "items", "resources"].map(id => {
+        const label = id === "gear" ? "Снаряжение" : (id === "items" ? "Предметы" : "Ресурсы");
+        return `<button type="button" class="inv-tab${tab === id ? " is-on" : ""}" data-inv-tab="${id}">${label}</button>`;
+      }).join("");
     }
-
-    items.forEach(([id, count]) => {
-      const item = ITEMS[id];
-      if (!item) return;
-      Art.preload(Art.file("item", id));
-      if (!/^[a-z0-9_]+$/.test(id)) return;
-      const equip = item.slot ? "equip" : "use-item";
-      const label = item.slot ? "Надеть" : "Использовать";
-      html += `<div class="inv-item">
-        <div class="inv-head">
-          <img class="item-icon art" src="${Art.file("item", id)}" data-fallback="${Art.named("item_minor_shard.webp")}" alt="" onerror="if(this.dataset.fallback&&this.src.indexOf('item_minor_shard')<0){this.src=this.dataset.fallback}else{this.classList.add('art-failed')}">
-          <div class="inv-name">${this.escapeHtml(item.name)} ×${Number(count) || 0}</div>
-        </div>
-        <div class="inv-desc">${this.escapeHtml(item.description)}</div>
-        <button data-action="${equip}" data-target="${id}">${label}</button>
-      </div>`;
-    });
+    const items = Object.entries(GameState.inventory || {});
+    const slots = (GameState.player && GameState.player.equipment) || {};
+    const artOf = (id, def) => {
+      const artId = (typeof Hunt !== "undefined" && Hunt.itemArt) ? Hunt.itemArt(def, id) : id;
+      return Art.file("item", artId);
+    };
+    const icon = (id, def) => {
+      Art.preload(artOf(id, def));
+      return `<img class="item-icon art" src="${artOf(id, def)}" data-fallback="${Art.named("item_minor_shard.webp")}" alt="" onerror="if(this.dataset.fallback&&this.src.indexOf('item_minor_shard')<0){this.src=this.dataset.fallback}else{this.classList.add('art-failed')}">`;
+    };
+    const bitsOf = (def) => (typeof Hunt !== "undefined" ? Hunt.bonusBits(def && def.bonus || {}) : []);
+    let html = "";
+    if (typeof Hunt !== "undefined" && Hunt.uniqueGearCount() >= HUNT_GEAR_WARN) {
+      html += `<div class="inv-warn">Снаряжения уже ${Hunt.uniqueGearCount()} из ${HUNT_GEAR_CAP}. Лишние находки будут разобраны на ресурсы. Разберите ненужное.</div>`;
+    }
+    if (tab === "gear") {
+      html += `<div class="equip-board">`;
+      EQUIP_SLOTS.forEach(slot => {
+        const id = slots[slot];
+        const item = id && Game.itemDef(id);
+        const rare = item ? (" r-" + itemRarity(id)) : "";
+        html += `<div class="equip-slot${rare}"><div class="group-title">${SLOT_NAMES[slot]}</div>`;
+        if (item) {
+          const bits = bitsOf(item);
+          html += `<div class="inv-head">${icon(id, item)}<div class="inv-name">${this.escapeHtml(item.name)}</div></div>`;
+          if (bits.length) html += `<div class="inv-desc">${this.escapeHtml(bits.join(", "))}</div>`;
+          html += `<div class="inv-actions"><button data-action="unequip" data-target="${slot}">Снять</button>`;
+          if (typeof Hunt !== "undefined") {
+            const chk = Hunt.canEnhance(id);
+            if (chk.ok) {
+              const cost = chk.cost;
+              const rname = (Game.itemDef(cost.resId) || {}).name || cost.resId;
+              html += `<button data-action="enhance" data-target="${id}">Усилить +${cost.plus} (${cost.gold} зол., ${rname} ×${cost.resN})</button>`;
+            } else if ((item.plus || 0) >= 5) {
+              html += `<span class="loot-cmp">Усиление +5</span>`;
+            }
+          }
+          html += `</div>`;
+        } else html += `<p class="empty">Пусто</p>`;
+        html += `</div>`;
+      });
+      html += `</div>`;
+      const gear = items.filter(([id]) => {
+        const def = Game.itemDef(id);
+        return def && def.slot;
+      });
+      if (!gear.length) html += "<p class='empty'>В сумке нет снятого снаряжения</p>";
+      gear.forEach(([id, count]) => {
+        const item = Game.itemDef(id);
+        if (!item || !/^[a-z0-9_]+$/.test(id)) return;
+        const cmp = typeof Hunt !== "undefined" ? Hunt.compareText(id) : "";
+        html += `<div class="inv-item r-${itemRarity(id)}">
+          <div class="inv-head">${icon(id, item)}<div class="inv-name">${this.escapeHtml(item.name)} ×${Number(count) || 0}</div></div>
+          <div class="inv-desc">${this.escapeHtml((bitsOf(item).join(", ") || item.description || "") + (cmp ? ". " + cmp : ""))}</div>
+          <div class="inv-actions">
+            <button data-action="equip" data-target="${id}">Надеть</button>
+            <button data-action="salvage" data-target="${id}">Разобрать</button>
+          </div>
+        </div>`;
+      });
+    } else if (tab === "resources") {
+      const res = items.filter(([id]) => {
+        const def = Game.itemDef(id);
+        return def && def.type === "resource";
+      });
+      if (!res.length) html += "<p class='empty'>Ресурсов пока нет. Их добывают в охоте или разбором снаряжения.</p>";
+      res.forEach(([id, count]) => {
+        const item = Game.itemDef(id);
+        if (!item || !/^[a-z0-9_]+$/.test(id)) return;
+        html += `<div class="inv-item">
+          <div class="inv-head">${icon(id, item)}<div class="inv-name">${this.escapeHtml(item.name)} ×${Number(count) || 0}</div></div>
+          <div class="inv-desc">${this.escapeHtml(item.description || "")}</div>
+        </div>`;
+      });
+    } else {
+      const pack = items.filter(([id]) => {
+        const def = Game.itemDef(id);
+        return def && !def.slot && def.type !== "resource";
+      });
+      if (!pack.length) html += "<p class='empty'>В сумке нет расходуемых предметов</p>";
+      pack.forEach(([id, count]) => {
+        const item = Game.itemDef(id);
+        if (!item || !/^[a-z0-9_]+$/.test(id)) return;
+        html += `<div class="inv-item">
+          <div class="inv-head">${icon(id, item)}<div class="inv-name">${this.escapeHtml(item.name)} ×${Number(count) || 0}</div></div>
+          <div class="inv-desc">${this.escapeHtml(item.description || "")}</div>
+          <button data-action="use-item" data-target="${id}">Использовать</button>
+        </div>`;
+      });
+    }
     el.innerHTML = html;
   },
 
@@ -9480,7 +10759,7 @@ const UI = {
       this.showCombatPage();
       return;
     }
-    const views = ["home", "pantheon", "character", "backpack", "chat", "talents", "skillshop"];
+    const views = ["home", "pantheon", "character", "backpack", "chat", "talents", "skillshop", "hunt"];
     if (!views.includes(name)) name = "home";
     views.forEach(id => {
       document.getElementById(`view-${id}`)?.classList.toggle("active", id === name);
@@ -9493,6 +10772,7 @@ const UI = {
     if (name === "talents") this.renderTalents();
     if (name === "skillshop") this.renderSkillShop();
     if (name === "backpack") this.renderInventory();
+    if (name === "hunt" && typeof Hunt !== "undefined") Hunt.renderPicker();
     if (name === "home" && typeof Combat !== "undefined" && (Combat.isActive || Combat.showingResult)) {
       this.showCombatPage();
       return;
