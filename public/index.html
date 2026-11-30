@@ -401,6 +401,20 @@ body {
   background: var(--bg3);
   border: 1px solid var(--border);
 }
+.equip-board {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 0.8rem;
+}
+.equip-slot {
+  background: var(--bg3);
+  border-radius: 8px;
+  padding: 0.45rem;
+}
+.equip-slot .inv-name {
+  overflow-wrap: anywhere;
+}
 .enemy-info {
   flex: 1;
   min-width: 0;
@@ -882,20 +896,33 @@ const Art = {
     img.decoding = "async";
     img.src = url;
   },
-  setImg(el, url) {
+  setImg(el, url, fallback) {
     if (!el) return;
-    if (!url) {
+    el.classList.remove("art-failed");
+    el.onerror = () => {
+      if (fallback && el.dataset.fell !== "1") {
+        el.dataset.fell = "1";
+        el.src = fallback;
+        return;
+      }
       el.classList.add("art-failed");
+    };
+    el.dataset.fell = "";
+    if (!url) {
+      if (fallback) el.src = fallback;
+      else el.classList.add("art-failed");
       return;
     }
-    el.classList.remove("art-failed");
     if (el.getAttribute("src") !== url) el.src = url;
   },
+  missing: new Set(),
   showLocation(id) {
-    const url = this.file("loc", id);
+    const requested = this.file("loc", id);
+    const url = this.missing.has(id) ? "/art/loc_start_plaza.webp" : requested;
     const current = document.getElementById("loc-bg");
     const next = document.getElementById("loc-bg-next");
-    if (!current || !next || !url || current.dataset.url === url) return;
+    if (!current || !next || !url) return;
+    if (current.dataset.loc === id && current.dataset.url === url) return;
     const img = new Image();
     img.onload = () => {
       next.style.backgroundImage = `url("${url}")`;
@@ -903,15 +930,15 @@ const Art = {
       window.setTimeout(() => {
         current.style.backgroundImage = `url("${url}")`;
         current.dataset.url = url;
+        current.dataset.loc = id;
         next.classList.remove("show");
         next.style.backgroundImage = "";
       }, 460);
     };
     img.onerror = () => {
-      current.style.backgroundImage = "";
-      current.dataset.url = "";
-      next.classList.remove("show");
-      next.style.backgroundImage = "";
+      if (this.missing.has(id) || id === "start_plaza") return;
+      this.missing.add(id);
+      this.showLocation(id);
     };
     img.src = url;
     this.seen.add(url);
@@ -922,7 +949,10 @@ const NPCS = {
   mentor_elara: { name: "Наставница Элара" },
   star_priest_npc: { name: "Жрец звёзд" },
   merchant: { name: "Торговец" },
-  warden: { name: "Страж башни" }
+  warden: { name: "Страж башни" },
+  kael: { name: "Каэл Шестерня" },
+  lyre: { name: "Лира Эха" },
+  null_archivist: { name: "Архивариус Нул" }
 };
 
 const NPC_WARES = {
@@ -1147,6 +1177,39 @@ const CLASSES = {
   }
 };
 
+const CLASS_GROWTH = {
+  guardian: [
+    { rank: "Уголь", id: "bastion_pulse", name: "Пульс бастиона", description: "Короткий щит из остановившегося времени.", energyCost: 22, type: "defense", effect: { shield: 30 } },
+    { rank: "Пламя", id: "epoch_slam", name: "Удар эпохи", description: "Два тяжёлых удара.", energyCost: 28, type: "attack", damageMultiplier: 1.15, hits: 2, effect: {} },
+    { rank: "Маяк", id: "aegis_slow", name: "Эгида покоя", description: "Сильно замедляет врага.", energyCost: 26, type: "control", effect: { slow: 3 } },
+    { rank: "Созвездие", id: "throne_guard", name: "Стража трона", description: "Большой щит и лечение.", energyCost: 40, type: "defense", effect: { shield: 50, heal: 20 } }
+  ],
+  void_herald: [
+    { rank: "Уголь", id: "rift_needles", name: "Иглы разлома", description: "Два быстрых прокола пустоты.", energyCost: 24, type: "attack", damageMultiplier: 1.05, hits: 2, effect: {} },
+    { rank: "Пламя", id: "hollow_bleed", name: "Полая кровь", description: "Ослабляет и открывает кровотечение.", energyCost: 30, type: "control", damageMultiplier: 1.1, effect: { dot: 10, weaken: 3 } },
+    { rank: "Маяк", id: "null_blind", name: "Слепота нуля", description: "Гасит врагу обзор.", energyCost: 26, type: "control", effect: { blind: 2 } },
+    { rank: "Созвездие", id: "event_horizon", name: "Горизонт событий", description: "Один сокрушительный разрыв.", energyCost: 48, type: "attack", damageMultiplier: 2.4, effect: {} }
+  ],
+  dawn_blade: [
+    { rank: "Уголь", id: "second_sun", name: "Второе солнце", description: "Два светлых удара.", energyCost: 20, type: "attack", damageMultiplier: 0.85, hits: 2, effect: {} },
+    { rank: "Пламя", id: "glare_cut", name: "Режущий блик", description: "Удар, который слепит.", energyCost: 24, type: "attack", damageMultiplier: 1.35, effect: { blind: 1 } },
+    { rank: "Маяк", id: "sunrise_mark", name: "Метка рассвета", description: "Помечает врага светом.", energyCost: 28, type: "control", effect: { mark: 2, markDamage: 12 } },
+    { rank: "Созвездие", id: "dawn_finale", name: "Финал рассвета", description: "Четыре удара подряд.", energyCost: 42, type: "attack", damageMultiplier: 0.7, hits: 4, effect: {} }
+  ],
+  star_priest: [
+    { rank: "Уголь", id: "minor_litany", name: "Малая литания", description: "Тихое лечение.", energyCost: 18, type: "heal", effect: { heal: 30 } },
+    { rank: "Пламя", id: "star_chain", name: "Звёздная цепь", description: "Удар и ослабление.", energyCost: 24, type: "attack", damageMultiplier: 1.2, effect: { weaken: 2 } },
+    { rank: "Маяк", id: "veil_of_stars", name: "Покров звёзд", description: "Щит из созвездий.", energyCost: 26, type: "defense", effect: { shield: 35 } },
+    { rank: "Созвездие", id: "apotheosis", name: "Апофеоз", description: "Лечение и крепкий щит.", energyCost: 45, type: "heal", effect: { heal: 40, shield: 30 } }
+  ],
+  ether_shadow: [
+    { rank: "Уголь", id: "needle_pair", name: "Парные иглы", description: "Два скрытых укола.", energyCost: 22, type: "attack", damageMultiplier: 0.9, hits: 2, effect: {} },
+    { rank: "Пламя", id: "ether_venom", name: "Эфирный яд", description: "Кровотечение и слабость.", energyCost: 28, type: "control", damageMultiplier: 1.0, effect: { dot: 14, weaken: 2 } },
+    { rank: "Маяк", id: "second_vanish", name: "Вторая тень", description: "Снова уходите из виду и копите удар.", energyCost: 24, type: "buff", effect: { evadeBonus: 0.5, nextDamageBonus: 0.4 } },
+    { rank: "Созвездие", id: "requiem", name: "Реквием", description: "Метка смерти и сильный удар.", energyCost: 40, type: "attack", damageMultiplier: 1.3, effect: { mark: 3, markDamage: 22 } }
+  ]
+};
+
 const LOCATIONS = {
   start_plaza: {
     id: "start_plaza",
@@ -1201,7 +1264,8 @@ const LOCATIONS = {
     description: "Величественный храм с высоким куполом, через который видны далёкие созвездия. Мягкий свет льётся с потолка. Здесь жрецы изучают потоки божественной энергии.",
     exits: {
       west: "start_plaza",
-      north: "star_garden"
+      north: "star_garden",
+      east: "spark_throne"
     },
     actions: [
       { id: "pray", name: "Вознести молитву" },
@@ -1233,7 +1297,8 @@ const LOCATIONS = {
     exits: {
       north: "start_plaza",
       east: "dark_alley",
-      west: "market_square"
+      west: "market_square",
+      south: "gear_crypt"
     },
     actions: [
       { id: "explore", name: "Исследовать район" }
@@ -1251,7 +1316,8 @@ const LOCATIONS = {
     },
     actions: [
       { id: "talk_merchant", name: "Поговорить с торговцем" },
-      { id: "buy_potion", name: "Купить зелье (если есть осколок)" }
+      { id: "buy_potion", name: "Купить зелье (если есть осколок)" },
+      { id: "buy_gear", name: "Купить снаряжение акта (осколок)" }
     ],
     enemies: [],
     npcs: ["merchant"]
@@ -1306,7 +1372,8 @@ const LOCATIONS = {
     name: "Дозорная Башня",
     description: "Высокая башня на краю города. Отсюда виден весь парящий остров и далёкие земли внизу. На вершине дежурит страж.",
     exits: {
-      east: "sky_bridge"
+      east: "sky_bridge",
+      north: "echo_docks"
     },
     actions: [
       { id: "talk_warden", name: "Поговорить со стражем" },
@@ -1314,6 +1381,76 @@ const LOCATIONS = {
     ],
     enemies: [],
     npcs: ["warden"]
+  },
+
+  gear_crypt: {
+    id: "gear_crypt",
+    name: "Склеп Шестерён",
+    description: "Под Нижним Районом дышит древняя машина. Зубцы размером с дом медленно крутятся, и в каждом зазоре теплится бирюзовая искра. Пахнет маслом и озоном.",
+    exits: { north: "lower_district", east: "cog_sanctum" },
+    actions: [
+      { id: "talk_kael", name: "Поговорить с Каэлом", when: "act1_call" },
+      { id: "fight_sentry", name: "Сразиться со стражем-шестернёй", when: "act1_sentinels" },
+      { id: "choice_repair", name: "Починить кондуит", when: "act1_choice" },
+      { id: "choice_break", name: "Разбить кондуит", when: "act1_choice" }
+    ],
+    enemies: ["gear_sentry"],
+    npcs: ["kael"]
+  },
+
+  cog_sanctum: {
+    id: "cog_sanctum",
+    name: "Святилище Шестерни",
+    description: "Круглый алтарь из латуни. Над ним висит нимб из вращающихся зубцов. Здесь машина молится сама себе.",
+    exits: { west: "gear_crypt" },
+    actions: [
+      { id: "fight_cog_saint", name: "Вызвать Святого Шестерни", when: "act1_boss" }
+    ],
+    enemies: ["boss_cog_saint"],
+    npcs: []
+  },
+
+  echo_docks: {
+    id: "echo_docks",
+    name: "Эхо-причалы",
+    description: "Причалы над бездной облаков. Чёрные колокола висят без верёвок и звонят сами, когда мимо проходит пустота.",
+    exits: { south: "watchtower", east: "choir_vault" },
+    actions: [
+      { id: "talk_lyre", name: "Поговорить с Лирой", when: "act2_horizon" },
+      { id: "fight_chorister", name: "Остановить хориста", when: "act2_choir" },
+      { id: "choice_trust", name: "Довериться Лире", when: "act2_choice" },
+      { id: "choice_seal", name: "Запечатать хор", when: "act2_choice" }
+    ],
+    enemies: ["void_chorister"],
+    npcs: ["lyre"]
+  },
+
+  choir_vault: {
+    id: "choir_vault",
+    name: "Неф Хора",
+    description: "Органные трубы из кости и тёмного металла уходят в потолок. Между ними пульсирует сердце из пустоты.",
+    exits: { west: "echo_docks" },
+    actions: [
+      { id: "fight_choir_heart", name: "Ударить в сердце хора", when: "act2_boss" }
+    ],
+    enemies: ["boss_choir_heart"],
+    npcs: []
+  },
+
+  spark_throne: {
+    id: "spark_throne",
+    name: "Трон Искры",
+    description: "Под храмом — зал ядра. Стеклянные колонны держат корону из золотых трещин. Здесь искра и машина стали одним существом.",
+    exits: { west: "temple_of_stars" },
+    actions: [
+      { id: "talk_archivist", name: "Поговорить с Нулом", when: "act3_core" },
+      { id: "fight_wraith", name: "Рассеять часового призрака", when: "act3_wraith" },
+      { id: "choice_feed", name: "Напитать ядро", when: "act3_choice" },
+      { id: "choice_shatter", name: "Разбить корону", when: "act3_choice" },
+      { id: "fight_void_crown", name: "Встать против Короны Пустоты", when: "act3_crown" }
+    ],
+    enemies: ["clockwork_wraith", "boss_void_crown"],
+    npcs: ["null_archivist"]
   }
 };
 
@@ -1359,13 +1496,82 @@ const ENEMIES = {
       { id: "power_slash", name: "Мощный удар", damageMultiplier: 1.9, energyCost: 25 }
     ],
     experience: 150, loot: ["health_potion", "minor_divine_shard"]
+  },
+  gear_sentry: {
+    id: "gear_sentry",
+    name: "Страж-шестерня",
+    description: "Доспех без лица. В груди тикает часовое сердце, и каждый шаг задевает бирюзовую искру.",
+    health: 150, maxHealth: 150, power: 14, accuracy: 12, will: 8, vitality: 14, speed: 8,
+    energy: 70, maxEnergy: 70,
+    abilities: [{ id: "jam", name: "Заедание", damageMultiplier: 1.1, energyCost: 12, effect: { slow: 2 } }],
+    experience: 90, loot: ["minor_shard"]
+  },
+  void_chorister: {
+    id: "void_chorister",
+    name: "Хорист Пустоты",
+    description: "Фигура в маске. Из-под неё сыплется звёздная пыль, и голос режет кожу.",
+    health: 170, maxHealth: 170, power: 15, accuracy: 14, will: 14, vitality: 10, speed: 12,
+    energy: 80, maxEnergy: 80,
+    abilities: [{ id: "slice_note", name: "Режущая нота", damageMultiplier: 1.2, energyCost: 14, effect: { dot: 10, weaken: 2 } }],
+    experience: 110, loot: ["minor_shard"]
+  },
+  clockwork_wraith: {
+    id: "clockwork_wraith",
+    name: "Часовой призрак",
+    description: "Плащ из порванных ремней и шестерён. Смотрит сквозь вас, будто вы уже в прошлом.",
+    health: 210, maxHealth: 210, power: 16, accuracy: 15, will: 12, vitality: 12, speed: 13,
+    energy: 90, maxEnergy: 90,
+    abilities: [{ id: "glass_gaze", name: "Стеклянный взгляд", damageMultiplier: 1.2, energyCost: 16, effect: { blind: 2 } }],
+    experience: 140, loot: ["minor_divine_shard"]
+  },
+  boss_cog_saint: {
+    id: "boss_cog_saint",
+    name: "Святой Шестерни",
+    description: "Мини-босс акта I. Латунный нимб держит щит, а каждый удар замедляет время вокруг вас.",
+    health: 280, maxHealth: 280, power: 17, accuracy: 13, will: 12, vitality: 16, speed: 9,
+    energy: 120, maxEnergy: 120,
+    abilities: [
+      { id: "brass_halo", name: "Латунный нимб", damageMultiplier: 0.9, energyCost: 18, effect: { shield: 45, slow: 2 } },
+      { id: "cog_lock", name: "Замок зубцов", damageMultiplier: 1.4, energyCost: 20, effect: { slow: 2 } }
+    ],
+    experience: 220, loot: ["cog_blade", "health_potion"]
+  },
+  boss_choir_heart: {
+    id: "boss_choir_heart",
+    name: "Сердце Хора",
+    description: "Мини-босс акта II. Орган-тварь поёт так, что раны не закрываются.",
+    health: 340, maxHealth: 340, power: 18, accuracy: 15, will: 16, vitality: 12, speed: 11,
+    energy: 130, maxEnergy: 130,
+    abilities: [
+      { id: "cutting_choir", name: "Режущий хор", damageMultiplier: 1.1, energyCost: 18, effect: { dot: 14, weaken: 3 } },
+      { id: "low_note", name: "Низкая нота", damageMultiplier: 1.5, energyCost: 22, effect: { weaken: 2 } }
+    ],
+    experience: 260, loot: ["choir_mail", "minor_divine_shard"]
+  },
+  boss_void_crown: {
+    id: "boss_void_crown",
+    name: "Корона Пустоты",
+    description: "Финал. Корона из золотых трещин надета на тень. Каждый взмах метит вас и бьёт дважды.",
+    health: 460, maxHealth: 460, power: 20, accuracy: 16, will: 18, vitality: 14, speed: 14,
+    energy: 160, maxEnergy: 160,
+    abilities: [
+      { id: "crown_cut", name: "Двойной венец", damageMultiplier: 0.85, energyCost: 20, hits: 2, effect: { mark: 3, markDamage: 14 } },
+      { id: "eclipse", name: "Затмение", damageMultiplier: 1.3, energyCost: 24, effect: { blind: 2 } }
+    ],
+    experience: 400, loot: ["spark_lens", "minor_divine_shard"]
   }
 };
 
 const UNIQUE_ENEMIES = {
   street_thug: true,
   void_wisp: true,
-  arena_guardian: true
+  arena_guardian: true,
+  gear_sentry: true,
+  void_chorister: true,
+  clockwork_wraith: true,
+  boss_cog_saint: true,
+  boss_choir_heart: true,
+  boss_void_crown: true
 };
 
 // need — сколько «шагов» (ранг квеста или уровни сверх первого) нужно для ступени.
@@ -1383,9 +1589,9 @@ const QUESTS = {
     title: "Первое Пробуждение",
     description: "Наставница Элара просит доказать, что божественная искра в тебе достаточно сильна.",
     stages: [
-      { id: 1, text: "Поговори с наставницей Эларой на Площади Пробуждения.", completed: false },
-      { id: 2, text: "Победи тренировочного противника на Аренах.", completed: false },
-      { id: 3, text: "Вернись к Эларе и получи своё первое благословение.", completed: false }
+      { id: 1, text: "Поговори с наставницей Эларой на Площади Пробуждения.", hint: "Поговорите с наставницей Эларой.", at: "start_plaza", action: "talk_mentor", completed: false },
+      { id: 2, text: "Победи тренировочного противника на Аренах.", hint: "Идите на Тренировочные Арены и победите манекен.", at: "training_grounds", action: "start_training", enemy: "training_dummy", completed: false },
+      { id: 3, text: "Вернись к Эларе и получи своё первое благословение.", hint: "Вернитесь к Эларе.", at: "start_plaza", action: "talk_mentor", completed: false }
     ],
     currentStage: 0,
     completed: false,
@@ -1426,6 +1632,132 @@ const QUESTS = {
     currentStage: 0,
     completed: false,
     rewards: { experience: 200, item: "minor_divine_shard", rankProgress: 1 }
+  },
+  act1_call: {
+    id: "act1_call",
+    title: "Акт I. Зов шестерён",
+    description: "Элара слышит, как под городом машина пьёт искру.",
+    stages: [
+      { text: "Спросите Элару, что случилось с искрой.", hint: "Поговорите с Эларой на площади.", at: "start_plaza", action: "talk_mentor" },
+      { text: "Спуститесь в Склеп Шестерён и найдите Каэла.", hint: "Склеп под Нижним Районом.", at: "gear_crypt", action: "talk_kael" }
+    ],
+    currentStage: 0, completed: false, next: "act1_sentinels",
+    rewards: { experience: 80, item: null, rankProgress: 0 }
+  },
+  act1_sentinels: {
+    id: "act1_sentinels",
+    title: "Акт I. Стражи-шестерни",
+    description: "Каэл говорит: автоматоны ожили и режут кондуиты.",
+    stages: [
+      { text: "Победите стража-шестерню в Склепе.", hint: "Начните бой со стражем-шестернёй.", at: "gear_crypt", action: "fight_sentry", enemy: "gear_sentry" }
+    ],
+    currentStage: 0, completed: false, next: "act1_choice",
+    rewards: { experience: 120, item: "minor_shard", rankProgress: 0 }
+  },
+  act1_choice: {
+    id: "act1_choice",
+    title: "Акт I. Кондуит",
+    description: "Кондуит искрит. Его можно починить или разбить.",
+    stages: [
+      { text: "Решите судьбу кондуита.", hint: "Почините или разбейте кондуит.", at: "gear_crypt", action: "choice_repair", also: ["choice_break"] }
+    ],
+    currentStage: 0, completed: false, next: "act1_boss",
+    rewards: { experience: 90, item: null, rankProgress: 0 }
+  },
+  act1_boss: {
+    id: "act1_boss",
+    title: "Акт I. Святой Шестерни",
+    description: "В святилище машина надела нимб.",
+    stages: [
+      { text: "Победите Святого Шестерни.", hint: "Вызовите босса в Святилище Шестерни.", at: "cog_sanctum", action: "fight_cog_saint", enemy: "boss_cog_saint" },
+      { text: "Вернитесь к Эларе с вестью.", hint: "Элара ждёт на площади.", at: "start_plaza", action: "talk_mentor" }
+    ],
+    currentStage: 0, completed: false, next: "act2_horizon", flag: "act1Done",
+    rewards: { experience: 180, item: null, rankProgress: 1 }
+  },
+  act2_horizon: {
+    id: "act2_horizon",
+    title: "Акт II. Хор на горизонте",
+    description: "Страж башни слышал пение там, где нет людей.",
+    stages: [
+      { text: "Поговорите со стражем на Дозорной Башне.", hint: "Страж на башне.", at: "watchtower", action: "talk_warden" },
+      { text: "Найдите Лиру на Эхо-причалах.", hint: "Причалы к северу от башни.", at: "echo_docks", action: "talk_lyre" }
+    ],
+    currentStage: 0, completed: false, next: "act2_choir",
+    rewards: { experience: 100, item: null, rankProgress: 0 }
+  },
+  act2_choir: {
+    id: "act2_choir",
+    title: "Акт II. Первая нота",
+    description: "Хорист Пустоты поёт на причале.",
+    stages: [
+      { text: "Остановите хориста.", hint: "Бой на Эхо-причалах.", at: "echo_docks", action: "fight_chorister", enemy: "void_chorister" }
+    ],
+    currentStage: 0, completed: false, next: "act2_choice",
+    rewards: { experience: 140, item: "minor_shard", rankProgress: 0 }
+  },
+  act2_choice: {
+    id: "act2_choice",
+    title: "Акт II. Голос Лиры",
+    description: "Лира предлагает провести вас в неф или запечатать хор.",
+    stages: [
+      { text: "Выберите: довериться Лире или запечатать хор.", hint: "Две кнопки на причале.", at: "echo_docks", action: "choice_trust", also: ["choice_seal"] }
+    ],
+    currentStage: 0, completed: false, next: "act2_boss",
+    rewards: { experience: 90, item: null, rankProgress: 0 }
+  },
+  act2_boss: {
+    id: "act2_boss",
+    title: "Акт II. Сердце Хора",
+    description: "В нефе пульсирует сердце песни.",
+    stages: [
+      { text: "Победите Сердце Хора.", hint: "Босс в Нефе Хора.", at: "choir_vault", action: "fight_choir_heart", enemy: "boss_choir_heart" },
+      { text: "Расскажите жрецу в Храме Звёзд.", hint: "Жрец в храме.", at: "temple_of_stars", action: "talk_priest" }
+    ],
+    currentStage: 0, completed: false, next: "act3_core", flag: "act2Done",
+    rewards: { experience: 200, item: null, rankProgress: 1 }
+  },
+  act3_core: {
+    id: "act3_core",
+    title: "Акт III. Ядро под храмом",
+    description: "Жрец открывает путь к трону искры.",
+    stages: [
+      { text: "Поговорите со жрецом звёзд.", hint: "Жрец в Храме Звёзд.", at: "temple_of_stars", action: "talk_priest" },
+      { text: "Найдите Архивариуса Нуля у Трона Искры.", hint: "Трон к востоку от храма.", at: "spark_throne", action: "talk_archivist" }
+    ],
+    currentStage: 0, completed: false, next: "act3_wraith",
+    rewards: { experience: 120, item: null, rankProgress: 0 }
+  },
+  act3_wraith: {
+    id: "act3_wraith",
+    title: "Акт III. Часовой призрак",
+    description: "Нул говорит, что прошлое города ещё ходит.",
+    stages: [
+      { text: "Рассейте часового призрака.", hint: "Бой у Трона Искры.", at: "spark_throne", action: "fight_wraith", enemy: "clockwork_wraith" }
+    ],
+    currentStage: 0, completed: false, next: "act3_choice",
+    rewards: { experience: 160, item: "minor_divine_shard", rankProgress: 0 }
+  },
+  act3_choice: {
+    id: "act3_choice",
+    title: "Акт III. Кормление короны",
+    description: "Ядро просит искру. Можно напитать его или разбить корону.",
+    stages: [
+      { text: "Решите судьбу ядра.", hint: "Напитать или разбить.", at: "spark_throne", action: "choice_feed", also: ["choice_shatter"] }
+    ],
+    currentStage: 0, completed: false, next: "act3_crown",
+    rewards: { experience: 100, item: null, rankProgress: 0 }
+  },
+  act3_crown: {
+    id: "act3_crown",
+    title: "Акт III. Корона Пустоты",
+    description: "Корона надета. Это последний бой.",
+    stages: [
+      { text: "Победите Корону Пустоты.", hint: "Финальный босс у трона.", at: "spark_throne", action: "fight_void_crown", enemy: "boss_void_crown" },
+      { text: "Выслушайте Нуля после боя.", hint: "Нул всё ещё у трона.", at: "spark_throne", action: "talk_archivist" }
+    ],
+    currentStage: 0, completed: false, next: null, flag: "act3Done",
+    rewards: { experience: 300, item: "minor_divine_shard", rankProgress: 1 }
   }
 };
 
@@ -1462,6 +1794,33 @@ const ITEMS = {
       heal: 50
     },
     stackable: true
+  },
+  cog_blade: {
+    id: "cog_blade",
+    name: "Клинок Шестерни",
+    description: "Зубец древней машины, заточенный в клинок. Бьёт тяжелее.",
+    type: "weapon",
+    slot: "weapon",
+    bonus: { power: 4 },
+    stackable: false
+  },
+  choir_mail: {
+    id: "choir_mail",
+    name: "Панцирь Хора",
+    description: "Нагрудник с резонаторами. Держит удар и добавляет живучести.",
+    type: "armor",
+    slot: "armor",
+    bonus: { vitality: 3, maxHealth: 20 },
+    stackable: false
+  },
+  spark_lens: {
+    id: "spark_lens",
+    name: "Линза Искры",
+    description: "Монокль, в котором виден следующий удар. Повышает точность.",
+    type: "trinket",
+    slot: "trinket",
+    bonus: { accuracy: 4, crit: 0.06 },
+    stackable: false
   }
 };
 
@@ -1592,7 +1951,7 @@ const Combat = {
   // Базовый расчёт урона
   calculateDamage(attacker, defender, ability = null) {
     let multiplier = ability?.damageMultiplier || 1.0;
-    let critChance = 0.1;
+    let critChance = 0.1 + (attacker.crit || 0);
     let isCrit = false;
 
     if (ability?.effect?.critBonus) critChance += ability.effect.critBonus;
@@ -1698,10 +2057,13 @@ const Combat = {
     }
 
     let ability = null;
-    if (enemy.abilities && enemy.abilities.length > 0 && enemy.energy >= 15 && Math.random() < 0.35) {
-      ability = enemy.abilities[Math.floor(Math.random() * enemy.abilities.length)];
-      if (enemy.energy >= (ability.energyCost || 0)) enemy.energy -= ability.energyCost || 0;
-      else ability = null;
+    const boss = String(enemy.id || "").startsWith("boss_");
+    if (enemy.abilities && enemy.abilities.length > 0 && (boss || Math.random() < 0.35)) {
+      const affordable = enemy.abilities.filter(row => enemy.energy >= (row.energyCost || 0));
+      if (affordable.length) {
+        ability = affordable[Math.floor(Math.random() * affordable.length)];
+        enemy.energy -= ability.energyCost || 0;
+      }
     }
 
     this.strike(enemy, player, ability, ability?.hits || 1);
@@ -1810,8 +2172,10 @@ const Game = {
       speed: classData.baseStats.speed,
 
       shield: 0,
-      abilities: JSON.parse(JSON.stringify(classData.abilities)), // копия
-      effects: []
+      abilities: JSON.parse(JSON.stringify(classData.abilities)),
+      effects: [],
+      equipment: { weapon: null, armor: null, trinket: null },
+      gearBonus: { power: 0, vitality: 0, maxHealth: 0, accuracy: 0, crit: 0 }
     };
 
     // Стартовые квесты
@@ -1865,10 +2229,11 @@ const Game = {
 
     const player = GameState.player;
 
-    if (item.effect.heal) {
+    if (item.slot) return this.equipItem(itemId);
+    if (item.effect && item.effect.heal) {
       player.health = Math.min(player.maxHealth, player.health + item.effect.heal);
     }
-    if (item.effect.energy) {
+    if (item.effect && item.effect.energy) {
       player.energy = Math.min(player.maxEnergy, player.energy + item.effect.energy);
     }
 
@@ -1921,6 +2286,96 @@ const Game = {
       player.rank = name;
       if (typeof UI !== "undefined") UI.addLog(`Новый ранг: ${name} (было: ${prev}).`);
     }
+    this.syncAbilities();
+  },
+
+  syncAbilities() {
+    const player = GameState.player;
+    if (!player) return;
+    const rankIndex = RANKS.findIndex(row => row.name === player.rank);
+    const growth = CLASS_GROWTH[player.classId] || [];
+    growth.forEach(ab => {
+      const need = RANKS.findIndex(row => row.name === ab.rank);
+      if (need < 0 || rankIndex < need) return;
+      if (player.abilities.some(have => have.id === ab.id)) return;
+      player.abilities.push(JSON.parse(JSON.stringify(ab)));
+      if (typeof UI !== "undefined") UI.addLog(`Открыт приём: ${ab.name}.`);
+    });
+  },
+
+  ensureEquipment() {
+    const player = GameState.player;
+    if (!player) return;
+    if (!player.equipment) player.equipment = { weapon: null, armor: null, trinket: null };
+    ["weapon", "armor", "trinket"].forEach(slot => {
+      if (player.equipment[slot] === undefined) player.equipment[slot] = null;
+    });
+    if (!player.gearBonus) player.gearBonus = { power: 0, vitality: 0, maxHealth: 0, accuracy: 0, crit: 0 };
+    if (player.gearBonus.crit == null) player.gearBonus.crit = 0;
+  },
+
+  recomputeGear() {
+    const player = GameState.player;
+    if (!player) return;
+    this.ensureEquipment();
+    const prev = player.gearBonus;
+    player.power -= prev.power || 0;
+    player.vitality -= prev.vitality || 0;
+    player.maxHealth -= prev.maxHealth || 0;
+    player.accuracy -= prev.accuracy || 0;
+    player.crit = (player.crit || 0) - (prev.crit || 0);
+    const next = { power: 0, vitality: 0, maxHealth: 0, accuracy: 0, crit: 0 };
+    Object.values(player.equipment).forEach(id => {
+      const bonus = ITEMS[id] && ITEMS[id].bonus;
+      if (!bonus) return;
+      next.power += bonus.power || 0;
+      next.vitality += bonus.vitality || 0;
+      next.maxHealth += bonus.maxHealth || 0;
+      next.accuracy += bonus.accuracy || 0;
+      next.crit += bonus.crit || 0;
+    });
+    player.power += next.power;
+    player.vitality += next.vitality;
+    player.maxHealth += next.maxHealth;
+    player.health = Math.min(player.health, player.maxHealth);
+    player.accuracy += next.accuracy;
+    player.crit = (player.crit || 0) + next.crit;
+    player.gearBonus = next;
+  },
+
+  equipItem(itemId) {
+    const item = ITEMS[itemId];
+    if (!item || !item.slot) return { success: false, message: "Это нельзя надеть" };
+    if (!GameState.inventory[itemId]) return { success: false, message: "Предмета нет в сумке" };
+    this.ensureEquipment();
+    const slot = item.slot;
+    const previous = GameState.player.equipment[slot];
+    GameState.inventory[itemId] -= 1;
+    if (GameState.inventory[itemId] <= 0) delete GameState.inventory[itemId];
+    if (previous) this.addItem(previous, 1);
+    GameState.player.equipment[slot] = itemId;
+    this.recomputeGear();
+    this.save();
+    return { success: true, message: `Вы надели «${item.name}»` };
+  },
+
+  unequipItem(slot) {
+    this.ensureEquipment();
+    const id = GameState.player.equipment[slot];
+    if (!id) return { success: false, message: "Слот пуст" };
+    GameState.player.equipment[slot] = null;
+    this.addItem(id, 1);
+    this.recomputeGear();
+    this.save();
+    return { success: true, message: `Вы сняли «${ITEMS[id].name}»` };
+  },
+
+  merchantStock() {
+    const list = ["health_potion", "minor_divine_shard"];
+    if (GameState.flags && GameState.flags.act1Done) list.push("cog_blade");
+    if (GameState.flags && GameState.flags.act2Done) list.push("choir_mail");
+    if (GameState.flags && GameState.flags.act3Done) list.push("spark_lens");
+    return list;
   },
 
   isDefeated(enemyId) {
@@ -1935,6 +2390,85 @@ const Game = {
     GameState.flags.defeated = GameState.flags.defeated || {};
     GameState.flags.defeated[enemyId] = true;
     if (enemyId === "street_thug") GameState.flags.foughtThug = true;
+  },
+
+  chainOrder: ["first_awakening", "act1_call", "act1_sentinels", "act1_choice", "act1_boss", "act2_horizon", "act2_choir", "act2_choice", "act2_boss", "act3_core", "act3_wraith", "act3_choice", "act3_crown"],
+
+  currentChainQuest() {
+    for (const id of this.chainOrder) {
+      const quest = GameState.quests[id];
+      if (quest && !quest.completed) return quest;
+    }
+    return null;
+  },
+
+  startQuest(id) {
+    if (!QUESTS[id] || GameState.quests[id]) return;
+    GameState.quests[id] = JSON.parse(JSON.stringify(QUESTS[id]));
+    if (typeof UI !== "undefined") UI.addLog(`Новый квест: «${QUESTS[id].title}».`);
+  },
+
+  advanceQuest(id) {
+    const quest = GameState.quests[id];
+    if (!quest || quest.completed) return;
+    const step = quest.stages[quest.currentStage];
+    if (step) step.completed = true;
+    quest.currentStage += 1;
+    if (quest.currentStage >= quest.stages.length) {
+      quest.completed = true;
+      const player = GameState.player;
+      player.experience += quest.rewards.experience || 0;
+      player.rankProgress = (player.rankProgress || 0) + (quest.rewards.rankProgress || 0);
+      if (quest.rewards.item) this.addItem(quest.rewards.item, 1);
+      if (quest.flag) GameState.flags[quest.flag] = true;
+      if (typeof UI !== "undefined") {
+        UI.addLog(`Квест «${quest.title}» выполнен! +${quest.rewards.experience || 0} опыта`, null, quest.rewards.item ? [quest.rewards.item] : []);
+      }
+      this.checkLevelUp();
+      if (quest.next) this.startQuest(quest.next);
+    } else if (typeof UI !== "undefined") {
+      UI.addLog("Квест обновлён: " + quest.stages[quest.currentStage].text);
+    }
+  },
+
+  onChainKill(enemyId) {
+    const quest = this.currentChainQuest();
+    if (!quest) return;
+    const step = quest.stages[quest.currentStage];
+    if (step && step.enemy === enemyId) this.advanceQuest(quest.id);
+  },
+
+  ensureStory() {
+    if (!GameState.player) return;
+    this.ensureEquipment();
+    this.recomputeGear();
+    const first = GameState.quests && GameState.quests.first_awakening;
+    if ((GameState.flags.quest1Done || (first && first.completed)) && !GameState.quests.act1_call && !GameState.flags.act3Done) {
+      const started = this.chainOrder.some(id => id !== "first_awakening" && GameState.quests[id]);
+      if (!started) this.startQuest("act1_call");
+    }
+    this.syncAbilities();
+  },
+
+  nextHop(from, to) {
+    if (!from || !to || from === to) return null;
+    const queue = [from];
+    const prev = { [from]: null };
+    while (queue.length) {
+      const node = queue.shift();
+      const exits = (LOCATIONS[node] && LOCATIONS[node].exits) || {};
+      for (const dest of Object.values(exits)) {
+        if (prev[dest] !== undefined) continue;
+        prev[dest] = node;
+        if (dest === to) {
+          let step = dest;
+          while (prev[step] && prev[step] !== from) step = prev[step];
+          return step;
+        }
+        queue.push(dest);
+      }
+    }
+    return null;
   },
 
   // Обновление квестов после боя
@@ -1984,10 +2518,13 @@ const Game = {
       UI.addLog(`Квест «${q4.title}» выполнен! +${q4.rewards.experience} опыта`, null, q4.rewards.item ? [q4.rewards.item] : []);
       this.checkLevelUp();
     }
+    this.onChainKill(enemyId);
   },
 
   // Диалоги и действия
   handleAction(actionId) {
+    const story = this.storyAction(actionId);
+    if (story) return story;
     const loc = this.getCurrentLocation();
     const player = GameState.player;
 
@@ -2015,6 +2552,7 @@ const Game = {
           this.checkLevelUp();
           this.checkRank();
           GameState.flags.quest1Done = true;
+          this.startQuest("act1_call");
           return {
             npc: "mentor_elara",
             items: ["minor_divine_shard"],
@@ -2155,6 +2693,138 @@ const Game = {
     }
   },
 
+  storyAction(actionId) {
+    const quest = this.currentChainQuest();
+    const step = quest && quest.stages[quest.currentStage];
+    const matches = step && (step.action === actionId || (step.also || []).includes(actionId));
+    const say = (npc, text, extra) => Object.assign({ npc, text }, extra || {});
+    const npcOf = { talk_mentor: "mentor_elara", talk_priest: "star_priest_npc", talk_warden: "warden" };
+    if (npcOf[actionId] && matches && GameState.currentLocation === step.at && quest.id !== "first_awakening") {
+      const lines = {
+        act1_call: "Элара прикладывает ладонь к обелиску:\n\n«Искра уходит вниз, в машины. Под Нижним Районом — Склеп Шестерён. Найди Каэла, он ещё держит ключ.»",
+        act1_boss: "Элара закрывает глаза:\n\n«Нимб погас, город дышит. Но страж на башне слышал хор. Это уже не шестерни.»",
+        act2_horizon: "Страж указывает на север, где колокола звонят без ветра:\n\n«Там причалы. Если пойдёшь — не слушай песню ртом.»",
+        act2_boss: "Жрец звёзд смотрит сквозь купол:\n\n«Хор затих, но ядро под храмом проснулось. К востоку — трон искры. Там архивариус.»",
+        act3_core: "Жрец открывает плиту в полу:\n\n«Нул ждёт у трона. Не отдавай короне имя, пока не решишь.»"
+      };
+      this.advanceQuest(quest.id);
+      return say(npcOf[actionId], lines[quest.id] || "Кивок. Путь дальше открыт.");
+    }
+    if (actionId === "talk_kael") {
+      if (!matches) return { npc: "kael", text: "Каэл возится с зубцом и бурчит: «Не сейчас. Сначала слушай Элару.»" };
+      this.advanceQuest(quest.id);
+      return say("kael", "Каэл поднимает очки из латуни:\n\n«Машина пьёт искру. Стражи-шестерни ожили и рвут кондуит. Сбей хотя бы одного — иначе город остынет.»");
+    }
+    if (actionId === "fight_sentry") {
+      if (this.isDefeated("gear_sentry") && matches) {
+        this.advanceQuest(quest.id);
+        return say("kael", "Страж уже молчит. Кондуит всё ещё искрит — решай, чинить его или ломать.");
+      }
+      if (!matches) return { text: "Шестерни спят." };
+      return { npc: "kael", text: "Автоматон разворачивается. В груди тикает искра.", startCombat: "gear_sentry" };
+    }
+    if (actionId === "choice_repair" || actionId === "choice_break") {
+      if (!matches) return { text: "Кондуит сейчас тих." };
+      GameState.flags.conduit = actionId === "choice_repair" ? "repair" : "break";
+      this.advanceQuest(quest.id);
+      const text = actionId === "choice_repair"
+        ? "Вы сращиваете жилы. Искра течёт ровнее, но алтарь в святилище отвечает гулом. Каэл шепчет: «Он проснулся.»"
+        : "Вы выламываете кондуит. Город вздрагивает. Из святилища доносится медный крик. Каэл: «Теперь он зол.»";
+      return say("kael", text);
+    }
+    if (actionId === "fight_cog_saint") {
+      if (this.isDefeated("boss_cog_saint") && matches) {
+        this.advanceQuest(quest.id);
+        return { text: "Нимб уже упал. Элара должна узнать." };
+      }
+      if (!matches) return { text: "Алтарь молчит." };
+      return { text: "Латунный нимб вспыхивает. Святой Шестерни встаёт.", startCombat: "boss_cog_saint" };
+    }
+    if (actionId === "talk_lyre") {
+      if (!matches) return say("lyre", "Лира прикладывает палец к резонатору: «Хор ещё не звал тебя.»");
+      this.advanceQuest(quest.id);
+      return say("lyre", "Лира улыбается беззвучно, и колокол всё равно звенит:\n\n«Они поют дыру в мире. Останови хориста на причале. Потом решишь, вести ли меня в неф.»");
+    }
+    if (actionId === "fight_chorister") {
+      if (this.isDefeated("void_chorister") && matches) {
+        this.advanceQuest(quest.id);
+        return say("lyre", "Хорист замолчал. Теперь выбор: я проведу тебя или ты запечатаешь голоса.");
+      }
+      if (!matches) return { text: "Причал пуст." };
+      return { npc: "lyre", text: "Маска поворачивается. Песня режет воздух.", startCombat: "void_chorister" };
+    }
+    if (actionId === "choice_trust" || actionId === "choice_seal") {
+      if (!matches) return { text: "Сейчас нечего выбирать." };
+      GameState.flags.lyre = actionId === "choice_trust" ? "trust" : "seal";
+      this.advanceQuest(quest.id);
+      const text = actionId === "choice_trust"
+        ? "Лира берёт вас за руку. «Тогда слушай сердце, не рот.» Неф открывается."
+        : "Вы закрываете колокола печатью искры. Лира кивает: «Жестоко. И правильно. Сердце всё равно бьётся.»";
+      return say("lyre", text);
+    }
+    if (actionId === "fight_choir_heart") {
+      if (this.isDefeated("boss_choir_heart") && matches) {
+        this.advanceQuest(quest.id);
+        return { text: "Сердце хора затихло. Жрец звёзд должен это услышать." };
+      }
+      if (!matches) return { text: "Трубы молчат." };
+      return { text: "Орган вдыхает. Сердце Хора открывает пасть из труб.", startCombat: "boss_choir_heart" };
+    }
+    if (actionId === "talk_archivist") {
+      if (quest && quest.id === "act3_crown" && quest.currentStage === 1) {
+        this.advanceQuest(quest.id);
+        const end = GameState.flags.crown === "feed"
+          ? "Нул склоняет стеклянную маску: «Ты накормил корону. Она будет помнить твоё имя и больше не есть город.»"
+          : "Нул собирает осколки: «Ты разбил корону. Искра свободна и боится. Это тоже милость.»";
+        return say("null_archivist", end);
+      }
+      if (!matches) return say("null_archivist", "Нул листает пустые страницы. «Трон ещё не зовёт.»");
+      this.advanceQuest(quest.id);
+      return say("null_archivist", "Голос из-под стекла сухой, как пыль архива:\n\n«Ядро помнит всех бессмертных. Часовой призрак стережёт память. Рассей его — и корона спросит, чем её кормить.»");
+    }
+    if (actionId === "fight_wraith") {
+      if (this.isDefeated("clockwork_wraith") && matches) {
+        this.advanceQuest(quest.id);
+        return say("null_archivist", "Призрак рассеялся. Осталась корона.");
+      }
+      if (!matches) return { text: "Тени спокойны." };
+      return { npc: "null_archivist", text: "Плащ из ремней поднимается. Время вокруг щёлкает.", startCombat: "clockwork_wraith" };
+    }
+    if (actionId === "choice_feed" || actionId === "choice_shatter") {
+      if (!matches) return { text: "Ядро спит." };
+      GameState.flags.crown = actionId === "choice_feed" ? "feed" : "shatter";
+      this.advanceQuest(quest.id);
+      const text = actionId === "choice_feed"
+        ? "Вы отдаёте ядру часть своей искры. Корона загорается и надевается на тень."
+        : "Вы бьёте в корону. Трещины бегут по стеклу. Тень всё равно встаёт — уже голодная.";
+      return say("null_archivist", text);
+    }
+    if (actionId === "fight_void_crown") {
+      if (this.isDefeated("boss_void_crown") && matches) {
+        this.advanceQuest(quest.id);
+        return say("null_archivist", "Корона пала. Выслушай меня.");
+      }
+      if (!matches) return { text: "Трон пуст." };
+      return { text: "Корона Пустоты опускается на тень. Зал становится ночью.", startCombat: "boss_void_crown" };
+    }
+    if (actionId === "buy_gear") {
+      const gear = this.merchantStock().filter(id => ITEMS[id] && ITEMS[id].slot);
+      const itemId = gear[gear.length - 1];
+      if (!itemId) return { npc: "merchant", text: "Торговец разводит руками: «Снаряжение ещё не привезли. Неси осколки позже.»" };
+      if (GameState.player.equipment && Object.values(GameState.player.equipment).includes(itemId)) {
+        return { npc: "merchant", text: "Торговец хмыкает: «Это у тебя уже надето.»" };
+      }
+      if (!GameState.inventory.minor_divine_shard) {
+        return { npc: "merchant", items: [itemId], text: `Торговец стучит по прилавку: «За «${ITEMS[itemId].name}» нужен Малый Божественный Осколок.»` };
+      }
+      GameState.inventory.minor_divine_shard -= 1;
+      if (GameState.inventory.minor_divine_shard <= 0) delete GameState.inventory.minor_divine_shard;
+      this.addItem(itemId, 1);
+      return { npc: "merchant", items: [itemId], text: `Торговец отдаёт «${ITEMS[itemId].name}». «Не сломай до следующего акта.»` };
+    }
+    return null;
+  },
+
   stampSave(updatedAt) {
     const data = {
       player: GameState.player,
@@ -2180,6 +2850,7 @@ const Game = {
     if (!GameState.flags.defeated) GameState.flags.defeated = {};
     if (GameState.flags.foughtThug) GameState.flags.defeated.street_thug = true;
     GameState.gameStarted = data.gameStarted !== false;
+    this.ensureStory();
     GameState.playerId = playerId || data.playerId || localStorage.getItem(PLAYER_ID_KEY) || null;
     const stamp = data.updatedAt || updatedAt || null;
     this.stampSave(stamp || undefined);
@@ -2388,9 +3059,15 @@ const UI = {
     });
 
     document.getElementById("inventory-list").addEventListener("click", (e) => {
-      const btn = e.target.closest("button[data-action='use-item']");
+      const btn = e.target.closest("button");
       if (!btn) return;
-      this.handleUseItem(btn.dataset.target);
+      if (btn.dataset.action === "use-item" || btn.dataset.action === "equip") this.handleUseItem(btn.dataset.target);
+      if (btn.dataset.action === "unequip") {
+        const result = Game.unequipItem(btn.dataset.target);
+        this.addLog(result.message);
+        this.renderPlayerPanel();
+        this.renderInventory();
+      }
     });
 
     // Делегирование кликов по действиям
@@ -2457,11 +3134,11 @@ const UI = {
     el.innerHTML = this.logMessages.map(raw => {
       const m = typeof raw === "string" ? { text: raw, npcId: null, items: [] } : raw;
       const portrait = m.npcId
-        ? `<img class="log-portrait art" src="${Art.file("npc", m.npcId)}" alt="" onerror="this.classList.add('art-failed')">`
+        ? `<img class="log-portrait art" src="${Art.file("npc", m.npcId)}" alt="" onerror="if(this.src.indexOf('npc_mentor_elara')<0){this.src='/art/npc_mentor_elara.webp'}else{this.classList.add('art-failed')}">`
         : "";
       const icons = (m.items || []).map(id => {
         const name = ITEMS[id] ? ITEMS[id].name : id;
-        return `<img class="log-item-icon art" src="${Art.file("item", id)}" alt="${this.escapeHtml(name)}" title="${this.escapeHtml(name)}" onerror="this.classList.add('art-failed')">`;
+        return `<img class="log-item-icon art" src="${Art.file("item", id)}" alt="${this.escapeHtml(name)}" title="${this.escapeHtml(name)}" onerror="if(this.src.indexOf('item_minor_shard')<0){this.src='/art/item_minor_shard.webp'}else{this.classList.add('art-failed')}">`;
       }).join("");
       const rich = portrait || icons ? " log-line-rich" : "";
       return `<div class="log-line${rich}">${portrait}<div class="log-body">${this.escapeHtml(m.text).replace(/\n/g, "<br>")}${icons ? `<span class="log-items">${icons}</span>` : ""}</div></div>`;
@@ -2482,16 +3159,16 @@ const UI = {
       if (!npc) return "";
       Art.preload(Art.file("npc", id));
       const line = this.npcLines && this.npcLines[id];
-      const wares = (NPC_WARES[id] || []).map(itemId => {
+      const wares = (id === "merchant" ? Game.merchantStock() : (NPC_WARES[id] || [])).map(itemId => {
         Art.preload(Art.file("item", itemId));
         const name = ITEMS[itemId] ? ITEMS[itemId].name : itemId;
-        return `<span class="ware"><img class="item-icon art" src="${Art.file("item", itemId)}" alt="" onerror="this.classList.add('art-failed')"><span>${this.escapeHtml(name)}</span></span>`;
+        return `<span class="ware"><img class="item-icon art" src="${Art.file("item", itemId)}" alt="" onerror="if(this.src.indexOf('item_minor_shard')<0){this.src='/art/item_minor_shard.webp'}else{this.classList.add('art-failed')}"><span>${this.escapeHtml(name)}</span></span>`;
       }).join("");
       const body = line
         ? this.escapeHtml(line).replace(/\n/g, "<br>")
         : `<span class="npc-here">Здесь</span>`;
       return `<div class="npc-card">
-        <img class="npc-portrait art" src="${Art.file("npc", id)}" alt="" onerror="this.classList.add('art-failed')">
+        <img class="npc-portrait art" src="${Art.file("npc", id)}" data-fallback="/art/npc_mentor_elara.webp" alt="" onerror="if(this.dataset.fallback&&this.src.indexOf('npc_mentor_elara')<0){this.src=this.dataset.fallback}else{this.classList.add('art-failed')}">
         <div class="npc-copy">
           <div class="npc-name">${this.escapeHtml(npc.name)}</div>
           <div class="npc-line">${body}</div>
@@ -2508,41 +3185,40 @@ const UI = {
     return q.currentStage >= 2 || !!(q.stages && q.stages[1] && q.stages[1].completed);
   },
 
-  // Подсказки только пока идёт «Первое Пробуждение».
+  actionVisible(act) {
+    if (!act.when) return true;
+    const quest = GameState.quests[act.when];
+    if (!quest || quest.completed) return false;
+    const step = quest.stages[quest.currentStage];
+    if (!step) return false;
+    return step.action === act.id || (step.also || []).includes(act.id);
+  },
+
   questFocus() {
-    const q = GameState.quests && GameState.quests.first_awakening;
-    if (!q || q.completed || !GameState.player) return null;
+    const quest = Game.currentChainQuest();
+    if (!quest || !GameState.player) return null;
+    const step = quest.stages[quest.currentStage];
+    if (!step) return null;
     const here = GameState.currentLocation;
-    const stage = q.currentStage;
-    const step = q.stages[stage];
     const focus = {
-      now: step ? step.text : "",
-      hint: "",
+      now: step.text || "",
+      hint: step.hint || "",
       primaryAction: null,
+      primaryActions: [],
       primaryGo: null
     };
-    if (stage === 0) {
-      focus.hint = "Поговорите с наставницей Эларой.";
-      if (here === "start_plaza") focus.primaryAction = "talk_mentor";
-      else focus.primaryGo = "start_plaza";
-    } else if (stage === 1) {
-      if (here === "training_grounds") {
-        focus.hint = "Начните бой с манекеном.";
-        focus.primaryAction = "start_training";
-      } else {
-        focus.hint = "Идите на Тренировочные Арены.";
-        focus.primaryGo = "training_grounds";
-      }
-    } else if (stage === 2) {
-      if (here === "start_plaza") focus.primaryAction = "talk_mentor";
-      else focus.primaryGo = "start_plaza";
-    }
+    if (!step.at) return focus;
+    if (here === step.at) {
+      focus.primaryAction = step.action || null;
+      focus.primaryActions = [step.action, ...(step.also || [])].filter(Boolean);
+    } else focus.primaryGo = Game.nextHop(here, step.at);
     return focus;
   },
 
   buttonClass(kind, id, focus) {
     if (!focus) return "";
-    const primary = (kind === "go" && focus.primaryGo === id) || (kind === "act" && focus.primaryAction === id);
+    const acts = focus.primaryActions || (focus.primaryAction ? [focus.primaryAction] : []);
+    const primary = (kind === "go" && focus.primaryGo === id) || (kind === "act" && acts.includes(id));
     return primary ? "btn-primary" : "btn-quiet";
   },
 
@@ -2628,9 +3304,10 @@ const UI = {
     }
 
     // Действия локации
-    if (loc.actions && loc.actions.length > 0) {
+    const visibleActions = (loc.actions || []).filter(act => this.actionVisible(act));
+    if (visibleActions.length > 0) {
       html += `<div class="action-group"><div class="group-title">Действия</div>`;
-      loc.actions.forEach(act => {
+      visibleActions.forEach(act => {
         const cls = this.buttonClass("act", act.id, focus);
         html += `<button class="${cls}" data-action="act" data-target="${act.id}">${this.escapeHtml(act.name)}</button>`;
       });
@@ -2644,6 +3321,7 @@ const UI = {
     const result = Game.handleAction(actionId);
 
     if (result.startCombat === true || typeof result.startCombat === "string") {
+      if (result.text) this.addLog(result.text, result.npc, result.items);
       if (typeof result.startCombat === "string") Combat.start(result.startCombat);
       this.renderAll();
       return;
@@ -2654,6 +3332,7 @@ const UI = {
     this.renderPlayerPanel();
     this.renderQuests();
     this.renderInventory();
+    this.renderAbilities();
     this.renderLocation();
     Game.save();
   },
@@ -2672,7 +3351,7 @@ const UI = {
     const p = GameState.player;
 
     document.getElementById("enemy-name").textContent = enemy.name;
-    Art.setImg(document.getElementById("enemy-portrait"), Art.file("enemy", enemy.id));
+    Art.setImg(document.getElementById("enemy-portrait"), Art.file("enemy", enemy.id), "/art/enemy_training_dummy.webp");
     document.getElementById("enemy-hp").textContent = `${enemy.health} / ${enemy.maxHealth}`;
     const enemyHpPercent = Math.max(0, (enemy.health / enemy.maxHealth) * 100);
     document.getElementById("bar-enemy-hp").style.width = enemyHpPercent + "%";
@@ -2808,24 +3487,48 @@ const UI = {
     if (!el) return;
 
     const items = Object.entries(GameState.inventory);
+    const slots = (GameState.player && GameState.player.equipment) || { weapon: null, armor: null, trinket: null };
+    const slotNames = { weapon: "Оружие", armor: "Броня", trinket: "Амулет" };
+    let html = `<div class="equip-board">`;
+    Object.keys(slotNames).forEach(slot => {
+      const id = slots[slot];
+      const item = id && ITEMS[id];
+      html += `<div class="equip-slot"><div class="group-title">${slotNames[slot]}</div>`;
+      if (item) {
+        const bonus = item.bonus || {};
+        const bits = [];
+        if (bonus.power) bits.push(`+${bonus.power} сила`);
+        if (bonus.vitality) bits.push(`+${bonus.vitality} защита`);
+        if (bonus.maxHealth) bits.push(`+${bonus.maxHealth} здоровье`);
+        if (bonus.accuracy) bits.push(`+${bonus.accuracy} точность`);
+        if (bonus.crit) bits.push(`+${Math.round(bonus.crit * 100)}% крит`);
+        html += `<div class="inv-head"><img class="item-icon art" src="${Art.file("item", id)}" data-fallback="/art/item_minor_shard.webp" alt="" onerror="if(this.dataset.fallback&&this.src.indexOf('item_minor_shard')<0){this.src=this.dataset.fallback}else{this.classList.add('art-failed')}">`;
+        html += `<div class="inv-name">${this.escapeHtml(item.name)}</div></div>`;
+        if (bits.length) html += `<div class="inv-desc">${this.escapeHtml(bits.join(", "))}</div>`;
+        html += `<button data-action="unequip" data-target="${slot}">Снять</button>`;
+      } else html += `<p class="empty">Пусто</p>`;
+      html += `</div>`;
+    });
+    html += `</div>`;
     if (items.length === 0) {
-      el.innerHTML = "<p class='empty'>Инвентарь пуст</p>";
+      el.innerHTML = html + "<p class='empty'>В сумке пусто</p>";
       return;
     }
 
-    let html = "";
     items.forEach(([id, count]) => {
       const item = ITEMS[id];
       if (!item) return;
       Art.preload(Art.file("item", id));
       if (!/^[a-z0-9_]+$/.test(id)) return;
+      const equip = item.slot ? "equip" : "use-item";
+      const label = item.slot ? "Надеть" : "Использовать";
       html += `<div class="inv-item">
         <div class="inv-head">
-          <img class="item-icon art" src="${Art.file("item", id)}" alt="" onerror="this.classList.add('art-failed')">
+          <img class="item-icon art" src="${Art.file("item", id)}" data-fallback="/art/item_minor_shard.webp" alt="" onerror="if(this.dataset.fallback&&this.src.indexOf('item_minor_shard')<0){this.src=this.dataset.fallback}else{this.classList.add('art-failed')}">
           <div class="inv-name">${this.escapeHtml(item.name)} ×${Number(count) || 0}</div>
         </div>
         <div class="inv-desc">${this.escapeHtml(item.description)}</div>
-        <button data-action="use-item" data-target="${id}">Использовать</button>
+        <button data-action="${equip}" data-target="${id}">${label}</button>
       </div>`;
     });
     el.innerHTML = html;
