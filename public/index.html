@@ -1703,26 +1703,41 @@ html.reduce-motion .xp-bar { transition: none; }
   touch-action: none;
   background: #070c0e;
 }
-.home-plate, .home-tint, #home-canvas {
+.home-layer, .home-plate, .home-tint, #home-canvas {
   position: absolute;
-  inset: -8%;
-  width: 116%;
-  height: 116%;
+  inset: -10%;
+  width: 120%;
+  height: 120%;
   pointer-events: none;
   will-change: transform;
 }
-.home-plate {
-  background-color: #081014;
-  background-image: url("/art/home_plaza.webp?v=__ART_VERSION__");
+.home-layer, .home-plate {
+  background-color: transparent;
   background-size: cover;
   background-position: center 42%;
   background-repeat: no-repeat;
 }
-#home-canvas { inset: 0; width: 100%; height: 100%; display: block; }
+.home-layer-far {
+  z-index: 0;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 36%, transparent 58%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 36%, transparent 58%);
+}
+.home-layer-mid, .home-plate {
+  z-index: 1;
+  background-color: #081014;
+  background-image: url("/art/home_plaza.webp?v=__ART_VERSION__");
+}
+.home-layer-near {
+  z-index: 2;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 50%, #000 74%, #000 100%);
+  mask-image: linear-gradient(to bottom, transparent 50%, #000 74%, #000 100%);
+}
+#home-canvas {
+  z-index: 3;
+  display: block;
+}
 .home-tint {
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  z-index: 3;
   mix-blend-mode: normal;
   opacity: 0;
   background: transparent;
@@ -3196,7 +3211,9 @@ html.reduce-motion .home-sheet { transition: none !important; }
     <main class="game-body">
       <section id="view-home" class="game-view active">
         <div class="home-scene" id="home-scene">
-          <div class="home-plate" id="home-plate"></div>
+          <div class="home-layer home-layer-far" id="home-layer-far" aria-hidden="true"></div>
+          <div class="home-layer home-layer-mid home-plate" id="home-plate"></div>
+          <div class="home-layer home-layer-near" id="home-layer-near" aria-hidden="true"></div>
           <div class="home-tint" id="home-tint"></div>
           <canvas id="home-canvas" aria-hidden="true"></canvas>
           <div id="motd" class="motd" hidden></div>
@@ -10037,8 +10054,12 @@ const HomeScene = {
   shipImg: null,
   tiltX: 0,
   tiltY: 0,
+  targetX: 0,
+  targetY: 0,
   tiltOn: false,
+  pointerOn: false,
   askedTilt: false,
+  overscan: 0.1,
   idle: 0,
   overrideHour: null,
   urlHour: null,
@@ -10340,9 +10361,12 @@ const HomeScene = {
   },
 
   setPlate() {
-    const plate = document.getElementById("home-plate");
-    if (!plate || typeof Art === "undefined") return;
-    plate.style.backgroundImage = 'url("' + Art.named("home_plaza.webp") + '")';
+    if (typeof Art === "undefined") return;
+    const url = 'url("' + Art.named("home_plaza.webp") + '")';
+    ["home-layer-far", "home-plate", "home-layer-near"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.style.backgroundImage = url;
+    });
   },
 
   initBits() {
@@ -10439,33 +10463,101 @@ const HomeScene = {
     this.w = Math.max(1, Math.floor(rect.width));
     this.h = Math.max(1, Math.floor(rect.height));
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
-    this.canvas.width = Math.floor(this.w * this.dpr);
-    this.canvas.height = Math.floor(this.h * this.dpr);
-    this.canvas.style.width = this.w + "px";
-    this.canvas.style.height = this.h + "px";
+    const over = this.overscan || 0.1;
+    const cssW = this.w * (1 + over * 2);
+    const cssH = this.h * (1 + over * 2);
+    this.canvas.width = Math.floor(cssW * this.dpr);
+    this.canvas.height = Math.floor(cssH * this.dpr);
+    this.canvas.style.width = cssW + "px";
+    this.canvas.style.height = cssH + "px";
   },
 
   bindTilt() {
     const on = (e) => {
       const g = typeof e.gamma === "number" ? e.gamma : 0;
       const b = typeof e.beta === "number" ? e.beta : 0;
-      this.tiltX = Math.max(-1, Math.min(1, g / 28));
-      this.tiltY = Math.max(-1, Math.min(1, (b - 35) / 40));
+      this.targetX = Math.max(-1, Math.min(1, g / 28));
+      this.targetY = Math.max(-1, Math.min(1, (b - 35) / 40));
       this.tiltOn = true;
+      this.pointerOn = false;
     };
     window.addEventListener("deviceorientation", on, true);
     this._onOrient = on;
+    this.bindPointer();
+  },
+
+  bindPointer() {
+    const scene = document.getElementById("home-scene");
+    if (!scene) return;
+    const onMove = (e) => {
+      if (this.tiltOn || this.reduced() || !this.visible()) return;
+      if (e.pointerType && e.pointerType !== "mouse") return;
+      const r = scene.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      this.pointerOn = true;
+      this.targetX = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
+      this.targetY = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
+    };
+    const onLeave = () => {
+      if (this.tiltOn) return;
+      this.pointerOn = false;
+      this.targetX = 0;
+      this.targetY = 0;
+    };
+    scene.addEventListener("pointermove", onMove);
+    scene.addEventListener("pointerleave", onLeave);
+    this._onPointerMove = onMove;
+    this._onPointerLeave = onLeave;
   },
 
   requestTilt() {
     if (this.askedTilt) return;
     this.askedTilt = true;
+    let stored = null;
+    try { stored = localStorage.getItem("aeonira_home_tilt"); } catch {}
     const DOE = window.DeviceOrientationEvent;
     if (DOE && typeof DOE.requestPermission === "function") {
+      if (stored === "denied") return;
       DOE.requestPermission().then((state) => {
-        this.tiltOn = state === "granted";
-      }).catch(() => {});
+        const ok = state === "granted";
+        try { localStorage.setItem("aeonira_home_tilt", ok ? "granted" : "denied"); } catch {}
+      }).catch(() => {
+        try { localStorage.setItem("aeonira_home_tilt", "denied"); } catch {}
+      });
     }
+  },
+
+  setTilt(x, y) {
+    if (this.reduced()) {
+      this.targetX = 0;
+      this.targetY = 0;
+      this.tiltX = 0;
+      this.tiltY = 0;
+      this.applyParallax(0, 0);
+      if (this.visible() && this.ctx) this.drawStatic();
+      return { tx: 0, ty: 0 };
+    }
+    this.tiltOn = true;
+    this.pointerOn = false;
+    this.targetX = Math.max(-1, Math.min(1, Number(x) || 0));
+    this.targetY = Math.max(-1, Math.min(1, Number(y) || 0));
+    this.tiltX = this.targetX;
+    this.tiltY = this.targetY;
+    this.applyParallax(this.tiltX, this.tiltY);
+    if (this.visible() && this.ctx) this.draw(performance.now(), 0, false);
+    return { tx: this.tiltX, ty: this.tiltY };
+  },
+
+  updateTilt(dt) {
+    if (this.reduced() || !this.visible()) {
+      this.targetX = 0;
+      this.targetY = 0;
+    }
+    const k = 1 - Math.exp(-(Math.max(0, dt) || 0.016) / 0.14);
+    this.tiltX += (this.targetX - this.tiltX) * k;
+    this.tiltY += (this.targetY - this.tiltY) * k;
+    if (Math.abs(this.tiltX) < 0.001) this.tiltX = 0;
+    if (Math.abs(this.tiltY) < 0.001) this.tiltY = 0;
   },
 
   paintTint() {
@@ -10563,11 +10655,18 @@ const HomeScene = {
       if (!this.running) return;
       if (!this.visible() || this.reduced()) {
         this.running = false;
+        this.targetX = 0;
+        this.targetY = 0;
+        this.tiltX = 0;
+        this.tiltY = 0;
+        this.applyParallax(0, 0);
         if (this.visible() && this.reduced()) this.drawStatic();
         return;
       }
       const raw = Math.min(0.08, (now - this.t0) / 1000) || 0.016;
       this.t0 = now;
+      this.updateTilt(raw);
+      this.applyParallax(this.tiltX, this.tiltY);
       this._acc += raw * 1000;
       const busy = this.bolts && this.bolts.length > 0;
       const minMs = busy ? 22 : 40;
@@ -10597,23 +10696,22 @@ const HomeScene = {
   },
 
   parallax() {
-    let tx = this.tiltX;
-    let ty = this.tiltY;
-    if (!this.tiltOn) {
-      tx = Math.sin(this.idle * 0.25) * 0.35;
-      ty = Math.cos(this.idle * 0.18) * 0.25;
-    }
-    return { tx, ty };
+    return { tx: this.tiltX || 0, ty: this.tiltY || 0 };
+  },
+
+  layerShift(tx, ty, amt) {
+    const x = (tx * amt).toFixed(2);
+    const y = (ty * amt * 0.85).toFixed(2);
+    return "translate(" + x + "px," + y + "px)";
   },
 
   applyParallax(tx, ty) {
-    const plate = document.getElementById("home-plate");
-    const tint = document.getElementById("home-tint");
-    const px = (tx * 6).toFixed(2);
-    const py = (ty * 5).toFixed(2);
-    const t = "translate(" + px + "px," + py + "px)";
-    if (plate) plate.style.transform = t;
-    if (tint) tint.style.transform = t;
+    const far = document.getElementById("home-layer-far");
+    const mid = document.getElementById("home-plate");
+    const near = document.getElementById("home-layer-near");
+    if (far) far.style.transform = this.layerShift(tx, ty, 4);
+    if (mid) mid.style.transform = this.layerShift(tx, ty, 10);
+    if (near) near.style.transform = this.layerShift(tx, ty, 18);
   },
 
   drawSky(ctx, w, h, weights) {
@@ -10805,21 +10903,29 @@ const HomeScene = {
     const w = this.w;
     const h = this.h;
     const dpr = this.dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, w, h);
+    const over = this.overscan || 0.1;
+    const ox = w * over;
+    const oy = h * over;
+    ctx.setTransform(dpr, 0, 0, dpr, dpr * ox, dpr * oy);
+    ctx.clearRect(-ox, -oy, w + 2 * ox, h + 2 * oy);
     const weights = this.phaseWeights(this.hourOfDay());
     this.glowMul = this.mixPhase(weights, "glow");
     if (frozen) this.applyParallax(0, 0);
     const { tx, ty } = frozen ? { tx: 0, ty: 0 } : this.parallax();
     if (!frozen) this.applyParallax(tx, ty);
-    const farX = tx * 10;
-    const farY = ty * 8;
-    const midX = tx * 5;
-    const midY = ty * 4;
+    const farX = tx * 4, farY = ty * 4 * 0.85;
+    const midX = tx * 10, midY = ty * 10 * 0.85;
+    const nearX = tx * 18, nearY = ty * 18 * 0.85;
 
+    ctx.save();
+    ctx.translate(farX, farY);
     this.drawSky(ctx, w, h, weights);
     this.drawStars(ctx, w, h, this.mixPhase(weights, "stars"), now, !!frozen);
     this.drawClouds(ctx, w, h, weights, frozen ? 0 : dt, !!frozen);
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(midX, midY);
     this.drawSunsetGlints(ctx, w, h, this.mixPhase(weights, "glint"));
     this.drawNightGlow(ctx, w, h, this.mixPhase(weights, "stars"));
 
@@ -10831,8 +10937,8 @@ const HomeScene = {
         if (f.x > 1.2) f.x = -0.4;
         if (f.x < -0.5) f.x = 1.1;
       }
-      const x = f.x * w + midX;
-      const y = f.y * h + (frozen ? 0 : Math.sin(this.idle * 0.3 + f.p) * 6) + midY;
+      const x = f.x * w;
+      const y = f.y * h + (frozen ? 0 : Math.sin(this.idle * 0.3 + f.p) * 6);
       const grd = ctx.createRadialGradient(x, y, 4, x, y, f.w * w * 0.55);
       const a = f.a * mistBoost;
       grd.addColorStop(0, this.rgba(mistCol, a));
@@ -10842,13 +10948,12 @@ const HomeScene = {
       ctx.ellipse(x, y, f.w * w * 0.55, f.h * h, 0, 0, Math.PI * 2);
       ctx.fill();
     });
-    this.drawGroundMist(ctx, w, h, weights);
 
     if (!frozen) {
       const since = now % 7000;
       if (since < 1400) {
         const u = since / 1400;
-        const x = w * (0.35 + u * 0.3) + midX;
+        const x = w * (0.35 + u * 0.3);
         ctx.save();
         ctx.globalCompositeOperation = "lighter";
         const g = ctx.createLinearGradient(x - 18, 0, x + 18, 0);
@@ -10857,7 +10962,7 @@ const HomeScene = {
         g.addColorStop(0.5, "rgba(232, 196, 96, " + shimmerA + ")");
         g.addColorStop(1, "rgba(62, 200, 192, 0)");
         ctx.fillStyle = g;
-        ctx.fillRect(x - 22, h * 0.06 + midY, 44, h * 0.52);
+        ctx.fillRect(x - 22, h * 0.06, 44, h * 0.52);
         ctx.restore();
       }
     } else if (this.glowMul > 0.8) {
@@ -10871,16 +10976,20 @@ const HomeScene = {
       ctx.restore();
     }
 
-    this.drawLightning(ctx, w, h, midX, midY, now, !!frozen);
-
-    this.drawSparks(ctx, w, h, frozen ? 0 : dt, midX, midY, this.mixPhase(weights, "spark"), !!frozen);
-
+    this.drawLightning(ctx, w, h, 0, 0, now, !!frozen);
     if (!frozen) {
       if (!this.flyer && now > this.nextFlyer) this.spawnFlyer(now);
-      if (this.flyer) this.drawFlyer(ctx, w, h, dt, midX, midY, now);
+      if (this.flyer) this.drawFlyer(ctx, w, h, dt, 0, 0, now);
     }
+    ctx.restore();
 
-    this.drawSnow(ctx, w, h, frozen ? 0 : dt, midX, midY, weights, !!frozen);
+    ctx.save();
+    ctx.translate(nearX, nearY);
+    this.drawGroundMist(ctx, w, h, weights);
+    this.drawSparks(ctx, w, h, frozen ? 0 : dt, 0, 0, this.mixPhase(weights, "spark"), !!frozen);
+    ctx.restore();
+
+    this.drawSnow(ctx, w, h, frozen ? 0 : dt, nearX, nearY, weights, !!frozen);
   },
 
   drawSparks(ctx, w, h, dt, midX, midY, sparkMul, frozen) {
