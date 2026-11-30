@@ -6,7 +6,7 @@
   "source_html": "public/index.html",
   "output_dir": "/workspace/aeonira-art",
   "webp_quality": 80,
-  "total_webp_bytes": 6027708,
+  "total_webp_bytes": 6580980,
   "style_version": "techno-fantasy-v1",
   "concept_references": {
     "plaza": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/83d7bdcff0eb6f58bf4960795351df13bb53829edd60c494b003d3de8e9740b0.jpg",
@@ -335,6 +335,81 @@
         1152
       ],
       "original_bytes": 441833
+    },
+    "guardian_f": {
+      "id": "guardian_f",
+      "file": "class_guardian_f.webp",
+      "width": 768,
+      "height": 1024,
+      "bytes": 119448,
+      "gender": "female",
+      "base_class": "guardian",
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/560b6b8435df19b6e91f2bce75fdd3c758c6dbb02843d730e13f4d6a19c9a347.jpg",
+      "original_px": [
+        864,
+        1152
+      ],
+      "batch": "character-gender"
+    },
+    "void_herald_f": {
+      "id": "void_herald_f",
+      "file": "class_void_herald_f.webp",
+      "width": 768,
+      "height": 1024,
+      "bytes": 113928,
+      "gender": "female",
+      "base_class": "void_herald",
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/91d9b1c1100061b489ff5da3c1d4537c8fcdf28fdb35abe6d528dcd6c312b4ce.jpg",
+      "original_px": [
+        864,
+        1152
+      ],
+      "batch": "character-gender"
+    },
+    "dawn_blade_f": {
+      "id": "dawn_blade_f",
+      "file": "class_dawn_blade_f.webp",
+      "width": 768,
+      "height": 1024,
+      "bytes": 126408,
+      "gender": "female",
+      "base_class": "dawn_blade",
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/94e4bf4a99b4fede011241b6a81e52f9de8f31241b64f13d27ffdb803c0f1c91.jpg",
+      "original_px": [
+        864,
+        1152
+      ],
+      "batch": "character-gender"
+    },
+    "star_priest_f": {
+      "id": "star_priest_f",
+      "file": "class_star_priest_f.webp",
+      "width": 768,
+      "height": 1024,
+      "bytes": 95002,
+      "gender": "female",
+      "base_class": "star_priest",
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/b8bdca72fef4fe3c42fc953f80b0c1f941d534ba9bb5ccdc6503f68698b3f411.jpg",
+      "original_px": [
+        864,
+        1152
+      ],
+      "batch": "character-gender"
+    },
+    "ether_shadow_f": {
+      "id": "ether_shadow_f",
+      "file": "class_ether_shadow_f.webp",
+      "width": 768,
+      "height": 1024,
+      "bytes": 98486,
+      "gender": "female",
+      "base_class": "ether_shadow",
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/d292ef84d27c725f5449db502f1ee14f87270c256b12b1a6083c620bb591358b.jpg",
+      "original_px": [
+        864,
+        1152
+      ],
+      "batch": "character-gender"
     }
   },
   "enemies": {

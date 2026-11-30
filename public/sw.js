@@ -1,8 +1,7 @@
 /* Aeonira service worker. Cache name is tied to the art version so updates apply. */
 const ART_VERSION = "__ART_VERSION__";
-const CACHE = "aeonira-" + ART_VERSION;
+const CACHE = "aeonira-" + "__CACHE_VERSION__";
 const SHELL = [
-  "/",
   "/manifest.webmanifest",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
@@ -80,8 +79,13 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(networkFirst(request, { cacheable: true }));
     return;
   }
-  if (isHtml(url, request) || url.pathname === "/sw.js" || url.pathname === "/manifest.webmanifest") {
-    event.respondWith(networkFirst(request, { cacheable: true }));
+  if (isHtml(url, request)) {
+    // Never cache the app shell HTML so updates are not stuck.
+    event.respondWith(fetch(request).catch(() => caches.match("/")));
+    return;
+  }
+  if (url.pathname === "/sw.js" || url.pathname === "/manifest.webmanifest") {
+    event.respondWith(networkFirst(request, { cacheable: false }));
     return;
   }
   event.respondWith(cacheFirst(request));

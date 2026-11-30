@@ -1248,9 +1248,72 @@ body {
   margin-bottom: 0.8rem;
 }
 
+.gender-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0.7rem 0 1rem;
+}
+.gender-pick .gender-label {
+  color: var(--text-muted);
+  margin-right: 0.2rem;
+  font-size: 0.9rem;
+}
+.gender-btn {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 0.4rem 0.9rem;
+  font-size: 16px;
+}
+.gender-btn.active {
+  border-color: var(--gold);
+  color: var(--gold);
+  box-shadow: 0 0 0 1px var(--gold);
+}
+
+.save-hero-plaque {
+  display: block;
+  width: 100%;
+  margin: 0 0 0.8rem;
+  background: rgba(212, 162, 74, 0.12);
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  border-radius: 10px;
+  padding: 0.55rem 0.8rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.slot-hint {
+  position: fixed;
+  z-index: 70;
+  max-width: min(280px, calc(100vw - 1.6rem));
+  background: var(--bg2);
+  border: 1px solid var(--gold);
+  border-radius: 12px;
+  padding: 0.7rem 0.8rem;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+  color: var(--text);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+.slot-hint[hidden] { display: none !important; }
+.slot-hint h3 {
+  font-size: 0.88rem;
+  color: var(--gold);
+  margin: 0 0 0.35rem;
+}
+.slot-hint p { margin: 0 0 0.4rem; color: var(--text-muted); }
+.slot-hint p:last-child { margin-bottom: 0; }
+
   </style>
 </head>
 <body>
+  <div id="slot-hint" class="slot-hint" hidden role="tooltip"></div>
   <div id="boot-loader" class="boot-loader" role="status" aria-live="polite">
     <img class="boot-emblem art" src="/art/emblem.webp?v=__ART_VERSION__" alt="" onerror="this.classList.add('art-failed')" />
     <div class="boot-name">Aeonira</div>
@@ -1280,6 +1343,12 @@ body {
       <label for="char-name">Имя</label>
       <input type="text" id="char-name" placeholder="Введите имя..." maxlength="20" />
       <input type="hidden" id="selected-class" value="" />
+      <input type="hidden" id="selected-gender" value="male" />
+      <div class="gender-pick" role="group" aria-label="Пол персонажа">
+        <span class="gender-label">Пол</span>
+        <button type="button" class="gender-btn active" data-gender="male">Мужской</button>
+        <button type="button" class="gender-btn" data-gender="female">Женский</button>
+      </div>
     </div>
 
     <div class="class-grid">
@@ -1457,6 +1526,23 @@ body {
   <div id="modal-settings" class="modal-overlay" hidden>
     <div class="modal-card" role="dialog" aria-labelledby="settings-title">
       <h2 id="settings-title">Настройки</h2>
+      <div class="account-box" style="border-top:none;margin-top:0;padding-top:0;">
+        <div id="account-anon">
+          <p class="account-note">Сохраните прогресс — войдите, и он будет доступен на других устройствах.</p>
+          <button type="button" class="btn-primary" id="btn-open-auth">Войти / Регистрация</button>
+        </div>
+        <div id="account-user" hidden>
+          <div class="setting-row"><span>Вы вошли как</span><strong class="account-login" id="account-login"></strong></div>
+          <button type="button" class="btn-quiet" id="btn-account-logout">Выйти</button>
+        </div>
+      </div>
+      <div id="gender-settings" hidden>
+        <p class="account-note">Пол персонажа (один раз, для портрета и обращения)</p>
+        <div class="gender-pick">
+          <button type="button" class="gender-btn" id="set-gender-male" data-set-gender="male">Мужской</button>
+          <button type="button" class="gender-btn" id="set-gender-female" data-set-gender="female">Женский</button>
+        </div>
+      </div>
       <div class="setting-row">
         <label for="set-music">Музыка</label>
         <input type="range" id="set-music" min="0" max="100" value="40" />
@@ -1470,22 +1556,16 @@ body {
         <button type="button" id="btn-mute" class="btn-quiet">Выкл.</button>
       </div>
       <div class="setting-row">
+        <span>Проверить звук</span>
+        <button type="button" id="btn-test-sound" class="btn-primary">Проверить звук</button>
+      </div>
+      <div class="setting-row">
         <label for="set-text-speed">Скорость текста</label>
         <select id="set-text-speed">
           <option value="slow">Медленно</option>
           <option value="normal" selected>Обычная</option>
           <option value="fast">Быстро</option>
         </select>
-      </div>
-      <div class="account-box">
-        <div id="account-anon">
-          <p class="account-note">Сохраните прогресс — войдите, и он будет доступен на других устройствах.</p>
-          <button type="button" class="btn-primary" id="btn-open-auth">Войти</button>
-        </div>
-        <div id="account-user" hidden>
-          <div class="setting-row"><span>Вы вошли как</span><strong class="account-login" id="account-login"></strong></div>
-          <button type="button" class="btn-quiet" id="btn-account-logout">Выйти</button>
-        </div>
       </div>
       <div class="modal-actions">
         <button type="button" class="btn-quiet" id="btn-logout">На титульный экран</button>
@@ -1861,6 +1941,11 @@ const Art = {
     if (!/^[a-z0-9_]+$/.test(id || "")) return "";
     return this.bust(`/art/${kind}_${id}.webp`);
   },
+  classFile(classId, gender) {
+    const g = gender || (typeof GameState !== "undefined" && GameState.player && GameState.player.gender) || "male";
+    if (g === "female") return this.file("class", classId + "_f");
+    return this.file("class", classId);
+  },
   preload(url) {
     if (!url || this.seen.has(url)) return;
     this.seen.add(url);
@@ -1973,6 +2058,50 @@ const Sound = {
     this.applyGains();
     return this.ctx;
   },
+
+  silentUri() {
+    return "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+  },
+
+  primeHtmlAudio() {
+    try {
+      if (!this._html) {
+        this._html = new Audio(this.silentUri());
+        this._html.preload = "auto";
+        this._html.loop = false;
+        this._html.setAttribute("playsinline", "true");
+        this._html.volume = 0.01;
+      }
+      const p = this._html.play();
+      if (p && p.catch) p.catch(() => {});
+    } catch { /* ignore */ }
+  },
+
+  primeBuffer() {
+    if (!this.ctx) return;
+    try {
+      const buf = this.ctx.createBuffer(1, 1, this.ctx.sampleRate);
+      const src = this.ctx.createBufferSource();
+      src.buffer = buf;
+      src.connect(this.master || this.ctx.destination);
+      src.start(0);
+    } catch { /* ignore */ }
+  },
+
+  unlockFromGesture() {
+    this.primeHtmlAudio();
+    if (!this.ensure()) return null;
+    if (this.ctx.state === "suspended" || this.ctx.state === "interrupted") {
+      try { this.ctx.resume(); } catch { /* ignore */ }
+    }
+    this.primeBuffer();
+    this.applyGains();
+    if (this.musicOn && !this.muted && this.ctx.state === "running" && !this._playingMusic) {
+      this.startMusic();
+    }
+    return this.ctx;
+  },
+
   async resumeCtx() {
     if (!this.ensure()) return null;
     const state = this.ctx.state;
@@ -1981,68 +2110,86 @@ const Sound = {
     }
     return this.ctx;
   },
+
   async revive() {
+    const before = this.ctx ? this.ctx.state : "none";
+    this.primeHtmlAudio();
     await this.resumeCtx();
     if (this.musicOn && !this.muted && this.ctx && this.ctx.state === "running") {
       if (!this._playingMusic) this.startMusic();
+      else if (before !== "running") {
+        this.stopMusic();
+        this.startMusic();
+      }
     }
   },
+
   watch() {
     if (this._watched) return;
     this._watched = true;
-    const kick = () => { this.revive(); };
-    document.addEventListener("pointerdown", kick, { passive: true });
-    document.addEventListener("touchstart", kick, { passive: true });
-    document.addEventListener("click", kick, { passive: true });
+    const kick = () => { this.unlockFromGesture(); };
+    document.addEventListener("pointerdown", kick, { passive: true, capture: true });
+    document.addEventListener("touchend", kick, { passive: true, capture: true });
+    document.addEventListener("click", kick, { passive: true, capture: true });
     document.addEventListener("keydown", kick);
-    window.addEventListener("focus", kick);
-    window.addEventListener("pageshow", kick);
+    window.addEventListener("focus", () => { this.revive(); });
+    window.addEventListener("pageshow", () => { this.revive(); });
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") this.revive();
     });
   },
   unlock() {
-    this.revive();
+    this.unlockFromGesture();
   },
   applyGains() {
     if (!this.master) return;
     this.master.gain.value = this.muted ? 0 : 1;
-    if (this.sfxGain) this.sfxGain.gain.value = this.sfxVolume;
-    if (this.musicGain) this.musicGain.gain.value = this.musicOn ? this.musicVolume * 0.22 : 0;
+    if (this.sfxGain) this.sfxGain.gain.value = Number.isFinite(this.sfxVolume) ? this.sfxVolume : 0.7;
+    if (this.musicGain) this.musicGain.gain.value = this.musicOn && !this.muted
+      ? (Number.isFinite(this.musicVolume) ? this.musicVolume : 0.4) * 0.22
+      : 0;
   },
   setMuted(v) {
     this.muted = !!v;
     this.applyGains();
     if (this.muted) this.stopMusic();
-    else if (this.musicOn) this.startMusic();
+    else if (this.musicOn) {
+      this.unlockFromGesture();
+      this.startMusic();
+    }
     this.save();
     this.syncUI();
   },
   setMusic(on) {
     this.musicOn = !!on;
     this.save();
-    if (this.musicOn) {
-      this.unlock();
-      this.startMusic();
-    } else {
-      this.stopMusic();
-    }
+    this.unlockFromGesture();
+    if (this.musicOn && !this.muted) this.startMusic();
+    else this.stopMusic();
     this.applyGains();
     this.syncUI();
   },
   setSfxVolume(v) {
-    this.sfxVolume = Math.min(1, Math.max(0, v));
+    const n = Number(v);
+    this.sfxVolume = Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : 0.7;
     this.applyGains();
     this.save();
   },
   setMusicVolume(v) {
-    this.musicVolume = Math.min(1, Math.max(0, v));
+    const n = Number(v);
+    this.musicVolume = Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : 0.4;
     this.applyGains();
     this.save();
   },
   setTextSpeed(v) {
     this.textSpeed = v === "slow" || v === "fast" ? v : "normal";
     this.save();
+  },
+  test() {
+    this.muted = false;
+    this.unlockFromGesture();
+    this.play("quest");
+    this.syncUI();
   },
   tone(freq, type, start, dur, gain, dest) {
     if (!this.ctx) return;
@@ -2088,9 +2235,14 @@ const Sound = {
     n.stop(start + dur + 0.02);
   },
   play(name) {
+    this._sfxCalls = (this._sfxCalls || 0) + 1;
+    if (typeof window !== "undefined") window.__sfxCount = this._sfxCalls;
     if (this.muted) return;
-    if (!this.ensure()) return;
-    if (this.ctx.state === "suspended" || this.ctx.state === "interrupted") this.ctx.resume();
+    this.unlockFromGesture();
+    if (!this.ctx) return;
+    if (this.ctx.state === "suspended" || this.ctx.state === "interrupted") {
+      try { this.ctx.resume(); } catch { /* ignore */ }
+    }
     const t = this.ctx.currentTime;
     if (name === "click") {
       this.tone(1800, "square", t, 0.035, 0.05);
@@ -2116,7 +2268,10 @@ const Sound = {
   startMusic() {
     if (this._playingMusic || this.muted || !this.musicOn) return;
     if (!this.ensure()) return;
-    if (this.ctx.state === "suspended" || this.ctx.state === "interrupted") this.ctx.resume();
+    if (this.ctx.state === "suspended" || this.ctx.state === "interrupted") {
+      try { this.ctx.resume(); } catch { /* ignore */ }
+    }
+    if (this.ctx.state !== "running") return;
     if (this._playingMusic) return;
     this._playingMusic = true;
     this.applyGains();
@@ -2174,6 +2329,8 @@ const Sound = {
   }
 };
 
+if (typeof window !== "undefined") window.Sound = Sound;
+
 const NPCS = {
   mentor_elara: { name: "Наставница Элара" },
   star_priest_npc: { name: "Жрец звёзд" },
@@ -2192,6 +2349,8 @@ const CLASSES = {
   guardian: {
     id: "guardian",
     name: "Страж Эона",
+    nameMale: "Страж Эона",
+    nameFemale: "Стражница Эона",
     description: "Тяжёлый защитник, чья сила питается самим временем. Высокая живучесть и контроль боя.",
     baseStats: {
       health: 140,
@@ -2234,6 +2393,8 @@ const CLASSES = {
   void_herald: {
     id: "void_herald",
     name: "Вестница Пустоты",
+    nameMale: "Вестник Пустоты",
+    nameFemale: "Вестница Пустоты",
     description: "Маг, черпающий силу из пустоты между мирами. Высокий магический урон и контроль.",
     baseStats: {
       health: 90,
@@ -2323,6 +2484,8 @@ const CLASSES = {
   star_priest: {
     id: "star_priest",
     name: "Жрец Звёзд",
+    nameMale: "Жрец Звёзд",
+    nameFemale: "Жрица Звёзд",
     description: "Поддержка через божественную энергию. Лечение, усиления и ослабления.",
     baseStats: {
       health: 105,
@@ -3031,7 +3194,8 @@ const ITEMS = {
     type: "weapon",
     slot: "mainhand",
     bonus: { power: 4 },
-    stackable: false
+    stackable: false,
+    found: "Падает со Святого Шестерни в конце акта I. После этого акта продаёт торговец на Рыночной площади."
   },
   choir_mail: {
     id: "choir_mail",
@@ -3040,7 +3204,8 @@ const ITEMS = {
     type: "armor",
     slot: "chest",
     bonus: { vitality: 3, maxHealth: 20 },
-    stackable: false
+    stackable: false,
+    found: "Падает с Сердца Хора в конце акта II. После этого акта продаёт торговец."
   },
   spark_lens: {
     id: "spark_lens",
@@ -3049,7 +3214,8 @@ const ITEMS = {
     type: "trinket",
     slot: "amulet",
     bonus: { accuracy: 4, crit: 0.06 },
-    stackable: false
+    stackable: false,
+    found: "Падает с Короны Пустоты в конце акта III. После этого акта продаёт торговец."
   },
   spark_helm: {
     id: "spark_helm",
@@ -3058,7 +3224,8 @@ const ITEMS = {
     type: "armor",
     slot: "helm",
     bonus: { vitality: 1, maxHealth: 8 },
-    stackable: false
+    stackable: false,
+    found: "Продаёт торговец на Рыночной площади (всегда)."
   },
   brass_shoulders: {
     id: "brass_shoulders",
@@ -3067,7 +3234,8 @@ const ITEMS = {
     type: "armor",
     slot: "shoulders",
     bonus: { vitality: 2 },
-    stackable: false
+    stackable: false,
+    found: "Падает со Стража Арены."
   },
   gear_gloves: {
     id: "gear_gloves",
@@ -3076,7 +3244,8 @@ const ITEMS = {
     type: "armor",
     slot: "gloves",
     bonus: { power: 1, accuracy: 1 },
-    stackable: false
+    stackable: false,
+    found: "Падает со Стража-шестерни. После акта I также у торговца."
   },
   choir_belt: {
     id: "choir_belt",
@@ -3085,7 +3254,8 @@ const ITEMS = {
     type: "armor",
     slot: "belt",
     bonus: { power: 1, vitality: 1, maxHealth: 8 },
-    stackable: false
+    stackable: false,
+    found: "Продаёт торговец после акта II."
   },
   wraith_greaves: {
     id: "wraith_greaves",
@@ -3094,7 +3264,8 @@ const ITEMS = {
     type: "armor",
     slot: "legs",
     bonus: { vitality: 2, maxHealth: 12 },
-    stackable: false
+    stackable: false,
+    found: "Падает с Часового призрака. После акта III также у торговца."
   },
   echo_boots: {
     id: "echo_boots",
@@ -3103,7 +3274,8 @@ const ITEMS = {
     type: "armor",
     slot: "boots",
     bonus: { accuracy: 1, speed: 1 },
-    stackable: false
+    stackable: false,
+    found: "Падает с Хориста Пустоты. После акта II также у торговца."
   },
   cog_guard: {
     id: "cog_guard",
@@ -3112,7 +3284,8 @@ const ITEMS = {
     type: "armor",
     slot: "offhand",
     bonus: { vitality: 2, maxHealth: 12 },
-    stackable: false
+    stackable: false,
+    found: "Падает со Святого Шестерни в конце акта I. После этого акта продаёт торговец."
   }
 };
 
@@ -3470,16 +3643,45 @@ const GameState = {
   startedAt: null
 };
 
+function isFemale() {
+  return !!(GameState.player && GameState.player.gender === "female");
+}
+
+function classDisplayName(classId, gender) {
+  const c = CLASSES[classId];
+  if (!c) return "";
+  const g = gender || (GameState.player && GameState.player.gender) || "male";
+  if (g === "female" && c.nameFemale) return c.nameFemale;
+  if (g === "male" && c.nameMale) return c.nameMale;
+  return c.name;
+}
+
+function youForm(male, female) {
+  return isFemale() ? female : male;
+}
+
+function slotHintHtml(slot) {
+  const label = SLOT_NAMES[slot] || slot;
+  const items = Object.values(ITEMS).filter(it => it && it.slot === slot && it.found);
+  if (!items.length) {
+    return "<h3>" + label + "</h3><p>Для этого слота предмет появится позже.</p>";
+  }
+  return "<h3>" + label + "</h3>" + items.map(it => "<p><strong>" + it.name + ".</strong> " + it.found + "</p>").join("");
+}
+
 const Game = {
   // Создание персонажа
-  createCharacter(name, classId) {
+  createCharacter(name, classId, gender) {
     const classData = CLASSES[classId];
     if (!classData) return false;
+    const sex = gender === "female" ? "female" : "male";
 
     GameState.player = {
       name: name.trim() || "Бессмертный",
       classId: classId,
-      className: classData.name,
+      className: classDisplayName(classId, sex),
+      gender: sex,
+      genderChosen: true,
       level: 1,
       experience: 0,
       experienceToNext: 100,
@@ -3889,7 +4091,7 @@ const Game = {
           }
           return {
             npc: "mentor_elara",
-            text: `Элара смотрит на вас внимательно:\n\n«Ты пробудился. Божественная искра в тебе ещё слаба, но она есть. Докажи, что достоин силы. Отправляйся на Тренировочные Арены и победи манекен. После этого возвращайся ко мне.»`
+            text: `Элара смотрит на вас внимательно:\n\n«Ты ${youForm("пробудился", "пробудилась")}. Божественная искра в тебе ещё слаба, но она есть. Докажи, что ${youForm("достоин", "достойна")} силы. Отправляйся на Тренировочные Арены и победи манекен. После этого возвращайся ко мне.»`
           };
         } else if (GameState.quests.first_awakening?.currentStage === 2) {
           // Завершение квеста
@@ -3907,7 +4109,7 @@ const Game = {
             npc: "mentor_elara",
             items: ["minor_divine_shard"],
             offerSave: "awakening",
-            text: `Элара улыбается:\n\n«Хорошо. Ты сделал первый шаг. Прими этот осколок — он поможет тебе на пути. Теперь ты официально Вступивший на Путь.»\n\nПолучено: 150 опыта, Малый Божественный Осколок.`
+            text: `Элара улыбается:\n\n«Хорошо. Ты ${youForm("сделал", "сделала")} первый шаг. Прими этот осколок — он поможет тебе на пути. Теперь ты официально ${youForm("Вступивший", "Вступившая")} на Путь.»\n\nПолучено: 150 опыта, Малый Божественный Осколок.`
           };
         } else {
           return {
@@ -4185,6 +4387,27 @@ const Game = {
     }
     if (!GameState.startedAt) GameState.startedAt = new Date().toISOString();
     this.ensureEquipment();
+    this.ensureGender();
+  },
+
+  ensureGender() {
+    const player = GameState.player;
+    if (!player) return;
+    if (player.gender !== "male" && player.gender !== "female") player.gender = "male";
+    if (player.genderChosen) {
+      player.className = classDisplayName(player.classId, player.gender);
+    }
+  },
+
+  setGender(gender, { once = true } = {}) {
+    const player = GameState.player;
+    if (!player) return false;
+    if (once && player.genderChosen) return false;
+    player.gender = gender === "female" ? "female" : "male";
+    player.genderChosen = true;
+    player.className = classDisplayName(player.classId, player.gender);
+    this.save();
+    return true;
   },
 
   stampSave(updatedAt) {
@@ -4418,7 +4641,8 @@ const UI = {
       const hint = document.getElementById("class-hint");
       hint.classList.remove("error");
       hint.textContent = "Выберите карточку";
-      if (Game.createCharacter(name, classId)) {
+      const gender = document.getElementById("selected-gender")?.value === "female" ? "female" : "male";
+      if (Game.createCharacter(name, classId, gender)) {
         this.showScreen("game");
         this.renderAll();
         this.addLog(`Добро пожаловать, ${GameState.player.name}. Ваш путь начинается.`);
@@ -4507,12 +4731,34 @@ const UI = {
     });
     document.getElementById("btn-settings")?.addEventListener("click", () => {
       Sound.syncUI();
+      this.syncGenderSettings();
       this.openModal("settings");
     });
     document.getElementById("btn-etherit-plus")?.addEventListener("click", () => this.openModal("shop"));
     document.getElementById("btn-mute")?.addEventListener("click", () => Sound.setMuted(!Sound.muted));
+    document.getElementById("btn-test-sound")?.addEventListener("click", () => Sound.test());
     document.getElementById("set-sfx")?.addEventListener("input", (e) => Sound.setSfxVolume(Number(e.target.value) / 100));
     document.getElementById("set-music")?.addEventListener("input", (e) => Sound.setMusicVolume(Number(e.target.value) / 100));
+    document.querySelectorAll("[data-gender]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const g = btn.dataset.gender === "female" ? "female" : "male";
+        const hidden = document.getElementById("selected-gender");
+        if (hidden) hidden.value = g;
+        document.querySelectorAll("[data-gender]").forEach(b => b.classList.toggle("active", b.dataset.gender === g));
+        this.refreshClassCards();
+      });
+    });
+    document.querySelectorAll("[data-set-gender]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const g = btn.dataset.setGender === "female" ? "female" : "male";
+        if (Game.setGender(g)) {
+          this.syncGenderSettings();
+          this.renderPlayerPanel();
+          this.renderCharacter();
+          this.addLog("Пол персонажа сохранён.");
+        }
+      });
+    });
     document.getElementById("set-text-speed")?.addEventListener("change", (e) => Sound.setTextSpeed(e.target.value));
     document.getElementById("btn-logout")?.addEventListener("click", () => {
       this.closeModal();
@@ -4558,18 +4804,18 @@ const UI = {
       });
     });
     document.getElementById("character-root")?.addEventListener("click", (e) => {
-      if (e.target.closest("#char-auth-prompt")) {
-        Account.open("login");
+      if (e.target.closest("#char-auth-prompt") || e.target.closest("#btn-save-hero")) {
+        Account.open("register");
         return;
       }
       const slotBtn = e.target.closest("[data-eq-slot]");
       if (!slotBtn || !GameState.player) return;
       const slot = slotBtn.dataset.eqSlot;
       if (!GameState.player.equipment || !GameState.player.equipment[slot]) {
-        this.addLog("Слот пуст. Наденьте предмет во вкладке «Рюкзак».");
-        this.switchView("backpack");
+        this.showSlotHint(slot, slotBtn);
         return;
       }
+      this.hideSlotHint();
       const result = Game.unequipItem(slot);
       this.addLog(result.message);
       this.renderPlayerPanel();
@@ -4577,6 +4823,9 @@ const UI = {
       this.renderCharacter();
     });
     document.addEventListener("click", (e) => {
+      if (!e.target.closest("[data-eq-slot]") && !e.target.closest("#slot-hint")) {
+        this.hideSlotHint();
+      }
       const btn = e.target.closest("button");
       if (!btn) return;
       Sound.unlock();
@@ -5047,6 +5296,7 @@ const UI = {
   },
 
   switchView(name) {
+    this.hideSlotHint();
     const views = ["home", "pantheon", "character", "backpack", "chat"];
     if (!views.includes(name)) name = "home";
     views.forEach(id => {
@@ -5105,6 +5355,52 @@ const UI = {
     if (!/^[a-z0-9_]+$/.test(id || "")) return "";
     Art.preload(Art.file("ability", id));
     return `<img class="ability-icon art" src="${Art.file("ability", id)}" alt="" onerror="this.classList.add('art-failed')">`;
+  },
+
+  refreshClassCards() {
+    const g = document.getElementById("selected-gender")?.value === "female" ? "female" : "male";
+    document.querySelectorAll(".class-card").forEach(card => {
+      const id = card.dataset.class;
+      const img = card.querySelector("img.class-portrait, img");
+      if (id && img) Art.setImg(img, Art.classFile(id, g));
+      const title = card.querySelector("h3");
+      if (id && title) title.textContent = classDisplayName(id, g);
+    });
+  },
+
+  syncGenderSettings() {
+    const box = document.getElementById("gender-settings");
+    if (!box) return;
+    const p = GameState.player;
+    const show = !!(p && !p.genderChosen);
+    box.hidden = !show;
+    if (show) {
+      const g = p.gender === "female" ? "female" : "male";
+      document.querySelectorAll("[data-set-gender]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.setGender === g);
+      });
+    }
+  },
+
+  showSlotHint(slot, anchor) {
+    const pop = document.getElementById("slot-hint");
+    if (!pop) return;
+    pop.innerHTML = slotHintHtml(slot);
+    pop.hidden = false;
+    const rect = anchor && anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : { left: 16, right: 80, top: 160, bottom: 220 };
+    const width = pop.offsetWidth || 240;
+    const height = pop.offsetHeight || 120;
+    let left = rect.left;
+    if (left + width > window.innerWidth - 8) left = Math.max(8, window.innerWidth - width - 8);
+    let top = rect.bottom + 8;
+    if (top + height > window.innerHeight - 8) top = Math.max(8, rect.top - height - 8);
+    pop.style.left = left + "px";
+    pop.style.top = top + "px";
+  },
+
+  hideSlotHint() {
+    const pop = document.getElementById("slot-hint");
+    if (pop) pop.hidden = true;
   },
 
   renderCharacter() {
@@ -5178,7 +5474,11 @@ const UI = {
       { on: !!(p.equipment && EQUIP_SLOTS.some(s => p.equipment[s])), title: "В доспехах" }
     ];
     const critBase = Math.round(((p.crit || 0) - (bonus.crit || 0)) * 100);
+    const savePlaque = Account.isLoggedIn()
+      ? ""
+      : `<button type="button" id="btn-save-hero" class="save-hero-plaque">Сохранить героя</button>`;
     root.innerHTML = `
+      ${savePlaque}
       <div class="hero-stage">
         ${PAPER_LEFT.map(slotButton).join("")}
         <div class="hero-avatar-wrap">
@@ -5222,7 +5522,7 @@ const UI = {
         <div class="ach-list">${ach.map(a => `<span class="ach-chip${a.on ? " on" : ""}">${this.escapeHtml(a.title)}</span>`).join("")}</div>
       </div>
     `;
-    Art.setImg(document.getElementById("hero-avatar"), Art.file("class", p.classId));
+    Art.setImg(document.getElementById("hero-avatar"), Art.classFile(p.classId, p.gender));
   },
 
   switchTab(tabName) {
@@ -5269,7 +5569,10 @@ const Boot = {
         const loc = (data && (data.currentLocation || (data.data && data.data.currentLocation))) || "start_plaza";
         const classId = data && (data.player && data.player.classId || data.classId);
         urls.push(Art.file("loc", loc || "start_plaza"));
-        if (classId) urls.push(Art.file("class", classId));
+        if (classId) {
+          const g = data && data.player && data.player.gender;
+          urls.push(Art.classFile(classId, g));
+        }
       } else {
         urls.push(Art.file("loc", "start_plaza"));
       }
@@ -5332,7 +5635,19 @@ const Boot = {
 document.addEventListener("DOMContentLoaded", () => {
   Sound.watch();
   if ("serviceWorker" in navigator) {
+    try {
+      if (sessionStorage.getItem("aeonira_sw_reload") === "pending") {
+        sessionStorage.removeItem("aeonira_sw_reload");
+      }
+    } catch { /* */ }
     navigator.serviceWorker.register("/sw.js").catch(() => {});
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      try {
+        if (sessionStorage.getItem("aeonira_sw_reload") === "pending") return;
+        sessionStorage.setItem("aeonira_sw_reload", "pending");
+      } catch { /* */ }
+      location.reload();
+    });
   }
   Boot.start().finally(() => {
     UI.init();
