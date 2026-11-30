@@ -94,10 +94,16 @@ function readAppVersion() {
 }
 let APP_VERSION = readAppVersion();
 
+function versionIsBakedIn() {
+  const raw = String(process.env.GAME_BUILD_NUMBER || process.env.GITHUB_RUN_NUMBER || "").trim();
+  return /^\d+$/.test(raw);
+}
+
 async function resolveAppVersion() {
-  if (!APP_VERSION.dev) return;
+  // Build-args set a definitive version; do not replace it with a GitHub lookup.
+  if (versionIsBakedIn()) return;
   if (!process.env.FLY_APP_NAME && process.env.NODE_ENV !== "production") return;
-  const url = "https://api.github.com/repos/simplyxa/iskra-eonov/actions/workflows/fly.yml/runs?per_page=5";
+  const url = "https://api.github.com/repos/simplyxa/iskra-eonov/actions/workflows/fly.yml/runs?per_page=10";
   try {
     const res = await fetch(url, {
       headers: { Accept: "application/vnd.github+json", "User-Agent": "aeonira" },
@@ -106,14 +112,17 @@ async function resolveAppVersion() {
     const data = await res.json();
     const runs = Array.isArray(data.workflow_runs) ? data.workflow_runs : [];
     const run = runs.find((r) => r.head_branch === "main" && r.run_number) || runs[0];
-    const n = run && run.run_number;
+    const n = run && Number(run.run_number);
     if (!n) return;
+    // A deploy often boots before the current workflow run is visible in the
+    // unauthenticated API. Allow a later lookup to upgrade the label.
+    if (!APP_VERSION.dev && APP_VERSION.minor != null && n <= APP_VERSION.minor) return;
     const sha = String(run.head_sha || "").slice(0, 7) || APP_VERSION.sha;
     APP_VERSION = {
       label: "Aeonira v1." + n,
       app: "1." + n,
       major: 1,
-      minor: Number(n),
+      minor: n,
       sha: sha || null,
       builtAt: run.run_started_at || APP_VERSION.builtAt,
       dev: false,
@@ -121,6 +130,21 @@ async function resolveAppVersion() {
   } catch (err) {
     console.error("version lookup", err);
   }
+}
+
+function scheduleVersionRefresh() {
+  if (versionIsBakedIn()) return;
+  if (!process.env.FLY_APP_NAME && process.env.NODE_ENV !== "production") return;
+  let tries = 0;
+  const tick = () => {
+    tries += 1;
+    resolveAppVersion()
+      .catch((err) => console.error("version refresh", err))
+      .finally(() => {
+        if (tries < 6) setTimeout(tick, tries < 3 ? 5000 : 20000);
+      });
+  };
+  setTimeout(tick, 5000);
 }
 
 function injectVersions(text) {
@@ -657,6 +681,7 @@ initDb()
     server.listen(port, "0.0.0.0", () => {
       console.log(`Server running on port ${port}`, APP_VERSION.label);
     });
+    scheduleVersionRefresh();
   })
   .catch((err) => {
     console.error("Failed to init DB", err);
