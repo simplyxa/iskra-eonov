@@ -34,6 +34,18 @@ async function initDb() {
       updated_at TIMESTAMPTZ DEFAULT NOW()
     )
   `;
+  // Старые гонки сохранений плодили несколько UUID на одно имя и класс.
+  // Оставляем самую свежую строку. Уникальный ключ сейва — id игрока.
+  await sql`
+    DELETE FROM players AS older
+    USING players AS newer
+    WHERE older.name = newer.name
+      AND older.class_id = newer.class_id
+      AND (
+        older.updated_at < newer.updated_at
+        OR (older.updated_at = newer.updated_at AND older.id::text < newer.id::text)
+      )
+  `;
   console.log("DB ready");
 }
 
@@ -132,16 +144,39 @@ const server = http.createServer(async (req, res) => {
         return send(res, 400, { error: "name, classId and data are required" });
       }
       const id = playerId || randomUUID();
+      const clientStamp = body.updatedAt || data.updatedAt;
+      const parsed = clientStamp ? new Date(clientStamp) : new Date();
+      const updatedAt = (Number.isNaN(parsed.getTime()) ? new Date() : parsed).toISOString();
+      data.updatedAt = updatedAt;
+      const existing = await sql`
+        SELECT updated_at, name, class_id, data
+        FROM players WHERE id = ${id}
+      `;
+      if (existing.length) {
+        const serverTs = new Date(existing[0].updated_at).getTime();
+        const clientTs = new Date(updatedAt).getTime();
+        if (serverTs > clientTs) {
+          const stored = existing[0].data || {};
+          return send(res, 409, {
+            error: "newer_exists",
+            playerId: id,
+            name: existing[0].name,
+            classId: existing[0].class_id,
+            data: stored,
+            updatedAt: stored.updatedAt || existing[0].updated_at,
+          });
+        }
+      }
       await sql`
         INSERT INTO players (id, name, class_id, data, updated_at)
-        VALUES (${id}, ${name}, ${classId}, ${data}, NOW())
+        VALUES (${id}, ${name}, ${classId}, ${data}, ${updatedAt})
         ON CONFLICT (id) DO UPDATE SET
           name = EXCLUDED.name,
           class_id = EXCLUDED.class_id,
           data = EXCLUDED.data,
-          updated_at = NOW()
+          updated_at = EXCLUDED.updated_at
       `;
-      return send(res, 200, { success: true, playerId: id });
+      return send(res, 200, { success: true, playerId: id, updatedAt });
     }
 
     if (method === "GET" && reqPath.startsWith("/api/load/")) {
