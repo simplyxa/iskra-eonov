@@ -6,6 +6,9 @@
 app = 'iskra-eonov'
 primary_region = 'iad'
 
+[env]
+  ADMIN_LOGINS = 'Admin'
+
 [build]
 [http_service]
   internal_port = 3000

@@ -1207,6 +1207,25 @@ body {
 }
 .account-note { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 0.6rem; }
 .account-login { color: var(--gold); }
+.account-meta { font-size: 14px; }
+.account-meta span { color: var(--text-muted); margin-right: 6px; }
+.hero-rename { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 4px; }
+.hero-rename .rename-row { display: flex; gap: 8px; }
+.hero-rename input { flex: 1; }
+#hero-name-error { color: var(--red); font-size: 13px; }
+.btn-admin {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; margin-top: 8px;
+  background: #2a2416; color: var(--gold); border: 1px solid var(--gold);
+  border-radius: 10px; padding: 10px 12px; font: inherit; cursor: pointer;
+}
+.btn-admin svg { width: 16px; height: 16px; fill: currentColor; }
+.motd {
+  margin: 0 0 10px; padding: 10px 12px;
+  background: #1b2a22; border: 1px solid var(--accent2); border-radius: 10px;
+  color: var(--text); font-size: 14px;
+}
+
 .auth-tabs {
   display: flex;
   gap: 0.4rem;
@@ -1425,6 +1444,7 @@ body {
     <main class="game-body">
       <section id="view-home" class="game-view active">
         <div class="left-panel">
+          <div id="motd" class="motd" hidden></div>
           <div class="location-header" id="location-header">
             <div class="loc-bg" id="loc-bg"></div>
             <div class="loc-bg loc-bg-next" id="loc-bg-next"></div>
@@ -1523,18 +1543,42 @@ body {
     </div>
   </div>
 
+  <div id="modal-notice" class="modal-overlay" hidden>
+    <div class="modal-card" role="dialog" aria-labelledby="notice-title">
+      <h2 id="notice-title">Внимание</h2>
+      <p id="notice-text"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" data-close-modal="notice">Понятно</button>
+      </div>
+    </div>
+  </div>
+
   <div id="modal-settings" class="modal-overlay" hidden>
     <div class="modal-card" role="dialog" aria-labelledby="settings-title">
       <h2 id="settings-title">Настройки</h2>
       <div class="account-box" style="border-top:none;margin-top:0;padding-top:0;">
         <div id="account-anon">
           <p class="account-note">Сохраните прогресс — войдите, и он будет доступен на других устройствах.</p>
+          <div class="setting-row account-meta" id="guest-hero-row" hidden><span>Герой:</span><strong class="account-login" id="guest-hero-name"></strong></div>
           <button type="button" class="btn-primary" id="btn-open-auth">Войти / Регистрация</button>
         </div>
         <div id="account-user" hidden>
-          <div class="setting-row"><span>Вы вошли как</span><strong class="account-login" id="account-login"></strong></div>
+          <div class="setting-row account-meta"><span>Аккаунт:</span><strong class="account-login" id="account-login"></strong></div>
+          <div class="setting-row account-meta"><span>Герой:</span><strong class="account-login" id="account-hero-name"></strong></div>
           <button type="button" class="btn-quiet" id="btn-account-logout">Выйти</button>
+          <button type="button" class="btn-admin" id="btn-open-admin" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 5.2 5.6.8-4 3.9.9 5.6L12 15.8 6.1 17.5 7 11.9 3 8l5.6-.8z"/></svg>
+            Админка
+          </button>
         </div>
+      </div>
+      <div id="hero-rename-box" class="hero-rename" hidden>
+        <label for="hero-name-input">Имя героя</label>
+        <div class="rename-row">
+          <input type="text" id="hero-name-input" maxlength="20" autocomplete="off" />
+          <button type="button" class="btn-primary" id="btn-save-hero-name">Сохранить</button>
+        </div>
+        <p id="hero-name-error" hidden></p>
       </div>
       <div id="gender-settings" hidden>
         <p class="account-note">Пол персонажа (один раз, для портрета и обращения)</p>
@@ -1660,6 +1704,40 @@ function playerHeaders(json) {
   return headers;
 }
 
+function cleanHeroName(name) {
+  if (typeof name !== "string") return null;
+  const trimmed = name.trim();
+  if (trimmed.length < 1 || trimmed.length > 20) return null;
+  if (!/^[\p{L}\p{N} _.'’-]+$/u.test(trimmed)) return null;
+  return trimmed;
+}
+
+function showNotice(text) {
+  const el = document.getElementById("notice-text");
+  if (el) el.textContent = text || "";
+  if (typeof UI !== "undefined") UI.openModal("notice");
+}
+
+async function loadMotd() {
+  if (!API_BASE) return;
+  const box = document.getElementById("motd");
+  if (!box) return;
+  try {
+    const res = await fetch(API_BASE + "/api/announcements");
+    const body = await res.json().catch(() => ({}));
+    const msg = body && body.message;
+    if (msg) {
+      box.hidden = false;
+      box.textContent = msg;
+    } else {
+      box.hidden = true;
+      box.textContent = "";
+    }
+  } catch {
+    /* offline */
+  }
+}
+
 const Account = {
   user: null,
   providers: { google: false, discord: false, vk: false, telegram: false, telegramBotUsername: null },
@@ -1677,8 +1755,10 @@ const Account = {
       history.replaceState(null, "", location.pathname + search);
     }
     const q = new URLSearchParams(location.search);
-    if (q.get("auth") === "error") {
-      this._redirectError = "Не удалось войти через социальную сеть. Попробуйте ещё раз.";
+    if (q.get("auth") === "error" || q.get("auth") === "banned") {
+      this._redirectError = q.get("auth") === "banned"
+        ? "Аккаунт заблокирован"
+        : "Не удалось войти через социальную сеть. Попробуйте ещё раз.";
       q.delete("auth");
       history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q.toString() : ""));
     }
@@ -1690,6 +1770,19 @@ const Account = {
     document.getElementById("account-user")?.toggleAttribute("hidden", !logged);
     const name = document.getElementById("account-login");
     if (name) name.textContent = logged ? this.user.login : "";
+    const hero = (typeof GameState !== "undefined" && GameState.player && GameState.player.name) || "";
+    const heroEl = document.getElementById("account-hero-name");
+    if (heroEl) heroEl.textContent = hero;
+    const guestRow = document.getElementById("guest-hero-row");
+    const guestName = document.getElementById("guest-hero-name");
+    if (guestName) guestName.textContent = hero;
+    if (guestRow) guestRow.hidden = !(!logged && hero);
+    const rename = document.getElementById("hero-rename-box");
+    if (rename) rename.hidden = !hero;
+    const input = document.getElementById("hero-name-input");
+    if (input && hero && document.activeElement !== input) input.value = hero;
+    const adminBtn = document.getElementById("btn-open-admin");
+    if (adminBtn) adminBtn.hidden = !(logged && this.user && this.user.role === "admin");
   },
 
   offerSave(kind) {
@@ -1781,9 +1874,13 @@ const Account = {
     try {
       const res = await fetch(API_BASE + "/api/auth/me", { headers: cloudHeaders(false) });
       if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
         localStorage.removeItem(SESSION_KEY);
         this.user = null;
         this.syncUI();
+        if (res.status === 403 && (body.error === "banned" || body.message)) {
+          showNotice(body.message || "Аккаунт заблокирован");
+        }
         return;
       }
       const body = await res.json();
@@ -1797,7 +1894,7 @@ const Account = {
   async apply(body, opts) {
     if (!body || !body.login) return false;
     if (body.session) localStorage.setItem(SESSION_KEY, body.session);
-    this.user = { login: body.login, userId: body.userId, playerId: body.playerId || null };
+    this.user = { login: body.login, userId: body.userId, playerId: body.playerId || null, role: body.role === "admin" ? "admin" : "player" };
     this.syncUI();
     if (body.playerId && body.data) {
       await Game.acceptAccountSave(body);
@@ -1850,7 +1947,7 @@ const Account = {
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) {
-        show(body.error || "Не удалось войти");
+        show(body.message || body.error || "Не удалось войти");
         return;
       }
       await this.apply(body);
@@ -3728,6 +3825,15 @@ const Game = {
     return true;
   },
 
+  renameHero(raw) {
+    const cleaned = cleanHeroName(raw);
+    if (!cleaned || !GameState.player) return null;
+    GameState.player.name = cleaned;
+    this.save();
+    if (typeof Account !== "undefined") Account.syncUI();
+    return cleaned;
+  },
+
   // Переход в локацию
   goTo(locationId) {
     if (!LOCATIONS[locationId]) return false;
@@ -4495,6 +4601,10 @@ const Game = {
       })
     });
     const body = await res.json().catch(() => ({}));
+    if (res.status === 403 && (body.error === "banned" || body.message)) {
+      showNotice(body.message || "Аккаунт заблокирован");
+      return;
+    }
     if (body && body.token) localStorage.setItem(TOKEN_KEY, body.token);
     if (res.status === 409 && body && body.data) {
       const remoteTs = Date.parse(body.updatedAt || body.data.updatedAt || 0);
@@ -4608,6 +4718,7 @@ const UI = {
     Sound.syncUI();
     Account.loadProviders();
     Account.restore();
+    loadMotd();
     this.showScreen("title");
     if (ART_VERSION && String(ART_VERSION).indexOf("__") === 0) {
       fetch("/api/version").then(r => r.json()).then(d => {
@@ -4774,6 +4885,21 @@ const UI = {
     document.getElementById("btn-title-auth")?.addEventListener("click", openAuth);
     document.getElementById("auth-prompt")?.addEventListener("click", openAuth);
     document.getElementById("btn-account-logout")?.addEventListener("click", () => Account.logout());
+    document.getElementById("btn-open-admin")?.addEventListener("click", () => { location.href = "/admin"; });
+    document.getElementById("btn-save-hero-name")?.addEventListener("click", () => {
+      const err = document.getElementById("hero-name-error");
+      const show = (msg) => { if (err) { err.hidden = !msg; err.textContent = msg || ""; } };
+      const cleaned = Game.renameHero(document.getElementById("hero-name-input")?.value);
+      if (!cleaned) {
+        show("Имя: 1–20 символов, буквы, цифры, пробел и - _ . '");
+        return;
+      }
+      show("");
+      if (typeof UI !== "undefined") {
+        UI.renderAll();
+        UI.addLog("Теперь вас зовут " + cleaned + ".");
+      }
+    });
     document.querySelectorAll(".auth-tab").forEach(btn => {
       btn.addEventListener("click", () => Account.showTab(btn.dataset.authTab));
     });
@@ -4965,6 +5091,7 @@ const UI = {
     this.renderInventory();
     this.renderCharacter();
     this.renderCombat();
+    if (typeof Account !== "undefined") Account.syncUI();
   },
 
   renderPlayerPanel() {

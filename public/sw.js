@@ -31,6 +31,10 @@ function isAuthApi(url) {
   return url.pathname === "/api/auth" || url.pathname.startsWith("/api/auth/");
 }
 
+function isAdminApi(url) {
+  return url.pathname === "/api/admin" || url.pathname.startsWith("/api/admin/") || url.pathname === "/api/announcements";
+}
+
 function isApi(url) {
   return url.pathname === "/api" || url.pathname.startsWith("/api/") || url.pathname === "/health";
 }
@@ -38,7 +42,7 @@ function isApi(url) {
 function isHtml(url, request) {
   if (request.mode === "navigate") return true;
   const p = url.pathname;
-  return p === "/" || p === "/play" || p === "/play/" || p === "/game" || p === "/play/index.html";
+  return p === "/" || p === "/play" || p === "/play/" || p === "/game" || p === "/play/index.html" || p === "/admin" || p === "/admin/";
 }
 
 async function networkFirst(request, { cacheable = true } = {}) {
@@ -71,7 +75,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  if (isAuthApi(url)) {
+  if (isAuthApi(url) || isAdminApi(url)) {
     event.respondWith(fetch(request));
     return;
   }
