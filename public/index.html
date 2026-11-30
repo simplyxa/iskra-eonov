@@ -1525,50 +1525,203 @@ html.reduce-motion .xp-bar { transition: none; }
   align-items: center;
   justify-content: space-between;
   gap: 0.6rem;
-  padding: 0.35rem 0.7rem 0.5rem;
+  padding: 0.5rem 0.7rem 0.55rem;
   padding-left: max(0.7rem, env(safe-area-inset-left, 0px));
   padding-right: max(0.7rem, env(safe-area-inset-right, 0px));
 }
 .etherit-block {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 6px;
-  background: var(--bg3);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 3px 4px 3px 5px;
-  min-width: 0;
+  height: 40px;
+  flex: 0 0 auto;
+  min-width: 122px;
+  padding: 0 1px 0 9px;
+  background: none;
+  border: none;
+  border-radius: 0;
+  box-sizing: border-box;
+}
+.etherit-frame {
+  position: absolute;
+  inset: -8px;
+  pointer-events: none;
+  z-index: 0;
+  border-style: solid;
+  border-color: transparent;
+  border-width: 15px 56px 15px 50px;
+  border-image-source: url("/art/ui_etherit_frame.webp?v=__ART_VERSION__");
+  border-image-slice: 45 168 45 150 fill;
+  border-image-width: 15px 56px 15px 50px;
+  border-image-repeat: stretch;
+}
+.etherit-icon,
+.etherit-val,
+#btn-etherit-plus {
+  position: relative;
+  z-index: 1;
 }
 .etherit-icon {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
   border-radius: 50%;
   object-fit: cover;
   background: #081014;
 }
 .etherit-icon.art-failed { display: none; }
-.etherit-name {
-  font-size: 0.68rem;
-  color: var(--text-muted);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
 .etherit-val {
+  flex: 1 1 auto;
+  min-width: 0;
   font-weight: 700;
   color: var(--gold);
-  font-size: 0.95rem;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.7);
 }
 #btn-etherit-plus {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  margin: 0;
   padding: 0;
-  font-weight: 800;
-  line-height: 1;
-  background: var(--gold);
-  color: #1a1408;
-  border-color: #f0d08a;
+  border: none;
+  border-radius: 50%;
+  appearance: none;
+  -webkit-appearance: none;
+  background: none;
+  background-color: transparent;
+  color: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+  -webkit-tap-highlight-color: transparent;
 }
+#btn-etherit-plus::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow:
+    0 0 0 1.5px rgba(90, 235, 225, 0.55),
+    0 0 8px rgba(62, 200, 192, 0.55);
+  animation: etherit-plus-pulse 3.6s ease-in-out infinite;
+  z-index: 0;
+}
+#btn-etherit-plus::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  pointer-events: none;
+  overflow: hidden;
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    transparent 38%,
+    rgba(255, 252, 230, 0.0) 44%,
+    rgba(255, 252, 230, 0.7) 50%,
+    rgba(255, 252, 230, 0.0) 56%,
+    transparent 62%,
+    transparent 100%
+  );
+  background-size: 220% 100%;
+  background-position: 120% 0;
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: etherit-plus-glint 4.8s ease-in-out infinite;
+  z-index: 2;
+}
+#btn-etherit-plus .etherit-plus-mark {
+  width: 32px;
+  height: 32px;
+  pointer-events: none;
+  z-index: 1;
+  display: block;
+  background: none;
+  border-radius: 0;
+  filter: drop-shadow(0 0 3px rgba(212, 162, 74, 0.35));
+}
+#btn-etherit-plus:hover:not(:disabled),
+#btn-etherit-plus:focus:not(:disabled) {
+  background: none;
+  background-color: transparent;
+  border: none;
+  color: transparent;
+  filter: none;
+}
+#btn-etherit-plus:hover:not(:disabled) .etherit-plus-mark {
+  filter: drop-shadow(0 0 5px rgba(255, 230, 150, 0.55)) brightness(1.08);
+}
+#btn-etherit-plus:active:not(:disabled) {
+  transform: scale(0.9);
+  background: none;
+  background-color: transparent;
+  border: none;
+}
+#btn-etherit-plus:active:not(:disabled) .etherit-plus-mark {
+  filter: brightness(0.88);
+  transform: translateY(0.5px);
+}
+#btn-etherit-plus:active:not(:disabled)::before {
+  animation: none;
+  box-shadow:
+    0 0 0 2px rgba(90, 235, 225, 0.95),
+    0 0 12px rgba(62, 200, 192, 0.9);
+  transform: scale(0.96);
+}
+@keyframes etherit-plus-pulse {
+  0%, 100% {
+    opacity: 0.7;
+    box-shadow:
+      0 0 0 1px rgba(90, 235, 225, 0.4),
+      0 0 6px rgba(62, 200, 192, 0.4);
+  }
+  50% {
+    opacity: 1;
+    box-shadow:
+      0 0 0 2px rgba(90, 235, 225, 0.8),
+      0 0 12px rgba(62, 200, 192, 0.75);
+  }
+}
+@keyframes etherit-plus-glint {
+  0%, 70%, 100% { background-position: 120% 0; opacity: 0; }
+  76% { opacity: 1; }
+  86% { background-position: -20% 0; opacity: 0; }
+}
+html.reduce-motion #btn-etherit-plus::before,
+html.reduce-motion #btn-etherit-plus::after {
+  animation: none;
+}
+html.reduce-motion #btn-etherit-plus::before {
+  opacity: 0.85;
+  box-shadow:
+    0 0 0 1.5px rgba(90, 235, 225, 0.55),
+    0 0 8px rgba(62, 200, 192, 0.5);
+}
+html.reduce-motion #btn-etherit-plus:active:not(:disabled) {
+  transform: none;
+}
+#btn-etherit-plus .etherit-plus-mark.art-failed {
+  display: none;
+}
+#btn-etherit-plus:has(.etherit-plus-mark.art-failed) {
+  color: #f6edd0;
+  font-size: 1.45rem;
+  font-weight: 800;
+  text-shadow: 0 0 6px rgba(80, 230, 220, 0.85), 0 1px 1px rgba(0, 0, 0, 0.7);
+}
+#btn-etherit-plus:has(.etherit-plus-mark.art-failed)::after { content: "+"; inset: auto; background: none; animation: none; opacity: 1; position: static; mix-blend-mode: normal; }
+
 .hud-tools {
   display: flex;
   align-items: center;
@@ -3190,12 +3343,12 @@ html.reduce-motion .home-sheet { transition: none !important; }
       </div>
       <div class="hud-row">
         <div class="etherit-block" title="Эфирит — премиум-валюта">
-          <img class="etherit-icon art" id="etherit-icon" src="/art/item_premium_currency.webp?v=__ART_VERSION__" alt="" onerror="this.classList.add('art-failed')" />
-          <div>
-            <div class="etherit-name">Эфирит</div>
-            <div class="etherit-val" id="stat-etherit">0</div>
-          </div>
-          <button type="button" id="btn-etherit-plus" aria-label="Магазин">+</button>
+          <div class="etherit-frame" aria-hidden="true"></div>
+          <img class="etherit-icon art" id="etherit-icon" src="/art/item_premium_currency.webp?v=__ART_VERSION__" alt="Эфирит" onerror="this.classList.add('art-failed')" />
+          <div class="etherit-val" id="stat-etherit">0</div>
+          <button type="button" id="btn-etherit-plus" aria-label="Купить эфирит" title="Купить эфирит">
+            <img class="etherit-plus-mark art" src="/art/ui_etherit_plus.webp?v=__ART_VERSION__" alt="" onerror="this.classList.add('art-failed')" />
+          </button>
         </div>
         <div class="hud-tools">
           <button type="button" id="btn-music" class="icon-btn muted" aria-pressed="false" aria-label="Музыка" title="Музыка">
@@ -11897,7 +12050,13 @@ const UI = {
     if (typeof Account !== "undefined") Account.syncUI();
   },
 
+  formatEtherit(n) {
+    const v = Math.max(0, Math.floor(Number(n) || 0));
+    return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
+  },
+
   renderPlayerPanel() {
+
     const p = GameState.player;
     if (!p) return;
     Game.ensureMeta();
@@ -11907,7 +12066,7 @@ const UI = {
     };
     setText("stat-level", String(p.level));
     setText("stat-exp", `${p.experience} / ${p.experienceToNext}`);
-    setText("stat-etherit", String(GameState.etherit || 0));
+    setText("stat-etherit", this.formatEtherit(GameState.etherit));
     setText("stat-name", p.name);
     setText("stat-class", p.className);
     setText("stat-rank", p.rank);
