@@ -1,12 +1,12 @@
 {
   "game": "Aeonira",
   "repo": "simplyxa/iskra-eonov",
-  "branch": "main",
+  "branch": "polish-stage4",
   "style": "Dark techno-fantasy digital painting: ancient gods and gothic architecture fused with dark machinery, glowing cyan circuit-runes, power armor, energy shields and plasma weapons, holographic sigils, golden divine sparks, teal/cyan/gold palette, painterly Skyforge-like, no text. Anatomically correct poses; nothing clips through shields or objects.",
   "source_html": "public/index.html",
   "output_dir": "/workspace/aeonira-art",
   "webp_quality": 80,
-  "total_webp_bytes": 5538112,
+  "total_webp_bytes": 5974178,
   "style_version": "techno-fantasy-v1",
   "concept_references": {
     "plaza": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/83d7bdcff0eb6f58bf4960795351df13bb53829edd60c494b003d3de8e9740b0.jpg",
@@ -740,6 +740,15 @@
         "accuracy": 4,
         "crit": 0.06
       }
+    },
+    "premium_currency": {
+      "id": "premium_currency",
+      "name": "Эфирит",
+      "file": "item_premium_currency.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 7962,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/3f512822c96123d781986bc9ecd32a6ae20beace51dfa0df41c90f743481347a.jpg"
     }
   },
   "title": {
@@ -784,6 +793,408 @@
         "Созвездие"
       ],
       "note": "Ranks are text-only; no rank art generated."
+    }
+  },
+  "abilities": {
+    "aegis_slow": {
+      "id": "aegis_slow",
+      "name": "Эгида покоя",
+      "file": "ability_aegis_slow.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 9436
+    },
+    "apotheosis": {
+      "id": "apotheosis",
+      "name": "Апофеоз",
+      "file": "ability_apotheosis.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 7660
+    },
+    "bastion_pulse": {
+      "id": "bastion_pulse",
+      "name": "Пульс бастиона",
+      "file": "ability_bastion_pulse.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 7590
+    },
+    "blade_dance": {
+      "id": "blade_dance",
+      "name": "Танец клинков",
+      "file": "ability_blade_dance.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 7670
+    },
+    "brass_halo": {
+      "id": "brass_halo",
+      "name": "Латунный нимб",
+      "file": "ability_brass_halo.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 11832
+    },
+    "brutal_strike": {
+      "id": "brutal_strike",
+      "name": "Жестокий удар",
+      "file": "ability_brutal_strike.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 7662
+    },
+    "chrono_shield": {
+      "id": "chrono_shield",
+      "name": "Хроно-щит",
+      "file": "ability_chrono_shield.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 11470
+    },
+    "cog_lock": {
+      "id": "cog_lock",
+      "name": "Замок зубцов",
+      "file": "ability_cog_lock.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 8986
+    },
+    "collapse": {
+      "id": "collapse",
+      "name": "Коллапс",
+      "file": "ability_collapse.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 9860
+    },
+    "constellation_judgment": {
+      "id": "constellation_judgment",
+      "name": "Суд созвездий",
+      "file": "ability_constellation_judgment.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 7192
+    },
+    "crown_cut": {
+      "id": "crown_cut",
+      "name": "Двойной венец",
+      "file": "ability_crown_cut.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 9212
+    },
+    "cutting_choir": {
+      "id": "cutting_choir",
+      "name": "Режущий хор",
+      "file": "ability_cutting_choir.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 9284
+    },
+    "dawn_finale": {
+      "id": "dawn_finale",
+      "name": "Финал рассвета",
+      "file": "ability_dawn_finale.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 9970
+    },
+    "death_mark": {
+      "id": "death_mark",
+      "name": "Метка смерти",
+      "file": "ability_death_mark.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 9060
+    },
+    "eclipse": {
+      "id": "eclipse",
+      "name": "Затмение",
+      "file": "ability_eclipse.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 8818
+    },
+    "epoch_slam": {
+      "id": "epoch_slam",
+      "name": "Удар эпохи",
+      "file": "ability_epoch_slam.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 12454
+    },
+    "ether_venom": {
+      "id": "ether_venom",
+      "name": "Эфирный яд",
+      "file": "ability_ether_venom.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 5280
+    },
+    "event_horizon": {
+      "id": "event_horizon",
+      "name": "Горизонт событий",
+      "file": "ability_event_horizon.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 11886
+    },
+    "flash": {
+      "id": "flash",
+      "name": "Вспышка",
+      "file": "ability_flash.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 6120
+    },
+    "flow_slow": {
+      "id": "flow_slow",
+      "name": "Замедление потока",
+      "file": "ability_flow_slow.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 7076
+    },
+    "glare_cut": {
+      "id": "glare_cut",
+      "name": "Режущий блик",
+      "file": "ability_glare_cut.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 5616
+    },
+    "glass_gaze": {
+      "id": "glass_gaze",
+      "name": "Стеклянный взгляд",
+      "file": "ability_glass_gaze.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 9320
+    },
+    "heavy_hit": {
+      "id": "heavy_hit",
+      "name": "Тяжёлый удар",
+      "file": "ability_heavy_hit.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 7274
+    },
+    "hollow_bleed": {
+      "id": "hollow_bleed",
+      "name": "Полая кровь",
+      "file": "ability_hollow_bleed.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 9328
+    },
+    "intimidate": {
+      "id": "intimidate",
+      "name": "Запугивание",
+      "file": "ability_intimidate.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 8444
+    },
+    "jam": {
+      "id": "jam",
+      "name": "Заедание",
+      "file": "ability_jam.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 12994
+    },
+    "light_chain": {
+      "id": "light_chain",
+      "name": "Цепь света",
+      "file": "ability_light_chain.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 7078
+    },
+    "light_slash": {
+      "id": "light_slash",
+      "name": "Рассекающий свет",
+      "file": "ability_light_slash.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 6110
+    },
+    "low_note": {
+      "id": "low_note",
+      "name": "Низкая нота",
+      "file": "ability_low_note.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 8176
+    },
+    "minor_litany": {
+      "id": "minor_litany",
+      "name": "Малая литания",
+      "file": "ability_minor_litany.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 7888
+    },
+    "needle_pair": {
+      "id": "needle_pair",
+      "name": "Парные иглы",
+      "file": "ability_needle_pair.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 5304
+    },
+    "null_blind": {
+      "id": "null_blind",
+      "name": "Слепота нуля",
+      "file": "ability_null_blind.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 5978
+    },
+    "power_slash": {
+      "id": "power_slash",
+      "name": "Мощный удар",
+      "file": "ability_power_slash.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 11100
+    },
+    "reality_rift": {
+      "id": "reality_rift",
+      "name": "Разрыв реальности",
+      "file": "ability_reality_rift.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 7298
+    },
+    "requiem": {
+      "id": "requiem",
+      "name": "Реквием",
+      "file": "ability_requiem.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 8168
+    },
+    "rift_needles": {
+      "id": "rift_needles",
+      "name": "Иглы разлома",
+      "file": "ability_rift_needles.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 4912
+    },
+    "second_sun": {
+      "id": "second_sun",
+      "name": "Второе солнце",
+      "file": "ability_second_sun.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 9046
+    },
+    "second_vanish": {
+      "id": "second_vanish",
+      "name": "Вторая тень",
+      "file": "ability_second_vanish.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 6510
+    },
+    "shield_bash": {
+      "id": "shield_bash",
+      "name": "Удар щитом",
+      "file": "ability_shield_bash.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 11298
+    },
+    "slice_note": {
+      "id": "slice_note",
+      "name": "Режущая нота",
+      "file": "ability_slice_note.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 8432
+    },
+    "star_blessing": {
+      "id": "star_blessing",
+      "name": "Звёздное благословение",
+      "file": "ability_star_blessing.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 7328
+    },
+    "star_chain": {
+      "id": "star_chain",
+      "name": "Звёздная цепь",
+      "file": "ability_star_chain.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 8640
+    },
+    "strike_from_nowhere": {
+      "id": "strike_from_nowhere",
+      "name": "Удар из ниоткуда",
+      "file": "ability_strike_from_nowhere.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 7732
+    },
+    "sunrise_mark": {
+      "id": "sunrise_mark",
+      "name": "Метка рассвета",
+      "file": "ability_sunrise_mark.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 9000
+    },
+    "throne_guard": {
+      "id": "throne_guard",
+      "name": "Стража трона",
+      "file": "ability_throne_guard.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 13766
+    },
+    "time_strike": {
+      "id": "time_strike",
+      "name": "Временной удар",
+      "file": "ability_time_strike.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 5798
+    },
+    "vanish": {
+      "id": "vanish",
+      "name": "Исчезновение",
+      "file": "ability_vanish.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 9032
+    },
+    "veil_of_stars": {
+      "id": "veil_of_stars",
+      "name": "Покров звёзд",
+      "file": "ability_veil_of_stars.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 9602
+    },
+    "void_touch": {
+      "id": "void_touch",
+      "name": "Касание пустоты",
+      "file": "ability_void_touch.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 10092
+    },
+    "void_whisper": {
+      "id": "void_whisper",
+      "name": "Шёпот пустоты",
+      "file": "ability_void_whisper.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 8322
     }
   }
 }
