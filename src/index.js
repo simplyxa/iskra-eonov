@@ -13,6 +13,26 @@ const publicDir = path.join(__dirname, "..", "public");
 const artDir = path.resolve(publicDir, "art");
 const gameFile = path.join(publicDir, "index.html");
 
+function computeArtVersion() {
+  if (process.env.ART_VERSION) return String(process.env.ART_VERSION).slice(0, 16);
+  try {
+    const names = fs
+      .readdirSync(artDir)
+      .filter((n) => n.endsWith(".webp") || n === "manifest.json")
+      .sort();
+    const h = crypto.createHash("sha1");
+    for (const n of names) {
+      const st = fs.statSync(path.join(artDir, n));
+      h.update(n);
+      h.update(String(st.size));
+    }
+    return h.digest("hex").slice(0, 8);
+  } catch {
+    return "dev";
+  }
+}
+const ART_VERSION = computeArtVersion();
+
 const port = process.env.PORT || 3000;
 const databaseUrl = process.env.DATABASE_URL;
 const MAX_BODY = 64 * 1024;
@@ -260,8 +280,13 @@ const server = http.createServer(async (req, res) => {
         name: "Aeonira API",
         status: "ok",
         version: "0.3.0",
+        art: ART_VERSION,
         play: "/",
       });
+    }
+
+    if (method === "GET" && reqPath === "/api/version") {
+      return send(req, res, 200, { version: ART_VERSION });
     }
 
     if (method === "GET" && reqPath === "/health") {
@@ -395,7 +420,7 @@ const server = http.createServer(async (req, res) => {
 
     if (method === "GET" && (reqPath === "/" || reqPath === "/play" || reqPath === "/play/" || reqPath === "/game" || reqPath === "/play/index.html")) {
       try {
-        const html = fs.readFileSync(gameFile, "utf8");
+        const html = fs.readFileSync(gameFile, "utf8").replaceAll("__ART_VERSION__", ART_VERSION);
         res.writeHead(200, {
           "Content-Type": "text/html; charset=utf-8",
           "Cache-Control": "no-cache",
