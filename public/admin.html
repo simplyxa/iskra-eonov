@@ -139,6 +139,7 @@
     <button type="button" class="active" data-tab="dash">Сводка</button>
     <button type="button" data-tab="players">Игроки</button>
     <button type="button" data-tab="news">Объявления</button>
+    <button type="button" data-tab="events">События</button>
     <button type="button" data-tab="log">Журнал</button>
   </nav>
   <main>
@@ -168,6 +169,47 @@
       </form>
       <h2 class="section-title">Последние</h2>
       <div class="list" id="news-list"></div>
+    </section>
+    <section id="tab-events" hidden>
+      <h2 class="section-title">Предпросмотр кнопки «В бой»</h2>
+      <p class="summary">Меняет вид кнопки мирового босса на этом устройстве, обычные игроки этого не видят.</p>
+      <div class="setting-row" style="display:flex;gap:8px;align-items:center;margin-bottom:16px;">
+        <label for="boss-preview" style="margin:0;">Состояние</label>
+        <select id="boss-preview" style="max-width:220px;">
+          <option value="auto">Как у игрока</option>
+          <option value="ready">Готова</option>
+          <option value="dimmed">Уже ударили</option>
+        </select>
+      </div>
+      <h2 class="section-title">Событие или акция на главной</h2>
+      <form id="event-form" class="stack">
+        <input type="hidden" id="ev-id" />
+        <div class="form-grid">
+          <label>Тип
+            <select id="ev-kind">
+              <option value="event">Событие</option>
+              <option value="promo">Акция</option>
+            </select>
+          </label>
+          <label>Иконка
+            <select id="ev-icon"></select>
+          </label>
+          <label class="wide">Название<input id="ev-title" maxlength="80" required /></label>
+          <label class="wide">Текст<textarea id="ev-body" maxlength="400" placeholder="Короткое описание"></textarea></label>
+          <label>Начало<input id="ev-start" type="datetime-local" /></label>
+          <label>Конец<input id="ev-end" type="datetime-local" /></label>
+          <label>Порядок<input id="ev-sort" type="number" min="-999" max="999" value="0" /></label>
+          <label style="display:flex;align-items:center;gap:8px;margin-top:22px;">
+            <input id="ev-active" type="checkbox" checked /> Активно
+          </label>
+        </div>
+        <div class="actions">
+          <button class="primary" type="submit" id="ev-submit">Создать</button>
+          <button type="button" class="quiet" id="ev-reset">Очистить</button>
+        </div>
+      </form>
+      <h2 class="section-title">Опубликованные</h2>
+      <div class="list" id="events-list"></div>
     </section>
     <section id="tab-log" hidden>
       <div class="list" id="log-list"></div>
@@ -260,7 +302,7 @@
     function showTab(id) {
       state.tab = id;
       document.querySelectorAll("nav.tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === id));
-      ["dash", "players", "news", "log"].forEach((name) => {
+      ["dash", "players", "news", "events", "log"].forEach((name) => {
         document.getElementById("tab-" + name).hidden = name !== id;
       });
     }
@@ -365,6 +407,9 @@
       "player.delete": "удаление героя",
       "announcement.create": "объявление",
       "announcement.delete": "удаление объявления",
+      "event.create": "событие",
+      "event.update": "правка события",
+      "event.delete": "удаление события",
     };
 
     async function loadLog() {
@@ -446,6 +491,123 @@
       return p && (p.playerId || p.userId);
     }
 
+    const BOSS_PREVIEW_KEY = "skyforge_text_rpg_boss_preview";
+    const ICON_LABELS = {
+      ui_event: "Событие",
+      ui_promo: "Акция",
+      ui_daily: "Дар",
+      ui_world_boss: "Босс",
+      ui_battles: "Сражения",
+      ui_hunt: "Охота",
+      ui_campaign: "Поход",
+      ui_arena: "Арена",
+      ui_live_arena: "Живая арена",
+      ui_raids: "Рейды",
+      ui_market: "Рынок",
+      ui_tavern: "Таверна",
+      ui_social: "Общение",
+      ui_chat: "Чат",
+      ui_pantheon: "Пантеон",
+      ui_guild: "Гильдия",
+    };
+
+    function fillIcons(selected) {
+      const sel = document.getElementById("ev-icon");
+      const icons = state.eventIcons || Object.keys(ICON_LABELS);
+      sel.innerHTML = "";
+      icons.forEach((key) => {
+        const opt = document.createElement("option");
+        opt.value = key;
+        opt.textContent = ICON_LABELS[key] || key;
+        sel.append(opt);
+      });
+      if (selected && icons.includes(selected)) sel.value = selected;
+    }
+
+    function toLocalInput(value) {
+      if (!value) return "";
+      const d = new Date(value);
+      if (Number.isNaN(d.getTime())) return "";
+      const pad = (n) => String(n).padStart(2, "0");
+      return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes());
+    }
+
+    function resetEventForm() {
+      document.getElementById("ev-id").value = "";
+      document.getElementById("ev-kind").value = "event";
+      document.getElementById("ev-title").value = "";
+      document.getElementById("ev-body").value = "";
+      document.getElementById("ev-start").value = "";
+      document.getElementById("ev-end").value = "";
+      document.getElementById("ev-sort").value = "0";
+      document.getElementById("ev-active").checked = true;
+      document.getElementById("ev-submit").textContent = "Создать";
+      fillIcons(document.getElementById("ev-kind").value === "promo" ? "ui_promo" : "ui_event");
+    }
+
+    function editEvent(item) {
+      document.getElementById("ev-id").value = item.id;
+      document.getElementById("ev-kind").value = item.kind === "promo" ? "promo" : "event";
+      document.getElementById("ev-title").value = item.title || "";
+      document.getElementById("ev-body").value = item.body || "";
+      document.getElementById("ev-start").value = toLocalInput(item.startsAt);
+      document.getElementById("ev-end").value = toLocalInput(item.endsAt);
+      document.getElementById("ev-sort").value = String(item.sortOrder || 0);
+      document.getElementById("ev-active").checked = item.active !== false;
+      document.getElementById("ev-submit").textContent = "Сохранить";
+      fillIcons(item.icon);
+    }
+
+    async function loadEvents() {
+      const data = await api("/api/admin/events");
+      state.eventIcons = data.icons || state.eventIcons;
+      if (!document.getElementById("ev-id").value) fillIcons(document.getElementById("ev-icon").value);
+      const list = document.getElementById("events-list");
+      list.innerHTML = "";
+      (data.events || []).forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "row";
+        row.style.cursor = "default";
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        const name = document.createElement("div");
+        name.className = "name";
+        name.textContent = item.title;
+        const sub = document.createElement("div");
+        sub.className = "sub";
+        const kind = item.kind === "promo" ? "акция" : "событие";
+        const vis = item.active ? "активно" : "скрыто";
+        sub.textContent = kind + " · " + vis + " · " + (item.icon || "") + " · " + fmtTime(item.createdAt);
+        const body = document.createElement("div");
+        body.className = "sub";
+        body.textContent = item.body || "";
+        meta.append(name, sub, body);
+        const actions = document.createElement("div");
+        actions.style.display = "flex";
+        actions.style.flexDirection = "column";
+        actions.style.gap = "6px";
+        const edit = document.createElement("button");
+        edit.type = "button";
+        edit.className = "quiet";
+        edit.textContent = "Изменить";
+        edit.addEventListener("click", () => editEvent(item));
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "danger";
+        del.textContent = "Удалить";
+        del.addEventListener("click", async () => {
+          if (!confirm("Удалить «" + item.title + "»?")) return;
+          await api("/api/admin/events/" + item.id, { method: "DELETE" });
+          toast("Удалено");
+          loadEvents().catch(fail);
+        });
+        actions.append(edit, del);
+        row.append(meta, actions);
+        list.append(row);
+      });
+      if (!(data.events || []).length) list.innerHTML = '<div class="empty">Событий нет</div>';
+    }
+
     document.getElementById("tabs").addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-tab]");
       if (!btn) return;
@@ -453,6 +615,7 @@
       if (btn.dataset.tab === "dash") loadDash().catch(fail);
       if (btn.dataset.tab === "players") loadPlayers().catch(fail);
       if (btn.dataset.tab === "news") loadNews().catch(fail);
+      if (btn.dataset.tab === "events") loadEvents().catch(fail);
       if (btn.dataset.tab === "log") loadLog().catch(fail);
     });
     document.getElementById("search-form").addEventListener("submit", (e) => {
@@ -533,6 +696,44 @@
       closeCard();
       loadPlayers().catch(fail);
     });
+    document.getElementById("ev-kind").addEventListener("change", () => {
+      const icon = document.getElementById("ev-icon");
+      if (!document.getElementById("ev-id").value) {
+        fillIcons(document.getElementById("ev-kind").value === "promo" ? "ui_promo" : "ui_event");
+      } else if (icon && !icon.value) {
+        fillIcons(document.getElementById("ev-kind").value === "promo" ? "ui_promo" : "ui_event");
+      }
+    });
+    document.getElementById("ev-reset").addEventListener("click", resetEventForm);
+    document.getElementById("event-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("ev-id").value;
+      const payload = {
+        kind: document.getElementById("ev-kind").value,
+        title: document.getElementById("ev-title").value,
+        body: document.getElementById("ev-body").value,
+        icon: document.getElementById("ev-icon").value,
+        startsAt: document.getElementById("ev-start").value || null,
+        endsAt: document.getElementById("ev-end").value || null,
+        sortOrder: Number(document.getElementById("ev-sort").value || 0),
+        active: document.getElementById("ev-active").checked,
+      };
+      if (id) await api("/api/admin/events/" + id, { method: "POST", body: JSON.stringify(payload) });
+      else await api("/api/admin/events", { method: "POST", body: JSON.stringify(payload) });
+      toast(id ? "Событие обновлено" : "Событие создано");
+      resetEventForm();
+      loadEvents().catch(fail);
+    });
+    document.getElementById("boss-preview").value = (() => {
+      try {
+        const v = localStorage.getItem(BOSS_PREVIEW_KEY);
+        return v === "ready" || v === "dimmed" ? v : "auto";
+      } catch { return "auto"; }
+    })();
+    document.getElementById("boss-preview").addEventListener("change", (e) => {
+      try { localStorage.setItem(BOSS_PREVIEW_KEY, e.target.value); } catch {}
+      toast("Предпросмотр сохранён на этом устройстве");
+    });
     document.getElementById("news-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const body = document.getElementById("news-body").value.trim();
@@ -557,7 +758,7 @@
       document.getElementById("gate").hidden = false;
       document.getElementById("gate").textContent = text;
       document.getElementById("tabs").hidden = true;
-      ["dash", "players", "news", "log"].forEach((n) => { document.getElementById("tab-" + n).hidden = true; });
+      ["dash", "players", "news", "events", "log"].forEach((n) => { document.getElementById("tab-" + n).hidden = true; });
     }
 
     async function boot() {
