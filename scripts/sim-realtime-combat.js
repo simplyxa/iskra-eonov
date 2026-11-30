@@ -3,6 +3,7 @@
  * Симуляция боёв в реальном времени (без DOM).
  * Период атаки игрока: 8 / (1 + скорость/10), врага: 9 / (1 + скорость/10).
  * Реген энергии: 3 + воля*0.25/с, за обычный удар: 4 + воля*0.1.
+ * Таланты: типичная прокачка (1 очко за уровень, 2 на каждом 5-м).
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -49,7 +50,9 @@ const ctx = {
     checkLevelUp() {},
     addItem() {},
     updateQuestsAfterCombat() {},
-    save() {}
+    save() {},
+    talentMods() { return (ctx.Talents && ctx.Talents.mods()) || {}; },
+    combatAbilities() { return ctx.Talents ? ctx.Talents.combatAbilities() : ((ctx.GameState.player && ctx.GameState.player.abilities) || []); }
   },
   UI: { addLog() {}, updateCombatLive() {}, afterRealtimeAction() {}, renderCombat() {}, renderPlayerPanel() {}, renderAll() {} },
   Sound: { play() {} },
@@ -82,6 +85,10 @@ this.CLASS_GROWTH = CLASS_GROWTH;
 this.RANKS = RANKS;
 this.ENEMIES = ENEMIES;
 this.Combat = Combat;
+this.TALENT_TREE = (typeof TALENT_TREE !== "undefined") ? TALENT_TREE : null;
+this.TALENT_BRANCHES = (typeof TALENT_BRANCHES !== "undefined") ? TALENT_BRANCHES : null;
+this.SKILL_SHOP = (typeof SKILL_SHOP !== "undefined") ? SKILL_SHOP : null;
+this.Talents = (typeof Talents !== "undefined") ? Talents : null;
 `;
 try {
   vm.runInContext(code, ctx, { filename: "index.html#combat" });
@@ -90,7 +97,7 @@ try {
   process.exit(1);
 }
 
-const { CLASSES, CLASS_GROWTH, RANKS, ENEMIES, Combat } = ctx;
+const { CLASSES, CLASS_GROWTH, RANKS, ENEMIES, Combat, Talents } = ctx;
 if (!CLASSES || !Combat || !ENEMIES) throw new Error("eval failed");
 
 Combat.startLoop = function startLoop() { this._lastTs = 0; this._acc = 0; };
@@ -145,6 +152,15 @@ function makePlayer(classId, level) {
     if (player.abilities.some(have => have.id === ab.id)) return;
     player.abilities.push(JSON.parse(JSON.stringify(ab)));
   });
+  player.talents = null;
+  player.talentBonus = { maxHealth: 0, maxEnergy: 0, crit: 0 };
+  if (Talents) {
+    const prev = ctx.GameState.player;
+    ctx.GameState.player = player;
+    Talents.ensure();
+    Talents.spendTypical(player);
+    ctx.GameState.player = prev;
+  }
   return player;
 }
 

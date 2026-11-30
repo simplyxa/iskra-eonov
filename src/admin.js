@@ -1,5 +1,6 @@
 import { randomUUID } from "crypto";
 import { getSessionUser, BAN_MESSAGE } from "./auth.js";
+import { sanitizeTalents, resetTalents, talentPointsEarned } from "./talents.js";
 
 const ADMIN_LIMIT = 60;
 const ADMIN_WINDOW_MS = 60_000;
@@ -316,6 +317,15 @@ export function publicPlayer(row, { includeSave = false } = {}) {
     act: actOf(data),
     etherit: Number.isFinite(Number(data.etherit)) ? Math.trunc(Number(data.etherit)) : 0,
     gold: Number.isFinite(Number(data.gold)) ? Math.trunc(Number(data.gold)) : 0,
+    talentPoints: Number.isFinite(Number(hero.talents?.points)) ? Math.trunc(Number(hero.talents.points)) : 0,
+    talentEarned: Number.isFinite(Number(hero.talents?.earned))
+      ? Math.trunc(Number(hero.talents.earned))
+      : talentPointsEarned(playerLevel(data, 1)),
+    talentSpent: (() => {
+      const s = hero.talents?.spent || {};
+      const n = (Number(s.might) || 0) + (Number(s.stout) || 0) + (Number(s.ether) || 0);
+      return Number.isFinite(n) ? Math.max(0, Math.trunc(n)) : 0;
+    })(),
     location: data.currentLocation || null,
     lastSeen: row.updated_at || null,
     banned: Boolean(row.banned_at || row.user_banned_at),
@@ -347,6 +357,7 @@ function bump(data, playerId) {
 }
 
 async function writeSave(sql, row, data, name) {
+  sanitizeTalents(data);
   const updatedAt = bump(data, row.id);
   const heroName = name || data.player?.name || row.name;
   await sql`
@@ -779,7 +790,7 @@ export async function handleAdmin(req, res, ctx) {
     return send(req, res, 404, { error: "Not found" });
   }
 
-  const playerAction = rest.match(/^\/players\/([0-9a-f-]+)\/(edit|grant-item|reset-quests|ban|delete)$/i);
+  const playerAction = rest.match(/^\/players\/([0-9a-f-]+)\/(edit|grant-item|reset-quests|reset-talents|ban|delete)$/i);
   if (!playerAction || !isUuid(playerAction[1])) {
     return send(req, res, 404, { error: "Not found" });
   }
@@ -846,6 +857,19 @@ export async function handleAdmin(req, res, ctx) {
     data.inventory[itemId] = (Number(data.inventory[itemId]) || 0) + count;
     const saved = await writeSave(sql, row, data);
     await insertAudit(sql, ctx, admin, "player.grant_item", row.id, { itemId, count });
+    const fresh = await loadPlayerRow(sql, row.id);
+    return send(req, res, 200, { success: true, updatedAt: saved.updatedAt, player: publicPlayer(fresh, { includeSave: true }) });
+  }
+
+  if (action === "reset-talents") {
+    if (!row) return send(req, res, 400, { error: "У этого аккаунта ещё нет героя" });
+    const data = cloneData(row);
+    resetTalents(data);
+    const saved = await writeSave(sql, row, data);
+    await insertAudit(sql, ctx, admin, "player.reset_talents", row.id, {
+      earned: data.player?.talents?.earned,
+      points: data.player?.talents?.points,
+    });
     const fresh = await loadPlayerRow(sql, row.id);
     return send(req, res, 200, { success: true, updatedAt: saved.updatedAt, player: publicPlayer(fresh, { includeSave: true }) });
   }

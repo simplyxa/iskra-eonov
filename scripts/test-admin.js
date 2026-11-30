@@ -11,6 +11,7 @@ import {
   EVENT_ICON_KEYS,
 } from "../src/admin.js";
 import { adminLoginsFromEnv, BAN_MESSAGE } from "../src/auth.js";
+import { talentPointsEarned, sanitizeTalents, resetTalents, emptyTalents } from "../src/talents.js";
 
 let failed = 0;
 function check(name, cond) {
@@ -139,6 +140,49 @@ const pub = publicEvent({
 });
 check("public event maps fields", pub.id.startsWith("1111") && pub.title === "Искра" && pub.icon === "ui_event" && pub.sortOrder === 10 && pub.active === true);
 check("public event drops unknown icon", publicEvent({ ...pub, icon: "http://evil" }).icon === "ui_event");
+
+
+check("public player exposes talent totals", dirty.talentEarned === 13 && dirty.talentPoints === 0 && dirty.talentSpent === 0);
+
+check("talent formula: level 1 is 0", talentPointsEarned(1) === 0);
+check("talent formula: level 5 is 5", talentPointsEarned(5) === 5);
+check("talent formula: level 10 is 11", talentPointsEarned(10) === 11);
+
+const dirtyTree = sanitizeTalents({
+  player: {
+    level: 10,
+    talents: {
+      points: 99,
+      earned: 1,
+      spent: { might: 0 },
+      nodes: { might_power: 3, might_rupture: 1, fake_node: 9, stout_vital: 99 },
+      equipped: ["might_rupture", "might_rupture", "void_curse"],
+      shopSkills: ["void_curse", "hack", "aeon_blade"],
+      respecs: 2,
+    },
+  },
+});
+const st = dirtyTree.player.talents;
+check("sanitize grants retroactive earned points", st.earned === 11);
+check("sanitize caps node ranks and drops unknown", st.nodes.might_power === 3 && st.nodes.might_rupture === 1 && st.nodes.stout_vital === 3 && !("fake_node" in st.nodes));
+check("sanitize derives unspent from earned minus spent", st.points === 11 - (3 + 1 + 3) && st.spent.might === 4 && st.spent.stout === 3);
+check("sanitize keeps shop skills and unique equip", st.shopSkills.includes("void_curse") && st.shopSkills.includes("aeon_blade") && !st.shopSkills.includes("hack") && st.equipped[0] === "might_rupture" && st.equipped[1] === null);
+check("sanitize keeps respec count", st.respecs === 2);
+
+const over = sanitizeTalents({
+  player: { level: 2, talents: { nodes: { might_power: 3, might_crit: 3 } } },
+});
+check("sanitize wipes overspend", Object.keys(over.player.talents.nodes).length === 0 && over.player.talents.points === 1);
+
+const reset = resetTalents({
+  player: {
+    level: 10,
+    talents: { nodes: { might_power: 3 }, shopSkills: ["void_curse"], equipped: ["might_rupture", "void_curse"], respecs: 1 },
+  },
+});
+check("reset refunds tree and keeps shop skill", reset.player.talents.points === 11 && reset.player.talents.earned === 11 && !reset.player.talents.nodes.might_power && reset.player.talents.shopSkills[0] === "void_curse" && reset.player.talents.equipped[0] === "void_curse" && reset.player.talents.equipped[1] === null);
+
+check("empty talents shape", emptyTalents().equipped.length === 2 && emptyTalents().points === 0);
 
 if (failed) {
   console.error(`\n${failed} test(s) failed`);

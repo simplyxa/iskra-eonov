@@ -22,6 +22,7 @@ import {
   initAdminTables,
   accessIsBanned,
 } from "./admin.js";
+import { sanitizeTalents } from "./talents.js";
 
 dotenv.config();
 
@@ -489,6 +490,7 @@ const server = http.createServer(async (req, res) => {
       const updatedAt = (Number.isNaN(parsed.getTime()) ? new Date() : parsed).toISOString();
       data.updatedAt = updatedAt;
       data.playerId = id;
+      sanitizeTalents(data);
       if (session?.bannedAt) {
         return send(req, res, 403, { error: "banned", message: BAN_MESSAGE });
       }
