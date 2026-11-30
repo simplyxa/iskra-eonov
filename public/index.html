@@ -309,6 +309,7 @@ body {
 .loc-bg {
   position: absolute;
   inset: 0;
+  background-color: #081014;
   background-size: cover;
   background-position: center;
 }
@@ -368,6 +369,13 @@ body {
 .art-failed {
   display: none !important;
 }
+img.art {
+  background: #081014;
+  transition: opacity 0.28s ease;
+}
+img.art:not(.art-ready):not(.art-failed) { opacity: 0; }
+img.art.art-ready { opacity: 1; }
+html.reduce-motion img.art { transition: none; opacity: 1; }
 .combat-effects {
   margin-top: 0.45rem;
   font-size: 0.8rem;
@@ -606,6 +614,7 @@ html.reduce-motion .fighter-enemy.is-telegraph .fighter-art-wrap { animation: no
 .battle-bg {
   position: absolute;
   inset: 0;
+  background-color: #070b0d;
   background-size: cover;
   background-position: center;
   filter: brightness(0.52) saturate(1.08);
@@ -1015,6 +1024,7 @@ html.reduce-motion .fighter-enemy.is-telegraph .fighter-art-wrap { animation: no
 }
 .hunt-zone-card.is-locked { opacity: 0.62; filter: saturate(0.7); }
 .hunt-zone-art {
+  background-color: #081014;
   background-size: cover;
   background-position: center;
   min-height: 132px;
@@ -1654,6 +1664,7 @@ html.reduce-motion .xp-bar { transition: none; }
   will-change: transform;
 }
 .home-plate {
+  background-color: #081014;
   background-image: url("/art/home_plaza.webp?v=__ART_VERSION__");
   background-size: cover;
   background-position: center 42%;
@@ -2296,6 +2307,24 @@ html.reduce-motion .home-sheet { transition: none !important; }
 .levelup-gains li:last-child { border-bottom: 1px solid var(--border); }
 .levelup-gains .k { color: var(--text-muted); }
 .levelup-gains .v { color: var(--text); font-weight: 600; text-align: right; }
+#modal-update .modal-card {
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(62, 200, 192, 0.14), transparent 58%),
+    var(--bg2);
+}
+.update-kicker {
+  margin: 0 0 0.35rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.update-lead {
+  margin: 0 0 1rem;
+  font-size: 1.02rem;
+  color: var(--text);
+}
 .modal-card .setting-row {
   display: flex;
   align-items: center;
@@ -2831,7 +2860,7 @@ html.reduce-motion .home-sheet { transition: none !important; }
       <button id="btn-new-game" class="btn-primary">Новая игра</button>
       <button type="button" id="btn-title-auth" class="btn-quiet" style="margin-top:0.6rem;">Войти в аккаунт</button>
     </div>
-    <p class="game-version-text" aria-label="Версия игры">Aeonira v1.dev</p>
+    <p class="game-version-text" aria-label="Версия игры">__GAME_LABEL__</p>
   </div>
 
   <!-- ===== Создание персонажа ===== -->
@@ -2888,7 +2917,7 @@ html.reduce-motion .home-sheet { transition: none !important; }
     <div style="text-align: center; margin-top: 1.5rem;">
       <button id="btn-create" class="btn-primary">Начать путь</button>
     </div>
-    <p class="game-version-text" aria-label="Версия игры">Aeonira v1.dev</p>
+    <p class="game-version-text" aria-label="Версия игры">__GAME_LABEL__</p>
   </div>
 
   <!-- ===== Игровой экран ===== -->
@@ -3112,7 +3141,7 @@ html.reduce-motion .home-sheet { transition: none !important; }
         Чат
       </button>
     </nav>
-    <div class="game-version" aria-label="Версия игры"><span class="game-version-text">Aeonira v1.dev</span></div>
+    <div class="game-version" aria-label="Версия игры"><span class="game-version-text">__GAME_LABEL__</span></div>
   </div>
 
   <div id="modal-daily" class="modal-overlay" hidden>
@@ -3185,6 +3214,17 @@ html.reduce-motion .home-sheet { transition: none !important; }
       <ul class="levelup-gains" id="levelup-gains"></ul>
       <div class="modal-actions">
         <button type="button" class="btn-primary" id="btn-levelup-ok">Отлично</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-update" class="modal-overlay" hidden>
+    <div class="modal-card" role="dialog" aria-labelledby="update-title" aria-modal="true">
+      <p class="update-kicker" id="update-title">Обновление</p>
+      <p class="update-lead" id="update-lead">Доступна новая версия</p>
+      <div class="modal-actions">
+        <button type="button" class="btn-quiet" id="btn-update-later">Позже</button>
+        <button type="button" class="btn-primary" id="btn-update-now">Обновить</button>
       </div>
     </div>
   </div>
@@ -3282,7 +3322,7 @@ html.reduce-motion .home-sheet { transition: none !important; }
           </select>
         </div>
       </div>
-      <p class="settings-version game-version-text" aria-label="Версия игры">Aeonira v1.dev</p>
+      <p class="settings-version game-version-text" aria-label="Версия игры">__GAME_LABEL__</p>
       <div class="modal-actions">
         <button type="button" class="btn-quiet" id="btn-logout">На титульный экран</button>
         <button type="button" class="btn-flee" id="btn-reset-save">Сбросить сохранение</button>
@@ -3694,8 +3734,24 @@ const Account = {
 };
 
 const ART_VERSION = "__ART_VERSION__";
+const CLIENT_APP = "__GAME_VERSION__";
+const CLIENT_LABEL = "__GAME_LABEL__";
+const CLIENT_SHA = "__GAME_SHA__";
 const SOUND_KEY = "skyforge_text_rpg_sound";
 const BOSS_PREVIEW_KEY = "skyforge_text_rpg_boss_preview";
+
+function clientLabel() {
+  if (typeof CLIENT_LABEL === "string" && CLIENT_LABEL && CLIENT_LABEL.indexOf("__") !== 0) return CLIENT_LABEL;
+  return "Aeonira v1.dev";
+}
+function clientApp() {
+  if (typeof CLIENT_APP === "string" && CLIENT_APP && CLIENT_APP.indexOf("__") !== 0) return CLIENT_APP;
+  return "dev";
+}
+function clientSha() {
+  if (typeof CLIENT_SHA === "string" && CLIENT_SHA && CLIENT_SHA.indexOf("__") !== 0) return CLIENT_SHA;
+  return "";
+}
 
 const Art = {
   seen: new Set(),
@@ -3728,10 +3784,62 @@ const Art = {
     img.decoding = "async";
     img.src = url;
   },
+  idlePrefetch(urls) {
+    const list = (urls || []).filter((u) => u && !this.seen.has(u));
+    if (!list.length) return;
+    const run = () => list.forEach((u) => this.preload(u));
+    if (typeof requestIdleCallback === "function") requestIdleCallback(run, { timeout: 2500 });
+    else setTimeout(run, 400);
+  },
+  prefetchFor(view) {
+    const urls = [];
+    const add = (u) => { if (u) urls.push(u); };
+    if (view === "home" || view === "game") {
+      add(this.named("home_plaza.webp"));
+      add(this.named("ui_battles.webp"));
+      add(this.named("ui_stamina.webp"));
+      if (typeof HUNT_ZONES !== "undefined") {
+        HUNT_ZONES.forEach((z) => add(this.file("loc", z.locArt)));
+      }
+      const p = typeof GameState !== "undefined" ? GameState.player : null;
+      if (p) add(this.classFile(p.classId, p.gender));
+    }
+    if (view === "hunt" && typeof HUNT_ZONES !== "undefined" && typeof Hunt !== "undefined") {
+      HUNT_ZONES.forEach((z) => {
+        if (!Hunt.unlocked || !Hunt.unlocked(z)) return;
+        add(this.file("loc", z.locArt));
+        (z.enemies || []).forEach((e) => add(this.file("enemy", e.id)));
+      });
+    }
+    if (view === "character" && typeof GameState !== "undefined" && GameState.player) {
+      add(this.classFile(GameState.player.classId, GameState.player.gender));
+    }
+    this.idlePrefetch(urls);
+  },
+  bind() {
+    if (this._bound) return;
+    this._bound = true;
+    document.addEventListener("load", (e) => {
+      const t = e.target;
+      if (t && t.tagName === "IMG" && t.classList.contains("art")) t.classList.add("art-ready");
+    }, true);
+    document.addEventListener("error", (e) => {
+      const t = e.target;
+      if (t && t.tagName === "IMG" && t.classList.contains("art")) t.classList.add("art-failed");
+    }, true);
+    this.reveal();
+  },
+  reveal(root) {
+    (root || document).querySelectorAll("img.art").forEach((img) => {
+      if (img.complete && img.naturalWidth) img.classList.add("art-ready");
+    });
+  },
   setImg(el, url, fallback) {
     if (!el) return;
     el.classList.remove("art-failed");
+    el.classList.remove("art-ready");
     const fb = fallback ? this.bust(fallback) : "";
+    el.onload = () => el.classList.add("art-ready");
     el.onerror = () => {
       if (fb && el.dataset.fell !== "1") {
         el.dataset.fell = "1";
@@ -3747,6 +3855,7 @@ const Art = {
       return;
     }
     if (el.getAttribute("src") !== url) el.src = url;
+    else if (el.complete && el.naturalWidth) el.classList.add("art-ready");
   },
   missing: new Set(),
   showLocation(id) {
@@ -8852,6 +8961,16 @@ const Game = {
     return data;
   },
 
+  async flushNow() {
+    if (this._flushTimer) {
+      clearTimeout(this._flushTimer);
+      this._flushTimer = 0;
+    }
+    this.stampSave();
+    this._dirty = true;
+    await this.flushCloud();
+  },
+
   async flushCloud() {
     if (!API_BASE || !GameState.player) return;
     this._flushing = true;
@@ -9026,19 +9145,201 @@ const Prefs = {
 };
 
 function applyAppVersion(label) {
-  const text = label || "Aeonira v1.dev";
+  const text = label || clientLabel();
   document.querySelectorAll(".game-version-text").forEach((el) => { el.textContent = text; });
 }
 
 async function loadAppVersion() {
-  applyAppVersion("Aeonira v1.dev");
+  applyAppVersion(clientLabel());
   try {
     const res = await fetch("/api/version", { cache: "no-store", headers: { "Cache-Control": "no-cache", Accept: "application/json" } });
     const body = await res.json().catch(() => ({}));
-    if (body && body.label) applyAppVersion(body.label);
-    if (body && (body.art || body.version)) window.ART_VERSION = body.art || body.version;
-  } catch { /* offline — оставляем dev */ }
+    if (body && (body.art || body.version) && String(ART_VERSION).indexOf("__") === 0) {
+      window.ART_VERSION = body.art || body.version;
+    }
+    if (typeof UpdateNotice !== "undefined") UpdateNotice.onVersion(body);
+  } catch { /* offline — оставляем метку клиента */ }
 }
+
+const UpdateNotice = {
+  latest: null,
+  waitingWorker: null,
+  snoozeUntil: 0,
+  snoozedOnScreen: false,
+  shown: false,
+  applying: false,
+  timer: 0,
+
+  init() {
+    this.checkNow();
+    this.timer = setInterval(() => this.checkNow(), 60000);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") this.checkNow();
+    });
+    window.addEventListener("pageshow", () => this.checkNow());
+    window.addEventListener("focus", () => this.checkNow());
+    if (!("serviceWorker" in navigator)) return;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (sessionStorage.getItem("aeonira_updating") === "1" && !this._reloading) {
+        this._reloading = true;
+        location.reload();
+      }
+    });
+    this.watchWorker();
+  },
+
+  async watchWorker() {
+    if (!("serviceWorker" in navigator)) return;
+    try {
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (!reg) return;
+      if (reg.waiting) this.onWaiting(reg.waiting);
+      reg.addEventListener("updatefound", () => {
+        const worker = reg.installing;
+        if (!worker) return;
+        worker.addEventListener("statechange", () => {
+          if (worker.state === "installed" && navigator.serviceWorker.controller) this.onWaiting(worker);
+        });
+      });
+    } catch { /* */ }
+  },
+
+  onWaiting(worker) {
+    this.waitingWorker = worker;
+    this.latest = this.latest || { label: "Aeonira", app: "", sha: "" };
+    this.offer();
+  },
+
+  async checkNow() {
+    try {
+      if ("serviceWorker" in navigator) {
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (reg) {
+          if (reg.waiting) this.onWaiting(reg.waiting);
+          try { await reg.update(); } catch { /* */ }
+        }
+      }
+    } catch { /* */ }
+    try {
+      const res = await fetch("/api/version", { cache: "no-store", headers: { "Cache-Control": "no-cache", Accept: "application/json" } });
+      const body = await res.json().catch(() => ({}));
+      this.onVersion(body);
+    } catch { /* offline */ }
+  },
+
+  isNewer(body) {
+    if (!body) return false;
+    const app = clientApp();
+    const label = clientLabel();
+    const sha = clientSha();
+    if (body.label && label && body.label !== label && label.indexOf("__") !== 0) return true;
+    if (body.app && app && body.app !== app && app.indexOf("__") !== 0) return true;
+    if (body.sha && sha && body.sha !== sha) return true;
+    return false;
+  },
+
+  onVersion(body) {
+    if (!body) return;
+    if (!this.isNewer(body) && !this.waitingWorker) return;
+    this.latest = body;
+    this.offer();
+  },
+
+  hasUpdate() {
+    return !!(this.waitingWorker || (this.latest && this.isNewer(this.latest)));
+  },
+
+  blocked() {
+    if (!document.getElementById("screen-game")?.classList.contains("active")) return true;
+    if (typeof UI !== "undefined") {
+      if (UI._combatPageOpen) return true;
+      if (UI._levelUpOpen) return true;
+    }
+    if (document.getElementById("view-combat")?.classList.contains("active")) return true;
+    if (document.querySelector(".game-body")?.classList.contains("in-combat")) return true;
+    if (typeof Combat !== "undefined" && (Combat.isActive || Combat.showingResult || Combat.hunt)) return true;
+    if (typeof GameState !== "undefined" && GameState.levelUpPending) return true;
+    const lu = document.getElementById("modal-levelup");
+    if (lu && !lu.hidden && lu.classList.contains("open")) return true;
+    return ["loot", "defeat", "hunt"].some((id) => {
+      const el = document.getElementById("modal-" + id);
+      return !!(el && !el.hidden && el.classList.contains("open"));
+    });
+  },
+
+  offer(opts) {
+    const delay = opts && opts.delay ? Number(opts.delay) : 0;
+    if (this._offerTimer) {
+      clearTimeout(this._offerTimer);
+      this._offerTimer = 0;
+    }
+    const run = () => {
+      this._offerTimer = 0;
+      if (!this.hasUpdate() || this.applying) return;
+      if (this.snoozeUntil && Date.now() < this.snoozeUntil && !this.snoozedOnScreen) return;
+      if (this.blocked()) return;
+      this.show();
+    };
+    if (delay > 0) this._offerTimer = setTimeout(run, delay);
+    else run();
+  },
+
+  onScreenChange() {
+    if (this.snoozeUntil && Date.now() < this.snoozeUntil) this.snoozedOnScreen = true;
+    this.offer({ delay: 80 });
+  },
+
+  show() {
+    const lead = document.getElementById("update-lead");
+    const label = (this.latest && this.latest.label) || "Aeonira";
+    if (lead) lead.textContent = "Доступна новая версия " + label;
+    this.snoozeUntil = 0;
+    this.snoozedOnScreen = false;
+    this.shown = true;
+    if (typeof UI !== "undefined") UI.openModal("update");
+  },
+
+  hide() {
+    this.shown = false;
+    if (typeof UI !== "undefined") UI.closeModal("update");
+  },
+
+  later() {
+    this.snoozeUntil = Date.now() + 10 * 60 * 1000;
+    this.snoozedOnScreen = false;
+    this.hide();
+  },
+
+  async apply() {
+    if (this.applying) return;
+    this.applying = true;
+    try {
+      sessionStorage.setItem("aeonira_updating", "1");
+    } catch { /* */ }
+    try {
+      if (typeof Game !== "undefined" && Game.flushNow) await Game.flushNow();
+      else if (typeof Game !== "undefined" && Game.save) Game.save();
+    } catch { /* offline — всё равно перезагружаем */ }
+    try {
+      if ("serviceWorker" in navigator) {
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (reg && reg.waiting) {
+          const done = new Promise((resolve) => {
+            const t = setTimeout(resolve, 1500);
+            navigator.serviceWorker.addEventListener("controllerchange", () => {
+              clearTimeout(t);
+              resolve();
+            }, { once: true });
+          });
+          reg.waiting.postMessage({ type: "SKIP_WAITING" });
+          await done;
+        }
+      }
+    } catch { /* */ }
+    this._reloading = true;
+    location.reload();
+  }
+};
 
 function localDayKey() {
   const d = new Date();
@@ -9746,14 +10047,11 @@ const UI = {
     loadMotd();
     loadAppVersion();
     ScrollLock.bind();
+    Art.bind();
     HomeScene.boot();
     this.showScreen("title");
-    if (ART_VERSION && String(ART_VERSION).indexOf("__") === 0) {
-      fetch("/api/version", { cache: "no-store" }).then(r => r.json()).then(d => {
-        if (d && (d.art || d.version)) window.ART_VERSION = d.art || d.version;
-        if (d && d.label) applyAppVersion(d.label);
-      }).catch(() => {});
-    }
+    if (typeof UpdateNotice !== "undefined") UpdateNotice.init();
+    Art.prefetchFor("home");
   },
 
   bindEvents() {
@@ -10068,6 +10366,12 @@ const UI = {
       this.showScreen("title");
     });
     document.getElementById("btn-levelup-ok")?.addEventListener("click", () => this.closeModal("levelup"));
+    document.getElementById("btn-update-now")?.addEventListener("click", () => {
+      if (typeof UpdateNotice !== "undefined") UpdateNotice.apply();
+    });
+    document.getElementById("btn-update-later")?.addEventListener("click", () => {
+      if (typeof UpdateNotice !== "undefined") UpdateNotice.later();
+    });
     document.querySelectorAll("[data-close-modal]").forEach(btn => {
       btn.addEventListener("click", () => this.closeModal(btn.dataset.closeModal));
     });
@@ -10178,6 +10482,11 @@ const UI = {
     if (screenId === "game") this.startPlayClock();
     if (typeof HomeScene !== "undefined") HomeScene.sync();
     if (screenId === "game") this.offerLevelUp({ delay: 80 });
+    if (screenId === "game") {
+      Art.prefetchFor("home");
+      Art.reveal();
+    }
+    if (typeof UpdateNotice !== "undefined") UpdateNotice.onScreenChange();
   },
 
   addLog(text, npcId, itemIds) {
@@ -10479,6 +10788,7 @@ const UI = {
       this.renderAll();
       Game.save();
       this.offerLevelUp({ delay: 320 });
+      if (typeof UpdateNotice !== "undefined") UpdateNotice.offer({ delay: 700 });
       return;
     }
     const back = this._returnView || "home";
@@ -10493,6 +10803,7 @@ const UI = {
     if (back === "home" && sheet) this.openHomeSheet();
     Game.save();
     this.offerLevelUp({ delay: 320 });
+    if (typeof UpdateNotice !== "undefined") UpdateNotice.offer({ delay: 700 });
   },
 
   combatItemButtons(player, locked) {
@@ -10987,6 +11298,9 @@ const UI = {
       this.closeHomeSheet();
       HomeScene.sync();
     }
+    Art.prefetchFor(name);
+    Art.reveal();
+    if (typeof UpdateNotice !== "undefined") UpdateNotice.onScreenChange();
   },
 
   openModal(id) {
@@ -11005,8 +11319,10 @@ const UI = {
   closeModal(id) {
     const el = id ? document.getElementById(`modal-${id}`) : null;
     const list = el ? [el] : document.querySelectorAll(".modal-overlay");
-    const closingLevelup = list && Array.from(list).some(node => node.id === "modal-levelup" && (!node.hidden || node.classList.contains("open") || this._levelUpOpen));
-    list.forEach(node => {
+    const nodes = list ? Array.from(list) : [];
+    const closingLevelup = nodes.some(node => node.id === "modal-levelup" && (!node.hidden || node.classList.contains("open") || this._levelUpOpen));
+    const closingUpdate = nodes.some(node => node.id === "modal-update" && (!node.hidden || node.classList.contains("open") || (typeof UpdateNotice !== "undefined" && UpdateNotice.shown)));
+    nodes.forEach(node => {
       node.classList.remove("open");
       if (Prefs.reducedMotion) {
         node.hidden = true;
@@ -11020,6 +11336,13 @@ const UI = {
       setTimeout(done, 280);
     });
     if (closingLevelup) this.acknowledgeLevelUp();
+    if (closingUpdate && typeof UpdateNotice !== "undefined" && !UpdateNotice.applying) {
+      UpdateNotice.shown = false;
+      if (!UpdateNotice.snoozeUntil) {
+        UpdateNotice.snoozeUntil = Date.now() + 10 * 60 * 1000;
+        UpdateNotice.snoozedOnScreen = false;
+      }
+    }
   },
 
   levelUpBlocked() {
@@ -11111,6 +11434,7 @@ const UI = {
       this._levelUpTimer = 0;
     }
     if (typeof Game !== "undefined") Game.clearLevelUpPending();
+    if (typeof UpdateNotice !== "undefined") UpdateNotice.offer({ delay: 280 });
   },
 
   openHomeSheet() {
@@ -11627,18 +11951,11 @@ document.addEventListener("DOMContentLoaded", () => {
   Sound.watch();
   if ("serviceWorker" in navigator) {
     try {
-      if (sessionStorage.getItem("aeonira_sw_reload") === "pending") {
-        sessionStorage.removeItem("aeonira_sw_reload");
+      if (sessionStorage.getItem("aeonira_updating") === "1") {
+        sessionStorage.removeItem("aeonira_updating");
       }
     } catch { /* */ }
     navigator.serviceWorker.register("/sw.js").catch(() => {});
-    navigator.serviceWorker.addEventListener("controllerchange", () => {
-      try {
-        if (sessionStorage.getItem("aeonira_sw_reload") === "pending") return;
-        sessionStorage.setItem("aeonira_sw_reload", "pending");
-      } catch { /* */ }
-      location.reload();
-    });
   }
   Boot.start().finally(() => {
     UI.init();

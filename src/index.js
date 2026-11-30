@@ -127,7 +127,9 @@ function injectVersions(text) {
   return String(text)
     .replaceAll("__ART_VERSION__", ART_VERSION)
     .replaceAll("__CACHE_VERSION__", CACHE_VERSION)
-    .replaceAll("__GAME_VERSION__", APP_VERSION.app);
+    .replaceAll("__GAME_VERSION__", APP_VERSION.app)
+    .replaceAll("__GAME_LABEL__", APP_VERSION.label)
+    .replaceAll("__GAME_SHA__", APP_VERSION.sha || "");
 }
 
 
@@ -334,7 +336,7 @@ function servePublicAsset(req, res, reqPath) {
   return true;
 }
 
-function serveArt(req, res, reqPath) {
+function serveArt(req, res, reqPath, url) {
   if (reqPath !== "/art" && !reqPath.startsWith("/art/")) return false;
   const name = path.basename(reqPath);
   // npc_mentor_elara.webp и item_health_potion.webp входят в тот же шаблон.
@@ -355,10 +357,15 @@ function serveArt(req, res, reqPath) {
     return true;
   }
   const isWebp = name.endsWith(".webp");
+  const versioned = !!(url && url.searchParams && url.searchParams.get("v"));
+  let cache;
+  if (isWebp && versioned) cache = "public, max-age=31536000, immutable";
+  else if (isWebp) cache = "public, max-age=86400";
+  else cache = "public, max-age=300";
   res.writeHead(200, {
     "Content-Type": isWebp ? "image/webp" : "application/json; charset=utf-8",
     "Content-Length": data.length,
-    "Cache-Control": isWebp ? "public, max-age=86400" : "public, max-age=300",
+    "Cache-Control": cache,
     "X-Content-Type-Options": "nosniff",
   });
   res.end(data);
@@ -633,7 +640,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (method === "GET" && servePublicAsset(req, res, reqPath)) return;
-    if (method === "GET" && serveArt(req, res, reqPath)) return;
+    if (method === "GET" && serveArt(req, res, reqPath, url)) return;
 
     send(req, res, 404, { error: "Not found" });
   } catch (err) {
