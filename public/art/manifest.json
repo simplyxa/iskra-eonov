@@ -6,7 +6,7 @@
   "source_html": "public/index.html",
   "output_dir": "/workspace/aeonira-art",
   "webp_quality": 80,
-  "total_webp_bytes": 3571978,
+  "total_webp_bytes": 5538112,
   "style_version": "techno-fantasy-v1",
   "concept_references": {
     "plaza": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/83d7bdcff0eb6f58bf4960795351df13bb53829edd60c494b003d3de8e9740b0.jpg",
@@ -178,6 +178,86 @@
         720
       ],
       "original_bytes": 475826
+    },
+    "gear_crypt": {
+      "id": "gear_crypt",
+      "name": "Склеп Шестерён",
+      "file": "loc_gear_crypt.webp",
+      "width": 1280,
+      "height": 720,
+      "bytes": 202830,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/e8d20daab9487c325827577875a095096a9704c26c801e23aee86282a9a67cce.jpg",
+      "original_px": [
+        1280,
+        720
+      ],
+      "original_bytes": 526285,
+      "batch": "acts-i-iii"
+    },
+    "cog_sanctum": {
+      "id": "cog_sanctum",
+      "name": "Святилище Шестерни",
+      "file": "loc_cog_sanctum.webp",
+      "width": 1280,
+      "height": 720,
+      "bytes": 196536,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/1bbb6722c00434f8925a3638939529de372df77e6c36c886f9e42d38acdd499a.jpg",
+      "original_px": [
+        1280,
+        720
+      ],
+      "original_bytes": 527973,
+      "batch": "acts-i-iii"
+    },
+    "echo_docks": {
+      "id": "echo_docks",
+      "name": "Эхо-причалы",
+      "file": "loc_echo_docks.webp",
+      "width": 1280,
+      "height": 720,
+      "bytes": 190062,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/5650c6fa7ab0af53ae9199bfb104db95f91c735221591f7923016b70556756f8.jpg",
+      "original_px": [
+        1280,
+        720
+      ],
+      "original_bytes": 491558,
+      "batch": "acts-i-iii"
+    },
+    "choir_vault": {
+      "id": "choir_vault",
+      "name": "Неф Хора",
+      "file": "loc_choir_vault.webp",
+      "width": 1280,
+      "height": 720,
+      "bytes": 190988,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/bff115909d64467f66551aca722510f38f09a1fb42df1d73d6bbc00e04465981.jpg",
+      "original_px": [
+        1280,
+        720
+      ],
+      "original_bytes": 494273,
+      "batch": "acts-i-iii"
+    },
+    "spark_throne": {
+      "id": "spark_throne",
+      "name": "Трон Искры",
+      "file": "loc_spark_throne.webp",
+      "width": 1280,
+      "height": 720,
+      "bytes": 189266,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/77725e1f98ca62374ce560357433ae51e20b095787d7e4561a6972e3cd5a9cc0.jpg",
+      "original_px": [
+        1280,
+        720
+      ],
+      "original_bytes": 496377,
+      "batch": "acts-i-iii"
     }
   },
   "classes": {
@@ -317,6 +397,102 @@
         1024
       ],
       "original_bytes": 466761
+    },
+    "gear_sentry": {
+      "id": "gear_sentry",
+      "name": "Страж-шестерня",
+      "file": "enemy_gear_sentry.webp",
+      "width": 768,
+      "height": 768,
+      "bytes": 81896,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/e3f9be1c31be00c1f197565902c41d68951ff713d644892df8814d19fb4946aa.jpg",
+      "original_px": [
+        1024,
+        1024
+      ],
+      "original_bytes": 401897,
+      "batch": "acts-i-iii"
+    },
+    "void_chorister": {
+      "id": "void_chorister",
+      "name": "Хорист Пустоты",
+      "file": "enemy_void_chorister.webp",
+      "width": 768,
+      "height": 768,
+      "bytes": 111408,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/bac710ac907caa24f2f8c5c6c461f4306add6c55521bb60503c5e66b52d7047f.jpg",
+      "original_px": [
+        1024,
+        1024
+      ],
+      "original_bytes": 494664,
+      "batch": "acts-i-iii"
+    },
+    "clockwork_wraith": {
+      "id": "clockwork_wraith",
+      "name": "Часовой призрак",
+      "file": "enemy_clockwork_wraith.webp",
+      "width": 768,
+      "height": 768,
+      "bytes": 102926,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/a4bd8e66d316a5e55c370d3db94fe7d00ad73c9e117bb86040501dd7dcf95516.jpg",
+      "original_px": [
+        1024,
+        1024
+      ],
+      "original_bytes": 472839,
+      "batch": "acts-i-iii"
+    },
+    "boss_cog_saint": {
+      "id": "boss_cog_saint",
+      "name": "Святой Шестерни",
+      "file": "enemy_boss_cog_saint.webp",
+      "width": 768,
+      "height": 768,
+      "bytes": 108144,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/aa4dfcdffa7d8f0c4b0dd2f2debb6af97afc92a4e771065d542757d11857ac40.jpg",
+      "original_px": [
+        1024,
+        1024
+      ],
+      "original_bytes": 483565,
+      "batch": "acts-i-iii"
+    },
+    "boss_choir_heart": {
+      "id": "boss_choir_heart",
+      "name": "Сердце Хора",
+      "file": "enemy_boss_choir_heart.webp",
+      "width": 768,
+      "height": 768,
+      "bytes": 133184,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/f9ff73578f1a7e011ee598262c5b45c97f9cce92a352499e21f9a015b1e0f877.jpg",
+      "original_px": [
+        1024,
+        1024
+      ],
+      "original_bytes": 572531,
+      "batch": "acts-i-iii"
+    },
+    "boss_void_crown": {
+      "id": "boss_void_crown",
+      "name": "Корона Пустоты",
+      "file": "enemy_boss_void_crown.webp",
+      "width": 768,
+      "height": 768,
+      "bytes": 127088,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/2d30de3c2d1289920300ce4a1821fdf64d2f1d89fd418487e4f3d83514707567.jpg",
+      "original_px": [
+        1024,
+        1024
+      ],
+      "original_bytes": 545461,
+      "batch": "acts-i-iii"
     }
   },
   "npcs": {
@@ -388,6 +564,57 @@
       "original_bytes": 369511,
       "location": "watchtower",
       "note": "Visually distinct from class guardian and enemy arena_guardian: open face, no helmet, spear and spyglass, wind cloak."
+    },
+    "kael": {
+      "id": "kael",
+      "name": "Каэл Шестерня",
+      "file": "npc_kael.webp",
+      "width": 768,
+      "height": 1024,
+      "bytes": 104954,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/c4f1d69a7355e2716f4e219c7bcd7bad562112a6e513fcc33985aa6007606f94.jpg",
+      "original_px": [
+        864,
+        1152
+      ],
+      "original_bytes": 405171,
+      "batch": "acts-i-iii",
+      "location": "gear_crypt"
+    },
+    "lyre": {
+      "id": "lyre",
+      "name": "Лира Эха",
+      "file": "npc_lyre.webp",
+      "width": 768,
+      "height": 1024,
+      "bytes": 96440,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/7e63b65a36f2b54a0a6f18fe124ca68243cfe2669f58ff1a22474ebdda4e3512.jpg",
+      "original_px": [
+        864,
+        1152
+      ],
+      "original_bytes": 385173,
+      "batch": "acts-i-iii",
+      "location": "echo_docks"
+    },
+    "null_archivist": {
+      "id": "null_archivist",
+      "name": "Архивариус Нул",
+      "file": "npc_null_archivist.webp",
+      "width": 768,
+      "height": 1024,
+      "bytes": 109020,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/71d95a5296851122a007973994fea3b4e4b6198e248a48c7184820d4b4fea24f.jpg",
+      "original_px": [
+        864,
+        1152
+      ],
+      "original_bytes": 406946,
+      "batch": "acts-i-iii",
+      "location": "spark_throne"
     }
   },
   "items": {
@@ -448,6 +675,71 @@
       "effect": {
         "heal": 50
       }
+    },
+    "cog_blade": {
+      "id": "cog_blade",
+      "name": "Клинок Шестерни",
+      "file": "item_cog_blade.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 5670,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/66f36b510cc65ac28db0a75df9d6a4bfe61b9d757b3927a60fdc404997c3b8dc.jpg",
+      "original_px": [
+        1024,
+        1024
+      ],
+      "original_bytes": 239645,
+      "batch": "acts-i-iii",
+      "type": "weapon",
+      "slot": "weapon",
+      "bonus": {
+        "power": 4
+      }
+    },
+    "choir_mail": {
+      "id": "choir_mail",
+      "name": "Панцирь Хора",
+      "file": "item_choir_mail.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 8180,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/5ca5ce7af8173c77ba577b874105f32713c67aac9dc1e2c2593cf3b61f735097.jpg",
+      "original_px": [
+        1024,
+        1024
+      ],
+      "original_bytes": 346711,
+      "batch": "acts-i-iii",
+      "type": "armor",
+      "slot": "armor",
+      "bonus": {
+        "vitality": 3,
+        "maxHealth": 20
+      }
+    },
+    "spark_lens": {
+      "id": "spark_lens",
+      "name": "Линза Искры",
+      "file": "item_spark_lens.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 7542,
+      "reused_concept": false,
+      "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/1fbd63eb8db12e8a2ddf3d0922ab4f8b0d26c75813029562717250ea76d40cae.jpg",
+      "original_px": [
+        1024,
+        1024
+      ],
+      "original_bytes": 310028,
+      "batch": "acts-i-iii",
+      "type": "trinket",
+      "slot": "trinket",
+      "bonus": {
+        "accuracy": 4,
+        "crit": 0.06
+      }
     }
   },
   "title": {
@@ -481,11 +773,17 @@
     "original_bytes": 583892
   },
   "unmapped": {
-    "note": "All locations, classes, enemies, NPCs, and items from public/index.html on main are now covered. Abilities and the text-only rank «Искра» still have no dedicated art.",
+    "note": "All locations, classes, enemies, NPCs, and items from public/index.html on cursor/content-acts-6c99 are covered, including Acts I–III. Abilities and the text-only ranks still have no dedicated art.",
     "abilities": "Class and enemy abilities remain text-only; no icons generated.",
     "rank": {
-      "current": "Искра",
-      "note": "Rank is text-only in the game; no rank art generated."
+      "current_progression": [
+        "Искра",
+        "Уголь",
+        "Пламя",
+        "Маяк",
+        "Созвездие"
+      ],
+      "note": "Ranks are text-only; no rank art generated."
     }
   }
 }
