@@ -205,6 +205,44 @@ function readBody(req) {
   });
 }
 
+const PUBLIC_ASSETS = [
+  { url: "/manifest.webmanifest", file: "manifest.webmanifest", type: "application/manifest+json; charset=utf-8", replace: true },
+  { url: "/sw.js", file: "sw.js", type: "application/javascript; charset=utf-8", replace: true, sw: true },
+  { url: "/icons/icon-192.png", file: "icons/icon-192.png", type: "image/png" },
+  { url: "/icons/icon-512.png", file: "icons/icon-512.png", type: "image/png" },
+  { url: "/icons/icon-192-maskable.png", file: "icons/icon-192-maskable.png", type: "image/png" },
+  { url: "/icons/icon-512-maskable.png", file: "icons/icon-512-maskable.png", type: "image/png" },
+  { url: "/icons/apple-touch-icon.png", file: "icons/apple-touch-icon.png", type: "image/png" },
+  { url: "/apple-touch-icon.png", file: "icons/apple-touch-icon.png", type: "image/png" },
+];
+
+function servePublicAsset(req, res, reqPath) {
+  const spec = PUBLIC_ASSETS.find((a) => a.url === reqPath);
+  if (!spec) return false;
+  const filePath = path.resolve(publicDir, spec.file);
+  if (!filePath.startsWith(publicDir + path.sep)) {
+    send(req, res, 404, { error: "Not found" });
+    return true;
+  }
+  let data;
+  try {
+    data = fs.readFileSync(filePath);
+  } catch {
+    send(req, res, 404, { error: "Not found" });
+    return true;
+  }
+  if (spec.replace) data = Buffer.from(data.toString("utf8").replaceAll("__ART_VERSION__", ART_VERSION));
+  const headers = {
+    "Content-Type": spec.type,
+    "X-Content-Type-Options": "nosniff",
+    "Cache-Control": spec.sw || spec.replace ? "no-cache" : "public, max-age=86400",
+  };
+  if (spec.sw) headers["Service-Worker-Allowed"] = "/";
+  res.writeHead(200, headers);
+  res.end(data);
+  return true;
+}
+
 function serveArt(req, res, reqPath) {
   if (reqPath !== "/art" && !reqPath.startsWith("/art/")) return false;
   const name = path.basename(reqPath);
@@ -448,6 +486,7 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
+    if (method === "GET" && servePublicAsset(req, res, reqPath)) return;
     if (method === "GET" && serveArt(req, res, reqPath)) return;
 
     send(req, res, 404, { error: "Not found" });
