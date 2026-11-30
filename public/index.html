@@ -356,6 +356,407 @@ body {
   font-size: 0.8rem;
   color: var(--gold);
 }
+
+/* Combat v2 — battle scene */
+#combat-panel {
+  padding: 0.45rem 0.75rem 0.6rem;
+  background: #0c1418;
+}
+#combat-panel.active { display: block; }
+.location-content.is-hidden-in-fight { display: none; }
+
+.battle-stage {
+  position: relative;
+  height: 258px;
+  min-height: 244px;
+  max-height: 300px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(212, 162, 74, 0.22);
+  background: #070b0d;
+  margin-bottom: 0.65rem;
+}
+.battle-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  filter: brightness(0.52) saturate(1.08);
+  transform: scale(1.06);
+}
+.battle-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, #070b0d 0%, rgba(7,11,13,0.15) 42%, rgba(7,11,13,0.28) 100%),
+    linear-gradient(90deg, rgba(7,11,13,0.35) 0%, transparent 22%, transparent 78%, rgba(7,11,13,0.35) 100%);
+}
+.battle-shake { position: relative; z-index: 2; height: 100%; }
+.battle-shake.shaking { animation: battle-shake 0.28s linear; }
+@keyframes battle-shake {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-4px, 2px); }
+  40% { transform: translate(4px, -2px); }
+  60% { transform: translate(-3px, -1px); }
+  80% { transform: translate(3px, 1px); }
+}
+
+.battle-hud-top {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  right: 8px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  pointer-events: none;
+}
+.turn-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #e8d5a3;
+  background: rgba(8,12,14,0.72);
+  border: 1px solid rgba(212,162,74,0.28);
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+.hunt-bar {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  pointer-events: auto;
+}
+.hunt-bar[hidden] { display: none !important; }
+.hunt-bar button {
+  pointer-events: auto;
+  font-size: 0.72rem;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.16);
+  background: rgba(8,12,14,0.78);
+  color: #e8eef0;
+}
+.hunt-wave {
+  font-size: 0.72rem;
+  color: #c5d0d2;
+  background: rgba(8,12,14,0.72);
+  border-radius: 999px;
+  padding: 3px 8px;
+}
+
+.fighters {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: 100%;
+  padding: 36px 8px 6px;
+  box-sizing: border-box;
+}
+.fighter {
+  width: 44%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  transition: transform 0.12s ease-out;
+}
+.fighter-hero.lunge { transform: translateX(22px) scale(1.05); }
+.fighter-enemy.lunge { transform: translateX(-22px) scale(1.05); }
+.fighter-hero.flinch { transform: translateX(-8px) rotate(-1.5deg); }
+.fighter-enemy.flinch { transform: translateX(8px) rotate(1.5deg); }
+.fighter-enemy.slide-in { animation: enemy-slide 0.4s ease-out; }
+@keyframes enemy-slide {
+  from { transform: translateX(58%); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+.status-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: center;
+  min-height: 22px;
+  margin-bottom: 4px;
+  width: 100%;
+}
+.status-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  border-radius: 6px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 0 4px;
+  background: rgba(8,12,14,0.82);
+  border: 1px solid rgba(212,162,74,0.4);
+  color: #e8d5a3;
+  line-height: 1;
+}
+.status-icon i { font-style: normal; margin-left: 3px; color: #fff; font-size: 0.6rem; }
+.status-icon.is-dot { border-color: #c45; color: #f88; }
+.status-icon.is-slow { border-color: #6ab; color: #9de; }
+.status-icon.is-weaken { border-color: #a6a; color: #e9b; }
+.status-icon.is-blind { border-color: #888; color: #ddd; }
+.status-icon.is-mark { border-color: #d4a24a; color: #f3d48a; }
+.status-icon.is-evade { border-color: #7ad; color: #bde; }
+.status-icon.is-buff { border-color: #6c8; color: #bfe; }
+.status-icon.is-shield { border-color: #8ac; color: #cef; }
+
+.fighter-art-wrap {
+  width: 100%;
+  height: 108px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: #0c1214;
+  position: relative;
+  box-shadow: 0 8px 18px rgba(0,0,0,0.45);
+}
+.fighter-enemy .fighter-art-wrap {
+  height: 102px;
+}
+.fighter-art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 12%;
+  display: block;
+  background: #0c1214;
+}
+.fighter-enemy .fighter-art { object-position: center 20%; }
+.fighter-art-wrap.flash-red::after,
+.fighter-art-wrap.flash-white::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.fighter-art-wrap.flash-red::after { background: rgba(190, 24, 24, 0.48); }
+.fighter-art-wrap.flash-white::after { background: rgba(255, 255, 255, 0.55); }
+.slash-fx, .impact-fx {
+  position: absolute;
+  pointer-events: none;
+  z-index: 3;
+}
+.slash-fx {
+  inset: 12% 10%;
+  background: linear-gradient(125deg, transparent 42%, #fff 49%, #9fdcff 50%, #fff 51%, transparent 58%);
+  animation: slash-fx 0.28s ease-out forwards;
+  mix-blend-mode: screen;
+}
+@keyframes slash-fx {
+  from { opacity: 0; transform: scaleX(0.2); }
+  30% { opacity: 1; }
+  to { opacity: 0; transform: scaleX(1.15); }
+}
+.impact-fx {
+  left: 50%;
+  top: 46%;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border-radius: 50%;
+  border: 2px solid #9fdcff;
+  box-shadow: 0 0 16px #9fdcff;
+  animation: impact-fx 0.35s ease-out forwards;
+}
+@keyframes impact-fx {
+  to { transform: scale(4.2); opacity: 0; }
+}
+
+.fighter-name {
+  margin-top: 5px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #e8eef0;
+  text-align: center;
+  max-width: 100%;
+  overflow: hidden;
+  line-height: 1.2;
+  max-height: 2.4em;
+  text-shadow: 0 1px 4px #000;
+}
+.fighter-bars { width: 100%; margin-top: 4px; }
+.hp-text {
+  font-size: 0.68rem;
+  color: #c5d0d2;
+  text-align: center;
+  margin: 2px 0 3px;
+}
+.battle-stage .bar-wrap {
+  height: 8px;
+  margin: 0 0 3px;
+  background: rgba(8,12,14,0.85);
+  border: 1px solid rgba(255,255,255,0.08);
+}
+
+.float-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+  overflow: hidden;
+}
+.float-num {
+  position: absolute;
+  font-weight: 800;
+  font-size: 1.25rem;
+  text-shadow: 0 2px 6px #000;
+  animation: float-pop 0.9s ease-out forwards;
+  white-space: nowrap;
+  z-index: 6;
+}
+.float-out { color: #ffe26a; }
+.float-in { color: #ff6b6b; }
+.float-heal { color: #6dffb0; }
+.float-crit { color: #fff3a0; font-size: 1.42rem; }
+.float-dodge { color: #c9d4ff; font-size: 1.05rem; font-weight: 700; }
+@keyframes float-pop {
+  0% { transform: translate(-50%, 0) scale(0.4); opacity: 0; }
+  18% { transform: translate(-50%, -8px) scale(1.22); opacity: 1; }
+  36% { transform: translate(-50%, -16px) scale(0.96); }
+  100% { transform: translate(-50%, -58px) scale(1); opacity: 0; }
+}
+
+.combat-brief {
+  min-height: 3.2em;
+  font-size: 0.82rem;
+  color: #c5d0d2;
+  line-height: 1.35;
+}
+.combat-brief div { margin-bottom: 1px; }
+.btn-full-log {
+  display: inline-block;
+  margin-top: 4px;
+  background: none;
+  border: none;
+  color: var(--accent);
+  font-size: 0.78rem;
+  cursor: pointer;
+  padding: 0;
+}
+#combat-log-full {
+  max-height: 180px;
+  overflow-y: auto;
+  margin-top: 0.4rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+  padding-top: 0.4rem;
+}
+#combat-log-full[hidden] { display: none !important; }
+
+.actions-panel button.ability-btn {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  text-align: left;
+}
+.ability-btn .cd-sweep {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: conic-gradient(rgba(0,0,0,0.58) var(--cd, 0%), transparent 0);
+  opacity: 0;
+}
+.ability-btn.is-waiting .cd-sweep {
+  opacity: 1;
+  animation: cd-sweep 0.7s linear forwards;
+}
+@keyframes cd-sweep {
+  from { --cd: 0%; background: conic-gradient(rgba(0,0,0,0.58) 0%, transparent 0%); }
+  to { --cd: 100%; background: conic-gradient(rgba(0,0,0,0.58) 100%, transparent 0); }
+}
+/* Fallback without @property: overlay shrink */
+.ability-btn.is-waiting .cd-sweep {
+  background: rgba(0,0,0,0.55);
+  animation: cd-fade 0.7s linear forwards;
+}
+@keyframes cd-fade {
+  from { clip-path: circle(140% at 50% 50%); }
+  to { clip-path: circle(0% at 50% 50%); }
+}
+
+.bar-wrap { position: relative; overflow: hidden; }
+.bar-trail {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 100%;
+  background: rgba(255,255,255,0.32);
+  transition: width 0.6s ease-out;
+  z-index: 0;
+}
+.bar-trail.is-energy { background: rgba(120, 210, 230, 0.38); }
+.bar-hp, .bar-energy {
+  position: relative;
+  z-index: 1;
+  transition: width 0.12s ease-out;
+}
+
+.loot-xp, .loot-gold {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 0.25rem 0;
+}
+.loot-xp { color: #9fdcff; }
+.loot-gold { color: #f3d48a; }
+.loot-items { display: flex; flex-direction: column; gap: 8px; margin: 0.5rem 0 0.75rem; }
+.loot-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #162024;
+  opacity: 0;
+  transform: translateY(12px) scale(0.92);
+}
+.loot-item.is-in { animation: loot-drop 0.4s ease-out forwards; }
+.loot-item img {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: #0c1214;
+  flex: none;
+}
+.loot-item.r-common { box-shadow: 0 0 0 1px #6b7678, 0 0 12px rgba(180,190,190,0.16); }
+.loot-item.r-uncommon { box-shadow: 0 0 0 1px #3fb980, 0 0 14px rgba(63,185,128,0.35); }
+.loot-item.r-rare { box-shadow: 0 0 0 1px #5aa8ff, 0 0 16px rgba(90,168,255,0.4); }
+.loot-item.r-legendary { box-shadow: 0 0 0 1px #d4a24a, 0 0 18px rgba(212,162,74,0.5); }
+@keyframes loot-drop {
+  to { opacity: 1; transform: none; }
+}
+#modal-defeat .modal-card {
+  background: linear-gradient(180deg, #1a1010 0%, #121416 60%);
+  border-color: rgba(180, 40, 40, 0.4);
+}
+#modal-defeat h2 { color: #ff8a8a; }
+.hunt-summary-row { display: flex; justify-content: space-between; margin: 0.3rem 0; color: #c5d0d2; }
+
+html.reduce-motion .battle-shake.shaking,
+html.reduce-motion .slash-fx,
+html.reduce-motion .impact-fx,
+html.reduce-motion .fighter-enemy.slide-in,
+html.reduce-motion .loot-item.is-in { animation: none; }
+html.reduce-motion .fighter.lunge,
+html.reduce-motion .fighter.flinch { transform: none; }
+html.reduce-motion .float-num { animation: none; opacity: 1; transform: translate(-50%, -24px); }
+html.reduce-motion .bar-trail,
+html.reduce-motion .bar-hp,
+html.reduce-motion .bar-energy { transition: none; }
+html.reduce-motion .ability-btn.is-waiting .cd-sweep { display: none; }
 .npc-card,
 .log-line-rich {
   display: flex;
@@ -1620,8 +2021,8 @@ html.reduce-motion .home-sheet { transition: none !important; }
         <div class="xp-label" id="xp-label-text">1 ур. · 0 / 100</div>
       </div>
       <div class="vital-row">
-        <div class="bar-wrap" title="Здоровье"><div id="bar-hp" class="bar-hp" style="width: 100%"></div></div>
-        <div class="bar-wrap" title="Энергия"><div id="bar-energy" class="bar-energy" style="width: 100%"></div></div>
+        <div class="bar-wrap" title="Здоровье"><div id="bar-hp-trail" class="bar-trail" style="width: 100%"></div><div id="bar-hp" class="bar-hp" style="width: 100%"></div></div>
+        <div class="bar-wrap" title="Энергия"><div id="bar-energy-trail" class="bar-trail is-energy" style="width: 100%"></div><div id="bar-energy" class="bar-energy" style="width: 100%"></div></div>
       </div>
       <div class="hud-row">
         <div class="etherit-block" title="Эфирит — премиум-валюта">
@@ -1697,18 +2098,50 @@ html.reduce-motion .home-sheet { transition: none !important; }
           </div>
 
           <div id="combat-panel">
-            <div id="turn-label" class="turn-label"></div>
-            <div class="enemy-row">
-            <img id="enemy-portrait" class="enemy-portrait art" alt="" onerror="this.classList.add('art-failed')" />
-            <div class="enemy-info">
-              <div class="name" id="enemy-name">Враг</div>
-              <div style="font-size: 0.85rem; margin: 4px 0;">
-                HP: <span id="enemy-hp">0 / 0</span>
+            <div class="battle-stage" id="battle-stage">
+              <div class="battle-bg" id="battle-bg"></div>
+              <div class="battle-hud-top">
+                <div id="turn-label" class="turn-label"></div>
+                <div class="hunt-bar" id="hunt-bar" hidden>
+                  <span class="hunt-wave" id="hunt-wave">Волна 1</span>
+                  <button type="button" id="btn-hunt-speed">x1</button>
+                  <button type="button" id="btn-hunt-stop">Стоп</button>
+                </div>
               </div>
-              <div class="bar-wrap"><div id="bar-enemy-hp" class="bar-hp" style="width: 100%; background: var(--red);"></div></div>
+              <div class="battle-shake" id="battle-shake">
+                <div class="float-layer" id="battle-floats"></div>
+                <div class="fighters">
+                  <div class="fighter fighter-hero" id="fighter-hero">
+                    <div class="status-row" id="hero-status"></div>
+                    <div class="fighter-art-wrap" id="hero-art-wrap">
+                      <img id="hero-portrait" class="fighter-art art" alt="" onerror="this.classList.add('art-failed')" />
+                    </div>
+                    <div class="fighter-name" id="hero-battle-name">Герой</div>
+                    <div class="fighter-bars">
+                      <div class="bar-wrap"><div id="hero-hp-trail" class="bar-trail" style="width:100%"></div><div id="hero-hp-bar" class="bar-hp" style="width:100%"></div></div>
+                      <div class="hp-text" id="hero-hp-text">0 / 0</div>
+                      <div class="bar-wrap"><div id="hero-en-trail" class="bar-trail is-energy" style="width:100%"></div><div id="hero-en-bar" class="bar-energy" style="width:100%"></div></div>
+                    </div>
+                  </div>
+                  <div class="fighter fighter-enemy" id="fighter-enemy">
+                    <div class="status-row" id="enemy-status"></div>
+                    <div class="fighter-art-wrap" id="enemy-art-wrap">
+                      <img id="enemy-portrait" class="fighter-art art" alt="" onerror="this.classList.add('art-failed')" />
+                    </div>
+                    <div class="fighter-name" id="enemy-name">Враг</div>
+                    <div class="fighter-bars">
+                      <div class="bar-wrap"><div id="enemy-hp-trail" class="bar-trail" style="width:100%"></div><div id="enemy-hp-bar" class="bar-hp" style="width:100%;background:var(--red);"></div></div>
+                      <div class="hp-text" id="enemy-hp-text">0 / 0</div>
+                      <div class="bar-wrap"><div id="enemy-en-trail" class="bar-trail is-energy" style="width:100%"></div><div id="enemy-en-bar" class="bar-energy" style="width:100%"></div></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
-            </div>
-            <div id="combat-effects" class="combat-effects"></div>
+            <div class="combat-brief" id="combat-brief"></div>
+            <button type="button" class="btn-full-log" id="btn-full-log">Весь лог</button>
+            <div id="combat-log-full" hidden></div>
+            <div id="combat-effects" class="combat-effects" hidden></div>
           </div>
 
           <div class="location-content">
@@ -1795,6 +2228,43 @@ html.reduce-motion .home-sheet { transition: none !important; }
       <p id="soon-text"></p>
       <div class="modal-actions">
         <button type="button" class="btn-primary" data-close-modal="soon">Понятно</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-loot" class="modal-overlay" hidden>
+    <div class="modal-card" role="dialog" aria-labelledby="loot-title">
+      <h2 id="loot-title">Победа</h2>
+      <p id="loot-sub"></p>
+      <div id="loot-xp" class="loot-xp">Опыт +0</div>
+      <div id="loot-gold" class="loot-gold">Золото +0</div>
+      <div id="loot-items" class="loot-items"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" id="btn-loot-continue">Продолжить</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-defeat" class="modal-overlay" hidden>
+    <div class="modal-card" role="dialog" aria-labelledby="defeat-title">
+      <h2 id="defeat-title">Поражение</h2>
+      <p>Вы падаете, но искра не гаснет. Здоровье восстановлено частично.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" id="btn-defeat-continue">Встать</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-hunt" class="modal-overlay" hidden>
+    <div class="modal-card" role="dialog" aria-labelledby="hunt-title">
+      <h2 id="hunt-title">Охота окончена</h2>
+      <div class="hunt-summary-row"><span>Волн</span><strong id="hunt-waves">0</strong></div>
+      <div class="hunt-summary-row"><span>Побед</span><strong id="hunt-kills">0</strong></div>
+      <div class="hunt-summary-row"><span>Опыт</span><strong id="hunt-exp">0</strong></div>
+      <div class="hunt-summary-row"><span>Золото</span><strong id="hunt-gold">0</strong></div>
+      <div id="hunt-items" class="loot-items"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" id="btn-hunt-continue">Готово</button>
       </div>
     </div>
   </div>
@@ -3697,30 +4167,99 @@ const Combat = {
   start(enemyId) {
     const enemyData = ENEMIES[enemyId];
     if (!enemyData) return false;
-
     if (Game.isDefeated(enemyId)) return false;
-
-    this.enemy = {
+    this.hunt = false;
+    this.huntStop = false;
+    this.huntSession = null;
+    this.turnCount = 0;
+    const enemy = {
       ...enemyData,
       health: enemyData.maxHealth,
       energy: enemyData.maxEnergy,
       shield: 0,
       effects: []
     };
-    GameState.player.effects = GameState.player.effects || [];
     GameState.player.effects = [];
+    return this.beginFight(enemy);
+  },
 
+  huntAvailable(locationId) {
+    const roster = HUNT_ROSTERS[locationId] || [];
+    return roster.some(row => !row.requireDefeat || Game.isDefeated(row.requireDefeat));
+  },
+
+  startHunt(locationId) {
+    const roster = (HUNT_ROSTERS[locationId] || []).filter(row => !row.requireDefeat || Game.isDefeated(row.requireDefeat));
+    if (!roster.length || !GameState.player) return false;
+    this.hunt = true;
+    this.huntStop = false;
+    this.huntSpeed = this.huntSpeed || 1;
+    this.huntSession = { locationId, kills: 0, exp: 0, gold: 0, items: [], waves: 0 };
+    this.huntRoster = roster;
+    this.turnCount = 0;
+    GameState.player.effects = [];
+    return this.spawnHuntWave();
+  },
+
+  spawnHuntWave() {
+    if (!this.huntRoster || !this.huntRoster.length) return false;
+    this.huntSession.waves += 1;
+    const tpl = this.huntRoster[(this.huntSession.waves - 1) % this.huntRoster.length];
+    const scale = (tpl.scale || 1) * (1 + Math.floor((this.huntSession.waves - 1) / 5) * 0.1);
+    const base = ENEMIES[tpl.from];
+    if (!base) return false;
+    const enemy = {
+      ...JSON.parse(JSON.stringify(base)),
+      id: "hunt_" + tpl.from,
+      name: tpl.name || base.name,
+      maxHealth: Math.max(1, Math.round(base.maxHealth * scale)),
+      health: Math.max(1, Math.round(base.maxHealth * scale)),
+      attack: Math.round((base.attack || base.power || 5) * scale),
+      power: Math.round((base.power || 5) * scale),
+      energy: base.maxEnergy,
+      shield: 0,
+      effects: [],
+      isHunt: true,
+      huntFrom: tpl.from,
+      lootChance: tpl.lootChance != null ? tpl.lootChance : 0.4
+    };
+    if (this.huntSession.waves > 1 && GameState.player) {
+      GameState.player.energy = Math.min(GameState.player.maxEnergy, GameState.player.energy + Math.ceil(GameState.player.maxEnergy * 0.2));
+    }
+    return this.beginFight(enemy);
+  },
+
+  beginFight(enemy) {
+    this.enemy = enemy;
+    this.displayEnemy = enemy;
     this.isActive = true;
+    this.showingResult = false;
+    this.busy = false;
+    this.silentSfx = false;
     this.turn = "player";
-    this.log = [];
-    this.addLog(`Бой начался! Противник: ${this.enemy.name}`);
+    this.lastHits = [];
+    this.lastDots = [];
+    this.lastHeal = 0;
+    if (!this.hunt || !this.log || (this.huntSession && this.huntSession.waves === 1)) {
+      this.log = [];
+      this.briefLog = [];
+    }
+    this.addLog(`Бой начался! Противник: ${this.enemy.name}`, { ui: !this.hunt || this.huntSession.waves === 1 });
     return true;
   },
 
-  addLog(text) {
+  addLog(text, opts) {
+    this.log = this.log || [];
+    this.briefLog = this.briefLog || [];
     this.log.push(text);
-    if (this.log.length > 12) this.log.shift();
-    if (typeof UI !== "undefined") UI.addLog(text);
+    if (this.log.length > 40) this.log.shift();
+    const important = !opts || opts.important !== false;
+    if (important) {
+      this.briefLog.push(text);
+      if (this.briefLog.length > 4) this.briefLog.shift();
+    }
+    const toUi = !this.hunt || (opts && opts.ui);
+    if (toUi && typeof UI !== "undefined") UI.addLog(text);
   },
 
   statusName(type) {
@@ -3766,12 +4305,15 @@ const Combat = {
   },
 
   applyDots(unit) {
+    this.lastDots = this.lastDots || [];
     const dots = (unit.effects || []).filter(e => e.type === "dot" && e.damage);
     if (!dots.length) return false;
     const who = unit === GameState.player ? "Вы" : (unit.name || "Враг");
+    const side = unit === GameState.player ? "hero" : "enemy";
     dots.forEach(e => {
       const dealt = this.takeDamage(unit, e.damage);
       this.addLog(`${who} получает ${dealt} урона от кровотечения`);
+      this.lastDots.push({ side, dealt, type: "dot" });
     });
     return unit.health <= 0;
   },
@@ -3802,7 +4344,9 @@ const Combat = {
       caster.health = Math.min(caster.maxHealth, caster.health + healed);
       const who = caster === GameState.player ? "Вы восстанавливаете" : `${caster.name} восстанавливает`;
       this.addLog(`${who} ${healed} здоровья`);
-      if (caster === GameState.player && typeof Sound !== "undefined") Sound.play("heal");
+      this.lastHeal = (this.lastHeal || 0) + healed;
+      this.lastHealSide = caster === GameState.player ? "hero" : "enemy";
+      if (caster === GameState.player && typeof Sound !== "undefined" && !this.silentSfx) Sound.play("heal");
     }
     if (effect.shield) {
       caster.shield = (caster.shield || 0) + effect.shield;
@@ -3856,6 +4400,7 @@ const Combat = {
 
   strike(attacker, defender, ability, hits) {
     const count = Math.max(1, hits || 1);
+    const list = [];
     for (let n = 1; n <= count; n++) {
       const result = this.calculateDamage(attacker, defender, ability);
       const prefix = count > 1 ? `Удар ${n}/${count}: ` : "";
@@ -3865,6 +4410,7 @@ const Combat = {
         this.addLog(name && count > 1
           ? `${prefix}${name} — промах`
           : `${who} промахивается`);
+        list.push({ missed: true, isCrit: false, dealt: 0, ability: name, n, count, attackerIsPlayer: attacker === GameState.player });
       } else {
         const dealt = this.takeDamage(defender, result.damage);
         let msg = attacker === GameState.player
@@ -3873,13 +4419,16 @@ const Combat = {
         if (result.isCrit) msg += " (КРИТ!)";
         if (result.markBonus) msg += ` (+${result.markBonus} метка)`;
         this.addLog(msg);
-        if (typeof Sound !== "undefined") Sound.play(result.isCrit ? "crit" : "hit");
+        if (typeof Sound !== "undefined" && !this.silentSfx) Sound.play(result.isCrit ? "crit" : "hit");
+        list.push({ missed: false, isCrit: result.isCrit, dealt, markBonus: result.markBonus, ability: name, n, count, attackerIsPlayer: attacker === GameState.player });
       }
       if (defender.health <= 0) {
         defender.health = 0;
         break;
       }
     }
+    this.lastHits = list;
+    return list;
   },
 
   playerAttack(abilityId = null) {
@@ -3887,6 +4436,10 @@ const Combat = {
 
     const player = GameState.player;
     player.effects = player.effects || [];
+    this.lastHits = [];
+    this.lastDots = [];
+    this.lastHeal = 0;
+    this.turnCount = (this.turnCount || 0) + 1;
     if (this.applyDots(player)) {
       player.health = 0;
       return this.endCombat(false);
@@ -3915,6 +4468,9 @@ const Combat = {
     const enemy = this.enemy;
     const player = GameState.player;
     enemy.effects = enemy.effects || [];
+    this.lastHits = [];
+    this.lastDots = [];
+    this.lastHeal = 0;
     if (this.applyDots(enemy)) {
       enemy.health = 0;
       return this.endCombat(true);
@@ -3946,52 +4502,418 @@ const Combat = {
 
   endCombat(playerWon) {
     this.isActive = false;
-    const enemyId = this.enemy.id;
-    const enemyName = this.enemy.name;
-    const exp = this.enemy.experience || 0;
+    const enemy = this.enemy;
+    const enemyId = enemy.id;
+    const enemyName = enemy.name;
+    const exp = enemy.experience || 0;
+    const gold = playerWon ? goldFor(enemy) : 0;
+    const items = [];
+    this.displayEnemy = { ...enemy, health: Math.max(0, enemy.health) };
+    this.showingResult = true;
 
     if (playerWon) {
-      Game.markDefeated(enemyId);
-      this.addLog(`Вы победили ${enemyName}!`);
+      if (!enemy.isHunt && !this.hunt) Game.markDefeated(enemyId);
+      this.addLog(`Вы победили ${enemyName}!`, { ui: true });
       GameState.player.experience += exp;
-      this.addLog(`Получено опыта: ${exp}`);
+      GameState.gold = (GameState.gold || 0) + gold;
+      this.addLog(`Получено опыта: ${exp}`, { ui: true });
+      if (gold) this.addLog(`Получено золота: ${gold}`, { ui: true });
 
-      // Проверка уровня
       Game.checkLevelUp();
 
-      // Награда предметами
-      if (this.enemy.loot && this.enemy.loot.length > 0) {
-        this.enemy.loot.forEach(itemId => {
+      if (enemy.loot && enemy.loot.length > 0) {
+        enemy.loot.forEach(itemId => {
+          if (enemy.isHunt && Math.random() > (enemy.lootChance ?? 0.4)) return;
           Game.addItem(itemId);
-          UI.addLog(`Получен предмет: ${ITEMS[itemId]?.name || itemId}`, null, [itemId]);
+          items.push(itemId);
+          if (typeof UI !== "undefined") UI.addLog(`Получен предмет: ${ITEMS[itemId]?.name || itemId}`, null, [itemId]);
         });
       }
 
-      // Прогресс квестов
-      Game.updateQuestsAfterCombat(this.enemy.id);
+      if (!enemy.isHunt && !this.hunt) Game.updateQuestsAfterCombat(enemy.huntFrom || enemy.id);
     } else {
-      this.addLog(`Вы потерпели поражение...`);
-      // Лёгкое наказание — восстанавливаем немного здоровья
+      this.addLog(`Вы потерпели поражение...`, { ui: true });
       GameState.player.health = Math.floor(GameState.player.maxHealth * 0.3);
+    }
+
+    const result = {
+      finished: true,
+      won: !!playerWon,
+      lost: !playerWon,
+      fled: false,
+      hunt: !!this.hunt,
+      enemy: { id: enemyId, name: enemyName, huntFrom: enemy.huntFrom },
+      exp: playerWon ? exp : 0,
+      gold: gold,
+      items
+    };
+    this.lastResult = result;
+    if (this.hunt && this.huntSession) {
+      if (playerWon) this.huntSession.kills += 1;
+      this.huntSession.exp += result.exp;
+      this.huntSession.gold += result.gold;
+      this.huntSession.items.push(...items);
     }
 
     GameState.player.effects = [];
     this.enemy = null;
-    return { finished: true, won: playerWon };
+    return result;
   },
 
   flee() {
     if (!this.isActive) return false;
     const chance = 0.55 + (GameState.player.speed - this.enemy.speed) * 0.03;
     if (Math.random() < chance) {
-      this.addLog("Вы успешно сбежали!");
+      this.addLog("Вы успешно сбежали!", { ui: true });
       this.isActive = false;
+      this.displayEnemy = this.enemy;
       this.enemy = null;
+      this.lastResult = { finished: true, won: false, lost: false, fled: true, hunt: !!this.hunt, exp: 0, gold: 0, items: [] };
+      this.showingResult = !!this.hunt;
       return true;
     } else {
-      this.addLog("Сбежать не удалось!");
+      this.addLog("Сбежать не удалось!", { ui: true });
       this.turn = "enemy";
       return false;
+    }
+  }
+};
+
+
+const STATUS_ICONS = {
+  slow: { short: "ЗАМ", cls: "is-slow" },
+  weaken: { short: "ОСЛ", cls: "is-weaken" },
+  dot: { short: "КРВ", cls: "is-dot" },
+  blind: { short: "СЛЕП", cls: "is-blind" },
+  mark: { short: "МЕТ", cls: "is-mark" },
+  evade: { short: "УКЛ", cls: "is-evade" },
+  nextDamage: { short: "УСИ", cls: "is-buff" }
+};
+
+const HUNT_ROSTERS = {
+  training_grounds: [
+    { from: "training_dummy" },
+    { from: "training_dummy", name: "Укреплённый манекен", scale: 1.3 }
+  ],
+  dark_alley: [
+    { from: "street_thug", name: "Бродяга Нижних", requireDefeat: "street_thug", lootChance: 0.35 }
+  ],
+  void_rift: [
+    { from: "void_wisp", name: "Отголосок Пустоты", requireDefeat: "void_wisp", lootChance: 0.35 }
+  ],
+  advanced_arena: [
+    { from: "arena_guardian", name: "Тень Стража", requireDefeat: "arena_guardian", scale: 0.8, lootChance: 0.25 }
+  ],
+  gear_crypt: [
+    { from: "gear_sentry", name: "Осколок стража-шестерни", requireDefeat: "gear_sentry", lootChance: 0.3 }
+  ],
+  echo_docks: [
+    { from: "void_chorister", name: "Эхо хориста", requireDefeat: "void_chorister", lootChance: 0.3 }
+  ]
+};
+
+function itemRarity(id) {
+  if (["spark_lens", "spark_helm", "cog_blade", "choir_mail", "cog_guard"].includes(id)) return "legendary";
+  if (["brass_shoulders", "gear_gloves", "wraith_greaves", "echo_boots", "choir_belt"].includes(id)) return "rare";
+  if (id === "minor_divine_shard") return "uncommon";
+  return "common";
+}
+
+function goldFor(enemy) {
+  return Math.max(1, Math.floor((enemy.experience || 10) / 8));
+}
+
+function setVitalBar(fillId, trailId, pct, snap) {
+  const fill = document.getElementById(fillId);
+  const trail = document.getElementById(trailId);
+  const p = Math.max(0, Math.min(100, Number(pct) || 0));
+  const reduced = typeof Prefs !== "undefined" && Prefs.reducedMotion;
+  if (fill) fill.style.width = p + "%";
+  if (!trail) return;
+  const prev = parseFloat(trail.style.width);
+  const prevN = Number.isFinite(prev) ? prev : p;
+  if (snap || reduced || p >= prevN) {
+    const old = trail.style.transition;
+    trail.style.transition = "none";
+    trail.style.width = p + "%";
+    void trail.offsetWidth;
+    trail.style.transition = old;
+  } else {
+    setTimeout(() => { if (trail) trail.style.width = p + "%"; }, 80);
+  }
+}
+
+const BattleFX = {
+  speed: 1,
+  reduced() {
+    return typeof Prefs !== "undefined" && !!Prefs.reducedMotion;
+  },
+  delay(ms) {
+    const d = this.reduced() ? Math.min(ms, 40) : Math.max(0, ms / (this.speed || 1));
+    return new Promise(resolve => setTimeout(resolve, d));
+  },
+  onCombatStart() {
+    this.speed = Combat.hunt ? (Combat.huntSpeed || 1) : 1;
+    this.syncBars(true);
+    this.renderFloatsClear();
+    if (Combat.hunt) {
+      this.delay(450).then(() => {
+        if (Combat.isActive && !Combat.busy && typeof UI !== "undefined") UI.handleCombatAttack();
+      });
+    }
+  },
+  renderFloatsClear() {
+    const layer = document.getElementById("battle-floats");
+    if (layer) layer.innerHTML = "";
+  },
+  syncBars(snap) {
+    const p = GameState.player;
+    const e = Combat.enemy || Combat.displayEnemy;
+    if (p) {
+      setVitalBar("hero-hp-bar", "hero-hp-trail", (p.health / Math.max(1, p.maxHealth)) * 100, snap);
+      setVitalBar("hero-en-bar", "hero-en-trail", (p.energy / Math.max(1, p.maxEnergy)) * 100, snap);
+      setVitalBar("bar-hp", "bar-hp-trail", (p.health / Math.max(1, p.maxHealth)) * 100, snap);
+      setVitalBar("bar-energy", "bar-energy-trail", (p.energy / Math.max(1, p.maxEnergy)) * 100, snap);
+      const ht = document.getElementById("hero-hp-text");
+      if (ht) ht.textContent = `${Math.max(0, Math.ceil(p.health))} / ${p.maxHealth}`;
+    }
+    if (e) {
+      setVitalBar("enemy-hp-bar", "enemy-hp-trail", (e.health / Math.max(1, e.maxHealth)) * 100, snap);
+      setVitalBar("enemy-en-bar", "enemy-en-trail", ((e.energy || 0) / Math.max(1, e.maxEnergy || 1)) * 100, snap);
+      const et = document.getElementById("enemy-hp-text");
+      if (et) et.textContent = `${Math.max(0, Math.ceil(e.health))} / ${e.maxHealth}`;
+    }
+  },
+  fighter(side) {
+    return document.getElementById("fighter-" + side);
+  },
+  wrap(side) {
+    return document.getElementById(side + "-art-wrap");
+  },
+  float(side, text, kind) {
+    const layer = document.getElementById("battle-floats");
+    const box = this.fighter(side);
+    if (!layer || !box) return;
+    const stage = document.getElementById("battle-stage");
+    const sr = stage.getBoundingClientRect();
+    const br = box.getBoundingClientRect();
+    const el = document.createElement("div");
+    el.className = "float-num float-" + kind;
+    el.textContent = text;
+    el.style.left = (br.left + br.width / 2 - sr.left) + "px";
+    el.style.top = (br.top + br.height * 0.28 - sr.top) + "px";
+    layer.appendChild(el);
+    if (this.reduced()) {
+      setTimeout(() => el.remove(), 500);
+      return;
+    }
+    el.addEventListener("animationend", () => el.remove());
+  },
+  fx(side, kind, isAbility) {
+    if (this.reduced()) return;
+    const wrap = this.wrap(side);
+    if (!wrap) return;
+    const el = document.createElement("div");
+    el.className = isAbility ? "impact-fx" : "slash-fx";
+    wrap.appendChild(el);
+    el.addEventListener("animationend", () => el.remove());
+    setTimeout(() => el.remove(), 500);
+  },
+  shake() {
+    if (this.reduced()) return;
+    const el = document.getElementById("battle-shake");
+    if (!el) return;
+    el.classList.remove("shaking");
+    void el.offsetWidth;
+    el.classList.add("shaking");
+    setTimeout(() => el.classList.remove("shaking"), 320);
+  },
+  slideEnemyIn() {
+    const el = this.fighter("enemy");
+    if (!el || this.reduced()) return;
+    el.classList.remove("slide-in");
+    void el.offsetWidth;
+    el.classList.add("slide-in");
+    setTimeout(() => el.classList.remove("slide-in"), 450);
+  },
+  async playDots(dots) {
+    for (const d of dots || []) {
+      if (d.dealt > 0) this.float(d.side, "−" + d.dealt, "in");
+      this.syncBars();
+      await this.delay(180);
+    }
+  },
+  async playHeal(amount, side) {
+    if (!amount) return;
+    this.float(side, "+" + amount, "heal");
+    if (typeof Sound !== "undefined") Sound.play("heal");
+    this.syncBars();
+    await this.delay(220);
+  },
+  async playHits(hits, attackerSide) {
+    const defSide = attackerSide === "hero" ? "enemy" : "hero";
+    const atk = this.fighter(attackerSide);
+    const def = this.fighter(defSide);
+    const wrap = this.wrap(defSide);
+    if (atk && !this.reduced()) {
+      atk.classList.add("lunge");
+      await this.delay(90);
+    }
+    for (const hit of hits || []) {
+      if (hit.missed) {
+        this.float(defSide, "Уклон", "dodge");
+        await this.delay(260);
+        continue;
+      }
+      const isAbility = !!hit.ability;
+      if (wrap) wrap.classList.add(hit.isCrit ? "flash-white" : "flash-red");
+      if (def && !this.reduced()) def.classList.add("flinch");
+      this.fx(defSide, "hit", isAbility);
+      const dmg = hit.dealt || 0;
+      const kind = hit.isCrit ? "crit" : (attackerSide === "hero" ? "out" : "in");
+      const label = (hit.isCrit ? "КРИТ! " : "") + (dmg ? ("−" + dmg) : "");
+      if (label) this.float(defSide, label, kind);
+      if (typeof Sound !== "undefined") Sound.play(hit.isCrit ? "crit" : "hit");
+      if (hit.isCrit) this.shake();
+      this.syncBars();
+      await this.delay(hit.isCrit ? 360 : 260);
+      if (wrap) wrap.classList.remove("flash-white", "flash-red");
+      if (def) def.classList.remove("flinch");
+    }
+    if (atk) atk.classList.remove("lunge");
+  },
+  countUp(el, to, prefix, suffix, ms) {
+    if (!el) return Promise.resolve();
+    const pref = prefix || "";
+    const suf = suffix || "";
+    if (this.reduced()) {
+      el.textContent = pref + to + suf;
+      return Promise.resolve();
+    }
+    return new Promise(resolve => {
+      const start = performance.now();
+      const dur = ms || 600;
+      const step = (t) => {
+        const k = Math.min(1, (t - start) / dur);
+        el.textContent = pref + Math.round(to * k) + suf;
+        if (k < 1) requestAnimationFrame(step);
+        else resolve();
+      };
+      requestAnimationFrame(step);
+    });
+  },
+  waitModal(id, btnId) {
+    return new Promise(resolve => {
+      UI.openModal(id);
+      const btn = document.getElementById(btnId);
+      const done = () => {
+        if (btn) btn.removeEventListener("click", done);
+        UI.closeModal(id);
+        Combat.showingResult = false;
+        if (typeof UI !== "undefined") {
+          UI.renderAll();
+          Game.save();
+        }
+        resolve();
+      };
+      if (btn) btn.addEventListener("click", done, { once: true });
+      else done();
+    });
+  },
+  fillLootItems(root, items, animate) {
+    if (!root) return Promise.resolve();
+    root.innerHTML = "";
+    if (!items || !items.length) {
+      const empty = document.createElement("p");
+      empty.className = "loot-empty";
+      empty.textContent = "Предметов нет";
+      root.appendChild(empty);
+      return Promise.resolve();
+    }
+    const jobs = [];
+    items.forEach((id, i) => {
+      const item = (typeof ITEMS !== "undefined" && ITEMS[id]) || { name: id };
+      const rarity = itemRarity(id);
+      const row = document.createElement("div");
+      row.className = "loot-item r-" + rarity;
+      const img = document.createElement("img");
+      img.alt = "";
+      if (typeof Art !== "undefined") Art.setImg(img, Art.file("item", id));
+      const name = document.createElement("span");
+      name.textContent = item.name || id;
+      row.appendChild(img);
+      row.appendChild(name);
+      root.appendChild(row);
+      if (!animate || this.reduced()) {
+        row.classList.add("is-in");
+        row.style.opacity = "1";
+        row.style.transform = "none";
+      } else {
+        jobs.push(this.delay(i * 350).then(() => row.classList.add("is-in")));
+      }
+    });
+    return Promise.all(jobs);
+  },
+  async showLoot() {
+    const r = Combat.lastResult || {};
+    Combat.showingResult = true;
+    document.getElementById("loot-title").textContent = "Победа";
+    const sub = document.getElementById("loot-sub");
+    if (sub) sub.textContent = r.enemy && r.enemy.name ? ("Побеждён: " + r.enemy.name) : "";
+    const xpEl = document.getElementById("loot-xp");
+    const goldEl = document.getElementById("loot-gold");
+    if (xpEl) xpEl.textContent = "Опыт +0";
+    if (goldEl) goldEl.textContent = "Золото +0";
+    const itemsEl = document.getElementById("loot-items");
+    UI.openModal("loot");
+    await Promise.all([
+      this.countUp(xpEl, r.exp || 0, "Опыт +", "", 650),
+      this.countUp(goldEl, r.gold || 0, "Золото +", "", 650),
+      this.fillLootItems(itemsEl, r.items || [], true)
+    ]);
+    await this.waitModal("loot", "btn-loot-continue");
+  },
+  async showDefeat() {
+    Combat.showingResult = true;
+    await this.waitModal("defeat", "btn-defeat-continue");
+  },
+  async showHuntSummary() {
+    const s = Combat.huntSession || { kills: 0, exp: 0, gold: 0, items: [], waves: 0 };
+    Combat.showingResult = true;
+    Combat.hunt = false;
+    Combat.huntStop = false;
+    document.getElementById("hunt-kills").textContent = String(s.kills || 0);
+    document.getElementById("hunt-exp").textContent = String(s.exp || 0);
+    document.getElementById("hunt-gold").textContent = String(s.gold || 0);
+    document.getElementById("hunt-waves").textContent = String(s.waves || 0);
+    await this.fillLootItems(document.getElementById("hunt-items"), s.items || [], false);
+    await this.waitModal("hunt", "btn-hunt-continue");
+    Combat.huntSession = null;
+  },
+  async showOutcome() {
+    const r = Combat.lastResult;
+    if (!r) {
+      if (typeof UI !== "undefined") {
+        UI.renderAll();
+        Game.save();
+      }
+      return;
+    }
+    if (r.hunt && r.won && !Combat.huntStop) return;
+    if (r.hunt && r.lost) {
+      await this.showDefeat();
+      await this.showHuntSummary();
+      return;
+    }
+    if (r.hunt && (r.fled || Combat.huntStop || !r.won)) {
+      await this.showHuntSummary();
+      return;
+    }
+    if (r.won) await this.showLoot();
+    else if (r.lost) await this.showDefeat();
+    else if (typeof UI !== "undefined") {
+      UI.renderAll();
+      Game.save();
     }
   }
 };
@@ -4007,6 +4929,7 @@ const GameState = {
   flags: {},
   gameStarted: false,
   etherit: 0,
+  gold: 0,
   playTimeMs: 0,
   startedAt: null
 };
@@ -4779,6 +5702,9 @@ const Game = {
     if (typeof GameState.etherit !== "number" || !Number.isFinite(GameState.etherit) || GameState.etherit < 0) {
       GameState.etherit = 0;
     }
+    if (typeof GameState.gold !== "number" || !Number.isFinite(GameState.gold) || GameState.gold < 0) {
+      GameState.gold = 0;
+    }
     if (typeof GameState.playTimeMs !== "number" || !Number.isFinite(GameState.playTimeMs) || GameState.playTimeMs < 0) {
       GameState.playTimeMs = 0;
     }
@@ -4818,6 +5744,7 @@ const Game = {
       gameStarted: GameState.gameStarted,
       playerId: GameState.playerId || null,
       etherit: GameState.etherit,
+      gold: GameState.gold,
       playTimeMs: GameState.playTimeMs,
       startedAt: GameState.startedAt,
       updatedAt: updatedAt || new Date().toISOString()
@@ -4837,6 +5764,7 @@ const Game = {
     if (GameState.flags.foughtThug) GameState.flags.defeated.street_thug = true;
     GameState.gameStarted = data.gameStarted !== false;
     GameState.etherit = data.etherit;
+    GameState.gold = data.gold;
     GameState.playTimeMs = data.playTimeMs;
     GameState.startedAt = data.startedAt || null;
     this.ensureMeta();
@@ -5528,6 +6456,15 @@ const UI = {
         this.addLog(`Вы направляетесь в: ${LOCATIONS[target].name}`);
       } else if (action === "act") {
         this.handleLocationAction(target);
+      } else if (action === "hunt") {
+        const ok = Combat.startHunt(target || GameState.currentLocation);
+        if (!ok) {
+          this.addLog("Здесь пока некого искать.");
+          return;
+        }
+        this.openHomeSheet();
+        this.renderAll();
+        if (typeof BattleFX !== "undefined") BattleFX.onCombatStart();
       } else if (action === "ability") {
         this.handleCombatAbility(target);
       } else if (action === "attack") {
@@ -5599,6 +6536,28 @@ const UI = {
       Prefs.setReducedMotion(!Prefs.reducedMotion);
     });
     document.getElementById("btn-sheet-close")?.addEventListener("click", () => this.closeHomeSheet());
+    document.getElementById("btn-full-log")?.addEventListener("click", () => {
+      const full = document.getElementById("combat-log-full");
+      const btn = document.getElementById("btn-full-log");
+      if (!full) return;
+      full.hidden = !full.hidden;
+      if (btn) btn.textContent = full.hidden ? "Весь лог" : "Скрыть лог";
+      if (!full.hidden) {
+        full.innerHTML = (Combat.log || []).map(t => `<div>${this.escapeHtml(t)}</div>`).join("");
+        full.scrollTop = full.scrollHeight;
+      }
+    });
+    document.getElementById("btn-hunt-speed")?.addEventListener("click", () => {
+      Combat.huntSpeed = Combat.huntSpeed === 2 ? 1 : 2;
+      if (typeof BattleFX !== "undefined") BattleFX.speed = Combat.huntSpeed;
+      const spd = document.getElementById("btn-hunt-speed");
+      if (spd) spd.textContent = "x" + Combat.huntSpeed;
+    });
+    document.getElementById("btn-hunt-stop")?.addEventListener("click", () => {
+      if (!Combat.hunt) return;
+      Combat.huntStop = true;
+      this.addLog("Охота остановится после этого боя.");
+    });
     document.getElementById("btn-claim-daily")?.addEventListener("click", () => {
       if (Game.claimDaily()) {
         if (typeof UI !== "undefined") {
@@ -5864,8 +6823,13 @@ const UI = {
     }
     const hp = document.getElementById("bar-hp");
     const en = document.getElementById("bar-energy");
-    if (hp) hp.style.width = Math.max(0, (p.health / p.maxHealth) * 100) + "%";
-    if (en) en.style.width = Math.max(0, (p.energy / p.maxEnergy) * 100) + "%";
+    if (typeof setVitalBar === "function") {
+      setVitalBar("bar-hp", "bar-hp-trail", (p.health / p.maxHealth) * 100, false);
+      setVitalBar("bar-energy", "bar-energy-trail", (p.energy / p.maxEnergy) * 100, false);
+    } else {
+      if (hp) hp.style.width = Math.max(0, (p.health / p.maxHealth) * 100) + "%";
+      if (en) en.style.width = Math.max(0, (p.energy / p.maxEnergy) * 100) + "%";
+    }
     const etherIcon = document.getElementById("etherit-icon");
     if (etherIcon) Art.setImg(etherIcon, Art.named("item_premium_currency.webp"));
   },
@@ -5933,6 +6897,12 @@ const UI = {
       html += `</div>`;
     }
 
+    if (!Combat.isActive && Combat.huntAvailable && Combat.huntAvailable(loc.id)) {
+      html += `<div class="action-group"><div class="group-title">Охота</div>`;
+      html += `<button class="btn-primary" data-action="hunt" data-target="${loc.id}">Охота</button>`;
+      html += `</div>`;
+    }
+
     actionsEl.innerHTML = html;
   },
 
@@ -5941,8 +6911,10 @@ const UI = {
 
     if (result.startCombat === true || typeof result.startCombat === "string") {
       if (result.text) this.addLog(result.text, result.npc, result.items);
-      if (typeof result.startCombat === "string") Combat.start(result.startCombat);
+      let ok = false;
+      if (typeof result.startCombat === "string") ok = Combat.start(result.startCombat);
       this.renderAll();
+      if (ok && typeof BattleFX !== "undefined") BattleFX.onCombatStart();
       return;
     }
 
@@ -5957,124 +6929,229 @@ const UI = {
     Game.save();
   },
 
-  renderCombat() {
+  statusIcons(unit) {
+    const bits = [];
+    (unit && unit.effects || []).forEach(e => {
+      if (!e || e.turns <= 0) return;
+      const meta = STATUS_ICONS[e.type] || { short: Combat.statusName(e.type).slice(0, 3), cls: "" };
+      bits.push(`<span class="status-icon ${meta.cls}" title="${this.escapeHtml(Combat.statusName(e.type))}">${meta.short}<i>${e.turns}</i></span>`);
+    });
+    if (unit && unit.shield > 0) {
+      bits.push(`<span class="status-icon is-shield" title="Щит">ЩИТ<i>${unit.shield}</i></span>`);
+    }
+    return bits.join("");
+  },
+
+  renderCombat(opts) {
     if (typeof HomeScene !== "undefined") HomeScene.syncFight();
     const combatPanel = document.getElementById("combat-panel");
     const actionsEl = document.getElementById("actions-panel");
-
-    if (!Combat.isActive) {
+    const locBody = document.querySelector(".location-content");
+    const snap = !!(opts && opts.snap);
+    const keep = Combat.isActive || Combat.showingResult;
+    if (!keep) {
       combatPanel.classList.remove("active");
+      if (locBody) locBody.classList.remove("is-hidden-in-fight");
       return;
     }
 
     combatPanel.classList.add("active");
-    const enemy = Combat.enemy;
+    if (locBody) locBody.classList.add("is-hidden-in-fight");
+    const enemy = Combat.enemy || Combat.displayEnemy;
     const p = GameState.player;
+    if (!enemy || !p) return;
 
     document.getElementById("enemy-name").textContent = enemy.name;
-    Art.setImg(document.getElementById("enemy-portrait"), Art.file("enemy", enemy.id), Art.file("enemy", "training_dummy"));
-    document.getElementById("enemy-hp").textContent = `${enemy.health} / ${enemy.maxHealth}`;
-    const enemyHpPercent = Math.max(0, (enemy.health / enemy.maxHealth) * 100);
-    document.getElementById("bar-enemy-hp").style.width = enemyHpPercent + "%";
+    document.getElementById("hero-battle-name").textContent = p.name || "Герой";
+    const enemyArtId = enemy.huntFrom || String(enemy.id || "").replace(/^hunt_/, "");
+    Art.setImg(document.getElementById("enemy-portrait"), Art.file("enemy", enemyArtId), Art.file("enemy", "training_dummy"));
+    Art.setImg(document.getElementById("hero-portrait"), Art.classFile(p.classId || p.class, p.gender), Art.file("class", "guardian"));
+    const locId = GameState.currentLocation;
+    const bg = document.getElementById("battle-bg");
+    if (bg && locId) bg.style.backgroundImage = `url("${Art.file("loc", locId)}")`;
+
     const turnEl = document.getElementById("turn-label");
-    turnEl.textContent = Combat.turn === "player" ? "Ваш ход" : "Ход противника";
-    const effectsEl = document.getElementById("combat-effects");
-    if (effectsEl) {
-      const describe = (unit, title) => {
-        const parts = (unit.effects || []).filter(e => e.turns > 0).map(e => `${Combat.statusName(e.type)} ${e.turns}`);
-        if (unit.shield > 0) parts.push(`Щит ${unit.shield}`);
-        return parts.length ? `${title}: ${parts.join(", ")}` : "";
-      };
-      effectsEl.textContent = [describe(p, "Вы"), describe(enemy, "Враг")].filter(Boolean).join(" · ");
+    const turnN = Combat.turnCount || 1;
+    turnEl.textContent = (Combat.turn === "player" ? "Ваш ход" : "Ход врага") + " · Ход " + turnN;
+
+    const heroStatus = document.getElementById("hero-status");
+    const enemyStatus = document.getElementById("enemy-status");
+    if (heroStatus) heroStatus.innerHTML = this.statusIcons(p);
+    if (enemyStatus) enemyStatus.innerHTML = this.statusIcons(enemy);
+
+    const brief = document.getElementById("combat-brief");
+    if (brief) {
+      brief.innerHTML = (Combat.briefLog || Combat.log || []).slice(-4).map(t => `<div>${this.escapeHtml(t)}</div>`).join("");
     }
+    const full = document.getElementById("combat-log-full");
+    if (full && !full.hidden) {
+      full.innerHTML = (Combat.log || []).map(t => `<div>${this.escapeHtml(t)}</div>`).join("");
+      full.scrollTop = full.scrollHeight;
+    }
+
+    const huntBar = document.getElementById("hunt-bar");
+    if (huntBar) {
+      huntBar.hidden = !Combat.hunt;
+      const wave = document.getElementById("hunt-wave");
+      if (wave && Combat.huntSession) wave.textContent = "Волна " + Combat.huntSession.waves;
+      const spd = document.getElementById("btn-hunt-speed");
+      if (spd) spd.textContent = "x" + (Combat.huntSpeed || 1);
+    }
+
+    if (typeof BattleFX !== "undefined") BattleFX.syncBars(snap);
+
     const hintEl = document.getElementById("quest-hint");
     if (hintEl) hintEl.hidden = true;
 
-    // Действия в бою
+    const waiting = Combat.busy || Combat.turn !== "player" || !Combat.isActive;
     let html = `<div class="action-group"><div class="group-title">Бой</div>`;
-    html += `<button class="btn-primary" data-action="attack">Обычная атака</button>`;
+    html += `<button class="btn-primary" data-action="attack" ${waiting ? "disabled" : ""}>Обычная атака</button>`;
 
-    p.abilities.forEach(ab => {
+    (p.abilities || []).forEach(ab => {
       if (!/^[a-z0-9_]+$/.test(ab.id || "")) return;
-      const canUse = p.energy >= ab.energyCost;
-      html += `<button data-action="ability" data-target="${ab.id}" ${canUse ? "" : "disabled"}>
+      const canUse = !waiting && p.energy >= ab.energyCost;
+      const waitCls = waiting ? " is-waiting" : "";
+      html += `<button class="ability-btn${waitCls}" data-action="ability" data-target="${ab.id}" ${canUse ? "" : "disabled"}>
         ${this.abilityIcon(ab.id)}
         <span>${this.escapeHtml(ab.name)} (${Number(ab.energyCost) || 0} энергии)</span>
+        <span class="cd-sweep"></span>
       </button>`;
     });
 
-    html += `<button data-action="flee" class="btn-flee">Попытаться сбежать</button>`;
+    if (Combat.hunt) {
+      html += `<button data-action="flee" class="btn-flee" ${waiting ? "disabled" : ""}>Сбежать из охоты</button>`;
+    } else {
+      html += `<button data-action="flee" class="btn-flee" ${waiting ? "disabled" : ""}>Попытаться сбежать</button>`;
+    }
     html += `</div>`;
-
     actionsEl.innerHTML = html;
   },
 
   handleCombatAttack() {
+    if (Combat.busy || !Combat.isActive) return;
     const result = Combat.playerAttack();
-    if (result?.error) {
+    if (result && result.error) {
       this.addLog(result.error);
       return;
     }
-    this.afterPlayerAction();
+    if (result) this.afterPlayerAction();
   },
 
   handleCombatAbility(abilityId) {
+    if (Combat.busy || !Combat.isActive) return;
     const result = Combat.playerAttack(abilityId);
-    if (result?.error) {
+    if (result && result.error) {
       this.addLog(result.error);
       return;
     }
-    this.afterPlayerAction();
+    if (result) this.afterPlayerAction();
   },
 
-  afterPlayerAction() {
+  async afterPlayerAction() {
+    if (Combat.busy) return;
+    Combat.busy = true;
+    Combat.silentSfx = true;
+    if (typeof BattleFX !== "undefined") BattleFX.speed = Combat.hunt ? (Combat.huntSpeed || 1) : 1;
     this.renderPlayerPanel();
     this.renderCombat();
 
+    if (typeof BattleFX !== "undefined") {
+      if (Combat.lastDots && Combat.lastDots.length) await BattleFX.playDots(Combat.lastDots);
+      if (Combat.lastHits && Combat.lastHits.length) await BattleFX.playHits(Combat.lastHits, "hero");
+      if (Combat.lastHeal) await BattleFX.playHeal(Combat.lastHeal, Combat.lastHealSide || "hero");
+      BattleFX.syncBars();
+    }
+
     if (!Combat.isActive) {
-      // Бой закончился
-      setTimeout(() => {
-        this.renderAll();
-        Game.save();
-      }, 600);
+      Combat.busy = false;
+      Combat.silentSfx = false;
+      if (Combat.hunt && Combat.lastResult && Combat.lastResult.won && !Combat.huntStop) {
+        await BattleFX.delay(300);
+        Combat.spawnHuntWave();
+        this.renderCombat({ snap: true });
+        BattleFX.slideEnemyIn();
+        await BattleFX.delay(400);
+        this.handleCombatAttack();
+        return;
+      }
+      await BattleFX.showOutcome();
       return;
     }
 
-    // Ход врага с небольшой задержкой
-    setTimeout(() => {
-      Combat.enemyTurn();
-      this.renderPlayerPanel();
-      this.renderCombat();
+    this.renderCombat();
+    await BattleFX.delay(Combat.hunt ? 220 : 700);
+    Combat.enemyTurn();
+    this.renderPlayerPanel();
+    this.renderCombat();
+    if (typeof BattleFX !== "undefined") {
+      if (Combat.lastDots && Combat.lastDots.length) await BattleFX.playDots(Combat.lastDots);
+      if (Combat.lastHits && Combat.lastHits.length) await BattleFX.playHits(Combat.lastHits, "enemy");
+      if (Combat.lastHeal) await BattleFX.playHeal(Combat.lastHeal, Combat.lastHealSide || "enemy");
+      BattleFX.syncBars();
+    }
 
-      if (!Combat.isActive) {
-        setTimeout(() => {
-          this.renderAll();
-          Game.save();
-        }, 600);
+    if (!Combat.isActive) {
+      Combat.busy = false;
+      Combat.silentSfx = false;
+      if (Combat.hunt && Combat.lastResult && Combat.lastResult.won && !Combat.huntStop) {
+        await BattleFX.delay(300);
+        Combat.spawnHuntWave();
+        this.renderCombat({ snap: true });
+        BattleFX.slideEnemyIn();
+        await BattleFX.delay(400);
+        this.handleCombatAttack();
+        return;
       }
-    }, 700);
+      await BattleFX.showOutcome();
+      return;
+    }
+
+    Combat.busy = false;
+    Combat.silentSfx = false;
+    this.renderCombat();
+    this.renderPlayerPanel();
+    Game.save();
+
+    if (Combat.hunt && Combat.isActive) {
+      await BattleFX.delay(280);
+      if (Combat.isActive && !Combat.busy) this.handleCombatAttack();
+    }
   },
 
-  handleFlee() {
+  async handleFlee() {
+    if (Combat.busy || !Combat.isActive) return;
+    Combat.busy = true;
     const success = Combat.flee();
     this.renderCombat();
     if (success) {
-      setTimeout(() => {
+      Combat.busy = false;
+      if (Combat.hunt && typeof BattleFX !== "undefined") await BattleFX.showHuntSummary();
+      else {
         this.renderAll();
         Game.save();
-      }, 500);
-    } else {
-      // Враг ходит
-      setTimeout(() => {
-        Combat.enemyTurn();
-        this.renderPlayerPanel();
-        this.renderCombat();
-        if (!Combat.isActive) {
-          this.renderAll();
-          Game.save();
-        }
-      }, 700);
+      }
+      return;
     }
+    if (typeof BattleFX !== "undefined") await BattleFX.delay(400);
+    Combat.enemyTurn();
+    this.renderPlayerPanel();
+    this.renderCombat();
+    if (typeof BattleFX !== "undefined") {
+      if (Combat.lastDots && Combat.lastDots.length) await BattleFX.playDots(Combat.lastDots);
+      if (Combat.lastHits && Combat.lastHits.length) await BattleFX.playHits(Combat.lastHits, "enemy");
+      BattleFX.syncBars();
+    }
+    Combat.busy = false;
+    if (!Combat.isActive) {
+      if (typeof BattleFX !== "undefined") await BattleFX.showOutcome();
+      else {
+        this.renderAll();
+        Game.save();
+      }
+      return;
+    }
+    this.renderCombat();
+    Game.save();
   },
 
   renderQuests() {
