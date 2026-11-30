@@ -1450,7 +1450,7 @@ body {
 }
 .xp-track {
   position: relative;
-  height: 14px;
+  height: 4px;
   background: #071016;
   overflow: hidden;
 }
@@ -1458,37 +1458,16 @@ body {
   height: 100%;
   width: 0;
   background: linear-gradient(90deg, #147e78 0%, #3ec8c0 46%, #d4a24a 100%);
-  box-shadow: 0 0 12px rgba(62, 200, 192, 0.7);
+  box-shadow: 0 0 8px rgba(62, 200, 192, 0.65);
   transition: width 0.3s;
 }
-.xp-label {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  color: #f4fff8;
-  text-shadow: 0 1px 2px #000;
-  pointer-events: none;
-}
-.vital-row {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 3px 8px 0;
-}
-.vital-row .bar-wrap {
-  height: 4px;
-}
+html.reduce-motion .xp-bar { transition: none; }
 .hud-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.6rem;
-  padding: 0.4rem 0.7rem 0.5rem;
+  padding: 0.35rem 0.7rem 0.5rem;
   padding-left: max(0.7rem, env(safe-area-inset-left, 0px));
   padding-right: max(0.7rem, env(safe-area-inset-right, 0px));
 }
@@ -2169,6 +2148,12 @@ html.reduce-motion .scene-menu-card { transition: none; }
 }
 .char-id h2 { font-size: 1.25rem; margin: 0; }
 .char-id .char-class { color: var(--accent); font-size: 0.9rem; }
+.char-id .char-level {
+  margin-top: 0.18rem;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+}
 .rank-wrap { margin: 0.45rem 0 0.2rem; }
 .rank-label { font-size: 0.85rem; }
 .rank-track {
@@ -2267,6 +2252,50 @@ html.reduce-motion .home-sheet { transition: none !important; }
   .modal-card { border-radius: 16px; margin: 1rem; max-width: 420px; }
 }
 .modal-card h2 { margin-bottom: 0.6rem; font-size: 1.15rem; }
+#modal-levelup .modal-card {
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(212, 162, 74, 0.16), transparent 58%),
+    var(--bg2);
+}
+.levelup-kicker {
+  margin: 0 0 0.2rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.levelup-num {
+  margin: 0;
+  font-size: 2.6rem;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--gold);
+  text-shadow: 0 0 22px rgba(212, 162, 74, 0.45);
+}
+.levelup-lead {
+  margin: 0.55rem 0 0.85rem;
+  color: var(--text);
+  font-size: 0.95rem;
+}
+.levelup-gains {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  text-align: left;
+}
+.levelup-gains li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 0.42rem 0;
+  border-top: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+.levelup-gains li:last-child { border-bottom: 1px solid var(--border); }
+.levelup-gains .k { color: var(--text-muted); }
+.levelup-gains .v { color: var(--text); font-weight: 600; text-align: right; }
 .modal-card .setting-row {
   display: flex;
   align-items: center;
@@ -2306,7 +2335,6 @@ html.reduce-motion .home-sheet { transition: none !important; }
 .eq-slot[data-eq-slot="offhand"] { grid-column: 3; grid-row: 3; }
 .eq-slot[data-eq-slot="belt"] { grid-column: 3; grid-row: 4; }
 .eq-slot[data-eq-slot="boots"] { grid-column: 3; grid-row: 5; }
-.xp-label { gap: 0.25em; }
 
 .equip-board {
   display: grid;
@@ -2866,13 +2894,8 @@ html.reduce-motion .home-sheet { transition: none !important; }
   <!-- ===== Игровой экран ===== -->
   <div id="screen-game" class="screen">
     <header class="hud-top">
-      <div class="xp-track" title="Опыт">
+      <div class="xp-track" title="Опыт" role="progressbar" aria-label="Опыт" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="xp-track">
         <div id="bar-xp" class="xp-bar" style="width: 0%"></div>
-        <div class="xp-label" id="xp-label-text">1 ур. · 0 / 100</div>
-      </div>
-      <div class="vital-row">
-        <div class="bar-wrap" title="Здоровье"><div id="bar-hp-trail" class="bar-trail" style="width: 100%"></div><div id="bar-hp" class="bar-hp" style="width: 100%"></div></div>
-        <div class="bar-wrap" title="Энергия"><div id="bar-energy-trail" class="bar-trail is-energy" style="width: 100%"></div><div id="bar-energy" class="bar-energy" style="width: 100%"></div></div>
       </div>
       <div class="hud-row">
         <div class="etherit-block" title="Эфирит — премиум-валюта">
@@ -3150,6 +3173,18 @@ html.reduce-motion .home-sheet { transition: none !important; }
       <div id="hunt-items" class="loot-items"></div>
       <div class="modal-actions">
         <button type="button" class="btn-primary" id="btn-hunt-continue">Готово</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-levelup" class="modal-overlay" hidden>
+    <div class="modal-card" role="dialog" aria-labelledby="levelup-title" aria-modal="true">
+      <p class="levelup-kicker" id="levelup-title">Новый уровень</p>
+      <p class="levelup-num" id="levelup-num">1</p>
+      <p class="levelup-lead" id="levelup-lead"></p>
+      <ul class="levelup-gains" id="levelup-gains"></ul>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" id="btn-levelup-ok">Отлично</button>
       </div>
     </div>
   </div>
@@ -7453,8 +7488,6 @@ const BattleFX = {
     if (p) {
       setVitalBar("hero-hp-bar", "hero-hp-trail", (p.health / Math.max(1, p.maxHealth)) * 100, snap);
       setVitalBar("hero-en-bar", "hero-en-trail", (p.energy / Math.max(1, p.maxEnergy)) * 100, snap);
-      setVitalBar("bar-hp", "bar-hp-trail", (p.health / Math.max(1, p.maxHealth)) * 100, snap);
-      setVitalBar("bar-energy", "bar-energy-trail", (p.energy / Math.max(1, p.maxEnergy)) * 100, snap);
       const ht = document.getElementById("hero-hp-text");
       if (ht) ht.textContent = `${Math.max(0, Math.ceil(p.health))} / ${p.maxHealth}`;
     }
@@ -7785,7 +7818,8 @@ const GameState = {
   etherit: 0,
   gold: 0,
   playTimeMs: 0,
-  startedAt: null
+  startedAt: null,
+  levelUpPending: null
 };
 
 function isFemale() {
@@ -7867,6 +7901,7 @@ const Game = {
     GameState.etherit = 0;
     GameState.playTimeMs = 0;
     GameState.startedAt = new Date().toISOString();
+    GameState.levelUpPending = null;
     this.ensureMeta();
 
     this.save();
@@ -7956,7 +7991,10 @@ const Game = {
   // Проверка повышения уровня
   checkLevelUp() {
     const player = GameState.player;
+    if (!player) return;
+    const fromLevel = player.level || 1;
     let guard = 0;
+    let levels = 0;
     while (player.experience >= player.experienceToNext && guard < 40) {
       guard += 1;
       const need = Number(player.experienceToNext);
@@ -7966,6 +8004,7 @@ const Game = {
       }
       player.experience -= need;
       player.level += 1;
+      levels += 1;
       player.experienceToNext = Math.max(1, Math.floor(need * 1.45));
 
       // Рост характеристик
@@ -7993,7 +8032,78 @@ const Game = {
       }
       if (typeof Sound !== "undefined") Sound.play("rankup");
     }
+    if (levels > 0) {
+      const toLevel = player.level;
+      const points = typeof Talents !== "undefined"
+        ? Math.max(0, Talents.earnedFor(toLevel) - Talents.earnedFor(fromLevel))
+        : 0;
+      this.queueLevelUp({
+        from: fromLevel,
+        to: toLevel,
+        points,
+        stats: {
+          maxHealth: 12 * levels,
+          maxEnergy: 8 * levels,
+          power: 2 * levels,
+          accuracy: levels,
+          will: levels,
+          vitality: 2 * levels,
+          speed: levels
+        },
+        zones: this.unlockedHuntZones(fromLevel, toLevel)
+      });
+    }
     this.checkRank();
+  },
+
+  unlockedHuntZones(fromLevel, toLevel) {
+    const from = Number(fromLevel) || 1;
+    const to = Number(toLevel) || from;
+    if (typeof HUNT_ZONES === "undefined") return [];
+    return HUNT_ZONES
+      .filter(z => (z.levelMin || 1) > 1 && from < z.levelMin && to >= z.levelMin)
+      .map(z => ({ id: z.id, name: z.name, levelMin: z.levelMin }));
+  },
+
+  queueLevelUp(gain) {
+    if (!gain || !(gain.to > gain.from)) return;
+    const prev = GameState.levelUpPending;
+    const mergeStats = (a, b) => {
+      const out = { ...(a || {}) };
+      Object.keys(b || {}).forEach(k => { out[k] = (Number(out[k]) || 0) + (Number(b[k]) || 0); });
+      return out;
+    };
+    const mergeZones = (a, b) => {
+      const seen = new Set();
+      const out = [];
+      (a || []).concat(b || []).forEach(z => {
+        if (!z || !z.id || seen.has(z.id)) return;
+        seen.add(z.id);
+        out.push({ id: z.id, name: z.name, levelMin: z.levelMin });
+      });
+      return out;
+    };
+    GameState.levelUpPending = prev ? {
+      from: Math.min(prev.from || gain.from, gain.from),
+      to: Math.max(prev.to || gain.to, gain.to),
+      points: (Number(prev.points) || 0) + (Number(gain.points) || 0),
+      stats: mergeStats(prev.stats, gain.stats),
+      zones: mergeZones(prev.zones, gain.zones)
+    } : {
+      from: gain.from,
+      to: gain.to,
+      points: Number(gain.points) || 0,
+      stats: { ...(gain.stats || {}) },
+      zones: mergeZones([], gain.zones)
+    };
+    this.save({ defer: true });
+    if (typeof UI !== "undefined") UI.offerLevelUp();
+  },
+
+  clearLevelUpPending() {
+    if (!GameState.levelUpPending) return;
+    GameState.levelUpPending = null;
+    this.save();
   },
 
   checkRank() {
@@ -8682,6 +8792,7 @@ const Game = {
       staminaMax: GameState.staminaMax,
       staminaAt: GameState.staminaAt,
       itemCatalog: GameState.itemCatalog || {},
+      levelUpPending: GameState.levelUpPending || null,
       updatedAt: updatedAt || new Date().toISOString()
     };
     localStorage.setItem(SAVE_KEY, JSON.stringify(data));
@@ -8706,6 +8817,7 @@ const Game = {
     GameState.staminaMax = data.staminaMax;
     GameState.staminaAt = data.staminaAt;
     GameState.itemCatalog = data.itemCatalog && typeof data.itemCatalog === "object" ? data.itemCatalog : {};
+    GameState.levelUpPending = data.levelUpPending && typeof data.levelUpPending === "object" ? data.levelUpPending : null;
     this.ensureMeta();
     this.ensureStory();
     GameState.playerId = playerId || data.playerId || localStorage.getItem(PLAYER_ID_KEY) || null;
@@ -8876,6 +8988,7 @@ const Game = {
     GameState.etherit = 0;
     GameState.playTimeMs = 0;
     GameState.startedAt = null;
+    GameState.levelUpPending = null;
   }
 };
 
@@ -9954,6 +10067,7 @@ const UI = {
       document.getElementById("btn-continue").style.display = "none";
       this.showScreen("title");
     });
+    document.getElementById("btn-levelup-ok")?.addEventListener("click", () => this.closeModal("levelup"));
     document.querySelectorAll("[data-close-modal]").forEach(btn => {
       btn.addEventListener("click", () => this.closeModal(btn.dataset.closeModal));
     });
@@ -10063,6 +10177,7 @@ const UI = {
     document.getElementById(`screen-${screenId}`).classList.add("active");
     if (screenId === "game") this.startPlayClock();
     if (typeof HomeScene !== "undefined") HomeScene.sync();
+    if (screenId === "game") this.offerLevelUp({ delay: 80 });
   },
 
   addLog(text, npcId, itemIds) {
@@ -10202,28 +10317,21 @@ const UI = {
       const el = document.getElementById(id);
       if (el) el.textContent = text;
     };
-    setText("stat-level", p.level);
+    setText("stat-level", String(p.level));
     setText("stat-exp", `${p.experience} / ${p.experienceToNext}`);
-    setText("xp-label-text", `${p.level} ур. · ${p.experience} / ${p.experienceToNext}`);
     setText("stat-etherit", String(GameState.etherit || 0));
     setText("stat-name", p.name);
     setText("stat-class", p.className);
     setText("stat-rank", p.rank);
     setText("stat-hp", `${p.health} / ${p.maxHealth}`);
     setText("stat-energy", `${p.energy} / ${p.maxEnergy}`);
+    const pct = p.experienceToNext ? Math.max(0, Math.min(100, (p.experience / p.experienceToNext) * 100)) : 0;
     const xp = document.getElementById("bar-xp");
-    if (xp) {
-      const pct = p.experienceToNext ? Math.max(0, Math.min(100, (p.experience / p.experienceToNext) * 100)) : 0;
-      xp.style.width = pct + "%";
-    }
-    const hp = document.getElementById("bar-hp");
-    const en = document.getElementById("bar-energy");
-    if (typeof setVitalBar === "function") {
-      setVitalBar("bar-hp", "bar-hp-trail", (p.health / p.maxHealth) * 100, false);
-      setVitalBar("bar-energy", "bar-energy-trail", (p.energy / p.maxEnergy) * 100, false);
-    } else {
-      if (hp) hp.style.width = Math.max(0, (p.health / p.maxHealth) * 100) + "%";
-      if (en) en.style.width = Math.max(0, (p.energy / p.maxEnergy) * 100) + "%";
+    if (xp) xp.style.width = pct + "%";
+    const track = document.getElementById("xp-track");
+    if (track) {
+      track.setAttribute("aria-valuenow", String(Math.round(pct)));
+      track.setAttribute("aria-valuetext", `${p.experience} из ${p.experienceToNext}`);
     }
     const etherIcon = document.getElementById("etherit-icon");
     if (etherIcon) Art.setImg(etherIcon, Art.named("item_premium_currency.webp"));
@@ -10370,6 +10478,7 @@ const UI = {
     if (!this._combatPageOpen && !document.getElementById("view-combat")?.classList.contains("active")) {
       this.renderAll();
       Game.save();
+      this.offerLevelUp({ delay: 320 });
       return;
     }
     const back = this._returnView || "home";
@@ -10383,6 +10492,7 @@ const UI = {
     this.switchView(back);
     if (back === "home" && sheet) this.openHomeSheet();
     Game.save();
+    this.offerLevelUp({ delay: 320 });
   },
 
   combatItemButtons(player, locked) {
@@ -10895,6 +11005,7 @@ const UI = {
   closeModal(id) {
     const el = id ? document.getElementById(`modal-${id}`) : null;
     const list = el ? [el] : document.querySelectorAll(".modal-overlay");
+    const closingLevelup = list && Array.from(list).some(node => node.id === "modal-levelup" && (!node.hidden || node.classList.contains("open") || this._levelUpOpen));
     list.forEach(node => {
       node.classList.remove("open");
       if (Prefs.reducedMotion) {
@@ -10908,6 +11019,98 @@ const UI = {
       node.addEventListener("transitionend", done);
       setTimeout(done, 280);
     });
+    if (closingLevelup) this.acknowledgeLevelUp();
+  },
+
+  levelUpBlocked() {
+    if (!document.getElementById("screen-game")?.classList.contains("active")) return true;
+    if (this._combatPageOpen) return true;
+    if (document.getElementById("view-combat")?.classList.contains("active")) return true;
+    if (document.querySelector(".game-body")?.classList.contains("in-combat")) return true;
+    if (typeof Combat !== "undefined" && (Combat.isActive || Combat.showingResult || Combat.hunt)) return true;
+    return ["loot", "defeat", "hunt"].some(id => {
+      const el = document.getElementById("modal-" + id);
+      return !!(el && !el.hidden && (el.classList.contains("open") || Prefs.reducedMotion));
+    });
+  },
+
+  offerLevelUp(opts) {
+    const delay = opts && opts.delay ? Number(opts.delay) : 0;
+    if (this._levelUpTimer) {
+      clearTimeout(this._levelUpTimer);
+      this._levelUpTimer = 0;
+    }
+    const run = () => {
+      this._levelUpTimer = 0;
+      const pending = GameState.levelUpPending;
+      if (!pending || !(pending.to > pending.from)) return;
+      if (this.levelUpBlocked()) return;
+      this.fillLevelUpModal(pending);
+      if (this._levelUpOpen) return;
+      this._levelUpOpen = true;
+      this.openModal("levelup");
+    };
+    if (delay > 0) this._levelUpTimer = setTimeout(run, delay);
+    else run();
+  },
+
+  fillLevelUpModal(pending) {
+    const p = pending || {};
+    const num = document.getElementById("levelup-num");
+    if (num) num.textContent = String(p.to || "");
+    const lead = document.getElementById("levelup-lead");
+    if (lead) {
+      const jumped = (p.to || 0) - (p.from || 0) > 1;
+      lead.textContent = jumped
+        ? `Поздравляем! Вы выросли с ${p.from} до ${p.to} уровня.`
+        : `Поздравляем! Вы достигли ${p.to} уровня.`;
+    }
+    const list = document.getElementById("levelup-gains");
+    if (!list) return;
+    list.innerHTML = "";
+    const add = (k, v) => {
+      const li = document.createElement("li");
+      const ks = document.createElement("span");
+      ks.className = "k";
+      ks.textContent = k;
+      const vs = document.createElement("span");
+      vs.className = "v";
+      vs.textContent = v;
+      li.append(ks, vs);
+      list.append(li);
+    };
+    const points = Number(p.points) || 0;
+    if (points > 0) {
+      const n = Math.abs(points) % 100;
+      const n1 = n % 10;
+      const word = (n > 10 && n < 20) ? "очков" : n1 === 1 ? "очко" : n1 >= 2 && n1 <= 4 ? "очка" : "очков";
+      add("Очки развития", "+" + points + " " + word);
+    }
+    const labels = [
+      ["maxHealth", "Здоровье"],
+      ["maxEnergy", "Энергия"],
+      ["power", "Сила"],
+      ["accuracy", "Точность"],
+      ["will", "Воля"],
+      ["vitality", "Живучесть"],
+      ["speed", "Скорость"]
+    ];
+    labels.forEach(([key, name]) => {
+      const n = Number(p.stats && p.stats[key]) || 0;
+      if (n) add(name, "+" + n);
+    });
+    (p.zones || []).forEach(z => {
+      add("Новая зона охоты", (z.name || z.id) + " (с " + z.levelMin + " ур.)");
+    });
+  },
+
+  acknowledgeLevelUp() {
+    this._levelUpOpen = false;
+    if (this._levelUpTimer) {
+      clearTimeout(this._levelUpTimer);
+      this._levelUpTimer = 0;
+    }
+    if (typeof Game !== "undefined") Game.clearLevelUpPending();
   },
 
   openHomeSheet() {
@@ -11264,6 +11467,7 @@ const UI = {
       <div class="char-id">
         <h2 id="stat-name">${this.escapeHtml(p.name)}</h2>
         <div class="char-class" id="stat-class">${this.escapeHtml(p.className)}</div>
+        <div class="char-level"><span id="stat-level">${p.level}</span> ур. · <span id="stat-exp">${p.experience} / ${p.experienceToNext}</span></div>
         <div class="rank-wrap">
           <div class="rank-label">Ранг: <strong id="stat-rank">${this.escapeHtml(p.rank)}</strong> · ${this.escapeHtml(rankText)}</div>
           <div class="rank-track"><div class="rank-bar" style="width:${rankPct}%"></div></div>
