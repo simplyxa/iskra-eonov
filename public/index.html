@@ -10058,7 +10058,8 @@ const HomeScene = {
   targetY: 0,
   tiltOn: false,
   pointerOn: false,
-  askedTilt: false,
+  tiltPermission: null,
+  _tiltClickBound: false,
   overscan: 0.1,
   idle: 0,
   overrideHour: null,
@@ -10484,6 +10485,7 @@ const HomeScene = {
     window.addEventListener("deviceorientation", on, true);
     this._onOrient = on;
     this.bindPointer();
+    this.bindTiltGesture();
   },
 
   bindPointer() {
@@ -10510,21 +10512,59 @@ const HomeScene = {
     this._onPointerLeave = onLeave;
   },
 
+  bindTiltGesture() {
+    if (this._tiltClickBound) return;
+    this._tiltClickBound = true;
+    // v1.29 stored "denied" when requestPermission failed from pointerdown
+    // (no dialog was shown). Drop that flag so iOS can ask again.
+    try {
+      if (localStorage.getItem("aeonira_home_tilt") === "denied") {
+        localStorage.removeItem("aeonira_home_tilt");
+      }
+    } catch {}
+    const onGesture = (e) => {
+      if (!e || e.isTrusted === false) return;
+      this.requestTilt();
+    };
+    // Capture phase so home buttons and stopPropagation still reach us.
+    // iOS Safari/PWA: requestPermission() must run synchronously inside a
+    // trusted click or touchend (not pointerdown, touchstart, or a delayed call).
+    document.addEventListener("click", onGesture, true);
+    document.addEventListener("touchend", onGesture, true);
+    this._onTiltGesture = onGesture;
+  },
+
   requestTilt() {
-    if (this.askedTilt) return;
-    this.askedTilt = true;
-    let stored = null;
-    try { stored = localStorage.getItem("aeonira_home_tilt"); } catch {}
+    if (this.tiltPermission === "granted") return;
+    if (this.reduced()) return;
     const DOE = window.DeviceOrientationEvent;
-    if (DOE && typeof DOE.requestPermission === "function") {
-      if (stored === "denied") return;
-      DOE.requestPermission().then((state) => {
-        const ok = state === "granted";
-        try { localStorage.setItem("aeonira_home_tilt", ok ? "granted" : "denied"); } catch {}
-      }).catch(() => {
-        try { localStorage.setItem("aeonira_home_tilt", "denied"); } catch {}
-      });
+    if (!DOE || typeof DOE.requestPermission !== "function") {
+      // No permission API (Android, desktop, older iOS). The deviceorientation
+      // listener is already bound; lack of events before a grant is normal on
+      // iOS 13+ and must not be treated as "unavailable".
+      return;
     }
+    let req;
+    try {
+      // Must stay synchronous in this handler — no await, rAF, or setTimeout.
+      req = DOE.requestPermission();
+    } catch {
+      // Not a valid user gesture — do not remember as denied; retry on next tap.
+      return;
+    }
+    if (!req || typeof req.then !== "function") return;
+    req.then((state) => {
+      if (state === "granted") {
+        this.tiltPermission = "granted";
+        try { localStorage.setItem("aeonira_home_tilt", "granted"); } catch {}
+      } else if (state === "denied") {
+        this.tiltPermission = "denied";
+        // Do not persist, and do not stop later taps: a false "denied"
+        // from an invalid gesture must not block the following click.
+      }
+    }).catch(() => {
+      // Invalid gesture or API throw — allow the next trusted click/touchend to retry.
+    });
   },
 
   setTilt(x, y) {
@@ -11241,6 +11281,10 @@ const HomeScene = {
   }
 };
 
+if (typeof HomeScene !== "undefined" && HomeScene.bindTiltGesture) {
+  HomeScene.bindTiltGesture();
+}
+
 
 // Управление интерфейсом
 
@@ -11521,8 +11565,6 @@ const UI = {
         HomeScene.syncReward();
       }
     });
-    const scene = document.getElementById("home-scene");
-    scene?.addEventListener("pointerdown", () => HomeScene.requestTilt(), { once: true });
     const sceneClick = (id, fn) => {
       document.getElementById(id)?.addEventListener("click", (e) => {
         flashPress(e.currentTarget);
