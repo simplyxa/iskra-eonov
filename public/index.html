@@ -419,8 +419,25 @@ body {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.combat-page-top .turn-label { position: static; flex: none; }
+ .combat-page-top .turn-label { position: static; flex: none; }
 .combat-page-top .hunt-bar { margin-left: auto; }
+.btn-combat-pause {
+  flex: none;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #e8d5a3;
+  background: rgba(8,12,14,0.72);
+  border: 1px solid rgba(212,162,74,0.28);
+  border-radius: 999px;
+  padding: 3px 10px;
+  cursor: pointer;
+}
+.btn-combat-pause.is-on {
+  color: #fff1c8;
+  border-color: #f0c56a;
+  box-shadow: 0 0 10px rgba(212,162,74,.4);
+}
 .combat-page .battle-stage {
   flex: 1 1 auto;
   height: auto;
@@ -451,6 +468,105 @@ body {
 }
 .combat-act-main .btn-primary,
 .combat-act-main .btn-flee { margin: 0; width: 100%; }
+.combat-act-tools {
+  display: flex;
+  gap: 6px;
+}
+.combat-act-tools button {
+  flex: 1;
+  margin: 0;
+  font-size: 0.78rem;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(8,12,14,0.85);
+  color: #e8eef0;
+}
+.combat-act-tools button.is-on {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.btn-attack {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.btn-attack .charge-fill {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: var(--charge, 0%);
+  background: linear-gradient(90deg, rgba(212,162,74,0.18), rgba(212,162,74,0.42));
+  pointer-events: none;
+  z-index: 0;
+  transition: width 0.08s linear;
+}
+.btn-attack .btn-attack-label { position: relative; z-index: 1; }
+.btn-attack.is-ready {
+  box-shadow: 0 0 0 1px rgba(212,162,74,.55), 0 0 14px rgba(212,162,74,.4);
+}
+.btn-attack.is-ready .charge-fill { width: 100%; }
+.ability-btn { position: relative; overflow: hidden; }
+.ability-btn .cd-num {
+  position: absolute;
+  right: 6px;
+  bottom: 3px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #f0e0b0;
+  text-shadow: 0 1px 3px #000;
+  pointer-events: none;
+  z-index: 2;
+}
+.ability-btn.is-cd .cd-sweep {
+  opacity: 1;
+  animation: none;
+  background:
+    conic-gradient(rgba(0,0,0,0.62) var(--cd, 0%), transparent 0),
+    rgba(0,0,0,0.38);
+}
+.combat-item-btn.is-cd { opacity: 0.7; }
+.fighter-enemy.is-telegraph .fighter-art-wrap {
+  box-shadow: 0 0 0 2px #ff4d4d, 0 0 18px rgba(255,60,60,.75);
+  animation: telegraph-pulse 0.35s ease-in-out infinite alternate;
+}
+html.reduce-motion .fighter-enemy.is-telegraph .fighter-art-wrap { animation: none; }
+@keyframes telegraph-pulse {
+  from { box-shadow: 0 0 0 2px #ff4d4d, 0 0 10px rgba(255,60,60,.45); }
+  to { box-shadow: 0 0 0 3px #ff7a7a, 0 0 22px rgba(255,60,60,.9); }
+}
+.telegraph-warn {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(90,8,8,0.94);
+  border: 1px solid #ff5a5a;
+  color: #ffe0e0;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-radius: 999px;
+  padding: 2px 8px 2px 4px;
+  white-space: nowrap;
+  max-width: 100%;
+}
+.telegraph-warn[hidden] { display: none !important; }
+.telegraph-warn .telegraph-icon {
+  display: inline-flex;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: #ff3b3b;
+  color: #fff;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  flex: none;
+}
 .combat-act-abilities,
 .combat-act-items {
   display: flex;
@@ -1510,10 +1626,11 @@ body {
 }
 .scene-btn-square {
   width: 66px;
-  height: auto;
-  min-height: 62px;
+  height: 66px;
+  min-height: 66px;
   border-radius: 12px;
-  padding: 6px 4px 7px;
+  padding: 4px;
+  gap: 0;
 }
 .scene-btn.is-press,
 .nav-btn.is-press,
@@ -1598,7 +1715,12 @@ html.reduce-motion .scene-btn-reward { animation: none; }
   pointer-events: none;
   background: #081014;
 }
-.scene-btn-square .scene-btn-icon { width: 34px; height: 34px; }
+.scene-btn-square .scene-btn-icon {
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  object-fit: cover;
+}
 .scene-btn-round .scene-btn-icon {
   width: 36px;
   height: 36px;
@@ -2406,21 +2528,17 @@ html.reduce-motion .home-sheet { transition: none !important; }
             </button>
           </div>
           <div class="scene-col scene-col-right">
-            <button type="button" class="scene-btn scene-btn-square" id="btn-scene-battles">
+            <button type="button" class="scene-btn scene-btn-square" id="btn-scene-battles" aria-label="Сражения" title="Сражения">
               <img class="scene-btn-icon art" src="/art/ui_battles.webp?v=__ART_VERSION__" alt="" />
-              <span>Сражения</span>
             </button>
-            <button type="button" class="scene-btn scene-btn-square" id="btn-scene-social">
+            <button type="button" class="scene-btn scene-btn-square" id="btn-scene-social" aria-label="Общение" title="Общение">
               <img class="scene-btn-icon art" src="/art/ui_social.webp?v=__ART_VERSION__" alt="" />
-              <span>Общение</span>
             </button>
-            <button type="button" class="scene-btn scene-btn-square" id="btn-scene-tavern">
+            <button type="button" class="scene-btn scene-btn-square" id="btn-scene-tavern" aria-label="Таверна" title="Таверна">
               <img class="scene-btn-icon art" src="/art/ui_tavern.webp?v=__ART_VERSION__" alt="" />
-              <span>Таверна</span>
             </button>
-            <button type="button" class="scene-btn scene-btn-square" id="btn-scene-market">
+            <button type="button" class="scene-btn scene-btn-square" id="btn-scene-market" aria-label="Рынок" title="Рынок">
               <img class="scene-btn-icon art" src="/art/ui_market.webp?v=__ART_VERSION__" alt="" />
-              <span>Рынок</span>
             </button>
           </div>
           <div id="scene-menu" class="scene-menu" hidden>
@@ -2464,7 +2582,8 @@ html.reduce-motion .home-sheet { transition: none !important; }
         <div class="combat-page" id="combat-page">
           <div class="combat-page-top">
             <div class="combat-loc" id="combat-loc-name">Бой</div>
-            <div id="turn-label" class="turn-label"></div>
+            <div id="turn-label" class="turn-label">0:00</div>
+            <button type="button" id="btn-combat-pause" class="btn-combat-pause" aria-label="Пауза">Пауза</button>
             <div class="hunt-bar" id="hunt-bar" hidden>
               <span class="hunt-wave" id="hunt-wave">Волна 1</span>
               <button type="button" id="btn-hunt-speed">x1</button>
@@ -2489,6 +2608,10 @@ html.reduce-motion .home-sheet { transition: none !important; }
                   </div>
                 </div>
                 <div class="fighter fighter-enemy" id="fighter-enemy">
+                  <div class="telegraph-warn" id="enemy-telegraph" hidden>
+                    <span class="telegraph-icon" aria-hidden="true">!</span>
+                    <span class="telegraph-name" id="enemy-telegraph-name"></span>
+                  </div>
                   <div class="status-row" id="enemy-status"></div>
                   <div class="fighter-art-wrap" id="enemy-art-wrap">
                     <img id="enemy-portrait" class="fighter-art art" alt="" onerror="this.classList.add('art-failed')" />
@@ -3576,6 +3699,7 @@ const CLASSES = {
         name: "Хроно-щит",
         description: "Создаёт щит, поглощающий урон. Восстанавливает немного здоровья.",
         energyCost: 20,
+        cooldown: 12,
         type: "defense",
         effect: { shield: 40, heal: 15 }
       },
@@ -3584,6 +3708,7 @@ const CLASSES = {
         name: "Временной удар",
         description: "Мощный удар, который замедляет врага.",
         energyCost: 25,
+        cooldown: 8,
         type: "attack",
         damageMultiplier: 1.6,
         effect: { slow: 2 }
@@ -3591,8 +3716,9 @@ const CLASSES = {
       {
         id: "flow_slow",
         name: "Замедление потока",
-        description: "Сильно снижает скорость врага на несколько ходов.",
+        description: "Сильно снижает скорость врага на несколько секунд.",
         energyCost: 30,
+        cooldown: 14,
         type: "control",
         effect: { slow: 3 }
       }
@@ -3620,6 +3746,7 @@ const CLASSES = {
         name: "Разрыв реальности",
         description: "Наносит сильный магический урон.",
         energyCost: 30,
+        cooldown: 8,
         type: "attack",
         damageMultiplier: 2.1,
         effect: {}
@@ -3629,6 +3756,7 @@ const CLASSES = {
         name: "Шёпот пустоты",
         description: "Ослабляет врага и наносит урон со временем.",
         energyCost: 25,
+        cooldown: 10,
         type: "control",
         damageMultiplier: 1.2,
         effect: { weaken: 2, dot: 12 }
@@ -3637,7 +3765,8 @@ const CLASSES = {
         id: "collapse",
         name: "Коллапс",
         description: "Мощный взрыв пустоты. Большой урон, но тратит много энергии.",
-        energyCost: 50,
+        energyCost: 40,
+        cooldown: 18,
         type: "attack",
         damageMultiplier: 2.8,
         effect: {}
@@ -3664,6 +3793,7 @@ const CLASSES = {
         name: "Рассекающий свет",
         description: "Быстрая атака с повышенным шансом крита.",
         energyCost: 18,
+        cooldown: 6,
         type: "attack",
         damageMultiplier: 1.5,
         effect: { critBonus: 0.25 }
@@ -3673,6 +3803,7 @@ const CLASSES = {
         name: "Вспышка",
         description: "Ослепляет врага и наносит урон.",
         energyCost: 22,
+        cooldown: 10,
         type: "attack",
         damageMultiplier: 1.3,
         effect: { blind: 1 }
@@ -3682,6 +3813,7 @@ const CLASSES = {
         name: "Танец клинков",
         description: "Серия ударов. Наносит урон несколько раз.",
         energyCost: 35,
+        cooldown: 14,
         type: "attack",
         damageMultiplier: 0.9,
         hits: 3,
@@ -3711,6 +3843,7 @@ const CLASSES = {
         name: "Звёздное благословение",
         description: "Восстанавливает здоровье и даёт временный щит.",
         energyCost: 25,
+        cooldown: 12,
         type: "heal",
         effect: { heal: 45, shield: 20 }
       },
@@ -3719,6 +3852,7 @@ const CLASSES = {
         name: "Цепь света",
         description: "Наносит урон и немного лечит вас.",
         energyCost: 20,
+        cooldown: 7,
         type: "attack",
         damageMultiplier: 1.4,
         effect: { heal: 15 }
@@ -3728,6 +3862,7 @@ const CLASSES = {
         name: "Суд созвездий",
         description: "Сильное ослабление врага + урон.",
         energyCost: 35,
+        cooldown: 14,
         type: "control",
         damageMultiplier: 1.5,
         effect: { weaken: 3 }
@@ -3754,6 +3889,7 @@ const CLASSES = {
         name: "Исчезновение",
         description: "Повышает уклонение и следующий удар наносит больше урона.",
         energyCost: 20,
+        cooldown: 10,
         type: "buff",
         effect: { evadeBonus: 0.4, nextDamageBonus: 0.6 }
       },
@@ -3762,6 +3898,7 @@ const CLASSES = {
         name: "Удар из ниоткуда",
         description: "Мощная скрытная атака с высоким шансом крита.",
         energyCost: 28,
+        cooldown: 9,
         type: "attack",
         damageMultiplier: 2.0,
         effect: { critBonus: 0.35 }
@@ -3771,6 +3908,7 @@ const CLASSES = {
         name: "Метка смерти",
         description: "Помечает врага. Следующие атаки наносят дополнительный урон.",
         energyCost: 30,
+        cooldown: 14,
         type: "control",
         effect: { mark: 3, markDamage: 18 }
       }
@@ -3780,34 +3918,34 @@ const CLASSES = {
 
 const CLASS_GROWTH = {
   guardian: [
-    { rank: "Уголь", id: "bastion_pulse", name: "Пульс бастиона", description: "Короткий щит из остановившегося времени.", energyCost: 22, type: "defense", effect: { shield: 30 } },
-    { rank: "Пламя", id: "epoch_slam", name: "Удар эпохи", description: "Два тяжёлых удара.", energyCost: 28, type: "attack", damageMultiplier: 1.15, hits: 2, effect: {} },
-    { rank: "Маяк", id: "aegis_slow", name: "Эгида покоя", description: "Сильно замедляет врага.", energyCost: 26, type: "control", effect: { slow: 3 } },
-    { rank: "Созвездие", id: "throne_guard", name: "Стража трона", description: "Большой щит и лечение.", energyCost: 40, type: "defense", effect: { shield: 50, heal: 20 } }
+    { rank: "Уголь", id: "bastion_pulse", name: "Пульс бастиона", description: "Короткий щит из остановившегося времени.", energyCost: 22, cooldown: 10, type: "defense", effect: { shield: 30 } },
+    { rank: "Пламя", id: "epoch_slam", name: "Удар эпохи", description: "Два тяжёлых удара.", energyCost: 28, cooldown: 12, type: "attack", damageMultiplier: 1.15, hits: 2, effect: {} },
+    { rank: "Маяк", id: "aegis_slow", name: "Эгида покоя", description: "Сильно замедляет врага.", energyCost: 26, cooldown: 14, type: "control", effect: { slow: 3 } },
+    { rank: "Созвездие", id: "throne_guard", name: "Стража трона", description: "Большой щит и лечение.", energyCost: 32, cooldown: 18, type: "defense", effect: { shield: 50, heal: 20 } }
   ],
   void_herald: [
-    { rank: "Уголь", id: "rift_needles", name: "Иглы разлома", description: "Два быстрых прокола пустоты.", energyCost: 24, type: "attack", damageMultiplier: 1.05, hits: 2, effect: {} },
-    { rank: "Пламя", id: "hollow_bleed", name: "Полая кровь", description: "Ослабляет и открывает кровотечение.", energyCost: 30, type: "control", damageMultiplier: 1.1, effect: { dot: 10, weaken: 3 } },
-    { rank: "Маяк", id: "null_blind", name: "Слепота нуля", description: "Гасит врагу обзор.", energyCost: 26, type: "control", effect: { blind: 2 } },
-    { rank: "Созвездие", id: "event_horizon", name: "Горизонт событий", description: "Один сокрушительный разрыв.", energyCost: 48, type: "attack", damageMultiplier: 2.4, effect: {} }
+    { rank: "Уголь", id: "rift_needles", name: "Иглы разлома", description: "Два быстрых прокола пустоты.", energyCost: 24, cooldown: 8, type: "attack", damageMultiplier: 1.05, hits: 2, effect: {} },
+    { rank: "Пламя", id: "hollow_bleed", name: "Полая кровь", description: "Ослабляет и открывает кровотечение.", energyCost: 30, cooldown: 12, type: "control", damageMultiplier: 1.1, effect: { dot: 10, weaken: 3 } },
+    { rank: "Маяк", id: "null_blind", name: "Слепота нуля", description: "Гасит врагу обзор.", energyCost: 26, cooldown: 14, type: "control", effect: { blind: 2 } },
+    { rank: "Созвездие", id: "event_horizon", name: "Горизонт событий", description: "Один сокрушительный разрыв.", energyCost: 38, cooldown: 20, type: "attack", damageMultiplier: 2.4, effect: {} }
   ],
   dawn_blade: [
-    { rank: "Уголь", id: "second_sun", name: "Второе солнце", description: "Два светлых удара.", energyCost: 20, type: "attack", damageMultiplier: 0.85, hits: 2, effect: {} },
-    { rank: "Пламя", id: "glare_cut", name: "Режущий блик", description: "Удар, который слепит.", energyCost: 24, type: "attack", damageMultiplier: 1.35, effect: { blind: 1 } },
-    { rank: "Маяк", id: "sunrise_mark", name: "Метка рассвета", description: "Помечает врага светом.", energyCost: 28, type: "control", effect: { mark: 2, markDamage: 12 } },
-    { rank: "Созвездие", id: "dawn_finale", name: "Финал рассвета", description: "Четыре удара подряд.", energyCost: 42, type: "attack", damageMultiplier: 0.7, hits: 4, effect: {} }
+    { rank: "Уголь", id: "second_sun", name: "Второе солнце", description: "Два светлых удара.", energyCost: 20, cooldown: 8, type: "attack", damageMultiplier: 0.85, hits: 2, effect: {} },
+    { rank: "Пламя", id: "glare_cut", name: "Режущий блик", description: "Удар, который слепит.", energyCost: 24, cooldown: 10, type: "attack", damageMultiplier: 1.35, effect: { blind: 1 } },
+    { rank: "Маяк", id: "sunrise_mark", name: "Метка рассвета", description: "Помечает врага светом.", energyCost: 28, cooldown: 12, type: "control", effect: { mark: 2, markDamage: 12 } },
+    { rank: "Созвездие", id: "dawn_finale", name: "Финал рассвета", description: "Четыре удара подряд.", energyCost: 34, cooldown: 18, type: "attack", damageMultiplier: 0.7, hits: 4, effect: {} }
   ],
   star_priest: [
-    { rank: "Уголь", id: "minor_litany", name: "Малая литания", description: "Тихое лечение.", energyCost: 18, type: "heal", effect: { heal: 30 } },
-    { rank: "Пламя", id: "star_chain", name: "Звёздная цепь", description: "Удар и ослабление.", energyCost: 24, type: "attack", damageMultiplier: 1.2, effect: { weaken: 2 } },
-    { rank: "Маяк", id: "veil_of_stars", name: "Покров звёзд", description: "Щит из созвездий.", energyCost: 26, type: "defense", effect: { shield: 35 } },
-    { rank: "Созвездие", id: "apotheosis", name: "Апофеоз", description: "Лечение и крепкий щит.", energyCost: 45, type: "heal", effect: { heal: 40, shield: 30 } }
+    { rank: "Уголь", id: "minor_litany", name: "Малая литания", description: "Тихое лечение.", energyCost: 18, cooldown: 10, type: "heal", effect: { heal: 30 } },
+    { rank: "Пламя", id: "star_chain", name: "Звёздная цепь", description: "Удар и ослабление.", energyCost: 24, cooldown: 10, type: "attack", damageMultiplier: 1.2, effect: { weaken: 2 } },
+    { rank: "Маяк", id: "veil_of_stars", name: "Покров звёзд", description: "Щит из созвездий.", energyCost: 26, cooldown: 12, type: "defense", effect: { shield: 35 } },
+    { rank: "Созвездие", id: "apotheosis", name: "Апофеоз", description: "Лечение и крепкий щит.", energyCost: 36, cooldown: 18, type: "heal", effect: { heal: 40, shield: 30 } }
   ],
   ether_shadow: [
-    { rank: "Уголь", id: "needle_pair", name: "Парные иглы", description: "Два скрытых укола.", energyCost: 22, type: "attack", damageMultiplier: 0.9, hits: 2, effect: {} },
-    { rank: "Пламя", id: "ether_venom", name: "Эфирный яд", description: "Кровотечение и слабость.", energyCost: 28, type: "control", damageMultiplier: 1.0, effect: { dot: 14, weaken: 2 } },
-    { rank: "Маяк", id: "second_vanish", name: "Вторая тень", description: "Снова уходите из виду и копите удар.", energyCost: 24, type: "buff", effect: { evadeBonus: 0.5, nextDamageBonus: 0.4 } },
-    { rank: "Созвездие", id: "requiem", name: "Реквием", description: "Метка смерти и сильный удар.", energyCost: 40, type: "attack", damageMultiplier: 1.3, effect: { mark: 3, markDamage: 22 } }
+    { rank: "Уголь", id: "needle_pair", name: "Парные иглы", description: "Два скрытых укола.", energyCost: 22, cooldown: 8, type: "attack", damageMultiplier: 0.9, hits: 2, effect: {} },
+    { rank: "Пламя", id: "ether_venom", name: "Эфирный яд", description: "Кровотечение и слабость.", energyCost: 28, cooldown: 12, type: "control", damageMultiplier: 1.0, effect: { dot: 14, weaken: 2 } },
+    { rank: "Маяк", id: "second_vanish", name: "Вторая тень", description: "Снова уходите из виду и копите удар.", energyCost: 24, cooldown: 12, type: "buff", effect: { evadeBonus: 0.5, nextDamageBonus: 0.4 } },
+    { rank: "Созвездие", id: "requiem", name: "Реквием", description: "Метка смерти и сильный удар.", energyCost: 32, cooldown: 16, type: "attack", damageMultiplier: 1.3, effect: { mark: 3, markDamage: 22 } }
   ]
 };
 
@@ -4062,7 +4200,8 @@ const ENEMIES = {
     description: "Оживлённый каменный манекен для тренировок. Не очень силён, но удары чувствуются.",
     health: 80, maxHealth: 80, power: 8, accuracy: 9, will: 5, vitality: 10, speed: 6,
     energy: 50, maxEnergy: 50,
-    abilities: [{ id: "heavy_hit", name: "Тяжёлый удар", damageMultiplier: 1.3, energyCost: 0 }],
+    abilities: [{ id: "heavy_hit", name: "Тяжёлый удар", damageMultiplier: 1.3, energyCost: 0,
+        cooldown: 8 }],
     experience: 40, loot: []
   },
   street_thug: {
@@ -4072,8 +4211,8 @@ const ENEMIES = {
     health: 110, maxHealth: 110, power: 13, accuracy: 11, will: 6, vitality: 12, speed: 9,
     energy: 60, maxEnergy: 60,
     abilities: [
-      { id: "brutal_strike", name: "Жестокий удар", damageMultiplier: 1.5, energyCost: 15 },
-      { id: "intimidate", name: "Запугивание", damageMultiplier: 0.8, energyCost: 10, effect: { weaken: 1 } }
+      { id: "brutal_strike", name: "Жестокий удар", damageMultiplier: 1.5, energyCost: 15, cooldown: 8 },
+      { id: "intimidate", name: "Запугивание", damageMultiplier: 0.8, energyCost: 10, cooldown: 10, effect: { weaken: 1 } }
     ],
     experience: 75, loot: ["minor_shard"]
   },
@@ -4083,7 +4222,8 @@ const ENEMIES = {
     description: "Небольшое проявление пустоты. Быстрое и неуловимое.",
     health: 70, maxHealth: 70, power: 6, accuracy: 14, will: 15, vitality: 6, speed: 14,
     energy: 90, maxEnergy: 90,
-    abilities: [{ id: "void_touch", name: "Касание пустоты", damageMultiplier: 1.7, energyCost: 20 }],
+    abilities: [{ id: "void_touch", name: "Касание пустоты", damageMultiplier: 1.7, energyCost: 20,
+        cooldown: 8 }],
     experience: 60, loot: ["minor_shard"]
   },
   arena_guardian: {
@@ -4093,8 +4233,8 @@ const ENEMIES = {
     health: 180, maxHealth: 180, power: 16, accuracy: 13, will: 10, vitality: 15, speed: 10,
     energy: 100, maxEnergy: 100,
     abilities: [
-      { id: "shield_bash", name: "Удар щитом", damageMultiplier: 1.4, energyCost: 15 },
-      { id: "power_slash", name: "Мощный удар", damageMultiplier: 1.9, energyCost: 25 }
+      { id: "shield_bash", name: "Удар щитом", damageMultiplier: 1.4, energyCost: 15, cooldown: 8 },
+      { id: "power_slash", name: "Мощный удар", damageMultiplier: 1.9, energyCost: 25, cooldown: 12 }
     ],
     experience: 150, loot: ["health_potion", "minor_divine_shard", "brass_shoulders"]
   },
@@ -4104,7 +4244,8 @@ const ENEMIES = {
     description: "Доспех без лица. В груди тикает часовое сердце, и каждый шаг задевает бирюзовую искру.",
     health: 150, maxHealth: 150, power: 14, accuracy: 12, will: 8, vitality: 14, speed: 8,
     energy: 70, maxEnergy: 70,
-    abilities: [{ id: "jam", name: "Заедание", damageMultiplier: 1.1, energyCost: 12, effect: { slow: 2 } }],
+    abilities: [{ id: "jam", name: "Заедание", damageMultiplier: 1.1, energyCost: 12,
+        cooldown: 10, effect: { slow: 2 } }],
     experience: 90, loot: ["minor_shard", "gear_gloves"]
   },
   void_chorister: {
@@ -4113,7 +4254,8 @@ const ENEMIES = {
     description: "Фигура в маске. Из-под неё сыплется звёздная пыль, и голос режет кожу.",
     health: 170, maxHealth: 170, power: 15, accuracy: 14, will: 14, vitality: 10, speed: 12,
     energy: 80, maxEnergy: 80,
-    abilities: [{ id: "slice_note", name: "Режущая нота", damageMultiplier: 1.2, energyCost: 14, effect: { dot: 10, weaken: 2 } }],
+    abilities: [{ id: "slice_note", name: "Режущая нота", damageMultiplier: 1.2, energyCost: 14,
+        cooldown: 10, effect: { dot: 10, weaken: 2 } }],
     experience: 110, loot: ["minor_shard", "echo_boots"]
   },
   clockwork_wraith: {
@@ -4122,7 +4264,8 @@ const ENEMIES = {
     description: "Плащ из порванных ремней и шестерён. Смотрит сквозь вас, будто вы уже в прошлом.",
     health: 210, maxHealth: 210, power: 16, accuracy: 15, will: 12, vitality: 12, speed: 13,
     energy: 90, maxEnergy: 90,
-    abilities: [{ id: "glass_gaze", name: "Стеклянный взгляд", damageMultiplier: 1.2, energyCost: 16, effect: { blind: 2 } }],
+    abilities: [{ id: "glass_gaze", name: "Стеклянный взгляд", damageMultiplier: 1.2, energyCost: 16,
+        cooldown: 12, effect: { blind: 2 } }],
     experience: 140, loot: ["minor_divine_shard", "wraith_greaves"]
   },
   boss_cog_saint: {
@@ -4132,8 +4275,8 @@ const ENEMIES = {
     health: 280, maxHealth: 280, power: 17, accuracy: 13, will: 12, vitality: 16, speed: 9,
     energy: 120, maxEnergy: 120,
     abilities: [
-      { id: "brass_halo", name: "Латунный нимб", damageMultiplier: 0.9, energyCost: 18, effect: { shield: 45, slow: 2 } },
-      { id: "cog_lock", name: "Замок зубцов", damageMultiplier: 1.4, energyCost: 20, effect: { slow: 2 } }
+      { id: "brass_halo", name: "Латунный нимб", damageMultiplier: 0.9, energyCost: 18, cooldown: 12, effect: { shield: 45, slow: 2 } },
+      { id: "cog_lock", name: "Замок зубцов", damageMultiplier: 1.4, energyCost: 20, cooldown: 10, effect: { slow: 2 } }
     ],
     experience: 220, loot: ["cog_blade", "health_potion", "cog_guard"]
   },
@@ -4144,8 +4287,8 @@ const ENEMIES = {
     health: 340, maxHealth: 340, power: 18, accuracy: 15, will: 16, vitality: 12, speed: 11,
     energy: 130, maxEnergy: 130,
     abilities: [
-      { id: "cutting_choir", name: "Режущий хор", damageMultiplier: 1.1, energyCost: 18, effect: { dot: 14, weaken: 3 } },
-      { id: "low_note", name: "Низкая нота", damageMultiplier: 1.5, energyCost: 22, effect: { weaken: 2 } }
+      { id: "cutting_choir", name: "Режущий хор", damageMultiplier: 1.1, energyCost: 18, cooldown: 10, effect: { dot: 14, weaken: 3 } },
+      { id: "low_note", name: "Низкая нота", damageMultiplier: 1.5, energyCost: 22, cooldown: 10, effect: { weaken: 2 } }
     ],
     experience: 260, loot: ["choir_mail", "minor_divine_shard"]
   },
@@ -4156,8 +4299,8 @@ const ENEMIES = {
     health: 460, maxHealth: 460, power: 20, accuracy: 16, will: 18, vitality: 14, speed: 14,
     energy: 160, maxEnergy: 160,
     abilities: [
-      { id: "crown_cut", name: "Двойной венец", damageMultiplier: 0.85, energyCost: 20, hits: 2, effect: { mark: 3, markDamage: 14 } },
-      { id: "eclipse", name: "Затмение", damageMultiplier: 1.3, energyCost: 24, effect: { blind: 2 } }
+      { id: "crown_cut", name: "Двойной венец", damageMultiplier: 0.85, energyCost: 20, cooldown: 10, hits: 2, effect: { mark: 3, markDamage: 14 } },
+      { id: "eclipse", name: "Затмение", damageMultiplier: 1.3, energyCost: 24, cooldown: 12, effect: { blind: 2 } }
     ],
     experience: 400, loot: ["spark_lens", "minor_divine_shard"]
   }
@@ -4532,8 +4675,52 @@ const SLOT_GLYPH = {
 const Combat = {
   isActive: false,
   enemy: null,
-  turn: "player", // player | enemy
+  turn: "player",
   log: [],
+  paused: false,
+  _visPaused: false,
+  autoAttack: false,
+
+  /* attackPeriod = 8 / (1 + speed/10) — игрок ~3–5 с; враг 9 / (1 + speed/10).
+     Реген энергии: 3 + воля*0.25 в секунду; обычный удар даёт 4 + воля*0.1.
+     Статусы длятся секунды (в данных «ходы» * 3). Общий КД зелья — 10 с. */
+  STEP: 0.05,
+  POTION_CD: 10,
+
+  attackPeriod(unit, isEnemy) {
+    const speed = Math.max(1, Number(unit && unit.speed) || 10);
+    const base = isEnemy ? 9 : 8;
+    let period = base / (1 + speed / 10);
+    if (this.findEffect(unit, "slow")) period *= 1.45;
+    return Math.max(2.2, period);
+  },
+
+  energyRegen(unit) {
+    const will = Number(unit && unit.will) || 10;
+    return 3 + will * 0.25;
+  },
+
+  hitEnergy(unit) {
+    const will = Number(unit && unit.will) || 10;
+    return 4 + will * 0.1;
+  },
+
+  abilityCooldown(ability) {
+    const n = Number(ability && ability.cooldown);
+    return n > 0 ? n : 10;
+  },
+
+  toSeconds(turns) {
+    const n = Number(turns);
+    if (!Number.isFinite(n) || n <= 0) return 3;
+    return Math.max(2, n * 3);
+  },
+
+  timeScale() {
+    if (!this.isActive || this.paused || this.showingResult) return 0;
+    if (typeof document !== "undefined" && document.hidden) return 0;
+    return this.hunt ? (this.huntSpeed || 1) : 1;
+  },
 
   start(enemyId) {
     const enemyData = ENEMIES[enemyId];
@@ -4543,12 +4730,14 @@ const Combat = {
     this.huntStop = false;
     this.huntSession = null;
     this.turnCount = 0;
+    this.fightTime = 0;
     const enemy = {
       ...enemyData,
       health: enemyData.maxHealth,
       energy: enemyData.maxEnergy,
       shield: 0,
-      effects: []
+      effects: [],
+      attackCharge: 0
     };
     GameState.player.effects = [];
     return this.beginFight(enemy);
@@ -4568,6 +4757,7 @@ const Combat = {
     this.huntSession = { locationId, kills: 0, exp: 0, gold: 0, items: [], waves: 0 };
     this.huntRoster = roster;
     this.turnCount = 0;
+    this.fightTime = 0;
     GameState.player.effects = [];
     return this.spawnHuntWave();
   },
@@ -4590,6 +4780,7 @@ const Combat = {
       energy: base.maxEnergy,
       shield: 0,
       effects: [],
+      attackCharge: 0,
       isHunt: true,
       huntFrom: tpl.from,
       lootChance: tpl.lootChance != null ? tpl.lootChance : 0.4
@@ -4597,7 +4788,10 @@ const Combat = {
     if (this.huntSession.waves > 1 && GameState.player) {
       GameState.player.energy = Math.min(GameState.player.maxEnergy, GameState.player.energy + Math.ceil(GameState.player.maxEnergy * 0.2));
     }
-    return this.beginFight(enemy);
+    const first = this.huntSession.waves === 1;
+    const ok = this.beginFight(enemy);
+    if (ok && !first) this.waveHold = 0.45;
+    return ok;
   },
 
   beginFight(enemy) {
@@ -4607,16 +4801,278 @@ const Combat = {
     this.showingResult = false;
     this.busy = false;
     this.silentSfx = false;
+    this.paused = false;
     this.turn = "player";
     this.lastHits = [];
     this.lastDots = [];
     this.lastHeal = 0;
+    this.telegraph = null;
+    this.playerCharge = this.attackPeriod(GameState.player, false) * 0.3;
+    enemy.attackCharge = 0;
+    this.potionCd = this.potionCd || 0;
+    this.abilityGcd = 0;
+    if (GameState.player && (!this.hunt || (this.huntSession && this.huntSession.waves === 1))) {
+      GameState.player.energy = Math.min(GameState.player.energy, Math.round(GameState.player.maxEnergy * 0.45));
+    }
+    if (!this.waveHold) this.waveHold = 0.4;
+    this._dotAcc = { player: 0, enemy: 0 };
+    this._acc = 0;
+    if (!this.hunt) this.fightTime = 0;
     if (!this.hunt || !this.log || (this.huntSession && this.huntSession.waves === 1)) {
       this.log = [];
       this.briefLog = [];
+      this.potionCd = 0;
+      this.resetAbilityCds(true);
     }
     this.addLog(`Бой начался! Противник: ${this.enemy.name}`, { ui: !this.hunt || this.huntSession.waves === 1 });
+    this.startLoop();
     return true;
+  },
+
+  resetAbilityCds(clear) {
+    const player = GameState.player;
+    (player && player.abilities || []).forEach(ab => {
+      if (clear) ab.cdLeft = 0;
+      else if (ab.cdLeft == null) ab.cdLeft = 0;
+    });
+    const enemy = this.enemy;
+    (enemy && enemy.abilities || []).forEach(ab => {
+      if (clear || ab.cdLeft == null) ab.cdLeft = 0;
+    });
+  },
+
+  startLoop() {
+    this.stopLoop();
+    this._lastTs = 0;
+    this._acc = 0;
+    const self = this;
+    this._onFrame = function(ts) {
+      self._raf = requestAnimationFrame(self._onFrame);
+      if (!self._lastTs) { self._lastTs = ts; return; }
+      let dt = (ts - self._lastTs) / 1000;
+      self._lastTs = ts;
+      if (dt > 0.1) dt = 0.1;
+      if (dt < 0) dt = 0;
+      const scale = self.timeScale();
+      if (scale <= 0) {
+        if (typeof UI !== "undefined") UI.updateCombatLive();
+        return;
+      }
+      self._acc += dt * scale;
+      const step = self.STEP;
+      let stepped = false;
+      while (self._acc >= step && self.isActive) {
+        self.step(step);
+        self._acc -= step;
+        stepped = true;
+        if (self._acc > 0.5) self._acc = 0;
+      }
+      if (typeof UI !== "undefined") UI.updateCombatLive(stepped);
+    };
+    this._raf = requestAnimationFrame(this._onFrame);
+    if (typeof document !== "undefined" && !this._visBound) {
+      this._visBound = true;
+      document.addEventListener("visibilitychange", () => {
+        this._visPaused = !!document.hidden;
+        if (typeof UI !== "undefined") UI.updateCombatLive();
+      });
+    }
+  },
+
+  stopLoop() {
+    if (this._raf && typeof cancelAnimationFrame === "function") cancelAnimationFrame(this._raf);
+    this._raf = 0;
+    this._lastTs = 0;
+  },
+
+  step(dt) {
+    if (!this.isActive || this.showingResult) return;
+    if (this.waveHold > 0) {
+      this.waveHold = Math.max(0, this.waveHold - dt);
+      return;
+    }
+    this.fightTime = (this.fightTime || 0) + dt;
+    this.regenAndCooldowns(dt);
+    if (this.tickDotsAndStatuses(dt)) return;
+    this.tickCharges(dt);
+    this.resolveReadyActions();
+  },
+
+  regenAndCooldowns(dt) {
+    const player = GameState.player;
+    const enemy = this.enemy;
+    if (player) {
+      player.energy = Math.min(player.maxEnergy, (player.energy || 0) + this.energyRegen(player) * dt);
+      (player.abilities || []).forEach(ab => {
+        if (ab.cdLeft > 0) ab.cdLeft = Math.max(0, ab.cdLeft - dt);
+      });
+    }
+    if (enemy) {
+      enemy.energy = Math.min(enemy.maxEnergy || 0, (enemy.energy || 0) + this.energyRegen(enemy) * dt);
+      (enemy.abilities || []).forEach(ab => {
+        if (ab.cdLeft > 0) ab.cdLeft = Math.max(0, ab.cdLeft - dt);
+      });
+    }
+    if (this.potionCd > 0) this.potionCd = Math.max(0, this.potionCd - dt);
+    if (this.abilityGcd > 0) this.abilityGcd = Math.max(0, this.abilityGcd - dt);
+  },
+
+  tickDotsAndStatuses(dt) {
+    const player = GameState.player;
+    const enemy = this.enemy;
+    this._dotAcc = this._dotAcc || { player: 0, enemy: 0 };
+    const pulse = (unit, key) => {
+      if (!unit) return false;
+      this._dotAcc[key] = (this._dotAcc[key] || 0) + dt;
+      let dead = false;
+      while (this._dotAcc[key] >= 1) {
+        this._dotAcc[key] -= 1;
+        if (this.applyDots(unit)) dead = true;
+      }
+      this.tickStatuses(unit, dt);
+      return dead || unit.health <= 0;
+    };
+    if (pulse(player, "player")) {
+      player.health = 0;
+      this.endCombat(false);
+      return true;
+    }
+    if (pulse(enemy, "enemy")) {
+      enemy.health = 0;
+      this.endCombat(true);
+      return true;
+    }
+    return false;
+  },
+
+  tickCharges(dt) {
+    const player = GameState.player;
+    const enemy = this.enemy;
+    if (player && !this.findEffect(player, "stun")) {
+      const period = this.attackPeriod(player, false);
+      this.playerCharge = Math.min(period, (this.playerCharge || 0) + dt);
+    }
+    if (this.telegraph) {
+      this.telegraph.left -= dt;
+      return;
+    }
+    if (enemy && !this.findEffect(enemy, "stun")) {
+      const period = this.attackPeriod(enemy, true);
+      enemy.attackCharge = Math.min(period, (enemy.attackCharge || 0) + dt);
+    }
+  },
+
+  resolveReadyActions() {
+    if (!this.isActive) return;
+    const enemy = this.enemy;
+    if (this.telegraph && this.telegraph.left <= 0) {
+      const pending = this.telegraph.ability || null;
+      this.telegraph = null;
+      this.enemyAct(pending);
+      if (!this.isActive) return;
+    }
+    if (enemy && !this.telegraph && !this.findEffect(enemy, "stun")) {
+      const period = this.attackPeriod(enemy, true);
+      if ((enemy.attackCharge || 0) >= period - 1e-6) {
+        const special = this.pickEnemySpecial();
+        if (special && this.shouldTelegraph(special)) {
+          const boss = String(enemy.id || "").startsWith("boss_");
+          this.telegraph = {
+            ability: special,
+            left: boss ? 1.5 : 1.2,
+            duration: boss ? 1.5 : 1.2
+          };
+          this.addLog(`${enemy.name} готовит «${special.name}»!`, { ui: true });
+        } else {
+          this.enemyAct(special);
+          if (!this.isActive) return;
+        }
+      }
+    }
+    if (!this.isActive) return;
+    const player = GameState.player;
+    const auto = this.autoAttack || this.hunt;
+    if (auto && player && (this.playerCharge || 0) >= this.attackPeriod(player, false) - 1e-6) {
+      if ((this.hunt || this.simAI) && this.tryHuntAbility()) return;
+      this.queuePlayerAction(null);
+    } else if ((this.hunt || this.simAI) && this.isActive) {
+      this.tryHuntAbility();
+    }
+  },
+
+  shouldTelegraph(ability) {
+    if (!ability) return false;
+    const mul = ability.damageMultiplier || 0;
+    if (mul >= 1.3) return true;
+    if ((ability.hits || 1) > 1) return true;
+    const fx = ability.effect || {};
+    return !!(fx.slow || fx.blind || fx.weaken || fx.dot || fx.mark || fx.shield);
+  },
+
+  pickEnemySpecial() {
+    const enemy = this.enemy;
+    if (!enemy || !enemy.abilities || !enemy.abilities.length) return null;
+    const boss = String(enemy.id || "").startsWith("boss_");
+    const chance = boss ? 0.55 : 0.32;
+    if (Math.random() > chance) return null;
+    const ready = enemy.abilities.filter(row =>
+      (row.cdLeft || 0) <= 0 && enemy.energy >= (row.energyCost || 0)
+    );
+    if (!ready.length) return null;
+    return ready[Math.floor(Math.random() * ready.length)];
+  },
+
+  tryHuntAbility() {
+    const player = GameState.player;
+    if (!player || !(this.hunt || this.simAI)) return false;
+    const hpRatio = player.health / Math.max(1, player.maxHealth);
+    const list = (player.abilities || []).filter(ab => (ab.cdLeft || 0) <= 0 && (this.abilityGcd || 0) <= 0.05 && player.energy >= (ab.energyCost || 0));
+    if (!list.length) return false;
+    let pick = null;
+    if (hpRatio < 0.45) {
+      pick = list.find(ab => ab.type === "heal" || ab.type === "defense" || (ab.effect && (ab.effect.heal || ab.effect.shield)));
+    }
+    if (!pick) pick = list.find(ab => ab.type === "attack" || ab.type === "control" || ab.damageMultiplier);
+    if (!pick && hpRatio < 0.7) {
+      pick = list.find(ab => ab.type === "buff" || ab.type === "heal" || ab.type === "defense");
+    }
+    if (!pick) return false;
+    this.queuePlayerAction(pick.id);
+    return true;
+  },
+
+  queuePlayerAction(abilityId) {
+    const result = this.playerAttack(abilityId);
+    if (result && result.error) return result;
+    if (typeof UI !== "undefined") UI.afterRealtimeAction("hero");
+    return result;
+  },
+
+  enemyAct(ability) {
+    if (!this.isActive) return;
+    const enemy = this.enemy;
+    const player = GameState.player;
+    if (!enemy || !player) return;
+    enemy.attackCharge = 0;
+    this.lastHits = [];
+    this.lastDots = [];
+    this.lastHeal = 0;
+    if (ability) {
+      if (enemy.energy < (ability.energyCost || 0) || (ability.cdLeft || 0) > 0) ability = null;
+    }
+    if (ability) {
+      enemy.energy -= ability.energyCost || 0;
+      ability.cdLeft = this.abilityCooldown(ability) || 8;
+    }
+    this.strike(enemy, player, ability, ability?.hits || 1);
+    if (ability?.effect) this.applyStatuses(enemy, player, ability.effect);
+    if (player.health <= 0) {
+      player.health = 0;
+      this.endCombat(false);
+      if (typeof UI !== "undefined") UI.afterRealtimeAction("enemy");
+      return;
+    }
+    if (typeof UI !== "undefined") UI.afterRealtimeAction("enemy");
   },
 
   addLog(text, opts) {
@@ -4631,6 +5087,7 @@ const Combat = {
     }
     const toUi = !this.hunt || (opts && opts.ui);
     if (toUi && typeof UI !== "undefined") UI.addLog(text);
+    this._logDirty = true;
   },
 
   statusName(type) {
@@ -4641,26 +5098,37 @@ const Combat = {
       blind: "Ослепление",
       mark: "Метка",
       evade: "Уклонение",
-      nextDamage: "Усиление удара"
+      nextDamage: "Усиление удара",
+      stun: "Оглушение"
     }[type] || type;
   },
 
+  effectDuration(e) {
+    if (!e) return 0;
+    if (e.duration != null) return e.duration;
+    return e.turns || 0;
+  },
+
   findEffect(unit, type) {
-    return (unit?.effects || []).find(e => e.type === type && e.turns > 0);
+    return (unit?.effects || []).find(e => e.type === type && this.effectDuration(e) > 0);
   },
 
   addStatus(target, spec) {
     target.effects = target.effects || [];
+    const duration = spec.duration != null ? spec.duration : this.toSeconds(spec.turns);
     const existing = target.effects.find(e => e.type === spec.type);
     if (existing) {
-      existing.turns = Math.max(existing.turns, spec.turns);
+      existing.duration = Math.max(this.effectDuration(existing), duration);
       if (spec.damage) existing.damage = spec.damage;
       if (spec.value) existing.value = spec.value;
     } else {
-      target.effects.push({ ...spec });
+      const row = { ...spec, duration };
+      delete row.turns;
+      target.effects.push(row);
     }
     const who = target === GameState.player ? "Вы" : (this.enemy?.name || "Враг");
-    this.addLog(`${who}: ${this.statusName(spec.type)} на ${spec.turns} ход.`);
+    const secs = Math.ceil(duration);
+    this.addLog(`${who}: ${this.statusName(spec.type)} на ${secs} сек.`);
   },
 
   takeDamage(target, amount) {
@@ -4677,7 +5145,7 @@ const Combat = {
 
   applyDots(unit) {
     this.lastDots = this.lastDots || [];
-    const dots = (unit.effects || []).filter(e => e.type === "dot" && e.damage);
+    const dots = (unit.effects || []).filter(e => e.type === "dot" && e.damage && this.effectDuration(e) > 0);
     if (!dots.length) return false;
     const who = unit === GameState.player ? "Вы" : (unit.name || "Враг");
     const side = unit === GameState.player ? "hero" : "enemy";
@@ -4685,15 +5153,23 @@ const Combat = {
       const dealt = this.takeDamage(unit, e.damage);
       this.addLog(`${who} получает ${dealt} урона от кровотечения`);
       this.lastDots.push({ side, dealt, type: "dot" });
+      if (typeof BattleFX !== "undefined" && dealt) {
+        BattleFX.float(side, "−" + dealt, "in");
+        BattleFX.syncBars();
+      }
     });
     return unit.health <= 0;
   },
 
-  tickStatuses(unit) {
-    if (!unit.effects) return;
-    unit.effects.forEach(e => { e.turns -= 1; });
-    const expired = unit.effects.filter(e => e.turns <= 0);
-    unit.effects = unit.effects.filter(e => e.turns > 0);
+  tickStatuses(unit, dt) {
+    if (!unit || !unit.effects) return;
+    unit.effects.forEach(e => {
+      const left = this.effectDuration(e) - (dt || 0);
+      e.duration = left;
+      e.turns = left;
+    });
+    const expired = unit.effects.filter(e => this.effectDuration(e) <= 0);
+    unit.effects = unit.effects.filter(e => this.effectDuration(e) > 0);
     const who = unit === GameState.player ? "Вы" : (unit.name || "Враг");
     expired.forEach(e => this.addLog(`${who}: «${this.statusName(e.type)}» проходит`));
   },
@@ -4702,6 +5178,7 @@ const Combat = {
     if (!effect) return;
     if (effect.slow) this.addStatus(target, { type: "slow", turns: effect.slow });
     if (effect.weaken) this.addStatus(target, { type: "weaken", turns: effect.weaken });
+    if (effect.stun) this.addStatus(target, { type: "stun", turns: effect.stun });
     if (effect.dot) {
       const turns = effect.weaken || effect.slow || effect.blind || effect.mark || 2;
       this.addStatus(target, { type: "dot", turns, damage: effect.dot });
@@ -4726,7 +5203,6 @@ const Combat = {
     }
   },
 
-  // Базовый расчёт урона
   calculateDamage(attacker, defender, ability = null) {
     let multiplier = ability?.damageMultiplier || 1.0;
     let critChance = 0.1 + (attacker.crit || 0);
@@ -4747,11 +5223,12 @@ const Combat = {
 
     let damage = Math.floor((attacker.power || 10) * multiplier);
     if (this.findEffect(attacker, "weaken")) damage = Math.floor(damage * 0.7);
-    const boosted = (attacker.effects || []).find(e => e.type === "nextDamage" && e.turns > 0);
+    const boosted = (attacker.effects || []).find(e => e.type === "nextDamage" && this.effectDuration(e) > 0);
     if (boosted) {
       damage = Math.floor(damage * (1 + (boosted.value || 0)));
+      boosted.duration = 0;
       boosted.turns = 0;
-      attacker.effects = attacker.effects.filter(e => e.turns > 0);
+      attacker.effects = attacker.effects.filter(e => this.effectDuration(e) > 0);
       this.addLog("Усиление удара сработало");
     }
     if (Math.random() < critChance) {
@@ -4803,76 +5280,84 @@ const Combat = {
   },
 
   playerAttack(abilityId = null) {
-    if (!this.isActive || this.turn !== "player") return null;
+    if (!this.isActive || this.paused || this._visPaused || this.showingResult) return null;
+    if ((this.waveHold || 0) > 0) return null;
 
     const player = GameState.player;
+    if (!player) return null;
     player.effects = player.effects || [];
     this.lastHits = [];
     this.lastDots = [];
     this.lastHeal = 0;
-    this.turnCount = (this.turnCount || 0) + 1;
-    if (this.applyDots(player)) {
-      player.health = 0;
-      return this.endCombat(false);
-    }
 
     let ability = null;
     if (abilityId) {
       ability = player.abilities.find(a => a.id === abilityId);
       if (!ability) return { error: "Способность не найдена" };
+      if ((ability.cdLeft || 0) > 0.05) return { error: "Способность ещё перезаряжается" };
+      if ((this.abilityGcd || 0) > 0.05) return { error: "Ещё рано для умения" };
       if (player.energy < (ability.energyCost || 0)) return { error: "Недостаточно энергии" };
       player.energy -= ability.energyCost || 0;
+      ability.cdLeft = this.abilityCooldown(ability);
+      this.abilityGcd = 1.8;
+    } else {
+      const period = this.attackPeriod(player, false);
+      if ((this.playerCharge || 0) < period - 0.05) return { error: "Атака ещё заряжается" };
+      this.playerCharge = 0;
     }
 
+    this.turnCount = (this.turnCount || 0) + 1;
     this.strike(player, this.enemy, ability, ability?.hits || 1);
     if (ability?.effect) this.applyStatuses(player, this.enemy, ability.effect);
+    if (!ability) {
+      const landed = (this.lastHits || []).some(h => !h.missed);
+      if (landed) {
+        player.energy = Math.min(player.maxEnergy, player.energy + this.hitEnergy(player));
+      }
+    }
 
     if (this.enemy.health <= 0) return this.endCombat(true);
-    this.tickStatuses(player);
-    this.turn = "enemy";
     return { success: true };
   },
 
   enemyTurn() {
-    if (!this.isActive || this.turn !== "enemy") return;
+    if (!this.isActive) return;
+    this.enemyAct(this.pickEnemySpecial());
+  },
 
-    const enemy = this.enemy;
-    const player = GameState.player;
-    enemy.effects = enemy.effects || [];
-    this.lastHits = [];
-    this.lastDots = [];
-    this.lastHeal = 0;
-    if (this.applyDots(enemy)) {
-      enemy.health = 0;
-      return this.endCombat(true);
+  loadAutoAttack() {
+    try {
+      this.autoAttack = localStorage.getItem("skyforge_text_rpg_auto_attack") === "1";
+    } catch {
+      this.autoAttack = false;
     }
+    return this.autoAttack;
+  },
 
-    let ability = null;
-    const boss = String(enemy.id || "").startsWith("boss_");
-    if (enemy.abilities && enemy.abilities.length > 0 && (boss || Math.random() < 0.35)) {
-      const affordable = enemy.abilities.filter(row => enemy.energy >= (row.energyCost || 0));
-      if (affordable.length) {
-        ability = affordable[Math.floor(Math.random() * affordable.length)];
-        enemy.energy -= ability.energyCost || 0;
-      }
-    }
+  setAutoAttack(on) {
+    this.autoAttack = !!on;
+    try { localStorage.setItem("skyforge_text_rpg_auto_attack", this.autoAttack ? "1" : "0"); } catch {}
+    return this.autoAttack;
+  },
 
-    this.strike(enemy, player, ability, ability?.hits || 1);
-    if (ability?.effect) this.applyStatuses(enemy, player, ability.effect);
+  togglePause() {
+    if (!this.isActive || this.showingResult) return this.paused;
+    this.paused = !this.paused;
+    return this.paused;
+  },
 
-    if (player.health <= 0) {
-      player.health = 0;
-      return this.endCombat(false);
-    }
+  canUsePotion() {
+    return this.isActive && !this.showingResult && (this.potionCd || 0) <= 0;
+  },
 
-    this.tickStatuses(enemy);
-    this.turn = "player";
-    player.energy = Math.min(player.maxEnergy, player.energy + 8);
-    enemy.energy = Math.min(enemy.maxEnergy, enemy.energy + 5);
+  markPotionUsed() {
+    this.potionCd = this.POTION_CD;
   },
 
   endCombat(playerWon) {
     this.isActive = false;
+    this.telegraph = null;
+    this.stopLoop();
     const enemy = this.enemy;
     const enemyId = enemy.id;
     const enemyName = enemy.name;
@@ -4937,20 +5422,19 @@ const Combat = {
     if (Math.random() < chance) {
       this.addLog("Вы успешно сбежали!", { ui: true });
       this.isActive = false;
+      this.telegraph = null;
+      this.stopLoop();
       this.displayEnemy = this.enemy;
       this.enemy = null;
       this.lastResult = { finished: true, won: false, lost: false, fled: true, hunt: !!this.hunt, exp: 0, gold: 0, items: [] };
       this.showingResult = !!this.hunt;
       return true;
-    } else {
-      this.addLog("Сбежать не удалось!", { ui: true });
-      this.turn = "enemy";
-      return false;
     }
+    this.addLog("Сбежать не удалось!", { ui: true });
+    this.playerCharge = 0;
+    return false;
   }
 };
-
-
 const STATUS_ICONS = {
   slow: { short: "ЗАМ", cls: "is-slow" },
   weaken: { short: "ОСЛ", cls: "is-weaken" },
@@ -4958,7 +5442,8 @@ const STATUS_ICONS = {
   blind: { short: "СЛЕП", cls: "is-blind" },
   mark: { short: "МЕТ", cls: "is-mark" },
   evade: { short: "УКЛ", cls: "is-evade" },
-  nextDamage: { short: "УСИ", cls: "is-buff" }
+  nextDamage: { short: "УСИ", cls: "is-buff" },
+  stun: { short: "ОГЛ", cls: "is-stun" }
 };
 
 const HUNT_ROSTERS = {
@@ -5027,11 +5512,6 @@ const BattleFX = {
     this.speed = Combat.hunt ? (Combat.huntSpeed || 1) : 1;
     this.syncBars(true);
     this.renderFloatsClear();
-    if (Combat.hunt) {
-      this.delay(450).then(() => {
-        if (Combat.isActive && !Combat.busy && typeof UI !== "undefined") UI.handleCombatAttack();
-      });
-    }
   },
   renderFloatsClear() {
     const layer = document.getElementById("battle-floats");
@@ -5426,6 +5906,12 @@ const Game = {
     const player = GameState.player;
 
     if (item.slot) return this.equipItem(itemId);
+    if (typeof Combat !== "undefined" && Combat.isActive && item.effect && (item.effect.heal || item.effect.energy)) {
+      if (!Combat.canUsePotion()) {
+        const left = Math.ceil(Combat.potionCd || 0);
+        return { success: false, message: `Зелье ещё восстанавливается (${left} сек.)` };
+      }
+    }
     if (item.effect && item.effect.heal) {
       player.health = Math.min(player.maxHealth, player.health + item.effect.heal);
       if (typeof Sound !== "undefined") Sound.play("heal");
@@ -5440,6 +5926,9 @@ const Game = {
     }
 
     this.save();
+    if (typeof Combat !== "undefined" && Combat.isActive && item.effect && (item.effect.heal || item.effect.energy)) {
+      Combat.markPotionUsed();
+    }
     return { 
       success: true, 
       message: `Вы использовали «${item.name}»` 
@@ -7068,6 +7557,7 @@ const UI = {
   init() {
     Sound.load();
     Prefs.load();
+    if (typeof Combat !== "undefined") Combat.loadAutoAttack();
     this.bindEvents();
     Sound.syncUI();
     Prefs.syncUI();
@@ -7171,6 +7661,10 @@ const UI = {
       else if (action === "attack") this.handleCombatAttack();
       else if (action === "flee") this.handleFlee();
       else if (action === "use-item") this.handleUseItem(target);
+      else if (action === "auto-attack") {
+        Combat.setAutoAttack(!Combat.autoAttack);
+        this.updateCombatLive();
+      }
     };
     document.getElementById("combat-actions")?.addEventListener("click", onCombatAction);
 
@@ -7290,6 +7784,10 @@ const UI = {
       if (!Combat.hunt) return;
       Combat.huntStop = true;
       this.addLog("Охота остановится после этого боя.");
+    });
+    document.getElementById("btn-combat-pause")?.addEventListener("click", () => {
+      Combat.togglePause();
+      this.updateCombatLive();
     });
     document.getElementById("btn-claim-daily")?.addEventListener("click", () => {
       if (Game.claimDaily()) {
@@ -7668,9 +8166,10 @@ const UI = {
   statusIcons(unit) {
     const bits = [];
     (unit && unit.effects || []).forEach(e => {
-      if (!e || e.turns <= 0) return;
+      const left = typeof Combat !== "undefined" && Combat.effectDuration ? Combat.effectDuration(e) : (e.duration ?? e.turns);
+      if (!e || left <= 0) return;
       const meta = STATUS_ICONS[e.type] || { short: Combat.statusName(e.type).slice(0, 3), cls: "" };
-      bits.push(`<span class="status-icon ${meta.cls}" title="${this.escapeHtml(Combat.statusName(e.type))}">${meta.short}<i>${e.turns}</i></span>`);
+      bits.push(`<span class="status-icon ${meta.cls}" title="${this.escapeHtml(Combat.statusName(e.type))}">${meta.short}<i>${Math.ceil(left)}</i></span>`);
     });
     if (unit && unit.shield > 0) {
       bits.push(`<span class="status-icon is-shield" title="Щит">ЩИТ<i>${unit.shield}</i></span>`);
@@ -7721,24 +8220,45 @@ const UI = {
     Game.save();
   },
 
-  combatItemButtons(player, waiting) {
+  combatItemButtons(player, locked) {
     const inv = GameState.inventory || {};
     const ids = Object.keys(inv).filter((id) => {
       const item = ITEMS[id];
       return item && item.effect && (item.effect.heal || item.effect.energy) && inv[id] > 0;
     });
     if (!ids.length) return "";
+    const potionCd = Combat.isActive ? (Combat.potionCd || 0) : 0;
     let html = `<div class="combat-act-items">`;
     ids.forEach((id) => {
       const item = ITEMS[id];
       const n = inv[id];
-      html += `<button type="button" class="combat-item-btn" data-action="use-item" data-target="${id}" ${waiting ? "disabled" : ""}>
+      const blocked = locked || potionCd > 0;
+      const cdTxt = potionCd > 0 ? ` (${Math.ceil(potionCd)}с)` : "";
+      const baseName = `${this.escapeHtml(item.name)} ×${n}`;
+      html += `<button type="button" class="combat-item-btn${potionCd > 0 ? " is-cd" : ""}" data-action="use-item" data-target="${id}" ${blocked ? "disabled" : ""}>
         <img class="art" alt="" src="${Art.file("item", id)}" onerror="this.classList.add('art-failed')">
-        <span>${this.escapeHtml(item.name)} ×${n}</span>
+        <span data-base-name="${baseName}">${baseName}${cdTxt}</span>
       </button>`;
     });
     html += `</div>`;
     return html;
+  },
+
+  formatFightTime(sec) {
+    const s = Math.max(0, Math.floor(Number(sec) || 0));
+    const m = Math.floor(s / 60);
+    return m + ":" + String(s % 60).padStart(2, "0");
+  },
+
+  combatActionsSignature() {
+    const p = GameState.player;
+    const inv = GameState.inventory || {};
+    const abs = (p && p.abilities || []).map(a => a.id).join(",");
+    const items = Object.keys(inv).filter(id => {
+      const item = ITEMS[id];
+      return item && item.effect && (item.effect.heal || item.effect.energy) && inv[id] > 0;
+    }).join(",");
+    return [!!Combat.isActive, !!Combat.hunt, !!Combat.showingResult, abs, items].join("|");
   },
 
   renderCombat(opts) {
@@ -7748,6 +8268,7 @@ const UI = {
     const keep = Combat.isActive || Combat.showingResult;
     if (!keep) {
       if (actionsEl) actionsEl.innerHTML = "";
+      this._combatActSig = null;
       return;
     }
     if (!this._combatPageOpen) {
@@ -7774,25 +8295,6 @@ const UI = {
     const bg = document.getElementById("battle-bg");
     if (bg && locId) bg.style.backgroundImage = `url("${Art.file("loc", locId)}")`;
 
-    const turnEl = document.getElementById("turn-label");
-    const turnN = Combat.turnCount || 1;
-    if (turnEl) turnEl.textContent = (Combat.turn === "player" ? "Ваш ход" : "Ход врага") + " · Ход " + turnN;
-
-    const heroStatus = document.getElementById("hero-status");
-    const enemyStatus = document.getElementById("enemy-status");
-    if (heroStatus) heroStatus.innerHTML = this.statusIcons(p);
-    if (enemyStatus) enemyStatus.innerHTML = this.statusIcons(enemy);
-
-    const brief = document.getElementById("combat-brief");
-    if (brief) {
-      brief.innerHTML = (Combat.briefLog || Combat.log || []).slice(-4).map(t => `<div>${this.escapeHtml(t)}</div>`).join("");
-    }
-    const full = document.getElementById("combat-log-full");
-    if (full && !full.hidden) {
-      full.innerHTML = (Combat.log || []).map(t => `<div>${this.escapeHtml(t)}</div>`).join("");
-      full.scrollTop = full.scrollHeight;
-    }
-
     const huntBar = document.getElementById("hunt-bar");
     if (huntBar) {
       huntBar.hidden = !Combat.hunt;
@@ -7804,141 +8306,192 @@ const UI = {
 
     if (typeof BattleFX !== "undefined") BattleFX.syncBars(snap);
 
-    const waiting = Combat.busy || Combat.turn !== "player" || !Combat.isActive;
-    if (actionsEl) {
+    const sig = this.combatActionsSignature();
+    if (actionsEl && (opts && opts.forceActions || sig !== this._combatActSig)) {
+      this._combatActSig = sig;
+      const locked = !Combat.isActive || Combat.showingResult;
       let html = `<div class="combat-act-main">`;
-      html += `<button type="button" class="btn-primary" data-action="attack" ${waiting ? "disabled" : ""}>Атака</button>`;
-      html += `<button type="button" class="btn-flee" data-action="flee" ${waiting ? "disabled" : ""}>${Combat.hunt ? "Сбежать" : "Сбежать"}</button>`;
+      html += `<button type="button" class="btn-primary btn-attack" id="btn-combat-attack" data-action="attack" ${locked ? "disabled" : ""}><span class="charge-fill"></span><span class="btn-attack-label">Атака</span></button>`;
+      html += `<button type="button" class="btn-flee" data-action="flee" ${locked ? "disabled" : ""}>Сбежать</button>`;
+      html += `</div><div class="combat-act-tools">`;
+      html += `<button type="button" id="btn-auto-attack" data-action="auto-attack" class="${Combat.autoAttack || Combat.hunt ? "is-on" : ""}">Автоудар</button>`;
       html += `</div><div class="combat-act-abilities">`;
       (p.abilities || []).forEach(ab => {
         if (!/^[a-z0-9_]+$/.test(ab.id || "")) return;
-        const canUse = !waiting && p.energy >= ab.energyCost;
-        const waitCls = waiting ? " is-waiting" : "";
-        html += `<button type="button" class="ability-btn${waitCls}" data-action="ability" data-target="${ab.id}" ${canUse ? "" : "disabled"}>
+        html += `<button type="button" class="ability-btn" data-action="ability" data-target="${ab.id}" ${locked ? "disabled" : ""}>
           ${this.abilityIcon(ab.id)}
           <span>${this.escapeHtml(ab.name)} (${Number(ab.energyCost) || 0})</span>
           <span class="cd-sweep"></span>
+          <span class="cd-num" hidden></span>
         </button>`;
       });
       html += `</div>`;
-      html += this.combatItemButtons(p, waiting);
+      html += this.combatItemButtons(p, locked);
       actionsEl.innerHTML = html;
     }
+
+    this.updateCombatLive(true);
+  },
+
+  updateCombatLive() {
+    const keep = (typeof Combat !== "undefined") && (Combat.isActive || Combat.showingResult);
+    if (!keep) return;
+    const p = GameState.player;
+    const enemy = Combat.enemy || Combat.displayEnemy;
+
+    const turnEl = document.getElementById("turn-label");
+    if (turnEl) {
+      const paused = Combat.paused || Combat._visPaused;
+      turnEl.textContent = (paused ? "Пауза · " : "") + this.formatFightTime(Combat.fightTime);
+    }
+    const pauseBtn = document.getElementById("btn-combat-pause");
+    if (pauseBtn) {
+      const on = !!Combat.paused;
+      pauseBtn.textContent = on ? "Продолжить" : "Пауза";
+      pauseBtn.classList.toggle("is-on", on);
+      pauseBtn.disabled = !Combat.isActive || !!Combat.showingResult;
+    }
+
+    const autoBtn = document.getElementById("btn-auto-attack");
+    if (autoBtn) {
+      const on = !!(Combat.autoAttack || Combat.hunt);
+      autoBtn.classList.toggle("is-on", on);
+      autoBtn.textContent = on ? "Автоудар вкл." : "Автоудар";
+    }
+
+    if (p) {
+      const period = Combat.attackPeriod(p, false);
+      const charge = Math.min(period, Combat.playerCharge || 0);
+      const ready = Combat.isActive && !Combat.showingResult && !Combat.paused && !Combat._visPaused && charge >= period - 0.05;
+      const atk = document.getElementById("btn-combat-attack");
+      if (atk) {
+        atk.style.setProperty("--charge", ((charge / period) * 100).toFixed(1) + "%");
+        atk.classList.toggle("is-ready", charge >= period - 0.05 && Combat.isActive && !Combat.showingResult);
+        atk.disabled = !Combat.isActive || Combat.showingResult;
+        const label = atk.querySelector(".btn-attack-label");
+        if (label) {
+          const left = Math.max(0, period - charge);
+          label.textContent = left <= 0.05 ? "Атака" : ("Атака " + left.toFixed(1));
+        }
+        const fill = atk.querySelector(".charge-fill");
+        if (fill) fill.style.width = ((charge / period) * 100).toFixed(1) + "%";
+      }
+    }
+
+    const flee = document.querySelector('#combat-actions [data-action="flee"]');
+    if (flee) flee.disabled = !Combat.isActive || Combat.showingResult;
+
+    (p && p.abilities || []).forEach(ab => {
+      const btn = document.querySelector(`#combat-actions .ability-btn[data-target="${ab.id}"]`);
+      if (!btn) return;
+      const cd = ab.cdLeft || 0;
+      const cost = ab.energyCost || 0;
+      const gcd = Combat.abilityGcd || 0;
+      const can = Combat.isActive && !Combat.showingResult && !Combat.paused && !Combat._visPaused && cd <= 0.05 && gcd <= 0.05 && (p.energy || 0) >= cost;
+      btn.disabled = !Combat.isActive || Combat.showingResult || cd > 0.05 || gcd > 0.05 || (p.energy || 0) < cost;
+      btn.classList.toggle("is-cd", cd > 0.05);
+      const sweep = btn.querySelector(".cd-sweep");
+      const maxCd = Combat.abilityCooldown(ab) || 10;
+      const pct = cd > 0 ? Math.min(100, (cd / maxCd) * 100) : 0;
+      if (sweep) sweep.style.setProperty("--cd", pct.toFixed(1) + "%");
+      const num = btn.querySelector(".cd-num");
+      if (num) {
+        num.hidden = cd <= 0.05;
+        if (cd > 0.05) num.textContent = Math.ceil(cd);
+      }
+    });
+
+    const heroStatus = document.getElementById("hero-status");
+    const enemyStatus = document.getElementById("enemy-status");
+    if (heroStatus && p) heroStatus.innerHTML = this.statusIcons(p);
+    if (enemyStatus && enemy) enemyStatus.innerHTML = this.statusIcons(enemy);
+
+    const fighterEn = document.getElementById("fighter-enemy");
+    const tel = document.getElementById("enemy-telegraph");
+    const telName = document.getElementById("enemy-telegraph-name");
+    const hasTel = !!(Combat.isActive && Combat.telegraph);
+    if (fighterEn) fighterEn.classList.toggle("is-telegraph", hasTel);
+    if (tel) {
+      tel.hidden = !hasTel;
+      if (hasTel && telName) telName.textContent = (Combat.telegraph.ability && Combat.telegraph.ability.name) || "Удар";
+    }
+
+    const brief = document.getElementById("combat-brief");
+    if (brief && Combat._logDirty !== false) {
+      brief.innerHTML = (Combat.briefLog || Combat.log || []).slice(-4).map(t => `<div>${this.escapeHtml(t)}</div>`).join("");
+      Combat._logDirty = false;
+    }
+    const full = document.getElementById("combat-log-full");
+    if (full && !full.hidden) {
+      full.innerHTML = (Combat.log || []).map(t => `<div>${this.escapeHtml(t)}</div>`).join("");
+      full.scrollTop = full.scrollHeight;
+    }
+
+    if (typeof BattleFX !== "undefined") BattleFX.syncBars();
+
+    const potionCd = Combat.potionCd || 0;
+    document.querySelectorAll("#combat-actions .combat-item-btn").forEach(btn => {
+      const blocked = !Combat.isActive || Combat.showingResult || Combat.paused || Combat._visPaused || potionCd > 0;
+      btn.disabled = blocked;
+      btn.classList.toggle("is-cd", potionCd > 0);
+      const span = btn.querySelector("span");
+      if (span && span.dataset.baseName) {
+        span.textContent = span.dataset.baseName + (potionCd > 0 ? ` (${Math.ceil(potionCd)}с)` : "");
+      }
+    });
   },
 
   handleCombatAttack() {
-    if (Combat.busy || !Combat.isActive) return;
+    if (!Combat.isActive || Combat.paused || Combat._visPaused || Combat.showingResult) return;
     const result = Combat.playerAttack();
     if (result && result.error) {
       this.addLog(result.error);
       return;
     }
-    if (result) this.afterPlayerAction();
+    if (result) this.afterRealtimeAction("hero");
   },
 
   handleCombatAbility(abilityId) {
-    if (Combat.busy || !Combat.isActive) return;
+    if (!Combat.isActive || Combat.paused || Combat._visPaused || Combat.showingResult) return;
     const result = Combat.playerAttack(abilityId);
     if (result && result.error) {
       this.addLog(result.error);
       return;
     }
-    if (result) this.afterPlayerAction();
+    if (result) this.afterRealtimeAction("hero");
   },
 
-  async afterPlayerAction() {
-    if (Combat.busy) return;
-    Combat.busy = true;
-    Combat.silentSfx = true;
-    if (typeof BattleFX !== "undefined") BattleFX.speed = Combat.hunt ? (Combat.huntSpeed || 1) : 1;
-    this.renderPlayerPanel();
-    this.renderCombat();
-
-    if (typeof BattleFX !== "undefined") {
-      if (Combat.lastDots && Combat.lastDots.length) await BattleFX.playDots(Combat.lastDots);
-      if (Combat.lastHits && Combat.lastHits.length) await BattleFX.playHits(Combat.lastHits, "hero");
-      if (Combat.lastHeal) await BattleFX.playHeal(Combat.lastHeal, Combat.lastHealSide || "hero");
-      BattleFX.syncBars();
-    }
-
-    if (!Combat.isActive) {
-      Combat.busy = false;
-      Combat.silentSfx = false;
-      if (Combat.hunt && Combat.lastResult && Combat.lastResult.won && !Combat.huntStop) {
-        await BattleFX.delay(300);
-        Combat.spawnHuntWave();
-        this.renderCombat({ snap: true });
-        BattleFX.slideEnemyIn();
-        await BattleFX.delay(400);
-        this.handleCombatAttack();
-        return;
-      }
-      await BattleFX.showOutcome();
-      return;
-    }
-
-    this.renderCombat();
-    await BattleFX.delay(Combat.hunt ? 220 : 700);
-    Combat.enemyTurn();
-    this.renderPlayerPanel();
-    this.renderCombat();
-    if (typeof BattleFX !== "undefined") {
-      if (Combat.lastDots && Combat.lastDots.length) await BattleFX.playDots(Combat.lastDots);
-      if (Combat.lastHits && Combat.lastHits.length) await BattleFX.playHits(Combat.lastHits, "enemy");
-      if (Combat.lastHeal) await BattleFX.playHeal(Combat.lastHeal, Combat.lastHealSide || "enemy");
-      BattleFX.syncBars();
-    }
-
-    if (!Combat.isActive) {
-      Combat.busy = false;
-      Combat.silentSfx = false;
-      if (Combat.hunt && Combat.lastResult && Combat.lastResult.won && !Combat.huntStop) {
-        await BattleFX.delay(300);
-        Combat.spawnHuntWave();
-        this.renderCombat({ snap: true });
-        BattleFX.slideEnemyIn();
-        await BattleFX.delay(400);
-        this.handleCombatAttack();
-        return;
-      }
-      await BattleFX.showOutcome();
-      return;
-    }
-
-    Combat.busy = false;
-    Combat.silentSfx = false;
-    this.renderCombat();
-    this.renderPlayerPanel();
-    Game.save();
-
-    if (Combat.hunt && Combat.isActive) {
-      await BattleFX.delay(280);
-      if (Combat.isActive && !Combat.busy) this.handleCombatAttack();
-    }
+  afterRealtimeAction(side) {
+    const hits = (Combat.lastHits || []).slice();
+    const dots = (Combat.lastDots || []).slice();
+    const heal = Combat.lastHeal || 0;
+    const healSide = Combat.lastHealSide || side;
+    const ended = !Combat.isActive;
+    const result = Combat.lastResult;
+    Combat.lastHits = [];
+    Combat.lastDots = [];
+    Combat.lastHeal = 0;
+    this._fxChain = (this._fxChain || Promise.resolve()).catch(() => {}).then(() => this._playActionFx(side, hits, dots, heal, healSide, ended, result));
   },
 
-  async handleFlee() {
-    if (Combat.busy || !Combat.isActive) return;
-    Combat.busy = true;
-    const success = Combat.flee();
-    this.renderCombat();
-    if (success) {
-      Combat.busy = false;
-      if (Combat.hunt && typeof BattleFX !== "undefined") await BattleFX.showHuntSummary();
-      this.leaveCombatPage();
-      return;
-    }
-    if (typeof BattleFX !== "undefined") await BattleFX.delay(400);
-    Combat.enemyTurn();
+  async _playActionFx(side, hits, dots, heal, healSide, ended, result) {
     this.renderPlayerPanel();
-    this.renderCombat();
     if (typeof BattleFX !== "undefined") {
-      if (Combat.lastDots && Combat.lastDots.length) await BattleFX.playDots(Combat.lastDots);
-      if (Combat.lastHits && Combat.lastHits.length) await BattleFX.playHits(Combat.lastHits, "enemy");
+      BattleFX.speed = Combat.hunt ? (Combat.huntSpeed || 1) : 1;
+      if (dots && dots.length) await BattleFX.playDots(dots);
+      if (hits && hits.length) await BattleFX.playHits(hits, side === "enemy" ? "enemy" : "hero");
+      if (heal) await BattleFX.playHeal(heal, healSide || "hero");
       BattleFX.syncBars();
     }
-    Combat.busy = false;
-    if (!Combat.isActive) {
+    if (ended || !Combat.isActive) {
+      const res = result || Combat.lastResult;
+      if (Combat.hunt && res && res.won && !Combat.huntStop) {
+        if (typeof BattleFX !== "undefined") await BattleFX.delay(300);
+        Combat.spawnHuntWave();
+        this.renderCombat({ snap: true, forceActions: true });
+        if (typeof BattleFX !== "undefined") BattleFX.slideEnemyIn();
+        return;
+      }
       if (typeof BattleFX !== "undefined") await BattleFX.showOutcome();
       else {
         this.renderAll();
@@ -7946,7 +8499,25 @@ const UI = {
       }
       return;
     }
-    this.renderCombat();
+    this.renderPlayerPanel();
+    this.updateCombatLive();
+    Game.save();
+  },
+
+  async afterPlayerAction() {
+    this.afterRealtimeAction("hero");
+  },
+
+  async handleFlee() {
+    if (!Combat.isActive || Combat.paused || Combat._visPaused) return;
+    const success = Combat.flee();
+    this.renderCombat({ forceActions: true });
+    if (success) {
+      if (Combat.hunt && typeof BattleFX !== "undefined") await BattleFX.showHuntSummary();
+      this.leaveCombatPage();
+      return;
+    }
+    this.updateCombatLive();
     Game.save();
   },
 
