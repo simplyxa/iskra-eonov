@@ -2205,19 +2205,13 @@ html.reduce-motion .scene-btn-reward { animation: none; }
   font-weight: 700;
   line-height: 1.25;
   color: var(--text);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  overflow-wrap: anywhere;
 }
 .story-obj {
   font-size: 10px;
   line-height: 1.25;
   color: var(--text-muted);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  overflow-wrap: anywhere;
   min-width: 0;
 }
 .story-progress {
@@ -2278,6 +2272,12 @@ html.reduce-motion .scene-btn-reward { animation: none; }
   box-shadow: 0 0 0 2px rgba(201, 160, 86, 0.55), 0 0 16px rgba(62, 200, 192, 0.25);
   background: #081014;
 }
+#modal-story .modal-card.modal-framed {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: min(80dvh, calc(100dvh - 24px));
+}
 #modal-story .story-dialogue {
   text-align: left;
   font-size: 0.92rem;
@@ -2285,8 +2285,42 @@ html.reduce-motion .scene-btn-reward { animation: none; }
   color: var(--text);
   white-space: pre-wrap;
   margin: 0;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
+#modal-story .modal-actions {
+  flex: 0 0 auto;
+}
+#modal-story.is-recap .story-portrait {
+  width: 52px;
+  height: 52px;
+  margin-bottom: 4px;
+}
+#modal-story.is-recap .story-dialogue {
+  font-size: 0.84rem;
+  line-height: 1.35;
+}
+#modal-story.is-recap h2 { margin-bottom: 0.25rem; }
+#modal-story.is-recap .modal-actions { margin-top: 0.65rem; }
 #modal-story h2 { margin-bottom: 0.35rem; }
+#modal-story .story-choice-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin-top: 0.7rem;
+}
+#modal-story .story-choice-row .btn-primary,
+#modal-story .story-choice-row .btn-quiet {
+  width: 100%;
+  flex: none;
+  white-space: normal;
+  line-height: 1.25;
+  min-height: 40px;
+  padding: 8px 10px;
+}
 @media (max-height: 740px) {
   .scene-col-left {
     top: 8%;
@@ -6750,8 +6784,201 @@ const QUESTS = {
     ],
     currentStage: 0,
     completed: false,
-    next: "act1_call",
+    next: "act1",
     rewards: { experience: 150, gold: 40, etherit: 3, item: "health_potion", rankProgress: 1 }
+  },
+  act1: {
+    id: "act1",
+    title: "Акт I. Зов шестерён",
+    description: "Элара слышит, как под городом машина пьёт искру.",
+    version: 3,
+    stages: [
+      {
+        id: 1, kind: "talk", npc: "mentor_elara",
+        text: "Спросите Элару, что случилось с искрой.",
+        hint: "Поговорите с Эларой: искра уходит в Ржавые шестерни.",
+        intro: "Элара прикладывает ладонь к обелиску.\n\n«Искра уходит вниз, в Ржавые шестерни. Найди Каэла. Он ещё держит ключ.»"
+      },
+      {
+        id: 2, kind: "talk", npc: "kael",
+        text: "Найдите Каэла в Ржавых шестернях.",
+        hint: "Поговорите с Каэлом в «Ржавых шестернях».",
+        zone: "rust_gears", loc: "gear_crypt", locArt: "hunt_rust_gears",
+        intro: "Каэл поднимает очки из латуни.\n\n«Машина пьёт искру. Стражи-шестерни ожили и рвут кондуит. Сбей хотя бы одного — иначе город остынет.»",
+        rewards: { experience: 40, gold: 15 }
+      },
+      {
+        id: 3, kind: "combat", npc: "kael", enemy: "story_gear_sentry",
+        text: "Победите стража-шестерню.",
+        hint: "Сразитесь со стражем-шестернёй в «Ржавых шестернях».",
+        zone: "rust_gears", loc: "gear_crypt", locArt: "hunt_rust_gears",
+        intro: "Автоматон разворачивается. В груди тикает искра.",
+        rewards: { experience: 80, gold: 25 }
+      },
+      {
+        id: 4, kind: "choice", npc: "kael", flag: "conduit",
+        text: "Решите судьбу кондуита.",
+        hint: "Почините кондуит или разбейте его.",
+        zone: "rust_gears",
+        intro: "Кондуит искрит. Каэл ждёт, не подсказывая.\n\nПочинить — искра потечёт ровнее, но алтарь ответит гулом. Разбить — город вздрогнет, и святилище разозлится.",
+        choices: [
+          { id: "choice_repair", label: "Починить кондуит", value: "repair", result: "Вы сращиваете жилы. Искра течёт ровнее, но алтарь в святилище отвечает гулом. Каэл шепчет: «Он проснулся.»" },
+          { id: "choice_break", label: "Разбить кондуит", value: "break", result: "Вы выламываете кондуит. Город вздрагивает. Из святилища доносится медный крик. Каэл: «Теперь он зол.»" }
+        ],
+        rewards: { experience: 40, gold: 15 }
+      },
+      {
+        id: 5, kind: "combat", npc: "kael", enemy: "boss_cog_saint",
+        text: "Победите Святого Шестерни.",
+        hint: "Вызовите Святого Шестерни в святилище.",
+        zone: "rust_gears", loc: "cog_sanctum", locArt: "cog_sanctum",
+        intro: "Латунный нимб вспыхивает. Святой Шестерни встаёт.",
+        rewards: { experience: 120, gold: 40 }
+      },
+      {
+        id: 6, kind: "talk_return", npc: "mentor_elara", reward: true, flag: "act1Done",
+        text: "Вернитесь к Эларе с вестью.",
+        hint: "Расскажите Эларе о Святом Шестерни.",
+        intro: "Элара закрывает глаза.\n\n«Нимб погас, город дышит. Но на Причалах Эха уже слышен хор. Это уже не шестерни.»",
+        stockText: "У торговца открылось снаряжение Шестерни."
+      }
+    ],
+    currentStage: 0, completed: false, next: "act2", flag: "act1Done",
+    rewards: { experience: 220, gold: 80, etherit: 5, rankProgress: 1 }
+  },
+  act2: {
+    id: "act2",
+    title: "Акт II. Хор и Разлом",
+    description: "На причалах поёт хор, а за ним открывается разлом.",
+    version: 3,
+    stages: [
+      {
+        id: 1, kind: "talk", npc: "mentor_elara",
+        text: "Спросите Элару о хоре.",
+        hint: "Поговорите с Эларой: хор зовёт на Причалы Эха.",
+        intro: "Элара смотрит туда, где колокола звонят без ветра.\n\n«Страж слышал пение там, где нет людей. Ищи Лиру на Причалах Эха. Не слушай песню ртом.»"
+      },
+      {
+        id: 2, kind: "talk", npc: "lyre",
+        text: "Найдите Лиру на Причалах Эха.",
+        hint: "Поговорите с Лирой на «Причалах Эха».",
+        zone: "echo_piers", loc: "echo_docks", locArt: "hunt_echo_piers",
+        intro: "Лира улыбается беззвучно, и колокол всё равно звенит.\n\n«Они поют дыру в мире. Останови хориста на причале. Потом решишь, вести ли меня дальше.»",
+        rewards: { experience: 50, gold: 20 }
+      },
+      {
+        id: 3, kind: "combat", npc: "lyre", enemy: "story_void_chorister",
+        text: "Остановите хориста Пустоты.",
+        hint: "Сразитесь с хористом на «Причалах Эха».",
+        zone: "echo_piers", loc: "echo_docks", locArt: "hunt_echo_piers",
+        intro: "Маска поворачивается. Песня режет воздух.",
+        rewards: { experience: 90, gold: 30 }
+      },
+      {
+        id: 4, kind: "choice", npc: "lyre", flag: "lyre",
+        text: "Доверьтесь Лире или запечатайте хор.",
+        hint: "Выберите: довериться Лире или запечатать хор.",
+        zone: "echo_piers",
+        intro: "Лира кладёт палец на резонатор.\n\n«Я проведу тебя в неф. Или ты запечатаешь голоса сама. Оба пути ведут к сердцу.»",
+        choices: [
+          { id: "choice_trust", label: "Довериться Лире", value: "trust", result: "Лира берёт вас за руку. «Тогда слушай сердце, не рот.» Хор стихает, но разлом уже дышит." },
+          { id: "choice_seal", label: "Запечатать хор", value: "seal", result: "Вы закрываете колокола печатью искры. Лира кивает: «Жестоко. И правильно. Сердце всё равно бьётся, а разлом уже открыт.»" }
+        ],
+        rewards: { experience: 50, gold: 20 }
+      },
+      {
+        id: 5, kind: "combat", npc: "lyre", enemy: "story_rift_echo",
+        text: "Рассейте эхо на Крае Разлома.",
+        hint: "Сразитесь с эхом разлома на «Крае Разлома».",
+        zone: "void_fringe", loc: "void_rift", locArt: "hunt_void_fringe",
+        intro: "Край Разлома тянет холодом. Из трещины выходит эхо песни, уже без рта.",
+        rewards: { experience: 100, gold: 35 }
+      },
+      {
+        id: 6, kind: "combat", npc: "lyre", enemy: "boss_choir_heart",
+        text: "Победите Сердце Хора.",
+        hint: "Вызовите Сердце Хора в нефе.",
+        zone: "echo_piers", loc: "choir_vault", locArt: "choir_vault",
+        intro: "Орган вдыхает. Сердце Хора открывает пасть из труб.",
+        rewards: { experience: 140, gold: 50 }
+      },
+      {
+        id: 7, kind: "talk_return", npc: "mentor_elara", reward: true, flag: "act2Done",
+        text: "Вернитесь к Эларе.",
+        hint: "Расскажите Эларе, что хор затих.",
+        intro: "Элара слушает тишину.\n\n«Хор затих, но ядро под храмом проснулось. Через Небесный Бастион путь ведёт к Короне Искры. Там архивариус Нул.»",
+        stockText: "У торговца открылось снаряжение Хора."
+      }
+    ],
+    currentStage: 0, completed: false, next: "act3", flag: "act2Done",
+    rewards: { experience: 280, gold: 120, etherit: 8, rankProgress: 1 }
+  },
+  act3: {
+    id: "act3",
+    title: "Акт III. Корона",
+    description: "Ядро под храмом просит искру. Впереди корона Пустоты.",
+    version: 3,
+    stages: [
+      {
+        id: 1, kind: "talk", npc: "mentor_elara",
+        text: "Спросите Элару о троне.",
+        hint: "Поговорите с Эларой: путь идёт через Небесный Бастион.",
+        intro: "Элара говорит тихо.\n\n«Жрец открыл путь. Сначала Бастион — его дозор ещё ходит. Затем Корона Искры. У трона Нул. Не отдавай короне имя, пока не решишь.»"
+      },
+      {
+        id: 2, kind: "talk", npc: "null_archivist",
+        text: "Найдите архивариуса Нуля.",
+        hint: "Поговорите с Нулом у Короны Искры.",
+        zone: "spark_crown", loc: "spark_throne", locArt: "hunt_spark_crown",
+        intro: "Голос из-под стекла сухой, как пыль архива.\n\n«Ядро помнит всех бессмертных. Сначала дозорный на Бастионе, потом часовой призрак у трона. Рассей их — и корона спросит, чем её кормить.»",
+        rewards: { experience: 60, gold: 25 }
+      },
+      {
+        id: 3, kind: "combat", npc: "null_archivist", enemy: "story_sky_warden",
+        text: "Победите дозорного Бастиона.",
+        hint: "Сразитесь с дозорным на «Небесном Бастионе».",
+        zone: "sky_bastion", loc: "watchtower", locArt: "hunt_sky_bastion",
+        intro: "На мосту Бастиона ветер рвёт плащ. Дозорный поднимает копьё, будто город всё ещё нужно стеречь.",
+        rewards: { experience: 110, gold: 40 }
+      },
+      {
+        id: 4, kind: "combat", npc: "null_archivist", enemy: "story_clockwork_wraith",
+        text: "Рассейте часового призрака.",
+        hint: "Сразитесь с часовым призраком у «Короны Искры».",
+        zone: "spark_crown", loc: "spark_throne", locArt: "hunt_spark_crown",
+        intro: "Плащ из ремней поднимается. Время вокруг щёлкает.",
+        rewards: { experience: 120, gold: 45 }
+      },
+      {
+        id: 5, kind: "choice", npc: "null_archivist", flag: "crown",
+        text: "Напитайте ядро или разбейте корону.",
+        hint: "Выберите: напитать ядро или разбить корону.",
+        zone: "spark_crown",
+        intro: "Ядро просит искру. Нул не советует — только держит страницы открытыми.\n\nНапитать — корона запомнит твоё имя. Разбить — искра будет свободна и будет бояться.",
+        choices: [
+          { id: "choice_feed", label: "Напитать ядро", value: "feed", result: "Вы отдаёте ядру часть своей искры. Корона загорается и надевается на тень." },
+          { id: "choice_shatter", label: "Разбить корону", value: "shatter", result: "Вы бьёте в корону. Трещины бегут по стеклу. Тень всё равно встаёт — уже голодная." }
+        ],
+        rewards: { experience: 60, gold: 25 }
+      },
+      {
+        id: 6, kind: "combat", npc: "null_archivist", enemy: "boss_void_crown",
+        text: "Победите Корону Пустоты.",
+        hint: "Встаньте против Короны Пустоты у трона.",
+        zone: "spark_crown", loc: "spark_throne", locArt: "hunt_spark_crown",
+        intro: "Корона Пустоты опускается на тень. Зал становится ночью.",
+        rewards: { experience: 180, gold: 70 }
+      },
+      {
+        id: 7, kind: "talk_return", npc: "null_archivist", reward: true, flag: "act3Done",
+        text: "Выслушайте Нуля после боя.",
+        hint: "Выслушайте архивариуса Нуля.",
+        ending: "crown",
+        stockText: "У торговца открылось снаряжение Искры."
+      }
+    ],
+    currentStage: 0, completed: false, next: null, flag: "act3Done",
+    rewards: { experience: 350, gold: 200, etherit: 15, rankProgress: 1 }
   },
   dark_encounter: {
     id: "dark_encounter",
@@ -6950,8 +7177,29 @@ function installStoryEnemies() {
 }
 installStoryEnemies();
 
+function installActStoryEnemies() {
+  if (typeof ENEMIES === "undefined") return;
+  const extras = {
+    story_rift_echo: { from: "void_wisp", name: "Эхо Разлома", description: "Осколок песни, вылезший из трещины на Крае Разлома. Холод без рта." },
+    story_sky_warden: { from: "arena_guardian", name: "Дозорный Бастиона", description: "Страж мостов Небесного Бастиона. Копьё ещё помнит город, которого уже нет." }
+  };
+  Object.entries(extras).forEach(([id, meta]) => {
+    if (!ENEMIES[meta.from] || ENEMIES[id]) return;
+    const copy = JSON.parse(JSON.stringify(ENEMIES[meta.from]));
+    copy.id = id;
+    copy.name = meta.name;
+    copy.description = meta.description;
+    copy.huntFrom = meta.from;
+    ENEMIES[id] = copy;
+    if (typeof UNIQUE_ENEMIES !== "undefined") UNIQUE_ENEMIES[id] = true;
+  });
+}
+installActStoryEnemies();
+
 const Story = {
   VERSION: 2,
+  ACT_VERSION: 3,
+  ACT_IDS: ["act1", "act2", "act3"],
   PROLOGUE_WAVES: 3,
   PROLOGUE_LOADOUT: 4,
   PROLOGUE_GOLD: 40,
@@ -6963,8 +7211,7 @@ const Story = {
 
   enemyMatches(a, b) {
     if (!a || !b) return false;
-    if (a === b) return true;
-    return this.storyEnemyId(a) === this.storyEnemyId(b);
+    return a === b;
   },
 
   quest() {
@@ -6976,12 +7223,41 @@ const Story = {
     return !!(GameState.flags && GameState.flags.quest1Done) || !!(q && q.completed);
   },
 
+  actDone(n) {
+    const flags = GameState.flags || {};
+    if (n === 1) return !!(flags.act1Done || (GameState.quests && GameState.quests.act1 && GameState.quests.act1.completed));
+    if (n === 2) return !!(flags.act2Done || (GameState.quests && GameState.quests.act2 && GameState.quests.act2.completed));
+    if (n === 3) return !!(flags.act3Done || (GameState.quests && GameState.quests.act3 && GameState.quests.act3.completed));
+    return false;
+  },
+
+  allActsDone() {
+    return this.actDone(1) && this.actDone(2) && this.actDone(3);
+  },
+
+  activeQuest() {
+    if (!this.prologueDone()) return this.quest();
+    const quests = GameState.quests || {};
+    for (const id of this.ACT_IDS) {
+      const q = quests[id];
+      if (q && !q.completed) return q;
+    }
+    return null;
+  },
+
+  currentStep() {
+    const q = this.activeQuest();
+    if (!q || q.completed) return null;
+    return q.stages[q.currentStage] || null;
+  },
+
   migrate() {
     if (!GameState.flags || typeof GameState.flags !== "object") GameState.flags = { defeated: {} };
     if (!GameState.flags.defeated || typeof GameState.flags.defeated !== "object") GameState.flags.defeated = {};
     if (!GameState.quests || typeof GameState.quests !== "object") GameState.quests = {};
     this.migrateDefeatedFlags();
     this.migratePrologue();
+    this.migrateActs();
   },
 
   migrateDefeatedFlags() {
@@ -7048,10 +7324,131 @@ const Story = {
     GameState.quests.first_awakening = fresh;
   },
 
-  currentStep() {
-    const q = this.quest();
-    if (!q || q.completed) return null;
-    return q.stages[q.currentStage] || null;
+  _oldProgress(id) {
+    const q = GameState.quests && GameState.quests[id];
+    if (!q) return null;
+    return { completed: !!q.completed, stage: Number(q.currentStage) || 0 };
+  },
+
+  _sealOld(ids) {
+    ids.forEach(id => {
+      const q = GameState.quests[id];
+      if (!q) return;
+      q.completed = true;
+      if (Array.isArray(q.stages)) {
+        q.currentStage = q.stages.length;
+        q.stages.forEach(st => { st.completed = true; });
+      }
+    });
+  },
+
+  _fillAct(id, stage, done) {
+    const tpl = QUESTS[id];
+    if (!tpl) return;
+    const fresh = JSON.parse(JSON.stringify(tpl));
+    fresh.version = this.ACT_VERSION;
+    if (done) {
+      fresh.completed = true;
+      fresh.currentStage = fresh.stages.length;
+      fresh.stages.forEach(st => { st.completed = true; });
+    } else {
+      const idx = Math.max(0, Math.min(fresh.stages.length - 1, stage | 0));
+      fresh.currentStage = idx;
+      fresh.completed = false;
+      fresh.stages.forEach((st, i) => { st.completed = i < idx; });
+    }
+    GameState.quests[id] = fresh;
+  },
+
+  migrateActs() {
+    if (!this.prologueDone()) return;
+    const flags = GameState.flags;
+    const quests = GameState.quests;
+
+    const act1Old = {
+      call: this._oldProgress("act1_call"),
+      sent: this._oldProgress("act1_sentinels"),
+      choice: this._oldProgress("act1_choice"),
+      boss: this._oldProgress("act1_boss")
+    };
+    const act2Old = {
+      horizon: this._oldProgress("act2_horizon"),
+      choir: this._oldProgress("act2_choir"),
+      choice: this._oldProgress("act2_choice"),
+      boss: this._oldProgress("act2_boss")
+    };
+    const act3Old = {
+      core: this._oldProgress("act3_core"),
+      wraith: this._oldProgress("act3_wraith"),
+      choice: this._oldProgress("act3_choice"),
+      crown: this._oldProgress("act3_crown")
+    };
+
+    const haveNew = (id) => {
+      const q = quests[id];
+      return !!(q && q.version === this.ACT_VERSION && Array.isArray(q.stages) && q.stages.length === (QUESTS[id] && QUESTS[id].stages.length));
+    };
+
+    if (!haveNew("act1")) {
+      let stage = 0;
+      let done = !!(flags.act1Done || (act1Old.boss && act1Old.boss.completed));
+      if (!done) {
+        if (act1Old.boss) stage = act1Old.boss.stage >= 1 ? 5 : 4;
+        else if (act1Old.choice) stage = 3;
+        else if (act1Old.sent) stage = 2;
+        else if (act1Old.call) stage = act1Old.call.completed || act1Old.call.stage >= 1 ? 1 : 0;
+        else stage = 0;
+      }
+      this._fillAct("act1", stage, done);
+      if (done) flags.act1Done = true;
+    }
+
+    if (!haveNew("act2")) {
+      let stage = 0;
+      let done = !!(flags.act2Done || (act2Old.boss && act2Old.boss.completed));
+      if (!done) {
+        if (!flags.act1Done && !(quests.act1 && quests.act1.completed)) {
+          /* act2 starts after act1 */
+        } else if (act2Old.boss) stage = act2Old.boss.stage >= 1 ? 6 : 5;
+        else if (act2Old.choice) stage = 3;
+        else if (act2Old.choir) stage = 2;
+        else if (act2Old.horizon) stage = act2Old.horizon.completed || act2Old.horizon.stage >= 1 ? 1 : 0;
+        else stage = 0;
+        if (flags.act1Done || (quests.act1 && quests.act1.completed) || act2Old.horizon || act2Old.choir || act2Old.choice || act2Old.boss) {
+          this._fillAct("act2", stage, false);
+        }
+      } else {
+        this._fillAct("act2", 0, true);
+        flags.act2Done = true;
+      }
+    }
+
+    if (!haveNew("act3")) {
+      let stage = 0;
+      let done = !!(flags.act3Done || (act3Old.crown && act3Old.crown.completed));
+      if (!done) {
+        if (act3Old.crown) stage = act3Old.crown.stage >= 1 ? 6 : 5;
+        else if (act3Old.choice) stage = 4;
+        else if (act3Old.wraith) stage = 3;
+        else if (act3Old.core) stage = act3Old.core.completed || act3Old.core.stage >= 1 ? 1 : 0;
+        if (flags.act2Done || (quests.act2 && quests.act2.completed) || act3Old.core || act3Old.wraith || act3Old.choice || act3Old.crown) {
+          this._fillAct("act3", stage, false);
+        }
+      } else {
+        this._fillAct("act3", 0, true);
+        flags.act3Done = true;
+      }
+    }
+
+    this._sealOld([
+      "act1_call", "act1_sentinels", "act1_choice", "act1_boss",
+      "act2_horizon", "act2_choir", "act2_choice", "act2_boss",
+      "act3_core", "act3_wraith", "act3_choice", "act3_crown"
+    ]);
+
+    if (this.prologueDone() && !this.actDone(1) && !quests.act1) this._fillAct("act1", 0, false);
+    if (this.actDone(1) && !this.actDone(2) && !quests.act2) this._fillAct("act2", 0, false);
+    if (this.actDone(2) && !this.actDone(3) && !quests.act3) this._fillAct("act3", 0, false);
   },
 
   waveCount(zone) {
@@ -7098,35 +7495,43 @@ const Story = {
   },
 
   sync() {
-    if (this.prologueDone()) return;
-    const q = this.quest();
-    const step = this.currentStep();
-    if (!q || !step) return;
-    if (step.kind === "loadout" && this.loadoutCount() >= (step.need || this.PROLOGUE_LOADOUT)) {
-      this.advance("loadout");
-      return this.sync();
-    }
-    if (step.kind === "hunt_waves") {
-      const have = this.waveCount(step.zone);
-      if (have >= (step.need || this.PROLOGUE_WAVES)) {
-        this.advance("hunt_waves");
+    const q = this.activeQuest();
+    if (!q || q.completed) return;
+    if (!this.prologueDone()) {
+      const step = q.stages[q.currentStage];
+      if (!step) return;
+      if (step.kind === "loadout" && this.loadoutCount() >= (step.need || this.PROLOGUE_LOADOUT)) {
+        this.advance("loadout");
         return this.sync();
       }
+      if (step.kind === "hunt_waves") {
+        const have = this.waveCount(step.zone);
+        if (have >= (step.need || this.PROLOGUE_WAVES)) {
+          this.advance("hunt_waves");
+          return this.sync();
+        }
+      }
+      if (step.kind === "equip" && this.equippedAny()) {
+        this.advance("equip");
+        return this.sync();
+      }
+      return;
     }
-    if (step.kind === "equip" && this.equippedAny()) {
-      this.advance("equip");
+    const step = q.stages[q.currentStage];
+    if (step && step.kind === "combat" && step.enemy && typeof Game !== "undefined" && Game.isDefeated(step.enemy)) {
+      this.advance("combat");
       return this.sync();
     }
   },
 
   advance(reason) {
-    const q = this.quest();
+    const q = this.activeQuest();
     if (!q || q.completed) return false;
     const step = q.stages[q.currentStage];
     if (!step) return false;
-    if (reason && step.kind && reason !== step.kind && reason !== "talk") return false;
+    if (reason && step.kind && reason !== step.kind && reason !== "talk" && reason !== "talk_return") return false;
     if (typeof Game !== "undefined" && Game.advanceQuest) {
-      Game.advanceQuest("first_awakening");
+      Game.advanceQuest(q.id);
     } else {
       step.completed = true;
       q.currentStage += 1;
@@ -7142,22 +7547,59 @@ const Story = {
     this._hint = step.hint || step.text;
   },
 
+  zoneLabel(id) {
+    const names = {
+      rust_gears: "Ржавые шестерни",
+      echo_piers: "Причалы Эха",
+      void_fringe: "Край Разлома",
+      sky_bastion: "Небесный Бастион",
+      spark_crown: "Корона Искры",
+      lower_streets: "Нижние улицы"
+    };
+    return names[id] || id;
+  },
+
   status() {
     this.sync();
-    if (this.prologueDone()) {
+    if (!this.prologueDone()) {
+      const step = this.currentStep();
+      if (!step) {
+        return { title: "Первое Пробуждение", objective: "Поговорите с наставницей Эларой.", progress: "", action: "talk", cta: "Продолжить", soon: false };
+      }
+      let objective = step.hint || step.text;
+      let progress = "";
+      if (step.kind === "hunt_waves") {
+        const need = step.need || this.PROLOGUE_WAVES;
+        const have = Math.min(need, this.waveCount(step.zone));
+        progress = "Волны: " + have + "/" + need;
+        objective = "Пройдите " + need + " волны в «Нижних улицах».";
+      } else if (step.kind === "loadout") {
+        const need = step.need || this.PROLOGUE_LOADOUT;
+        const have = Math.min(need, this.loadoutCount());
+        progress = "Умения: " + have + "/" + need;
+      }
+      const action = step.kind === "talk" || step.kind === "talk_return" ? "talk"
+        : (step.kind === "combat" ? "dummy"
+          : (step.kind === "hunt_waves" ? "hunt"
+            : (step.kind === "loadout" ? "skills"
+              : (step.kind === "equip" ? "equip" : "talk"))));
+      return { title: "Первое Пробуждение", objective, progress, action, cta: "Продолжить", soon: false, step };
+    }
+    if (this.allActsDone()) {
       return {
-        title: "Акт I. Зов шестерён",
-        objective: "Элара слышит, как под городом машина пьёт искру.",
+        title: "Искра успокаивается",
+        objective: "Три горловины закрыты. Элара помнит путь.",
         progress: "",
-        action: "soon",
-        cta: "Скоро",
-        soon: true
+        action: "recap",
+        cta: "Ранее в истории",
+        soon: false
       };
     }
+    const q = this.activeQuest();
     const step = this.currentStep();
-    if (!step) {
+    if (!q || !step) {
       return {
-        title: "Первое Пробуждение",
+        title: "Акт I. Зов шестерён",
         objective: "Поговорите с наставницей Эларой.",
         progress: "",
         action: "talk",
@@ -7165,37 +7607,29 @@ const Story = {
         soon: false
       };
     }
-    let objective = step.hint || step.text;
-    let progress = "";
-    if (step.kind === "hunt_waves") {
-      const need = step.need || this.PROLOGUE_WAVES;
-      const have = Math.min(need, this.waveCount(step.zone));
-      progress = "Волны: " + have + "/" + need;
-      objective = "Пройдите " + need + " волны в «Нижних улицах».";
-    } else if (step.kind === "loadout") {
-      const need = step.need || this.PROLOGUE_LOADOUT;
-      const have = Math.min(need, this.loadoutCount());
-      progress = "Умения: " + have + "/" + need;
-    }
-    const action = step.kind === "talk" || step.kind === "talk_return" ? "talk"
-      : (step.kind === "combat" ? "dummy"
-        : (step.kind === "hunt_waves" ? "hunt"
-          : (step.kind === "loadout" ? "skills"
-            : (step.kind === "equip" ? "equip" : "talk"))));
+    const action = step.kind === "choice" ? "choice"
+      : (step.kind === "combat" ? "fight"
+        : (step.kind === "talk" || step.kind === "talk_return" ? "talk" : "talk"));
     return {
-      title: "Первое Пробуждение",
-      objective,
-      progress,
+      title: q.title || "Сюжет",
+      objective: step.hint || step.text,
+      progress: "",
       action,
       cta: "Продолжить",
       soon: false,
-      step
+      step,
+      quest: q
     };
   },
 
   continue() {
     const st = this.status();
-    if (!st || st.soon) {
+    if (!st) return;
+    if (st.action === "recap") {
+      this.openRecap();
+      return;
+    }
+    if (st.action === "soon") {
       this.openTeaser();
       return;
     }
@@ -7205,6 +7639,14 @@ const Story = {
     }
     if (st.action === "dummy") {
       this.startDummy();
+      return;
+    }
+    if (st.action === "fight") {
+      this.openFightPrompt();
+      return;
+    }
+    if (st.action === "choice") {
+      this.openChoice();
       return;
     }
     if (st.action === "skills") {
@@ -7219,7 +7661,7 @@ const Story = {
       if (typeof SceneMenus !== "undefined") SceneMenus.close();
       if (typeof UI !== "undefined") {
         UI.closeModal && UI.closeModal("story");
-        UI._huntHighlight = "lower_streets";
+        UI._huntHighlight = (st.step && st.step.zone) || "lower_streets";
         UI.switchView("hunt");
         if (typeof Hunt !== "undefined" && Hunt.renderPicker) Hunt.renderPicker();
       }
@@ -7244,35 +7686,184 @@ const Story = {
     }
   },
 
+  openFightPrompt() {
+    const step = this.currentStep();
+    if (!step || step.kind !== "combat") return;
+    const npc = step.npc || "mentor_elara";
+    const name = (ENEMIES[step.enemy] && ENEMIES[step.enemy].name) || "враг";
+    const where = step.zone ? " в «" + this.zoneLabel(step.zone) + "»" : "";
+    this.openDialogue({
+      npc,
+      title: (NPCS[npc] && NPCS[npc].name) || "",
+      text: step.intro || ("Впереди" + where + " — " + name + "."),
+      buttons: [
+        { id: "fight", label: "К бою", primary: true, action: "fight" },
+        { id: "close", label: "Позже" }
+      ]
+    });
+  },
+
+  startStoryFight() {
+    const step = this.currentStep();
+    if (!step || step.kind !== "combat" || !step.enemy) return;
+    if (typeof UI !== "undefined") UI.closeModal && UI.closeModal("story");
+    if (typeof SceneMenus !== "undefined") SceneMenus.close();
+    if (typeof Game !== "undefined" && Game.isDefeated(step.enemy)) {
+      this.advance("combat");
+      this.sync();
+      if (typeof UI !== "undefined" && UI.renderStoryPanel) UI.renderStoryPanel();
+      return;
+    }
+    if (typeof Combat === "undefined") return;
+    Combat.storyScene = {
+      name: step.zone ? this.zoneLabel(step.zone) : (step.place || "Бой"),
+      locArt: step.locArt || null
+    };
+    if (step.loc && typeof Game !== "undefined" && Game.goTo) Game.goTo(step.loc);
+    const ok = Combat.start(step.enemy);
+    if (ok) {
+      if (typeof UI !== "undefined") UI.showCombatPage();
+      if (typeof BattleFX !== "undefined") BattleFX.onCombatStart();
+    }
+  },
+
+  openChoice() {
+    const step = this.currentStep();
+    if (!step || step.kind !== "choice") return;
+    const npc = step.npc || "mentor_elara";
+    this.openDialogue({
+      npc,
+      title: (NPCS[npc] && NPCS[npc].name) || "",
+      text: step.intro || (step.hint || step.text),
+      choice: true,
+      buttons: (step.choices || []).map((c, i) => ({
+        id: "choice",
+        label: c.label,
+        primary: i === 0,
+        choice: c.id
+      }))
+    });
+  },
+
+  applyChoice(choiceId) {
+    const step = this.currentStep();
+    if (!step || step.kind !== "choice") return;
+    const pick = (step.choices || []).find(c => c.id === choiceId) || (step.choices || [])[0];
+    if (!pick) return;
+    GameState.flags = GameState.flags || {};
+    if (step.flag) GameState.flags[step.flag] = pick.value;
+    this.advance("choice");
+    const npc = step.npc || "mentor_elara";
+    this.openDialogue({
+      npc,
+      title: (NPCS[npc] && NPCS[npc].name) || "",
+      text: pick.result || "Выбор сделан.",
+      buttons: [{ id: "close", label: "Дальше", primary: true }]
+    });
+    if (typeof Game !== "undefined") Game.save();
+    if (typeof UI !== "undefined" && UI.renderStoryPanel) UI.renderStoryPanel();
+  },
+
   openTeaser() {
     this.openDialogue({
       npc: "mentor_elara",
       title: "Акт I. Зов шестерён",
-      text: "Элара кладёт ладонь на обелиск и слушает.\n\n«Искра уходит вниз, в машины. Скоро я пошлю тебя в Склеп Шестерён, к Каэлу. Пока готовься: охоться, собирай умения и держи искру ровно.»",
+      text: "Элара кладёт ладонь на обелиск и слушает.\n\n«Искра уходит вниз, в машины. Пора идти в Ржавые шестерни, к Каэлу.»",
       store: false,
       buttons: [{ id: "close", label: "Понятно", primary: true }]
     });
   },
 
   openCurrentDialogue() {
-    const q = this.quest();
-    if (this.prologueDone()) {
-      this.openLastOrRecap();
+    if (!this.prologueDone()) {
+      const step = this.currentStep();
+      if (!step || step.kind === "talk" || step.kind === "talk_return") {
+        const result = this.handleTalkMentor() || this.talkReminder();
+        this.showActionResult(result);
+        return;
+      }
+      this.showActionResult(this.talkReminder());
       return;
     }
+    this.playTalk();
+  },
+
+  playTalk() {
+    const q = this.activeQuest();
     const step = this.currentStep();
-    if (!step || step.kind === "talk" || step.kind === "talk_return") {
-      const result = this.handleTalkMentor() || this.talkReminder();
-      this.showActionResult(result);
+    if (!step) {
+      this.openRecap();
       return;
     }
-    this.showActionResult(this.talkReminder());
+    if (step.kind === "combat") {
+      this.openFightPrompt();
+      return;
+    }
+    if (step.kind === "choice") {
+      this.openChoice();
+      return;
+    }
+    if (step.kind !== "talk" && step.kind !== "talk_return") {
+      this.continue();
+      return;
+    }
+    const npc = step.npc || "mentor_elara";
+    const isEnd = step.kind === "talk_return" || step.reward;
+    if (isEnd) {
+      this.finishActTalk();
+      return;
+    }
+    this.advance("talk");
+    this.openDialogue({
+      npc,
+      title: (NPCS[npc] && NPCS[npc].name) || "",
+      text: step.intro || step.text,
+      buttons: [{ id: "close", label: "Дальше", primary: true }]
+    });
+    if (typeof Game !== "undefined") Game.save();
+  },
+
+  finishActTalk() {
+    const q = this.activeQuest();
+    const step = this.currentStep();
+    if (!q || !step) return;
+    const npc = step.npc || "mentor_elara";
+    const beforeFlag = step.flag && GameState.flags && GameState.flags[step.flag];
+    const rw = q.rewards || {};
+    const bits = [];
+    if (rw.experience) bits.push(rw.experience + " опыта");
+    if (rw.gold) bits.push(rw.gold + " золота");
+    if (rw.etherit) bits.push(rw.etherit + " эфирита");
+    if (rw.rankProgress) bits.push("новый шаг ранга");
+    const stock = step.stockText || "";
+    let intro = step.intro || "Путь акта завершён.";
+    if (step.ending === "crown") {
+      intro = (GameState.flags && GameState.flags.crown === "feed")
+        ? "Нул склоняет стеклянную маску.\n\n«Ты " + youForm("накормил", "накормила") + " корону. Она будет помнить твоё имя и больше не есть город.»"
+        : (GameState.flags && GameState.flags.crown === "shatter")
+          ? "Нул собирает осколки.\n\n«Ты " + youForm("разбил", "разбила") + " корону. Искра свободна и боится. Это тоже милость.»"
+          : "Нул закрывает пустую книгу.\n\n«Корона пала. Город ещё помнит твоё имя.»";
+    }
+    const text = intro + (bits.length ? "\n\nПолучено: " + bits.join(", ") + "." : "") + (stock ? "\n" + stock : "");
+    this.openDialogue({
+      npc,
+      title: (NPCS[npc] && NPCS[npc].name) || "",
+      text,
+      offerSave: q.id,
+      items: rw.item ? [rw.item] : [],
+      buttons: [{ id: "close", label: "Понятно", primary: true }]
+    });
+    if (typeof Game !== "undefined" && Game.advanceQuest) Game.advanceQuest(q.id);
+    if (typeof Account !== "undefined" && !beforeFlag) Account.offerSave("boss");
+    if (typeof Game !== "undefined") Game.save();
+    if (typeof UI !== "undefined") {
+      if (UI.renderStoryPanel) UI.renderStoryPanel();
+      if (UI.renderPlayerPanel) UI.renderPlayerPanel();
+    }
   },
 
   talkReminder() {
     const st = this.status();
-    const skill = this.grantPrologueSkill();
-    const extra = skill && !GameState.flags.prologueSkillMentioned ? "" : "";
     const line = st && st.progress
       ? `Элара кивает:\n\n«${st.objective}${st.progress ? " " + st.progress + "." : ""}»`
       : `Элара кивает:\n\n«${(st && st.objective) || "Продолжай путь."}»`;
@@ -7283,7 +7874,7 @@ const Story = {
     const status = st || this.status();
     const buttons = [];
     if (status && !status.soon && status.action && status.action !== "talk") {
-      const labels = { dummy: "К уроку боя", skills: "К умениям", hunt: "К охоте", equip: "К рюкзаку" };
+      const labels = { dummy: "К уроку боя", skills: "К умениям", hunt: "К охоте", equip: "К рюкзаку", fight: "К бою", choice: "Выбрать", recap: "Ранее в истории" };
       buttons.push({ id: "go", label: labels[status.action] || "Продолжить", primary: true, action: status.action });
     }
     buttons.push({ id: "close", label: buttons.length ? "Позже" : "Понятно", primary: !buttons.length });
@@ -7291,7 +7882,13 @@ const Story = {
   },
 
   handleTalkMentor() {
-    if (this.prologueDone()) return null;
+    if (this.prologueDone()) {
+      const step = this.currentStep();
+      if (step && (step.npc === "mentor_elara" || !step.npc) && (step.kind === "talk" || step.kind === "talk_return")) {
+        return null;
+      }
+      return null;
+    }
     const q = this.quest();
     if (!q) return null;
     const step = q.stages[q.currentStage];
@@ -7325,7 +7922,6 @@ const Story = {
   finishPrologue() {
     const q = this.quest();
     if (!q || q.completed) return this.alreadyDoneLine();
-    const player = GameState.player;
     const rewards = Object.assign({}, q.rewards || QUESTS.first_awakening.rewards, {
       gold: (q.rewards && q.rewards.gold) || this.PROLOGUE_GOLD,
       etherit: (q.rewards && q.rewards.etherit) || this.PROLOGUE_ETHER,
@@ -7339,9 +7935,9 @@ const Story = {
       q.completed = true;
     }
     GameState.flags.quest1Done = true;
-    if (typeof Game !== "undefined" && Game.startQuest) Game.startQuest("act1_call");
-    const items = (rewards.item) ? [rewards.item] : [];
-    const text = `Элара улыбается:\n\n«Хорошо. Ты ${youForm("сделал", "сделала")} первый шаг. Прими золото, эфирит и зелье — они помогут на пути. Под городом машина пьёт искру. Скоро я пошлю тебя к Каэлу.»\n\nПолучено: ${rewards.experience || 0} опыта, ${rewards.gold || 0} золота, ${rewards.etherit || 0} эфирита, зелье жизни.`;
+    if (typeof Game !== "undefined" && Game.startQuest) Game.startQuest("act1");
+    const items = rewards.item ? [rewards.item] : [];
+    const text = `Элара улыбается:\n\n«Хорошо. Ты ${youForm("сделал", "сделала")} первый шаг. Прими золото, эфирит и зелье — они помогут на пути. Под городом машина пьёт искру. Пора идти в Ржавые шестерни, к Каэлу.»\n\nПолучено: ${rewards.experience || 0} опыта, ${rewards.gold || 0} золота, ${rewards.etherit || 0} эфирита, зелье жизни.`;
     const result = {
       npc: "mentor_elara",
       items,
@@ -7356,7 +7952,7 @@ const Story = {
   alreadyDoneLine() {
     return {
       npc: "mentor_elara",
-      text: "Элара кладёт ладонь на обелиск:\n\n«Искра уходит вниз. Скоро пойдём к шестерням. Пока готовься.»",
+      text: "Элара кладёт ладонь на обелиск:\n\n«Искра уходит вниз. Пора к шестерням.»",
       buttons: [{ id: "close", label: "Понятно", primary: true }]
     };
   },
@@ -7399,21 +7995,21 @@ const Story = {
   recapText() {
     const parts = [];
     if (this.prologueDone()) {
-      parts.push("Пролог. Первое Пробуждение.\nТы доказал, что искра в тебе жива: прошёл урок боя, собрал умения, выстоял три волны на Нижних улицах и принял благословение Элары.");
+      parts.push("Пролог. Первое Пробуждение.\nТы " + youForm("доказал", "доказала") + ", что искра жива: " + youForm("прошёл", "прошла") + " урок, " + youForm("собрал", "собрала") + " умения и " + youForm("выстоял", "выстояла") + " три волны на Нижних улицах.");
     }
     const q = GameState.quests || {};
     const flags = GameState.flags || {};
-    if (flags.act1Done || (q.act1_boss && q.act1_boss.completed)) {
+    if (this.actDone(1) || flags.act1Done || (q.act1_boss && q.act1_boss.completed)) {
       const conduit = flags.conduit === "break" ? "кондуит был разбит" : (flags.conduit === "repair" ? "кондуит был починен" : "судьба кондуита уже решена");
-      parts.push("Акт I. Зов шестерён.\nВ Склепе ты встретил Каэла, " + conduit + ", и Святой Шестерни пал.");
+      parts.push("Акт I. Зов шестерён.\nВ Ржавых шестернях " + conduit + ", и Святой Шестерни пал.");
     }
-    if (flags.act2Done || (q.act2_boss && q.act2_boss.completed)) {
-      const lyre = flags.lyre === "seal" ? "хор был запечатан" : (flags.lyre === "trust" ? "ты доверился Лире" : "хор уже смолк");
-      parts.push("Акт II. Хор на горизонте.\nНа Эхо-причалах " + lyre + ", и Сердце Хора затихло.");
+    if (this.actDone(2) || flags.act2Done || (q.act2_boss && q.act2_boss.completed)) {
+      const lyre = flags.lyre === "seal" ? "хор был запечатан" : (flags.lyre === "trust" ? "ты " + youForm("доверился", "доверилась") + " Лире" : "хор уже смолк");
+      parts.push("Акт II. Хор и Разлом.\nНа Причалах Эха " + lyre + ". На Крае Разлома Сердце Хора затихло.");
     }
-    if (flags.act3Done || (q.act3_crown && q.act3_crown.completed)) {
+    if (this.actDone(3) || flags.act3Done || (q.act3_crown && q.act3_crown.completed)) {
       const crown = flags.crown === "shatter" ? "корона была разбита" : (flags.crown === "feed" ? "ядро напитали искрой" : "корона пала");
-      parts.push("Акт III. Корона Пустоты.\nУ трона " + crown + ". Нул запомнил твоё имя.");
+      parts.push("Акт III. Корона Пустоты.\nЧерез Небесный Бастион ты " + youForm("вышел", "вышла") + " к Короне Искры. У трона " + crown + ".");
     }
     if (!parts.length) {
       return "Пока ещё нечего вспоминать. Искра только проснулась — поговори с Эларой, и путь начнётся.";
@@ -7456,17 +8052,17 @@ const Story = {
   openTavern() {
     if (typeof SceneMenus !== "undefined") SceneMenus.close();
     const buttons = [];
-    if (!this.prologueDone()) {
+    const st = this.status();
+    if (st && st.action === "recap") {
+      buttons.push({ id: "recap", label: "Ранее в истории", primary: true });
+    } else if (this.prologueDone() || (st && !st.soon)) {
       buttons.push({ id: "go-story", label: "Продолжить сюжет", primary: true });
-    } else {
-      buttons.push({ id: "teaser", label: "Что дальше", primary: true });
     }
     if (this.lastDialogue()) buttons.push({ id: "replay", label: "Повторить диалог" });
-    buttons.push({ id: "recap", label: "Ранее в истории" });
+    if (!buttons.some(b => b.id === "recap")) buttons.push({ id: "recap", label: "Ранее в истории" });
     buttons.push({ id: "close", label: "Позже" });
-    const st = this.status();
-    const line = this.prologueDone()
-      ? "Элара сидит у эфирного очага и слушает город.\n\n«Можешь спросить, что уже было, или просто посидеть. Склеп ещё подождёт.»"
+    const line = st && st.action === "recap"
+      ? "Элара сидит у эфирного очага.\n\n«Три горловины тихи. Можешь спросить, что уже было.»"
       : `Элара поднимает взгляд:\n\n«${st.objective}${st.progress ? " " + st.progress + "." : ""}»`;
     this.openDialogue({
       npc: "mentor_elara",
@@ -7488,12 +8084,13 @@ const Story = {
   },
 
   onCombatWin(enemyId) {
-    const q = this.quest();
+    const q = this.activeQuest();
     if (!q || q.completed) return;
     const step = q.stages[q.currentStage];
     if (step && step.kind === "combat" && this.enemyMatches(enemyId, step.enemy || "training_dummy")) {
       this.advance("combat");
       this.sync();
+      if (typeof UI !== "undefined" && UI.renderStoryPanel) UI.renderStoryPanel();
     }
   },
 
@@ -7501,8 +8098,6 @@ const Story = {
     if (this.prologueDone() || !zoneId) return;
     const q = this.quest();
     if (!q || q.completed) return;
-    // Count waves toward the prologue once the hunt step is reached, or earlier after the dummy,
-    // so a player who hunts a bit early does not have to redo the waves.
     const stepIdx = q.currentStage;
     const huntStep = (q.stages || []).findIndex(st => st.kind === "hunt_waves");
     if (huntStep < 0) return;
@@ -7985,6 +8580,7 @@ const Hunt = {
     if (this.stamina() < 1) return false;
     Combat.hunt = true;
     Combat.huntStop = false;
+    Combat.storyScene = null;
     Combat.huntSpeed = Combat.huntSpeed || 1;
     Combat.huntSession = {
       zoneId: zone.id,
@@ -9348,7 +9944,7 @@ const Combat = {
         });
       }
 
-      if (!enemy.isHunt && !this.hunt) Game.updateQuestsAfterCombat(enemy.huntFrom || enemy.id);
+      if (!enemy.isHunt && !this.hunt) Game.updateQuestsAfterCombat(enemy.id);
       if (this.hunt && typeof Story !== "undefined") {
         Story.onHuntWaveCleared(this.huntSession && this.huntSession.zoneId);
       }
@@ -10278,22 +10874,19 @@ const Game = {
   isDefeated(enemyId) {
     const flags = GameState.flags || {};
     const defeated = flags.defeated || {};
-    const storyId = (typeof Story !== "undefined" && Story.storyEnemyId) ? Story.storyEnemyId(enemyId) : enemyId;
-    if ((enemyId === "street_thug" || enemyId === "story_street_thug" || storyId === "story_street_thug") && flags.foughtThug) return true;
-    return !!(defeated[enemyId] || defeated[storyId]);
+    if ((enemyId === "street_thug" || enemyId === "story_street_thug") && flags.foughtThug) return true;
+    return !!defeated[enemyId];
   },
 
   markDefeated(enemyId) {
-    const id = (typeof Story !== "undefined" && Story.storyEnemyId) ? Story.storyEnemyId(enemyId) : enemyId;
-    if (!UNIQUE_ENEMIES[id] && !UNIQUE_ENEMIES[enemyId]) return;
+    if (!UNIQUE_ENEMIES[enemyId]) return;
     GameState.flags = GameState.flags || {};
     GameState.flags.defeated = GameState.flags.defeated || {};
-    const key = UNIQUE_ENEMIES[id] ? id : enemyId;
-    GameState.flags.defeated[key] = true;
-    if (key === "story_street_thug" || enemyId === "street_thug") GameState.flags.foughtThug = true;
+    GameState.flags.defeated[enemyId] = true;
+    if (enemyId === "story_street_thug" || enemyId === "street_thug") GameState.flags.foughtThug = true;
   },
 
-  chainOrder: ["first_awakening", "act1_call", "act1_sentinels", "act1_choice", "act1_boss", "act2_horizon", "act2_choir", "act2_choice", "act2_boss", "act3_core", "act3_wraith", "act3_choice", "act3_crown"],
+  chainOrder: ["first_awakening", "act1", "act2", "act3", "act1_call", "act1_sentinels", "act1_choice", "act1_boss", "act2_horizon", "act2_choir", "act2_choice", "act2_boss", "act3_core", "act3_wraith", "act3_choice", "act3_crown"],
 
   currentChainQuest() {
     for (const id of this.chainOrder) {
@@ -10313,7 +10906,24 @@ const Game = {
     const quest = GameState.quests[id];
     if (!quest || quest.completed) return;
     const step = quest.stages[quest.currentStage];
-    if (step) step.completed = true;
+    if (step) {
+      step.completed = true;
+      const sr = step.rewards;
+      if (sr && !(quest.currentStage + 1 >= quest.stages.length && quest.rewards)) {
+        const player = GameState.player;
+        if (sr.experience) player.experience += sr.experience;
+        if (sr.gold) GameState.gold = (GameState.gold || 0) + sr.gold;
+        if (sr.etherit) GameState.etherit = (GameState.etherit || 0) + sr.etherit;
+        if (sr.item) this.addItem(sr.item, 1);
+        if (typeof UI !== "undefined" && (sr.experience || sr.gold || sr.etherit)) {
+          const bits = [];
+          if (sr.experience) bits.push("+" + sr.experience + " опыта");
+          if (sr.gold) bits.push("+" + sr.gold + " золота");
+          if (sr.etherit) bits.push("+" + sr.etherit + " эфирита");
+          UI.addLog("Сюжет: " + (step.hint || step.text || "шаг") + " · " + bits.join(" · "));
+        }
+      }
+    }
     quest.currentStage += 1;
     if (quest.currentStage >= quest.stages.length) {
       quest.completed = true;
@@ -10361,9 +10971,9 @@ const Game = {
       Story.sync();
     }
     const first = GameState.quests && GameState.quests.first_awakening;
-    if ((GameState.flags.quest1Done || (first && first.completed)) && !GameState.quests.act1_call && !GameState.flags.act3Done) {
-      const started = this.chainOrder.some(id => id !== "first_awakening" && GameState.quests[id]);
-      if (!started) this.startQuest("act1_call");
+    if ((GameState.flags.quest1Done || (first && first.completed)) && !GameState.flags.act3Done) {
+      const started = !!(GameState.quests.act1 || GameState.quests.act2 || GameState.quests.act3);
+      if (!started) this.startQuest("act1");
     }
     this.syncAbilities();
   },
@@ -11386,7 +11996,7 @@ const SceneMenus = {
       title: "Сражения",
       items: [
         { id: "hunt", icon: "ui_hunt", name: "Охота", desc: "Зоны для опыта, ресурсов и снаряжения." },
-        { id: "campaign", icon: "ui_campaign", name: "Поход", desc: "Сюжетные локации и задания." },
+        { id: "campaign", icon: "ui_campaign", name: "Поход", desc: "Сюжет: Элара, земли охоты и боссы актов." },
         { id: "arena", icon: "ui_arena", name: "Арена", desc: "Дуэль с героем другого игрока.", soon: true },
         { id: "live_arena", icon: "ui_live_arena", name: "Живая арена", desc: "Оба бойца на одной сцене.", soon: true },
         { id: "world_boss", icon: "ui_world_boss", name: "Мировой босс", desc: "Общий враг всего мира.", soon: true },
@@ -11480,7 +12090,7 @@ const SceneMenus = {
       return;
     }
     if (item.id === "campaign") {
-      if (typeof UI !== "undefined") UI.openHomeSheet();
+      if (typeof Story !== "undefined") Story.continue();
       return;
     }
     if (item.id === "world_boss") {
@@ -13093,7 +13703,7 @@ const UI = {
     document.getElementById("story-actions")?.addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-story-act]");
       if (!btn) return;
-      this.handleStoryAction(btn.dataset.storyAct, btn.dataset.storyRoute);
+      this.handleStoryAction(btn.dataset.storyAct, btn.dataset.storyRoute || btn.dataset.storyChoice);
     });
     document.getElementById("scene-menu")?.addEventListener("click", (e) => {
       if (e.target.id === "scene-menu") SceneMenus.close();
@@ -13474,6 +14084,8 @@ const UI = {
     const text = document.getElementById("story-text");
     const img = document.getElementById("story-portrait");
     const actions = document.getElementById("story-actions");
+    const overlay = document.getElementById("modal-story");
+    if (overlay) overlay.classList.toggle("is-recap", !!o.recap);
     if (title) title.textContent = o.title || ((typeof NPCS !== "undefined" && NPCS[o.npc] && NPCS[o.npc].name) || "Наставница Элара");
     if (text) text.textContent = o.text || "";
     if (img) {
@@ -13495,8 +14107,10 @@ const UI = {
         el.textContent = btn.label || "Ок";
         el.dataset.storyAct = btn.id || "close";
         if (btn.action) el.dataset.storyRoute = btn.action;
+        if (btn.choice) el.dataset.storyChoice = btn.choice;
         actions.append(el);
       });
+      actions.classList.toggle("story-choice-row", !!(o.choice || buttons.some(b => b.choice)));
     }
     this.openModal("story");
   },
@@ -13523,20 +14137,32 @@ const UI = {
       if (typeof Story !== "undefined") Story.openCurrentDialogue();
       return;
     }
+    if (id === "fight" || route === "fight") {
+      if (typeof Story !== "undefined") Story.startStoryFight();
+      return;
+    }
+    if (id === "choice") {
+      const btn = arguments && arguments[2];
+      const pick = (typeof route === "string" && route) || null;
+      if (typeof Story !== "undefined") Story.applyChoice(pick);
+      return;
+    }
     if (id === "go" || route) {
       this.closeModal("story");
       if (typeof Story !== "undefined") {
         if (route && route !== "talk") {
-          const st = Story.status() || {};
-          st.action = route;
           if (route === "dummy") return Story.startDummy();
+          if (route === "fight") return Story.startStoryFight();
+          if (route === "choice") return Story.openChoice();
           if (route === "skills") return UI.switchView("skills");
           if (route === "hunt") {
-            UI._huntHighlight = "lower_streets";
+            const step = Story.currentStep && Story.currentStep();
+            UI._huntHighlight = (step && step.zone) || "lower_streets";
             UI.switchView("hunt");
             return;
           }
           if (route === "equip") return UI.switchView("backpack");
+          if (route === "recap") return Story.openRecap();
         }
         Story.continue();
       }
@@ -13810,9 +14436,10 @@ const UI = {
 
     const locEl = document.getElementById("combat-loc-name");
     const huntZone = Combat.hunt && Combat.huntSession && typeof Hunt !== "undefined" ? Hunt.get(Combat.huntSession.zoneId) : null;
+    const storyScene = Combat.storyScene || null;
     const locId = GameState.currentLocation;
     const loc = locId && typeof LOCATIONS !== "undefined" ? LOCATIONS[locId] : null;
-    if (locEl) locEl.textContent = (huntZone && huntZone.name) || (loc && loc.name) || "Бой";
+    if (locEl) locEl.textContent = (huntZone && huntZone.name) || (storyScene && storyScene.name) || (loc && loc.name) || "Бой";
 
     const enName = document.getElementById("enemy-name");
     const heroName = document.getElementById("hero-battle-name");
@@ -13822,7 +14449,7 @@ const UI = {
     Art.setImg(document.getElementById("enemy-portrait"), Art.file("enemy", enemyArtId), Art.file("enemy", "training_dummy"));
     Art.setImg(document.getElementById("hero-portrait"), Art.classFile(p.classId || p.class, p.gender), Art.file("class", "guardian"));
     const bg = document.getElementById("battle-bg");
-    const bgArt = (huntZone && huntZone.locArt) || locId;
+    const bgArt = (huntZone && huntZone.locArt) || (storyScene && storyScene.locArt) || locId;
     if (bg && bgArt) bg.style.backgroundImage = `url("${Art.file("loc", bgArt)}")`;
 
     const huntBar = document.getElementById("hunt-bar");
@@ -14265,6 +14892,8 @@ const UI = {
       setTimeout(done, 280);
     });
     if (closingLevelup) this.acknowledgeLevelUp();
+    const closedStory = nodes.some(node => node.id === "modal-story");
+    if (closedStory && !closingLevelup) this.offerLevelUp({ delay: 280 });
     if (closingUpdate && typeof UpdateNotice !== "undefined" && !UpdateNotice.applying) {
       UpdateNotice.shown = false;
       if (!UpdateNotice.snoozeUntil) {
@@ -14280,7 +14909,7 @@ const UI = {
     if (document.getElementById("view-combat")?.classList.contains("active")) return true;
     if (document.querySelector(".game-body")?.classList.contains("in-combat")) return true;
     if (typeof Combat !== "undefined" && (Combat.isActive || Combat.showingResult || Combat.hunt)) return true;
-    return ["loot", "defeat", "hunt"].some(id => {
+    return ["loot", "defeat", "hunt", "story"].some(id => {
       const el = document.getElementById("modal-" + id);
       return !!(el && !el.hidden && (el.classList.contains("open") || Prefs.reducedMotion));
     });
