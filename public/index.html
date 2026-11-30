@@ -6598,6 +6598,8 @@ const Combat = {
     }
     this._dotAcc = { player: 0, enemy: 0 };
     this._acc = 0;
+    this.lastResult = null;
+    this._huntWaveSeq = (this._huntWaveSeq || 0) + 1;
     if (!this.hunt) this.fightTime = 0;
     if (!this.hunt || !this.log || (this.huntSession && this.huntSession.waves === 1)) {
       this.log = [];
@@ -6629,26 +6631,37 @@ const Combat = {
     const self = this;
     this._onFrame = function(ts) {
       self._raf = requestAnimationFrame(self._onFrame);
-      if (!self._lastTs) { self._lastTs = ts; return; }
-      let dt = (ts - self._lastTs) / 1000;
-      self._lastTs = ts;
-      if (dt > 0.1) dt = 0.1;
-      if (dt < 0) dt = 0;
-      const scale = self.timeScale();
-      if (scale <= 0) {
-        if (typeof UI !== "undefined") UI.updateCombatLive();
-        return;
+      try {
+        if (!self._lastTs) { self._lastTs = ts; return; }
+        let dt = (ts - self._lastTs) / 1000;
+        self._lastTs = ts;
+        if (dt > 0.1) dt = 0.1;
+        if (dt < 0) dt = 0;
+        const scale = self.timeScale();
+        if (scale <= 0) {
+          if (typeof UI !== "undefined") UI.updateCombatLive();
+          return;
+        }
+        self._acc += dt * scale;
+        const step = self.STEP;
+        let stepped = false;
+        while (self._acc >= step && self.isActive) {
+          self.step(step);
+          self._acc -= step;
+          stepped = true;
+          if (self._acc > 0.5) self._acc = 0;
+        }
+        if (typeof UI !== "undefined") UI.updateCombatLive(stepped);
+      } catch (err) {
+        console.error("combat tick", err);
+        self._acc = 0;
+        if (typeof UI !== "undefined") {
+          try { UI.updateCombatLive(); } catch (e2) { console.error("combat hud", e2); }
+        }
+        if (self.hunt && self.showingResult && !self.isActive && !self.huntStop) {
+          try { self.scheduleNextHuntWave(); } catch (e3) { console.error("hunt recover", e3); }
+        }
       }
-      self._acc += dt * scale;
-      const step = self.STEP;
-      let stepped = false;
-      while (self._acc >= step && self.isActive) {
-        self.step(step);
-        self._acc -= step;
-        stepped = true;
-        if (self._acc > 0.5) self._acc = 0;
-      }
-      if (typeof UI !== "undefined") UI.updateCombatLive(stepped);
     };
     this._raf = requestAnimationFrame(this._onFrame);
     if (typeof document !== "undefined" && !this._visBound) {
@@ -6716,11 +6729,13 @@ const Combat = {
     if (pulse(player, "player")) {
       player.health = 0;
       this.endCombat(false);
+      if (typeof UI !== "undefined") UI.afterRealtimeAction("enemy");
       return true;
     }
     if (pulse(enemy, "enemy")) {
       enemy.health = 0;
       this.endCombat(true);
+      if (typeof UI !== "undefined") UI.afterRealtimeAction("hero");
       return true;
     }
     return false;
@@ -7199,6 +7214,54 @@ const Combat = {
     this.potionCd = this.POTION_CD;
   },
 
+  scheduleNextHuntWave() {
+    if (!this.hunt || this.huntStop) return false;
+    if (this._huntWavePending) return true;
+    this._huntWavePending = true;
+    const seq = this._huntWaveSeq || 0;
+    const start = () => {
+      if (!this.hunt || this.huntStop) {
+        this._huntWavePending = false;
+        return;
+      }
+      if (this.isActive) {
+        this._huntWavePending = false;
+        return;
+      }
+      try {
+        const next = this.spawnHuntWave();
+        this._huntWavePending = false;
+        if (next) {
+          if (typeof UI !== "undefined") UI.renderCombat({ snap: true, forceActions: true });
+          if (typeof BattleFX !== "undefined") BattleFX.slideEnemyIn();
+          return;
+        }
+      } catch (err) {
+        console.error("hunt wave", err);
+        this._huntWavePending = false;
+      }
+      if (typeof BattleFX !== "undefined") {
+        BattleFX.showOutcome().catch(err => console.error("hunt outcome", err));
+      }
+    };
+    const waitFx = (typeof UI !== "undefined" && UI._fxChain)
+      ? UI._fxChain.catch(() => {})
+      : Promise.resolve();
+    const cap = new Promise(resolve => setTimeout(resolve, 800));
+    Promise.race([waitFx, cap]).then(() => {
+      if ((this._huntWaveSeq || 0) !== seq && this.isActive) {
+        this._huntWavePending = false;
+        return;
+      }
+      return (typeof BattleFX !== "undefined" ? BattleFX.delay(200) : Promise.resolve()).then(start);
+    }).catch(err => {
+      console.error("hunt wave schedule", err);
+      this._huntWavePending = false;
+      try { start(); } catch (e2) { console.error("hunt wave retry", e2); }
+    });
+    return true;
+  },
+
   endCombat(playerWon) {
     this.isActive = false;
     this.telegraph = null;
@@ -7272,6 +7335,7 @@ const Combat = {
 
     GameState.player.effects = [];
     this.enemy = null;
+    if (this.hunt && playerWon && !this.huntStop) this.scheduleNextHuntWave();
     return result;
   },
 
@@ -7424,7 +7488,9 @@ const BattleFX = {
       setTimeout(() => el.remove(), 500);
       return;
     }
-    el.addEventListener("animationend", () => el.remove());
+    const drop = () => { if (el.parentNode) el.remove(); };
+    el.addEventListener("animationend", drop, { once: true });
+    setTimeout(drop, 1200);
   },
   fx(side, kind, isAbility) {
     if (this.reduced()) return;
@@ -7890,10 +7956,17 @@ const Game = {
   // Проверка повышения уровня
   checkLevelUp() {
     const player = GameState.player;
-    while (player.experience >= player.experienceToNext) {
-      player.experience -= player.experienceToNext;
+    let guard = 0;
+    while (player.experience >= player.experienceToNext && guard < 40) {
+      guard += 1;
+      const need = Number(player.experienceToNext);
+      if (!Number.isFinite(need) || need <= 0) {
+        player.experienceToNext = Math.max(100, Math.floor((player.level || 1) * 100));
+        break;
+      }
+      player.experience -= need;
       player.level += 1;
-      player.experienceToNext = Math.floor(player.experienceToNext * 1.45);
+      player.experienceToNext = Math.max(1, Math.floor(need * 1.45));
 
       // Рост характеристик
       player.maxHealth += 12;
@@ -8646,9 +8719,23 @@ const Game = {
   },
 
   // Локальное + облачное сохранение. Облако шлётся очередью, чтобы не плодить UUID.
-  save() {
+  save(opts) {
     const data = this.stampSave();
     this._dirty = true;
+    const defer = opts && opts.defer && typeof Combat !== "undefined" && Combat.isActive;
+    if (defer) {
+      if (!this._flushTimer) {
+        this._flushTimer = setTimeout(() => {
+          this._flushTimer = 0;
+          if (!this._flushing) this.flushCloud();
+        }, 4000);
+      }
+      return data;
+    }
+    if (this._flushTimer) {
+      clearTimeout(this._flushTimer);
+      this._flushTimer = 0;
+    }
     if (!this._flushing) this.flushCloud();
     return data;
   },
@@ -10559,6 +10646,7 @@ const UI = {
   },
 
   async _playActionFx(side, hits, dots, heal, healSide, ended, result) {
+    try {
     this.renderPlayerPanel();
     if (typeof BattleFX !== "undefined") {
       BattleFX.speed = Combat.hunt ? (Combat.huntSpeed || 1) : 1;
@@ -10568,15 +10656,10 @@ const UI = {
       BattleFX.syncBars();
     }
     if (ended || !Combat.isActive) {
-      const res = result || Combat.lastResult;
+      const res = Combat.lastResult || result;
       if (Combat.hunt && res && res.won && !Combat.huntStop) {
-        if (typeof BattleFX !== "undefined") await BattleFX.delay(300);
-        const next = Combat.spawnHuntWave();
-        if (next) {
-          this.renderCombat({ snap: true, forceActions: true });
-          if (typeof BattleFX !== "undefined") BattleFX.slideEnemyIn();
-          return;
-        }
+        Combat.scheduleNextHuntWave();
+        return;
       }
       if (typeof BattleFX !== "undefined") await BattleFX.showOutcome();
       else {
@@ -10587,7 +10670,13 @@ const UI = {
     }
     this.renderPlayerPanel();
     this.updateCombatLive();
-    Game.save();
+    if (typeof Game !== "undefined") Game.save({ defer: true });
+    } catch (err) {
+      console.error("combat fx", err);
+      if (Combat.hunt && Combat.showingResult && !Combat.isActive && !Combat.huntStop) {
+        try { Combat.scheduleNextHuntWave(); } catch (e2) { console.error("hunt recover", e2); }
+      }
+    }
   },
 
   async afterPlayerAction() {
