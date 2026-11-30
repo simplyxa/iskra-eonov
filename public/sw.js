@@ -1,12 +1,19 @@
-/* Aeonira service worker. Cache name is tied to the art version so updates apply. */
+/* Aeonira service worker.
+   Art lives in a cache keyed only by ART_VERSION, so a game update does not
+   wipe downloaded images. The shell cache is small and may change per build. */
 const ART_VERSION = "__ART_VERSION__";
 const GAME_VERSION = "__GAME_VERSION__";
-const CACHE = "aeonira-" + GAME_VERSION + "-" + "__CACHE_VERSION__";
+const CACHE_VERSION = "__CACHE_VERSION__";
+const ART_CACHE = "aeonira-art-" + ART_VERSION;
+const SHELL_CACHE = "aeonira-shell-" + GAME_VERSION + "-" + CACHE_VERSION;
+
 const SHELL = [
   "/manifest.webmanifest",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
-  "/icons/apple-touch-icon.png",
+  "/icons/apple-touch-icon.png"
+];
+const PRECACHE_ART = [
   "/art/title.webp?v=" + ART_VERSION,
   "/art/emblem.webp?v=" + ART_VERSION,
   "/art/item_premium_currency.webp?v=" + ART_VERSION,
@@ -15,18 +22,33 @@ const SHELL = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
-    const cache = await caches.open(CACHE);
-    await Promise.all(SHELL.map((url) => cache.add(url).catch(() => {})));
-    await self.skipWaiting();
+    const shell = await caches.open(SHELL_CACHE);
+    await Promise.all(SHELL.map((url) => shell.add(url).catch(() => {})));
+    const art = await caches.open(ART_CACHE);
+    await Promise.all(PRECACHE_ART.map((url) => art.add(url).catch(() => {})));
+    // First visit: take over so art can be cached. Updates wait for «Обновить».
+    if (!self.registration.active) await self.skipWaiting();
   })());
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
+    await Promise.all(keys.map((k) => {
+      if (k === ART_CACHE || k === SHELL_CACHE) return Promise.resolve();
+      if (k.startsWith("aeonira-art-") || k.startsWith("aeonira-shell-") || k.startsWith("aeonira-")) {
+        return caches.delete(k);
+      }
+      return Promise.resolve();
+    }));
     await self.clients.claim();
   })());
+});
+
+self.addEventListener("message", (event) => {
+  const data = event.data;
+  const type = data && typeof data === "object" ? data.type : data;
+  if (type === "SKIP_WAITING") self.skipWaiting();
 });
 
 function isAuthApi(url) {
@@ -51,8 +73,12 @@ function isHtml(url, request) {
   return p === "/" || p === "/play" || p === "/play/" || p === "/game" || p === "/play/index.html" || p === "/admin" || p === "/admin/";
 }
 
-async function networkFirst(request, { cacheable = true } = {}) {
-  const cache = await caches.open(CACHE);
+function isArt(url) {
+  return url.pathname === "/art" || url.pathname.startsWith("/art/");
+}
+
+async function networkFirst(request, cacheName, { cacheable = true } = {}) {
+  const cache = await caches.open(cacheName);
   try {
     const res = await fetch(request);
     if (cacheable && res && res.ok && request.method === "GET") {
@@ -66,8 +92,8 @@ async function networkFirst(request, { cacheable = true } = {}) {
   }
 }
 
-async function cacheFirst(request) {
-  const cache = await caches.open(CACHE);
+async function cacheFirst(request, cacheName) {
+  const cache = await caches.open(cacheName);
   const hit = await cache.match(request);
   if (hit) return hit;
   const res = await fetch(request);
@@ -81,22 +107,26 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
+  // Always bypass the SW cache for version checks and auth.
   if (isAuthApi(url) || isAdminApi(url) || isVersionApi(url)) {
-    event.respondWith(fetch(request));
+    event.respondWith(fetch(request, { cache: "no-store" }));
     return;
   }
   if (isApi(url)) {
-    event.respondWith(networkFirst(request, { cacheable: true }));
+    event.respondWith(networkFirst(request, SHELL_CACHE, { cacheable: true }));
     return;
   }
   if (isHtml(url, request)) {
-    // Never cache the app shell HTML so updates are not stuck.
-    event.respondWith(fetch(request).catch(() => caches.match("/")));
+    event.respondWith(fetch(request, { cache: "no-store" }).catch(() => caches.match("/")));
     return;
   }
   if (url.pathname === "/sw.js" || url.pathname === "/manifest.webmanifest") {
-    event.respondWith(networkFirst(request, { cacheable: false }));
+    event.respondWith(networkFirst(request, SHELL_CACHE, { cacheable: false }));
     return;
   }
-  event.respondWith(cacheFirst(request));
+  if (isArt(url)) {
+    event.respondWith(cacheFirst(request, ART_CACHE));
+    return;
+  }
+  event.respondWith(cacheFirst(request, SHELL_CACHE));
 });
