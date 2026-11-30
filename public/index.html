@@ -3546,6 +3546,14 @@ html.reduce-motion .home-sheet { transition: none !important; }
             <option value="night">Ночь</option>
           </select>
         </div>
+        <div class="setting-row">
+          <label for="set-home-snow">Снег на главной</label>
+          <select id="set-home-snow">
+            <option value="auto">По сезону</option>
+            <option value="on">Включить</option>
+            <option value="off">Выключить</option>
+          </select>
+        </div>
       </div>
       <p class="settings-version game-version-text" aria-label="Версия игры">__GAME_LABEL__</p>
       <div class="modal-actions">
@@ -3729,6 +3737,11 @@ const Account = {
     if (hourSel && typeof HomeScene !== "undefined") {
       HomeScene.readHourOverride();
       hourSel.value = HomeScene.storedHourLabel();
+    }
+    const snowSel = document.getElementById("set-home-snow");
+    if (snowSel && typeof HomeScene !== "undefined") {
+      HomeScene.readSnowOverride();
+      snowSel.value = HomeScene.storedSnowLabel();
     }
   },
 
@@ -9954,7 +9967,7 @@ const HomeScene = {
   t0: 0,
   sparks: [],
   fog: [],
-  isles: [],
+  snow: [],
   clouds: [],
   stars: [],
   flyer: null,
@@ -9971,6 +9984,9 @@ const HomeScene = {
   idle: 0,
   overrideHour: null,
   urlHour: null,
+  snowOverride: null,
+  urlSnow: null,
+  _snowStoredRead: false,
   glowMul: 1,
   _acc: 0,
   _phaseTimer: 0,
@@ -10058,6 +10074,7 @@ const HomeScene = {
         this.overrideHour = this.parseHour(stored);
       }
     } catch {}
+    this.readSnowOverride();
   },
 
   storedHourLabel() {
@@ -10089,6 +10106,75 @@ const HomeScene = {
       if (this.reduced() || !this.running) this.drawStatic();
     }
     return this.hourOfDay();
+  },
+
+  parseSnow(raw) {
+    if (raw == null || raw === "") return undefined;
+    const s = String(raw).trim().toLowerCase();
+    if (s === "auto") return null;
+    if (s === "1" || s === "on" || s === "true" || s === "yes") return true;
+    if (s === "0" || s === "off" || s === "false" || s === "no") return false;
+    return undefined;
+  },
+
+  isSnowSeason(d) {
+    const dt = d || new Date();
+    const m = dt.getMonth();
+    return m === 11 || m === 0 || m === 1;
+  },
+
+  snowEnabled() {
+    if (this.urlSnow === true || this.urlSnow === false) return this.urlSnow;
+    if (this.snowOverride === true || this.snowOverride === false) return this.snowOverride;
+    return this.isSnowSeason();
+  },
+
+  readSnowOverride() {
+    this.urlSnow = null;
+    try {
+      const q = new URLSearchParams(location.search).get("snow");
+      if (q != null && q !== "" && this.canOverrideHour()) {
+        const v = this.parseSnow(q);
+        if (v !== undefined) this.urlSnow = v;
+      }
+    } catch {}
+    if (this._snowStoredRead) return;
+    this._snowStoredRead = true;
+    try {
+      const stored = localStorage.getItem("aeonira_home_snow");
+      if (stored && stored !== "auto" && this.canOverrideHour()) {
+        const v = this.parseSnow(stored);
+        if (v === true || v === false) this.snowOverride = v;
+      }
+    } catch {}
+  },
+
+  storedSnowLabel() {
+    try {
+      const stored = localStorage.getItem("aeonira_home_snow");
+      if (!stored || stored === "auto") return "auto";
+      if (this.parseSnow(stored) === true) return "on";
+      if (this.parseSnow(stored) === false) return "off";
+      return "auto";
+    } catch {
+      return "auto";
+    }
+  },
+
+  setSnow(value) {
+    const parsed = this.parseSnow(value);
+    this.urlSnow = null;
+    if (value === "auto" || parsed === null) this.snowOverride = null;
+    else if (parsed === true || parsed === false) this.snowOverride = parsed;
+    try {
+      if (this.snowOverride == null) localStorage.removeItem("aeonira_home_snow");
+      else localStorage.setItem("aeonira_home_snow", this.snowOverride ? "on" : "off");
+    } catch {}
+    if (!this.snow.length) this.initSnow();
+    if (this.visible()) {
+      if (this.reduced() || !this.running) this.drawStatic();
+    }
+    return this.snowEnabled();
   },
 
   hourOfDay() {
@@ -10212,11 +10298,7 @@ const HomeScene = {
       { x: 0.05, y: 0.78, w: 0.9, h: 0.16, s: 0.005, p: 0.8, a: 0.08 },
       { x: 0.55, y: 0.84, w: 0.85, h: 0.14, s: -0.004, p: 2.6, a: 0.07 }
     ];
-    this.isles = [
-      { x: 0.22, y: 0.16, w: 0.16, h: 0.035, p: 0.6, a: 0.9 },
-      { x: 0.78, y: 0.2, w: 0.13, h: 0.03, p: 1.7, a: 0.75 },
-      { x: 0.62, y: 0.12, w: 0.1, h: 0.022, p: 2.4, a: 0.6 }
-    ];
+    this.initSnow();
     this.stars = [];
     for (let i = 0; i < 90; i++) {
       const y = Math.pow(Math.random(), 1.35) * 0.48;
@@ -10243,13 +10325,52 @@ const HomeScene = {
   },
 
   mkSpark(any) {
+    const fromObelisk = Math.random() < 0.38;
+    const x = fromObelisk ? 0.44 + Math.random() * 0.12 : 0.22 + Math.random() * 0.56;
+    let y;
+    if (any) y = fromObelisk ? 0.28 + Math.random() * 0.42 : 0.28 + Math.random() * 0.62;
+    else y = fromObelisk ? 0.52 + Math.random() * 0.16 : 0.72 + Math.random() * 0.22;
     return {
-      x: 0.18 + Math.random() * 0.64,
-      y: any ? Math.random() : 0.72 + Math.random() * 0.25,
-      v: 0.012 + Math.random() * 0.02,
-      r: 0.8 + Math.random() * 1.8,
+      x,
+      y,
+      vx: (Math.random() - 0.5) * 0.018,
+      v: 0.045 + Math.random() * 0.08,
+      r: 0.55 + Math.random() * 1.15,
       hue: Math.random() < 0.55 ? "gold" : "cyan",
-      tw: Math.random() * Math.PI * 2
+      tw: Math.random() * Math.PI * 2,
+      life: 2.4 + Math.random() * 3.8,
+      age: any ? Math.random() * 2.2 : 0,
+      flareAt: 0.25 + Math.random() * 0.5,
+      trail: []
+    };
+  },
+
+  initSnow() {
+    this.snow = [];
+    const layers = [
+      { n: 24, z: 0.25, r0: 0.55, r1: 1.15, vy0: 0.018, vy1: 0.032, a: 0.22 },
+      { n: 20, z: 0.55, r0: 1.1, r1: 1.9, vy0: 0.032, vy1: 0.055, a: 0.34 },
+      { n: 14, z: 0.9, r0: 1.8, r1: 3.1, vy0: 0.055, vy1: 0.09, a: 0.48 }
+    ];
+    for (let i = 0; i < layers.length; i++) {
+      const L = layers[i];
+      for (let j = 0; j < L.n; j++) this.snow.push(this.mkFlake(L, false));
+    }
+  },
+
+  mkFlake(layer, top) {
+    return {
+      x: Math.random(),
+      y: top ? -0.08 - Math.random() * 0.16 : Math.random(),
+      z: layer.z,
+      r: layer.r0 + Math.random() * (layer.r1 - layer.r0),
+      vy: layer.vy0 + Math.random() * (layer.vy1 - layer.vy0),
+      vx: (Math.random() - 0.5) * 0.03,
+      ph: Math.random() * Math.PI * 2,
+      sp: 0.7 + Math.random() * 1.4,
+      sway: 0.008 + Math.random() * 0.018,
+      a: layer.a * (0.7 + Math.random() * 0.5),
+      layer
     };
   },
 
@@ -10644,19 +10765,6 @@ const HomeScene = {
     this.drawSunsetGlints(ctx, w, h, this.mixPhase(weights, "glint"));
     this.drawNightGlow(ctx, w, h, this.mixPhase(weights, "stars"));
 
-    this.isles.forEach((isle) => {
-      const bob = frozen ? 0 : Math.sin(this.idle * 0.7 + isle.p) * 5;
-      const x = isle.x * w + farX;
-      const y = isle.y * h + bob + farY;
-      ctx.save();
-      ctx.globalAlpha = 0.28 * isle.a;
-      ctx.fillStyle = "#0a1418";
-      ctx.beginPath();
-      ctx.ellipse(x, y, isle.w * w, isle.h * h, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    });
-
     const mistCol = this.mixColor(weights, "mist");
     const mistBoost = 0.65 + this.mixPhase(weights, "mistA") * 2.4;
     this.fog.forEach((f) => {
@@ -10707,30 +10815,133 @@ const HomeScene = {
 
     this.drawLightning(ctx, w, h, midX, midY, now, !!frozen);
 
-    const sparkMul = this.mixPhase(weights, "spark");
-    this.sparks.forEach((sp) => {
-      if (!frozen && dt > 0) {
-        sp.y -= sp.v * dt * (0.55 + (1 - sp.y) * 0.5);
-        sp.tw += dt * 4;
-        if (sp.y < 0.05) Object.assign(sp, this.mkSpark(false));
-      }
-      const x = sp.x * w + midX * (1.2 - sp.y);
-      const y = sp.y * h + midY;
-      const a = (0.35 + 0.45 * (0.5 + 0.5 * Math.sin(sp.tw))) * sparkMul;
-      if (a < 0.04) return;
-      ctx.save();
-      ctx.globalCompositeOperation = "lighter";
-      ctx.fillStyle = sp.hue === "gold" ? "rgba(232, 196, 96, " + a + ")" : "rgba(90, 220, 214, " + a + ")";
-      ctx.beginPath();
-      ctx.arc(x, y, sp.r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    });
+    this.drawSparks(ctx, w, h, frozen ? 0 : dt, midX, midY, this.mixPhase(weights, "spark"), !!frozen);
 
     if (!frozen) {
       if (!this.flyer && now > this.nextFlyer) this.spawnFlyer(now);
       if (this.flyer) this.drawFlyer(ctx, w, h, dt, midX, midY, now);
     }
+
+    this.drawSnow(ctx, w, h, frozen ? 0 : dt, midX, midY, weights, !!frozen);
+  },
+
+  drawSparks(ctx, w, h, dt, midX, midY, sparkMul, frozen) {
+    if (sparkMul < 0.05 || !this.sparks.length) return;
+    this.sparks.forEach((sp) => {
+      if (!frozen && dt > 0) {
+        sp.age += dt;
+        sp.y -= sp.v * dt * (0.55 + (1 - sp.y) * 0.5);
+        sp.x += sp.vx * dt;
+        sp.tw += dt * 5;
+        if (!sp.trail) sp.trail = [];
+        sp.trail.push({ x: sp.x, y: sp.y });
+        if (sp.trail.length > 6) sp.trail.shift();
+        if (sp.y < 0.06 || sp.age >= sp.life) Object.assign(sp, this.mkSpark(false));
+      }
+      const lifeT = Math.max(0, Math.min(1, (sp.age || 0) / (sp.life || 1)));
+      let fade = 1;
+      if (lifeT < 0.14) fade = lifeT / 0.14;
+      else if (lifeT > 0.68) fade = 1 - (lifeT - 0.68) / 0.32;
+      const flick = 0.72 + 0.28 * Math.sin((sp.tw || 0) * 2.2);
+      const flare = (!frozen && Math.abs(lifeT - (sp.flareAt || 0.4)) < 0.055) ? 1.7 : 1;
+      const a = fade * flick * flare * 0.9 * sparkMul;
+      if (a < 0.04) return;
+      const x = sp.x * w + midX * (1.2 - sp.y);
+      const y = sp.y * h + midY;
+      const gold = sp.hue === "gold";
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const trail = (!frozen && sp.trail) || [];
+      if (trail.length > 1) {
+        ctx.beginPath();
+        for (let i = 0; i < trail.length; i++) {
+          const p = trail[i];
+          const px = p.x * w + midX * (1.2 - p.y);
+          const py = p.y * h + midY;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = gold ? "rgba(232,196,96," + (a * 0.5) + ")" : "rgba(90,220,214," + (a * 0.5) + ")";
+        ctx.lineWidth = Math.max(0.55, sp.r * 0.55);
+        ctx.lineCap = "round";
+        ctx.stroke();
+      }
+      const rg = sp.r * (1.7 + 0.55 * flare);
+      const grd = ctx.createRadialGradient(x, y, 0, x, y, rg * 2.1);
+      if (gold) {
+        grd.addColorStop(0, "rgba(255,246,210," + Math.min(1, a) + ")");
+        grd.addColorStop(0.22, "rgba(255,214,120," + (a * 0.7) + ")");
+        grd.addColorStop(1, "rgba(232,160,60,0)");
+      } else {
+        grd.addColorStop(0, "rgba(240,255,255," + Math.min(1, a) + ")");
+        grd.addColorStop(0.22, "rgba(90,230,220," + (a * 0.7) + ")");
+        grd.addColorStop(1, "rgba(40,180,180,0)");
+      }
+      ctx.fillStyle = grd;
+      ctx.beginPath();
+      ctx.arc(x, y, rg * 2.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = gold ? "rgba(255,252,230," + Math.min(1, a * 1.15) + ")" : "rgba(255,255,255," + Math.min(1, a * 1.15) + ")";
+      ctx.beginPath();
+      ctx.arc(x, y, Math.max(0.45, sp.r * 0.32 * flare), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+  },
+
+  snowAmount(weights) {
+    return weights.day * 0.86 + weights.dawn * 0.92 + weights.sunset * 1.02 + weights.night * 1.22;
+  },
+
+  snowColor(weights) {
+    const warm = this.mixPhase(weights, "warm");
+    const night = weights.night;
+    const day = weights.day;
+    return [
+      214 + 16 * (1 - night) + 18 * warm - 10 * day,
+      224 + 12 * (1 - night) - 6 * warm,
+      236 + 10 * night - 28 * warm
+    ];
+  },
+
+  drawSnow(ctx, w, h, dt, midX, midY, weights, frozen) {
+    if (!this.snowEnabled()) return;
+    if (!this.snow.length) this.initSnow();
+    const amt = this.snowAmount(weights);
+    const col = this.snowColor(weights);
+    const t = this.idle || 0;
+    const sparse = !!frozen;
+    ctx.save();
+    for (let i = 0; i < this.snow.length; i++) {
+      if (sparse && i % 5 !== 0) continue;
+      const f = this.snow[i];
+      if (!frozen && dt > 0) {
+        f.y += f.vy * dt * (0.85 + amt * 0.15);
+        f.x += (f.vx + Math.sin(t * f.sp + f.ph) * f.sway) * dt;
+        if (f.y > 1.1 || f.x < -0.12 || f.x > 1.12) Object.assign(f, this.mkFlake(f.layer, true));
+      }
+      const layerVis = f.z < 0.4 ? 0.55 + 0.45 * Math.min(1, amt) : 1;
+      const a = f.a * amt * (0.95 + 0.15 * (weights.day || 0)) * layerVis * (sparse ? 0.7 : 1);
+      if (a < 0.03) continue;
+      const x = f.x * w + midX * (0.4 + f.z * 0.8);
+      const y = f.y * h + midY * (0.3 + f.z * 0.5);
+      ctx.fillStyle = this.rgba(col, a);
+      ctx.beginPath();
+      ctx.arc(x, y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+      if (f.z > 0.75 && a > 0.16) {
+        ctx.strokeStyle = this.rgba(col, a * 0.45);
+        ctx.lineWidth = 0.6;
+        const arm = f.r * 1.55;
+        ctx.beginPath();
+        ctx.moveTo(x - arm, y);
+        ctx.lineTo(x + arm, y);
+        ctx.moveTo(x, y - arm);
+        ctx.lineTo(x, y + arm);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
   },
 
   spawnBolt(w, h, midX, midY, heavy) {
@@ -11165,6 +11376,9 @@ const UI = {
     });
     document.getElementById("set-home-hour")?.addEventListener("change", (e) => {
       if (typeof HomeScene !== "undefined") HomeScene.setHour(e.target.value);
+    });
+    document.getElementById("set-home-snow")?.addEventListener("change", (e) => {
+      if (typeof HomeScene !== "undefined") HomeScene.setSnow(e.target.value);
     });
     document.getElementById("btn-open-admin")?.addEventListener("click", () => { location.href = "/admin"; });
     document.getElementById("btn-save-hero-name")?.addEventListener("click", () => {
