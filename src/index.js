@@ -42,6 +42,28 @@ function computeArtVersion() {
 }
 const ART_VERSION = computeArtVersion();
 
+function computeCacheVersion() {
+  const h = crypto.createHash("sha1");
+  h.update(ART_VERSION);
+  for (const rel of ["index.html", "sw.js", "manifest.webmanifest"]) {
+    try {
+      const st = fs.statSync(path.join(publicDir, rel));
+      h.update(rel);
+      h.update(String(st.size));
+      h.update(String(Math.floor(st.mtimeMs)));
+    } catch { /* missing */ }
+  }
+  return h.digest("hex").slice(0, 8);
+}
+const CACHE_VERSION = computeCacheVersion();
+
+function injectVersions(text) {
+  return String(text)
+    .replaceAll("__ART_VERSION__", ART_VERSION)
+    .replaceAll("__CACHE_VERSION__", CACHE_VERSION);
+}
+
+
 const port = process.env.PORT || 3000;
 const databaseUrl = process.env.DATABASE_URL;
 const MAX_BODY = 64 * 1024;
@@ -231,7 +253,7 @@ function servePublicAsset(req, res, reqPath) {
     send(req, res, 404, { error: "Not found" });
     return true;
   }
-  if (spec.replace) data = Buffer.from(data.toString("utf8").replaceAll("__ART_VERSION__", ART_VERSION));
+  if (spec.replace) data = Buffer.from(injectVersions(data.toString("utf8")));
   const headers = {
     "Content-Type": spec.type,
     "X-Content-Type-Options": "nosniff",
@@ -473,7 +495,7 @@ const server = http.createServer(async (req, res) => {
 
     if (method === "GET" && (reqPath === "/" || reqPath === "/play" || reqPath === "/play/" || reqPath === "/game" || reqPath === "/play/index.html")) {
       try {
-        const html = fs.readFileSync(gameFile, "utf8").replaceAll("__ART_VERSION__", ART_VERSION);
+        const html = injectVersions(fs.readFileSync(gameFile, "utf8"));
         res.writeHead(200, {
           "Content-Type": "text/html; charset=utf-8",
           "Cache-Control": "no-cache",
