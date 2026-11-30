@@ -1073,6 +1073,67 @@ body {
   .eq-slot[data-eq-slot="trinket"] { grid-column: 3; grid-row: 1 / span 2; justify-self: stretch; }
   .xp-label { gap: 0.25em; }
 
+.auth-prompt {
+  display: none;
+  width: calc(100% - 1.4rem);
+  margin: 0 0.7rem 0.5rem;
+  background: rgba(212, 162, 74, 0.12);
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  border-radius: 10px;
+  padding: 0.4rem 0.7rem;
+  font-size: 0.8rem;
+  text-align: center;
+}
+.auth-prompt.show { display: block; }
+.account-box {
+  border-top: 1px solid var(--border);
+  margin-top: 0.8rem;
+  padding-top: 0.8rem;
+}
+.account-note { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 0.6rem; }
+.account-login { color: var(--gold); }
+.auth-tabs {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 0.8rem;
+}
+.auth-tab {
+  flex: 1;
+  background: var(--bg3);
+}
+.auth-tab.active {
+  background: var(--accent2);
+  border-color: var(--accent);
+  font-weight: 700;
+}
+.auth-form label {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin: 0.45rem 0 0.2rem;
+}
+.auth-form input {
+  width: 100%;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 0.55rem 0.7rem;
+  font-size: 1rem;
+}
+.auth-error { color: var(--red); font-size: 0.82rem; margin: 0.5rem 0; }
+.social-buttons { margin-top: 0.9rem; }
+.social-buttons .group-title { margin-bottom: 0.45rem; }
+.social-btn {
+  width: 100%;
+  margin-bottom: 0.4rem;
+}
+#telegram-login-slot { display: flex; justify-content: center; margin: 0.4rem 0 0.2rem; }
+.char-auth-prompt {
+  margin-bottom: 0.8rem;
+}
+
   </style>
 </head>
 <body>
@@ -1087,6 +1148,7 @@ body {
     <div class="title-buttons">
       <button id="btn-continue" class="btn-primary" style="display: none;">Продолжить</button>
       <button id="btn-new-game" class="btn-primary">Новая игра</button>
+      <button type="button" id="btn-title-auth" class="btn-quiet" style="margin-top:0.6rem;">Войти в аккаунт</button>
     </div>
   </div>
 
@@ -1169,6 +1231,7 @@ body {
           </button>
         </div>
       </div>
+      <button type="button" id="auth-prompt" class="auth-prompt">Сохраните прогресс — войдите</button>
     </header>
 
     <main class="game-body">
@@ -1295,10 +1358,62 @@ body {
           <option value="fast">Быстро</option>
         </select>
       </div>
+      <div class="account-box">
+        <div id="account-anon">
+          <p class="account-note">Сохраните прогресс — войдите, и он будет доступен на других устройствах.</p>
+          <button type="button" class="btn-primary" id="btn-open-auth">Войти</button>
+        </div>
+        <div id="account-user" hidden>
+          <div class="setting-row"><span>Вы вошли как</span><strong class="account-login" id="account-login"></strong></div>
+          <button type="button" class="btn-quiet" id="btn-account-logout">Выйти</button>
+        </div>
+      </div>
       <div class="modal-actions">
         <button type="button" class="btn-quiet" id="btn-logout">На титульный экран</button>
         <button type="button" class="btn-flee" id="btn-reset-save">Сбросить сохранение</button>
         <button type="button" class="btn-primary" data-close-modal="settings">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-auth" class="modal-overlay" hidden>
+    <div class="modal-card" role="dialog" aria-labelledby="auth-title">
+      <h2 id="auth-title">Аккаунт</h2>
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" data-auth-tab="login">Вход</button>
+        <button type="button" class="auth-tab" data-auth-tab="register">Регистрация</button>
+      </div>
+      <form id="form-login" class="auth-form">
+        <label for="login-name">Логин</label>
+        <input id="login-name" name="login" maxlength="24" autocomplete="username" required pattern="[A-Za-z0-9_]{3,24}" placeholder="от 3 до 24 символов" />
+        <label for="login-pass">Пароль</label>
+        <input id="login-pass" name="password" type="password" minlength="8" maxlength="200" autocomplete="current-password" required />
+        <p class="auth-error" id="auth-login-error" hidden></p>
+        <div class="modal-actions">
+          <button type="submit" class="btn-primary">Войти</button>
+        </div>
+      </form>
+      <form id="form-register" class="auth-form" hidden>
+        <label for="reg-name">Логин</label>
+        <input id="reg-name" name="login" maxlength="24" autocomplete="username" required pattern="[A-Za-z0-9_]{3,24}" placeholder="буквы, цифры и _" />
+        <label for="reg-pass">Пароль</label>
+        <input id="reg-pass" name="password" type="password" minlength="8" maxlength="200" autocomplete="new-password" required />
+        <p class="auth-hint" style="font-size:0.8rem;color:var(--text-muted);margin-top:0.35rem;">Минимум 8 символов. Текущий прогресс привяжется к аккаунту.</p>
+        <p class="auth-error" id="auth-register-error" hidden></p>
+        <div class="modal-actions">
+          <button type="submit" class="btn-primary">Создать аккаунт</button>
+        </div>
+      </form>
+      <div id="social-buttons" class="social-buttons" hidden>
+        <div class="group-title">Или войти через</div>
+        <button type="button" class="social-btn" id="btn-auth-google" hidden data-provider="google">Google</button>
+        <button type="button" class="social-btn" id="btn-auth-telegram" hidden data-provider="telegram">Telegram</button>
+        <div id="telegram-login-slot" hidden></div>
+        <button type="button" class="social-btn" id="btn-auth-vk" hidden data-provider="vk">VK</button>
+        <button type="button" class="social-btn" id="btn-auth-discord" hidden data-provider="discord">Discord</button>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-quiet" data-close-modal="auth">Закрыть</button>
       </div>
     </div>
   </div>
@@ -1315,14 +1430,253 @@ const API_BASE = (location.protocol === "http:" || location.protocol === "https:
 const SAVE_KEY = "skyforge_text_rpg_save";
 const PLAYER_ID_KEY = "skyforge_text_rpg_player_id";
 const TOKEN_KEY = "skyforge_text_rpg_player_token";
+const SESSION_KEY = "skyforge_text_rpg_session";
 
 function cloudHeaders(json) {
+  const headers = {};
+  if (json) headers["Content-Type"] = "application/json";
+  const session = localStorage.getItem(SESSION_KEY);
+  const token = localStorage.getItem(TOKEN_KEY);
+  if (session) headers.Authorization = `Bearer ${session}`;
+  else if (token) headers.Authorization = `Bearer ${token}`;
+  return headers;
+}
+
+function playerHeaders(json) {
   const headers = {};
   if (json) headers["Content-Type"] = "application/json";
   const token = localStorage.getItem(TOKEN_KEY);
   if (token) headers.Authorization = `Bearer ${token}`;
   return headers;
 }
+
+const Account = {
+  user: null,
+  providers: { google: false, discord: false, vk: false, telegram: false, telegramBotUsername: null },
+
+  isLoggedIn() { return !!(this.user && this.user.login); },
+
+  consumeRedirect() {
+    const hash = String(location.hash || "");
+    const m = /(?:^#|&)?session=([^&]+)/.exec(hash);
+    if (m) {
+      try { localStorage.setItem(SESSION_KEY, decodeURIComponent(m[1])); } catch {}
+      const q = new URLSearchParams(location.search);
+      q.delete("auth");
+      const search = q.toString() ? "?" + q.toString() : "";
+      history.replaceState(null, "", location.pathname + search);
+    }
+    const q = new URLSearchParams(location.search);
+    if (q.get("auth") === "error") {
+      this._redirectError = "Не удалось войти через социальную сеть. Попробуйте ещё раз.";
+      q.delete("auth");
+      history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q.toString() : ""));
+    }
+  },
+
+  syncUI() {
+    const logged = this.isLoggedIn();
+    document.getElementById("account-anon")?.toggleAttribute("hidden", logged);
+    document.getElementById("account-user")?.toggleAttribute("hidden", !logged);
+    const name = document.getElementById("account-login");
+    if (name) name.textContent = logged ? this.user.login : "";
+    document.querySelectorAll("#auth-prompt, #char-auth-prompt").forEach(el => {
+      el.classList.toggle("show", !logged);
+      if ("hidden" in el) el.hidden = logged;
+    });
+  },
+
+  async loadProviders() {
+    if (!API_BASE) return;
+    try {
+      const res = await fetch(API_BASE + "/api/auth/providers");
+      if (!res.ok) return;
+      this.providers = await res.json();
+      this.mountSocial();
+    } catch { /* offline */ }
+  },
+
+  mountSocial() {
+    const box = document.getElementById("social-buttons");
+    if (!box) return;
+    const p = this.providers || {};
+    const show = p.google || p.discord || p.vk || p.telegram;
+    box.hidden = !show;
+    const set = (id, on) => { const el = document.getElementById(id); if (el) el.hidden = !on; };
+    set("btn-auth-google", !!p.google);
+    set("btn-auth-vk", !!p.vk);
+    set("btn-auth-discord", !!p.discord);
+    const slot = document.getElementById("telegram-login-slot");
+    const tgBtn = document.getElementById("btn-auth-telegram");
+    if (slot) {
+      slot.hidden = !p.telegram;
+      slot.innerHTML = "";
+    }
+    if (tgBtn) tgBtn.hidden = true;
+    if (p.telegram && p.telegramBotUsername && slot) {
+      window.onTelegramAuth = (user) => Account.handleTelegram(user);
+      const s = document.createElement("script");
+      s.async = true;
+      s.src = "https://telegram.org/js/telegram-widget.js?22";
+      s.setAttribute("data-telegram-login", p.telegramBotUsername);
+      s.setAttribute("data-size", "large");
+      s.setAttribute("data-radius", "8");
+      s.setAttribute("data-onauth", "onTelegramAuth(user)");
+      s.setAttribute("data-request-access", "write");
+      slot.appendChild(s);
+    }
+  },
+
+  async restore() {
+    this.consumeRedirect();
+    if (!API_BASE) return;
+    const session = localStorage.getItem(SESSION_KEY);
+    if (!session) {
+      this.user = null;
+      this.syncUI();
+      if (this._redirectError) this.open("login", this._redirectError);
+      return;
+    }
+    try {
+      const res = await fetch(API_BASE + "/api/auth/me", { headers: cloudHeaders(false) });
+      if (!res.ok) {
+        localStorage.removeItem(SESSION_KEY);
+        this.user = null;
+        this.syncUI();
+        return;
+      }
+      const body = await res.json();
+      await this.apply(body, { silent: true });
+    } catch {
+      this.syncUI();
+    }
+    if (this._redirectError) this.open("login", this._redirectError);
+  },
+
+  async apply(body, opts) {
+    if (!body || !body.login) return false;
+    if (body.session) localStorage.setItem(SESSION_KEY, body.session);
+    this.user = { login: body.login, userId: body.userId, playerId: body.playerId || null };
+    this.syncUI();
+    if (body.playerId && body.data) {
+      await Game.acceptAccountSave(body);
+    }
+    if (!opts || !opts.silent) {
+      if (typeof UI !== "undefined") UI.addLog(`Вы вошли как ${body.login}.`);
+    }
+    document.getElementById("btn-continue").style.display =
+      (localStorage.getItem(SAVE_KEY) || localStorage.getItem(PLAYER_ID_KEY) || body.playerId) ? "inline-block" : document.getElementById("btn-continue").style.display;
+    return true;
+  },
+
+  open(tab, error) {
+    UI.openModal("auth");
+    this.showTab(tab || "login");
+    const loginErr = document.getElementById("auth-login-error");
+    const regErr = document.getElementById("auth-register-error");
+    if (loginErr) {
+      loginErr.hidden = !error;
+      loginErr.textContent = error || "";
+    }
+    if (regErr) { regErr.hidden = true; regErr.textContent = ""; }
+  },
+
+  showTab(tab) {
+    const login = tab !== "register";
+    document.getElementById("form-login").hidden = !login;
+    document.getElementById("form-register").hidden = login;
+    document.querySelectorAll(".auth-tab").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.authTab === (login ? "login" : "register"));
+    });
+  },
+
+  async submit(kind, form) {
+    const login = form.login.value.trim();
+    const password = form.password.value;
+    const errId = kind === "register" ? "auth-register-error" : "auth-login-error";
+    const err = document.getElementById(errId);
+    const show = (msg) => { if (err) { err.hidden = !msg; err.textContent = msg || ""; } };
+    show("");
+    if (!API_BASE) { show("Облако недоступно."); return; }
+    const payload = { login, password };
+    const playerId = localStorage.getItem(PLAYER_ID_KEY);
+    if (playerId) payload.playerId = playerId;
+    try {
+      const res = await fetch(API_BASE + "/api/auth/" + kind, {
+        method: "POST",
+        headers: playerHeaders(true),
+        body: JSON.stringify(payload)
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        show(body.error || "Не удалось войти");
+        return;
+      }
+      await this.apply(body);
+      UI.closeModal("auth");
+      if (body.playerId && body.data && !GameState.gameStarted) {
+        document.getElementById("btn-continue").style.display = "inline-block";
+      }
+    } catch {
+      show("Нет связи с сервером");
+    }
+  },
+
+  async startSocial(provider) {
+    if (!API_BASE) return;
+    const payload = {};
+    const playerId = localStorage.getItem(PLAYER_ID_KEY);
+    if (playerId) payload.playerId = playerId;
+    try {
+      const res = await fetch(API_BASE + "/api/auth/" + provider + "/start", {
+        method: "POST",
+        headers: playerHeaders(true),
+        body: JSON.stringify(payload)
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok || !body.url) {
+        this.open("login", body.error || "Не удалось начать вход");
+        return;
+      }
+      location.href = body.url;
+    } catch {
+      this.open("login", "Нет связи с сервером");
+    }
+  },
+
+  async handleTelegram(user) {
+    if (!API_BASE || !user) return;
+    const payload = { ...user };
+    const playerId = localStorage.getItem(PLAYER_ID_KEY);
+    if (playerId) payload.playerId = playerId;
+    try {
+      const res = await fetch(API_BASE + "/api/auth/telegram", {
+        method: "POST",
+        headers: playerHeaders(true),
+        body: JSON.stringify(payload)
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        this.open("login", body.error || "Не удалось войти");
+        return;
+      }
+      await this.apply(body);
+      UI.closeModal("auth");
+    } catch {
+      this.open("login", "Нет связи с сервером");
+    }
+  },
+
+  async logout() {
+    try {
+      if (API_BASE) await fetch(API_BASE + "/api/auth/logout", { method: "POST", headers: cloudHeaders(false) });
+    } catch { /* offline */ }
+    localStorage.removeItem(SESSION_KEY);
+    this.user = null;
+    this.syncUI();
+    if (typeof UI !== "undefined") UI.addLog("Вы вышли из аккаунта. Прогресс на этом устройстве сохранён.");
+  }
+};
 
 const ART_VERSION = "__ART_VERSION__";
 const SOUND_KEY = "skyforge_text_rpg_sound";
@@ -3679,6 +4033,25 @@ const Game = {
     }
   },
 
+  async acceptAccountSave(remote) {
+    if (!remote || !remote.playerId || !remote.data) return false;
+    const remoteData = remote.data;
+    const remoteTs = Date.parse(remoteData.updatedAt || remote.updatedAt || 0);
+    let local = null;
+    try { local = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); } catch { local = null; }
+    const localTs = local && local.updatedAt ? Date.parse(local.updatedAt) : 0;
+    if (local && local.player && localTs >= remoteTs) {
+      GameState.playerId = remote.playerId;
+      localStorage.setItem(PLAYER_ID_KEY, remote.playerId);
+      this._dirty = true;
+      if (!this._flushing) this.flushCloud();
+      return false;
+    }
+    this.applySaveData(remoteData, remote.playerId, remote.updatedAt || remoteData.updatedAt);
+    if (typeof UI !== "undefined" && GameState.gameStarted) UI.renderAll();
+    return true;
+  },
+
   deleteSave() {
     localStorage.removeItem(SAVE_KEY);
     localStorage.removeItem(PLAYER_ID_KEY);
@@ -3701,6 +4074,8 @@ const UI = {
     Sound.load();
     this.bindEvents();
     Sound.syncUI();
+    Account.loadProviders();
+    Account.restore();
     this.showScreen("title");
     if (ART_VERSION && String(ART_VERSION).indexOf("__") === 0) {
       fetch("/api/version").then(r => r.json()).then(d => {
@@ -3834,6 +4209,25 @@ const UI = {
       this.closeModal();
       this.showScreen("title");
     });
+    const openAuth = () => Account.open("login");
+    document.getElementById("btn-open-auth")?.addEventListener("click", openAuth);
+    document.getElementById("btn-title-auth")?.addEventListener("click", openAuth);
+    document.getElementById("auth-prompt")?.addEventListener("click", openAuth);
+    document.getElementById("btn-account-logout")?.addEventListener("click", () => Account.logout());
+    document.querySelectorAll(".auth-tab").forEach(btn => {
+      btn.addEventListener("click", () => Account.showTab(btn.dataset.authTab));
+    });
+    document.getElementById("form-login")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      Account.submit("login", e.target);
+    });
+    document.getElementById("form-register")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      Account.submit("register", e.target);
+    });
+    document.getElementById("btn-auth-google")?.addEventListener("click", () => Account.startSocial("google"));
+    document.getElementById("btn-auth-vk")?.addEventListener("click", () => Account.startSocial("vk"));
+    document.getElementById("btn-auth-discord")?.addEventListener("click", () => Account.startSocial("discord"));
     document.getElementById("btn-reset-save")?.addEventListener("click", () => {
       if (!confirm("Сбросить сохранение? Весь прогресс будет удалён.")) return;
       Game.deleteSave();
@@ -3850,6 +4244,10 @@ const UI = {
       });
     });
     document.getElementById("character-root")?.addEventListener("click", (e) => {
+      if (e.target.closest("#char-auth-prompt")) {
+        Account.open("login");
+        return;
+      }
       const slotBtn = e.target.closest("[data-eq-slot]");
       if (!slotBtn || !GameState.player) return;
       const slot = slotBtn.dataset.eqSlot;
@@ -4465,7 +4863,11 @@ const UI = {
       { on: !!(p.equipment && (p.equipment.weapon || p.equipment.armor || p.equipment.trinket)), title: "В доспехах" }
     ];
     const critBase = Math.round(((p.crit || 0) - (bonus.crit || 0)) * 100);
+    const authBanner = Account.isLoggedIn()
+      ? ""
+      : `<button type="button" id="char-auth-prompt" class="auth-prompt show char-auth-prompt">Сохраните прогресс — войдите</button>`;
     root.innerHTML = `
+      ${authBanner}
       <div class="hero-stage">
         ${slotButton("weapon")}
         <div class="hero-avatar-wrap">

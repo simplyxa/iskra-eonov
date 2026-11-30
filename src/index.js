@@ -5,6 +5,15 @@ import { fileURLToPath } from "url";
 import crypto, { randomUUID } from "crypto";
 import { neon } from "@neondatabase/serverless";
 import dotenv from "dotenv";
+import { hashToken, newToken, tokenMatches } from "./auth-crypto.js";
+import {
+  initAuthTables,
+  handleAuth,
+  getSessionUser,
+  authorizePlayerAccess,
+  playerIdForUser,
+  attachPlayer,
+} from "./auth.js";
 
 dotenv.config();
 
@@ -72,6 +81,7 @@ async function initDb() {
       )
   `;
   await sql`ALTER TABLE players ADD COLUMN IF NOT EXISTS token_hash TEXT`;
+  await initAuthTables(sql);
   console.log("DB ready");
 }
 
@@ -126,26 +136,10 @@ function corsHeaders(req) {
   };
 }
 
-function newToken() {
-  return crypto.randomBytes(32).toString("base64url");
-}
-
-function hashToken(token) {
-  return crypto.createHash("sha256").update(token).digest("hex");
-}
-
 function bearerToken(req) {
   const header = req.headers.authorization || "";
   const match = /^Bearer\s+([A-Za-z0-9_-]{20,200})$/.exec(header);
   return match ? match[1] : null;
-}
-
-function tokenMatches(presented, storedHash) {
-  if (!presented || !storedHash) return false;
-  const got = Buffer.from(hashToken(presented));
-  const want = Buffer.from(String(storedHash));
-  if (got.length !== want.length) return false;
-  return crypto.timingSafeEqual(got, want);
 }
 
 function isUuid(value) {
@@ -275,6 +269,21 @@ const server = http.createServer(async (req, res) => {
   }
 
   try {
+    if (reqPath.startsWith("/api/auth/")) {
+      const handled = await handleAuth(req, res, {
+        method,
+        reqPath,
+        url,
+        sql,
+        send,
+        readBody,
+        bearerToken,
+        clientIp,
+        isUuid,
+      });
+      if (handled !== false) return;
+    }
+
     if (method === "GET" && reqPath === "/api") {
       return send(req, res, 200, {
         name: "Aeonira API",
@@ -314,24 +323,28 @@ const server = http.createServer(async (req, res) => {
       if (body.updatedAt !== undefined && (typeof body.updatedAt !== "string" || body.updatedAt.length > 40)) {
         return send(req, res, 400, { error: "Invalid request" });
       }
-      const id = body.playerId || randomUUID();
+      const presented = bearerToken(req);
+      const session = await getSessionUser(sql, presented);
+      const linkedId = session ? await playerIdForUser(sql, session.userId) : null;
+      const id = linkedId || body.playerId || randomUUID();
       const clientStamp = body.updatedAt || data.updatedAt;
       const parsed = clientStamp ? new Date(clientStamp) : new Date();
       const updatedAt = (Number.isNaN(parsed.getTime()) ? new Date() : parsed).toISOString();
       data.updatedAt = updatedAt;
       data.playerId = id;
-      const presented = bearerToken(req);
       const existing = await sql`
-        SELECT updated_at, name, class_id, data, token_hash
+        SELECT updated_at, name, class_id, data, token_hash, user_id
         FROM players WHERE id = ${id}
       `;
       if (!existing.length) {
         const token = newToken();
+        const userId = session && !linkedId ? session.userId : null;
         await sql`
-          INSERT INTO players (id, name, class_id, data, updated_at, token_hash)
-          VALUES (${id}, ${name}, ${classId}, ${data}, ${updatedAt}, ${hashToken(token)})
+          INSERT INTO players (id, name, class_id, data, updated_at, token_hash, user_id)
+          VALUES (${id}, ${name}, ${classId}, ${data}, ${updatedAt}, ${hashToken(token)}, ${userId})
           ON CONFLICT (id) DO NOTHING
         `;
+        if (session && !linkedId) await attachPlayer(sql, session.userId, id);
         return send(req, res, 200, { success: true, playerId: id, updatedAt, token });
       }
       const row = existing[0];
@@ -366,9 +379,11 @@ const server = http.createServer(async (req, res) => {
         `;
         return send(req, res, 200, { success: true, playerId: id, updatedAt, token });
       }
-      if (!tokenMatches(presented, row.token_hash)) {
+      const allowed = await authorizePlayerAccess(sql, presented, row);
+      if (!allowed) {
         return send(req, res, 401, { error: "Unauthorized" });
       }
+      if (session && !row.user_id) await attachPlayer(sql, session.userId, id);
       const serverTs = new Date(row.updated_at).getTime();
       const clientTs = new Date(updatedAt).getTime();
       if (serverTs > clientTs) {
@@ -394,13 +409,13 @@ const server = http.createServer(async (req, res) => {
       const playerId = reqPath.slice("/api/load/".length);
       if (!isUuid(playerId)) return send(req, res, 404, { error: "Not found" });
       const rows = await sql`
-        SELECT id, name, class_id, data, updated_at, token_hash
+        SELECT id, name, class_id, data, updated_at, token_hash, user_id
         FROM players WHERE id = ${playerId}
       `;
       if (!rows.length || !rows[0].token_hash) {
         return send(req, res, 401, { error: "Unauthorized" });
       }
-      if (!tokenMatches(bearerToken(req), rows[0].token_hash)) {
+      if (!(await authorizePlayerAccess(sql, bearerToken(req), rows[0]))) {
         return send(req, res, 401, { error: "Unauthorized" });
       }
       const row = rows[0];
