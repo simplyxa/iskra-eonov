@@ -834,8 +834,36 @@ body {
   gap: 0;
   background: var(--bg2);
   border-top: 1px solid var(--border);
-  padding: 0.2rem env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0.25rem) env(safe-area-inset-left, 0px);
+  padding: 0.2rem env(safe-area-inset-right, 0px) 0.15rem env(safe-area-inset-left, 0px);
   z-index: 20;
+}
+.game-version {
+  flex: none;
+  text-align: center;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  opacity: 0.75;
+  background: var(--bg2);
+  padding: 1px 8px calc(4px + env(safe-area-inset-bottom, 0px));
+  user-select: none;
+}
+#screen-title .game-version-text,
+#screen-create .game-version-text {
+  margin-top: auto;
+  padding-top: 1.6rem;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  opacity: 0.8;
+}
+.settings-version {
+  margin-top: 0.8rem;
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  opacity: 0.8;
 }
 .nav-btn {
   display: flex;
@@ -877,6 +905,165 @@ body {
   padding: 0.6rem 0.8rem 0;
 }
 #view-home .home-quests .quest-item { margin-bottom: 0.4rem; }
+
+#view-home.active {
+  display: block;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  padding: 0;
+}
+.game-body { position: relative; }
+.home-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #070c0e;
+}
+.home-plate, .home-tint, #home-canvas {
+  position: absolute;
+  inset: -8%;
+  width: 116%;
+  height: 116%;
+  pointer-events: none;
+  will-change: transform;
+}
+.home-plate {
+  background-image: url("/art/home_plaza.webp?v=__ART_VERSION__");
+  background-size: cover;
+  background-position: center 42%;
+  background-repeat: no-repeat;
+}
+#home-canvas { inset: 0; width: 100%; height: 100%; display: block; }
+.home-tint {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: soft-light;
+  opacity: 0.55;
+  transition: background 1.2s ease;
+}
+.home-scene .motd {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 10px;
+  z-index: 4;
+  margin: 0;
+  pointer-events: none;
+}
+.scene-col {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  top: 18%;
+}
+.scene-col-left { left: 10px; }
+.scene-col-right { right: 10px; top: 22%; gap: 12px; }
+.scene-btn {
+  appearance: none;
+  border: 1px solid #c9a056;
+  background: radial-gradient(circle at 50% 30%, #2a3a3c 0%, #121c1f 70%);
+  color: var(--text);
+  font: inherit;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 6px 6px;
+  box-shadow: 0 0 0 1px #0b1214, 0 2px 10px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.12);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  touch-action: manipulation;
+}
+.scene-btn svg { width: 26px; height: 26px; fill: #e7d7a6; }
+.scene-btn-round {
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+}
+.scene-btn-square {
+  width: 62px;
+  height: 62px;
+  border-radius: 12px;
+}
+.scene-btn.is-press,
+.nav-btn.is-press,
+.btn-primary.is-press,
+.btn-quiet.is-press {
+  transform: scale(0.95);
+  box-shadow: 0 0 0 1px var(--gold), 0 0 16px rgba(212,162,74,.55);
+}
+.scene-btn-reward { animation: reward-pulse 2.4s ease-in-out infinite; }
+.scene-btn-reward.is-ready {
+  border-color: #f0c56a;
+  box-shadow: 0 0 0 1px #0b1214, 0 0 16px rgba(212,162,74,.55);
+}
+@keyframes reward-pulse {
+  0%, 100% { box-shadow: 0 0 0 1px #0b1214, 0 0 10px rgba(212,162,74,.35); }
+  50% { box-shadow: 0 0 0 1px #0b1214, 0 0 22px rgba(212,162,74,.8); }
+}
+html.reduce-motion .scene-btn-reward { animation: none; }
+.scene-badge {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #d23a36;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  box-shadow: 0 0 0 2px #0b1214;
+}
+.home-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 8;
+  max-height: 82%;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+  border-radius: 16px 16px 0 0;
+  transform: translateY(110%);
+  transition: transform 0.25s ease;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  box-shadow: 0 -8px 28px rgba(0,0,0,.45);
+}
+.home-sheet.open { transform: translateY(0); }
+.home-sheet-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px 4px;
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  z-index: 2;
+}
+.home-sheet-bar .grip {
+  width: 42px;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--border);
+  margin: 0 auto;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.home-sheet #game-log { max-height: 140px; }
 
 /* Ability buttons */
 #actions-panel button[data-action="ability"] {
@@ -1054,15 +1241,22 @@ body {
 
 /* Modals */
 .modal-overlay {
-  display: none;
+  display: flex;
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.62);
   z-index: 80;
   align-items: flex-end;
   justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
 }
-.modal-overlay.open { display: flex; }
+.modal-overlay[hidden] { display: none !important; }
+.modal-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
 .modal-card {
   background: var(--bg2);
   border: 1px solid var(--border);
@@ -1072,7 +1266,13 @@ body {
   max-width: 560px;
   max-height: 86dvh;
   overflow-y: auto;
+  transform: translateY(24px);
+  transition: transform 0.25s ease;
 }
+.modal-overlay.open .modal-card { transform: translateY(0); }
+html.reduce-motion .modal-overlay,
+html.reduce-motion .modal-card,
+html.reduce-motion .home-sheet { transition: none !important; }
 @media (min-width: 700px) {
   .modal-overlay { align-items: center; }
   .modal-card { border-radius: 16px; margin: 1rem; max-width: 420px; }
@@ -1352,6 +1552,7 @@ body {
       <button id="btn-new-game" class="btn-primary">Новая игра</button>
       <button type="button" id="btn-title-auth" class="btn-quiet" style="margin-top:0.6rem;">Войти в аккаунт</button>
     </div>
+    <p class="game-version-text" aria-label="Версия игры">Aeonira v1.dev</p>
   </div>
 
   <!-- ===== Создание персонажа ===== -->
@@ -1408,6 +1609,7 @@ body {
     <div style="text-align: center; margin-top: 1.5rem;">
       <button id="btn-create" class="btn-primary">Начать путь</button>
     </div>
+    <p class="game-version-text" aria-label="Версия игры">Aeonira v1.dev</p>
   </div>
 
   <!-- ===== Игровой экран ===== -->
@@ -1443,8 +1645,48 @@ body {
 
     <main class="game-body">
       <section id="view-home" class="game-view active">
-        <div class="left-panel">
+        <div class="home-scene" id="home-scene">
+          <div class="home-plate" id="home-plate"></div>
+          <div class="home-tint" id="home-tint"></div>
+          <canvas id="home-canvas" aria-hidden="true"></canvas>
           <div id="motd" class="motd" hidden></div>
+          <div class="scene-col scene-col-left">
+            <button type="button" class="scene-btn scene-btn-round scene-btn-reward" id="btn-scene-reward">
+              <span class="scene-badge" id="reward-badge" hidden>1</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 9.5 8H5l4 3.2L7.5 18 12 14.8 16.5 18 15 11.2 19 8h-4.5z"/></svg>
+              <span>Награда</span>
+            </button>
+            <button type="button" class="scene-btn scene-btn-round" id="btn-scene-fight">
+              <span class="scene-badge" id="fight-badge" hidden>!</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2 3 6l5 5-3 3 2 2 3-3 2 5 3-3-5-7 5-5-2-2-5 5-3-4zm10 9 4 4-2 2-4-4-3 3-2-2 3-3-4-5 2-2 5 5 3-3 2 2-4 3z"/></svg>
+              <span>В бой</span>
+            </button>
+          </div>
+          <div class="scene-col scene-col-right">
+            <button type="button" class="scene-btn scene-btn-square" id="btn-scene-arena">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18v-2H3v2zm2-4h3V8H5v8zm5 0h4V6h-4v10zm6 0h3V9h-3v7zM4 6h16l-8-3z"/></svg>
+              <span>Арена</span>
+            </button>
+            <button type="button" class="scene-btn scene-btn-square" id="btn-scene-chat">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h12v9H7l-3 3V3zm4 11h10v6l-3-2H8v-4z"/></svg>
+              <span>Общение</span>
+            </button>
+            <button type="button" class="scene-btn scene-btn-square" id="btn-scene-tavern">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h9v2H7.2L8.5 18h5.2l.4-4H12v-2h2.3l.3-3H19c1.7 0 3 1.2 3 3s-1.3 3-3 3h-1.2L17 20H6.2L4 6H3V4h2zm12 6h-1.2l.2 2H17c.6 0 1-.4 1-1s-.4-1-1-1z"/></svg>
+              <span>Таверна</span>
+            </button>
+            <button type="button" class="scene-btn scene-btn-square" id="btn-scene-market">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM1 3v2h2l3.6 7.6-1.4 2.5A2 2 0 0 0 7.1 17H20v-2H7.4l.9-1.5h7.6c.7 0 1.4-.4 1.7-1.1L23 7H5.2L4.3 5H1zm16 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>
+              <span>Рынок</span>
+            </button>
+          </div>
+        </div>
+        <div id="home-sheet" class="home-sheet" hidden>
+        <div class="home-sheet-bar">
+          <span class="grip" aria-hidden="true"></span>
+          <button type="button" class="btn-quiet" id="btn-sheet-close">Свернуть</button>
+        </div>
+        <div class="left-panel">
           <div class="location-header" id="location-header">
             <div class="loc-bg" id="loc-bg"></div>
             <div class="loc-bg loc-bg-next" id="loc-bg-next"></div>
@@ -1481,6 +1723,7 @@ body {
           <div id="quest-list"></div>
         </div>
         <div id="game-log"></div>
+        </div>
       </section>
 
       <section id="view-pantheon" class="game-view">
@@ -1531,6 +1774,29 @@ body {
         Чат
       </button>
     </nav>
+    <div class="game-version" aria-label="Версия игры"><span class="game-version-text">Aeonira v1.dev</span></div>
+  </div>
+
+  <div id="modal-daily" class="modal-overlay" hidden>
+    <div class="modal-card" role="dialog" aria-labelledby="daily-title">
+      <h2 id="daily-title">Ежедневная награда</h2>
+      <p id="daily-text">Заберите сегодняшний дар Искры: 5 Эфирита и зелье жизни.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" id="btn-claim-daily">Забрать</button>
+        <button type="button" class="btn-quiet" data-close-modal="daily">Позже</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-soon" class="modal-overlay" hidden>
+    <div class="modal-card" role="dialog" aria-labelledby="soon-title">
+      <span class="soon-badge">Скоро</span>
+      <h2 id="soon-title">Скоро</h2>
+      <p id="soon-text"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" data-close-modal="soon">Понятно</button>
+      </div>
+    </div>
   </div>
 
   <div id="modal-shop" class="modal-overlay" hidden>
@@ -1611,6 +1877,11 @@ body {
           <option value="fast">Быстро</option>
         </select>
       </div>
+      <div class="setting-row">
+        <span>Меньше анимаций</span>
+        <button type="button" id="btn-reduce-motion" class="btn-quiet">Выкл.</button>
+      </div>
+      <p class="settings-version game-version-text" aria-label="Версия игры">Aeonira v1.dev</p>
       <div class="modal-actions">
         <button type="button" class="btn-quiet" id="btn-logout">На титульный экран</button>
         <button type="button" class="btn-flee" id="btn-reset-save">Сбросить сохранение</button>
@@ -4484,6 +4755,26 @@ const Game = {
     return null;
   },
 
+  dailyReady() {
+    if (!GameState.flags) GameState.flags = {};
+    return GameState.flags.dailyRewardOn !== localDayKey();
+  },
+
+  claimDaily() {
+    if (!this.dailyReady()) return false;
+    if (!GameState.flags) GameState.flags = {};
+    GameState.flags.dailyRewardOn = localDayKey();
+    GameState.etherit = (GameState.etherit || 0) + 5;
+    this.addItem("health_potion", 1);
+    this.save();
+    if (typeof HomeScene !== "undefined") HomeScene.syncReward();
+    return true;
+  },
+
+  arenaLocation() {
+    return GameState.flags && GameState.flags.act1Done ? "advanced_arena" : "training_grounds";
+  },
+
   ensureMeta() {
     if (typeof GameState.etherit !== "number" || !Number.isFinite(GameState.etherit) || GameState.etherit < 0) {
       GameState.etherit = 0;
@@ -4707,6 +4998,419 @@ const Game = {
   }
 };
 
+const PREFS_KEY = "aeonira_prefs";
+const Prefs = {
+  reducedMotion: false,
+  userSet: false,
+  load() {
+    const prefers = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    try {
+      const d = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}");
+      if (typeof d.reducedMotion === "boolean") {
+        this.reducedMotion = d.reducedMotion;
+        this.userSet = true;
+      } else {
+        this.reducedMotion = prefers;
+      }
+    } catch {
+      this.reducedMotion = prefers;
+    }
+    this.syncUI();
+  },
+  setReducedMotion(on) {
+    this.reducedMotion = !!on;
+    this.userSet = true;
+    try { localStorage.setItem(PREFS_KEY, JSON.stringify({ reducedMotion: this.reducedMotion })); } catch {}
+    this.syncUI();
+    if (typeof HomeScene !== "undefined") HomeScene.onPrefs();
+  },
+  syncUI() {
+    const btn = document.getElementById("btn-reduce-motion");
+    if (btn) btn.textContent = this.reducedMotion ? "Вкл." : "Выкл.";
+    document.documentElement.classList.toggle("reduce-motion", this.reducedMotion);
+  }
+};
+
+function applyAppVersion(label) {
+  const text = label || "Aeonira v1.dev";
+  document.querySelectorAll(".game-version-text").forEach((el) => { el.textContent = text; });
+}
+
+async function loadAppVersion() {
+  applyAppVersion("Aeonira v1.dev");
+  try {
+    const res = await fetch("/api/version", { cache: "no-store", headers: { "Cache-Control": "no-cache", Accept: "application/json" } });
+    const body = await res.json().catch(() => ({}));
+    if (body && body.label) applyAppVersion(body.label);
+    if (body && (body.art || body.version)) window.ART_VERSION = body.art || body.version;
+  } catch { /* offline — оставляем dev */ }
+}
+
+function localDayKey() {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+
+function flashPress(el) {
+  if (!el) return;
+  el.classList.add("is-press");
+  setTimeout(() => el.classList.remove("is-press"), 140);
+}
+
+const HomeScene = {
+  running: false,
+  raf: 0,
+  canvas: null,
+  ctx: null,
+  w: 0,
+  h: 0,
+  dpr: 1,
+  t0: 0,
+  sparks: [],
+  fog: [],
+  isles: [],
+  flyer: null,
+  nextFlyer: 0,
+  shimmerAt: 0,
+  tiltX: 0,
+  tiltY: 0,
+  tiltOn: false,
+  askedTilt: false,
+  idle: 0,
+
+  reduced() {
+    return !!(typeof Prefs !== "undefined" && Prefs.reducedMotion);
+  },
+
+  visible() {
+    if (document.hidden) return false;
+    const game = document.getElementById("screen-game");
+    const home = document.getElementById("view-home");
+    return !!(game && game.classList.contains("active") && home && home.classList.contains("active"));
+  },
+
+  boot() {
+    this.canvas = document.getElementById("home-canvas");
+    if (!this.canvas) return;
+    this.ctx = this.canvas.getContext("2d", { alpha: true });
+    this.resize();
+    this.initBits();
+    this.shimmerAt = 4000;
+    this.nextFlyer = 8000 + Math.random() * 20000;
+    this.bindTilt();
+    if (window.ResizeObserver) {
+      this._ro = new ResizeObserver(() => this.resize());
+      const scene = document.getElementById("home-scene");
+      if (scene) this._ro.observe(scene);
+    } else {
+      window.addEventListener("resize", () => this.resize());
+    }
+    document.addEventListener("visibilitychange", () => this.sync());
+    this.paintTint();
+    this.syncReward();
+    this.sync();
+    this.setPlate();
+  },
+
+  setPlate() {
+    const plate = document.getElementById("home-plate");
+    if (!plate || typeof Art === "undefined") return;
+    plate.style.backgroundImage = 'url("' + Art.named("home_plaza.webp") + '")';
+  },
+
+  initBits() {
+    this.sparks = [];
+    const n = 20;
+    for (let i = 0; i < n; i++) this.sparks.push(this.mkSpark(true));
+    this.fog = [
+      { x: 0.15, y: 0.42, w: 0.7, h: 0.12, s: 0.008, p: 0, a: 0.07 },
+      { x: 0.4, y: 0.5, w: 0.8, h: 0.1, s: -0.006, p: 1.2, a: 0.06 },
+      { x: 0.1, y: 0.36, w: 0.55, h: 0.08, s: 0.004, p: 2.1, a: 0.05 }
+    ];
+    this.isles = [
+      { x: 0.22, y: 0.16, w: 0.16, h: 0.035, p: 0.6, a: 0.9 },
+      { x: 0.78, y: 0.2, w: 0.13, h: 0.03, p: 1.7, a: 0.75 },
+      { x: 0.62, y: 0.12, w: 0.1, h: 0.022, p: 2.4, a: 0.6 }
+    ];
+  },
+
+  mkSpark(any) {
+    return {
+      x: 0.18 + Math.random() * 0.64,
+      y: any ? Math.random() : 0.72 + Math.random() * 0.25,
+      v: 0.012 + Math.random() * 0.02,
+      r: 0.8 + Math.random() * 1.8,
+      hue: Math.random() < 0.55 ? "gold" : "cyan",
+      tw: Math.random() * Math.PI * 2
+    };
+  },
+
+  resize() {
+    const scene = document.getElementById("home-scene");
+    if (!scene || !this.canvas) return;
+    const rect = scene.getBoundingClientRect();
+    this.w = Math.max(1, Math.floor(rect.width));
+    this.h = Math.max(1, Math.floor(rect.height));
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.canvas.width = Math.floor(this.w * this.dpr);
+    this.canvas.height = Math.floor(this.h * this.dpr);
+    this.canvas.style.width = this.w + "px";
+    this.canvas.style.height = this.h + "px";
+  },
+
+  bindTilt() {
+    const on = (e) => {
+      const g = typeof e.gamma === "number" ? e.gamma : 0;
+      const b = typeof e.beta === "number" ? e.beta : 0;
+      this.tiltX = Math.max(-1, Math.min(1, g / 28));
+      this.tiltY = Math.max(-1, Math.min(1, (b - 35) / 40));
+      this.tiltOn = true;
+    };
+    window.addEventListener("deviceorientation", on, true);
+    this._onOrient = on;
+  },
+
+  requestTilt() {
+    if (this.askedTilt) return;
+    this.askedTilt = true;
+    const DOE = window.DeviceOrientationEvent;
+    if (DOE && typeof DOE.requestPermission === "function") {
+      DOE.requestPermission().then((state) => {
+        this.tiltOn = state === "granted";
+      }).catch(() => {});
+    }
+  },
+
+  paintTint() {
+    const el = document.getElementById("home-tint");
+    if (!el) return;
+    const h = new Date().getHours() + new Date().getMinutes() / 60;
+    let color = "rgba(80, 140, 160, 0.18)"; // day
+    if (h >= 5 && h < 8) color = "rgba(230, 150, 90, 0.32)";
+    else if (h >= 17 && h < 20) color = "rgba(200, 90, 70, 0.34)";
+    else if (h >= 20 || h < 5) color = "rgba(20, 30, 90, 0.42)";
+    el.style.background = color;
+  },
+
+  syncReward() {
+    const ready = typeof Game !== "undefined" && Game.dailyReady && Game.dailyReady();
+    const badge = document.getElementById("reward-badge");
+    const btn = document.getElementById("btn-scene-reward");
+    if (badge) badge.hidden = !ready;
+    if (btn) btn.classList.toggle("is-ready", !!ready);
+  },
+
+  syncFight() {
+    const on = typeof Combat !== "undefined" && Combat.isActive;
+    const badge = document.getElementById("fight-badge");
+    if (badge) badge.hidden = !on;
+  },
+
+  onPrefs() {
+    if (this.reduced()) {
+      this.stopLoop();
+      this.clearCanvas();
+      this.applyParallax(0, 0);
+    } else {
+      this.sync();
+    }
+  },
+
+  sync() {
+    if (this.visible() && !this.reduced()) this.startLoop();
+    else this.stopLoop();
+    this.syncReward();
+    this.syncFight();
+  },
+
+  startLoop() {
+    if (this.running) return;
+    this.running = true;
+    this.t0 = performance.now();
+    this.idle = 0;
+    const step = (now) => {
+      if (!this.running) return;
+      if (!this.visible() || this.reduced()) {
+        this.running = false;
+        return;
+      }
+      const dt = Math.min(0.05, (now - this.t0) / 1000) || 0.016;
+      this.t0 = now;
+      this.idle += dt;
+      this.draw(now, dt);
+      this.raf = requestAnimationFrame(step);
+    };
+    this.raf = requestAnimationFrame(step);
+  },
+
+  stopLoop() {
+    this.running = false;
+    if (this.raf) cancelAnimationFrame(this.raf);
+    this.raf = 0;
+  },
+
+  clearCanvas() {
+    if (!this.ctx || !this.canvas) return;
+    this.ctx.setTransform(1, 0, 0, 1, 0, 0);
+    this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+  },
+
+  parallax() {
+    let tx = this.tiltX;
+    let ty = this.tiltY;
+    if (!this.tiltOn) {
+      tx = Math.sin(this.idle * 0.25) * 0.35;
+      ty = Math.cos(this.idle * 0.18) * 0.25;
+    }
+    return { tx, ty };
+  },
+
+  applyParallax(tx, ty) {
+    const plate = document.getElementById("home-plate");
+    const tint = document.getElementById("home-tint");
+    const px = (tx * 6).toFixed(2);
+    const py = (ty * 5).toFixed(2);
+    const t = "translate(" + px + "px," + py + "px)";
+    if (plate) plate.style.transform = t;
+    if (tint) tint.style.transform = t;
+  },
+
+  draw(now, dt) {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const w = this.w;
+    const h = this.h;
+    const dpr = this.dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    const { tx, ty } = this.parallax();
+    this.applyParallax(tx, ty);
+    const farX = tx * 10;
+    const farY = ty * 8;
+    const midX = tx * 5;
+    const midY = ty * 4;
+
+    // Distant bobbing isles
+    this.isles.forEach((isle) => {
+      const bob = Math.sin(this.idle * 0.7 + isle.p) * 5;
+      const x = isle.x * w + farX;
+      const y = isle.y * h + bob + farY;
+      ctx.save();
+      ctx.globalAlpha = 0.28 * isle.a;
+      ctx.fillStyle = "#0a1418";
+      ctx.beginPath();
+      ctx.ellipse(x, y, isle.w * w, isle.h * h, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+
+    // Fog bands
+    this.fog.forEach((f) => {
+      f.x += f.s * dt;
+      if (f.x > 1.2) f.x = -0.4;
+      if (f.x < -0.5) f.x = 1.1;
+      const x = f.x * w + midX;
+      const y = f.y * h + Math.sin(this.idle * 0.3 + f.p) * 6 + midY;
+      const grd = ctx.createRadialGradient(x, y, 4, x, y, f.w * w * 0.55);
+      grd.addColorStop(0, "rgba(180, 210, 220, " + f.a + ")");
+      grd.addColorStop(1, "rgba(180, 210, 220, 0)");
+      ctx.fillStyle = grd;
+      ctx.beginPath();
+      ctx.ellipse(x, y, f.w * w * 0.55, f.h * h, 0, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Rune shimmer across the obelisk (center)
+    const since = now % 7000;
+    if (since < 1400) {
+      const u = since / 1400;
+      const x = w * (0.35 + u * 0.3) + midX;
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const g = ctx.createLinearGradient(x - 18, 0, x + 18, 0);
+      g.addColorStop(0, "rgba(62, 200, 192, 0)");
+      g.addColorStop(0.5, "rgba(232, 196, 96, " + (0.18 * Math.sin(u * Math.PI)) + ")");
+      g.addColorStop(1, "rgba(62, 200, 192, 0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(x - 22, h * 0.06 + midY, 44, h * 0.52);
+      ctx.restore();
+    }
+
+    // Sparks
+    this.sparks.forEach((sp) => {
+      sp.y -= sp.v * dt * (0.55 + (1 - sp.y) * 0.5);
+      sp.tw += dt * 4;
+      if (sp.y < 0.05) Object.assign(sp, this.mkSpark(false));
+      const x = sp.x * w + midX * (1.2 - sp.y);
+      const y = sp.y * h + midY;
+      const a = 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(sp.tw));
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.fillStyle = sp.hue === "gold" ? "rgba(232, 196, 96, " + a + ")" : "rgba(90, 220, 214, " + a + ")";
+      ctx.beginPath();
+      ctx.arc(x, y, sp.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+
+    // Occasional flyer
+    if (!this.flyer && now > this.nextFlyer) this.spawnFlyer(now);
+    if (this.flyer) this.drawFlyer(ctx, w, h, dt, midX, midY, now);
+  },
+
+  spawnFlyer(now) {
+    const whale = Math.random() < 0.55;
+    const dir = Math.random() < 0.5 ? 1 : -1;
+    this.flyer = {
+      kind: whale ? "whale" : "ship",
+      x: dir > 0 ? -0.18 : 1.18,
+      y: 0.14 + Math.random() * 0.1,
+      dir,
+      speed: 0.025 + Math.random() * 0.015,
+      born: now
+    };
+  },
+
+  drawFlyer(ctx, w, h, dt, midX, midY, now) {
+    const f = this.flyer;
+    f.x += f.dir * f.speed * dt;
+    if ((f.dir > 0 && f.x > 1.22) || (f.dir < 0 && f.x < -0.22)) {
+      this.flyer = null;
+      this.nextFlyer = now + 40000 + Math.random() * 50000;
+      return;
+    }
+    const x = f.x * w + midX * 1.4;
+    const y = f.y * h + Math.sin(now / 900) * 4 + midY;
+    const s = Math.min(w, h) * 0.09;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(f.dir, 1);
+    ctx.globalAlpha = 0.55;
+    ctx.fillStyle = "#0b1216";
+    ctx.strokeStyle = "rgba(90, 200, 196, 0.35)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    if (f.kind === "whale") {
+      ctx.ellipse(0, 0, s * 1.3, s * 0.38, 0, 0, Math.PI * 2);
+      ctx.moveTo(s * 1.1, 0);
+      ctx.quadraticCurveTo(s * 1.8, -s * 0.5, s * 1.7, s * 0.15);
+      ctx.quadraticCurveTo(s * 1.4, s * 0.1, s * 1.1, 0);
+    } else {
+      ctx.moveTo(-s, 0);
+      ctx.lineTo(s * 0.9, 0);
+      ctx.lineTo(s * 1.15, -s * 0.18);
+      ctx.lineTo(-s * 0.7, -s * 0.18);
+      ctx.closePath();
+      ctx.moveTo(0, -s * 0.18);
+      ctx.lineTo(0.1 * s, -s * 0.7);
+      ctx.lineTo(s * 0.55, -s * 0.18);
+    }
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+};
+
 // Управление интерфейсом
 
 const UI = {
@@ -4714,15 +5418,20 @@ const UI = {
 
   init() {
     Sound.load();
+    Prefs.load();
     this.bindEvents();
     Sound.syncUI();
+    Prefs.syncUI();
     Account.loadProviders();
     Account.restore();
     loadMotd();
+    loadAppVersion();
+    HomeScene.boot();
     this.showScreen("title");
     if (ART_VERSION && String(ART_VERSION).indexOf("__") === 0) {
-      fetch("/api/version").then(r => r.json()).then(d => {
-        if (d && d.version) window.ART_VERSION = d.version;
+      fetch("/api/version", { cache: "no-store" }).then(r => r.json()).then(d => {
+        if (d && (d.art || d.version)) window.ART_VERSION = d.art || d.version;
+        if (d && d.label) applyAppVersion(d.label);
       }).catch(() => {});
     }
   },
@@ -4835,6 +5544,7 @@ const UI = {
     document.getElementById("bottom-nav")?.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-view]");
       if (!btn) return;
+      flashPress(btn);
       this.switchView(btn.dataset.view);
     });
     document.getElementById("btn-music")?.addEventListener("click", () => {
@@ -4885,6 +5595,41 @@ const UI = {
     document.getElementById("btn-title-auth")?.addEventListener("click", openAuth);
     document.getElementById("auth-prompt")?.addEventListener("click", openAuth);
     document.getElementById("btn-account-logout")?.addEventListener("click", () => Account.logout());
+    document.getElementById("btn-reduce-motion")?.addEventListener("click", () => {
+      Prefs.setReducedMotion(!Prefs.reducedMotion);
+    });
+    document.getElementById("btn-sheet-close")?.addEventListener("click", () => this.closeHomeSheet());
+    document.getElementById("btn-claim-daily")?.addEventListener("click", () => {
+      if (Game.claimDaily()) {
+        if (typeof UI !== "undefined") {
+          UI.renderAll();
+          UI.addLog("Вы забрали ежедневную награду: 5 Эфирита и зелье жизни.");
+        }
+        this.closeModal("daily");
+        HomeScene.syncReward();
+      }
+    });
+    const scene = document.getElementById("home-scene");
+    scene?.addEventListener("pointerdown", () => HomeScene.requestTilt(), { once: true });
+    const sceneClick = (id, fn) => {
+      document.getElementById(id)?.addEventListener("click", (e) => {
+        flashPress(e.currentTarget);
+        HomeScene.requestTilt();
+        fn();
+      });
+    };
+    sceneClick("btn-scene-reward", () => this.openDaily());
+    sceneClick("btn-scene-fight", () => this.openHomeSheet());
+    sceneClick("btn-scene-arena", () => {
+      Game.goTo(Game.arenaLocation());
+      this.openHomeSheet();
+    });
+    sceneClick("btn-scene-chat", () => this.switchView("chat"));
+    sceneClick("btn-scene-tavern", () => this.showSoon("Таверна", "В таверне бессмертные будут отдыхать, брать заказы и слушать вести. Пока двери ещё закрыты."));
+    sceneClick("btn-scene-market", () => {
+      Game.goTo("market_square");
+      this.openHomeSheet();
+    });
     document.getElementById("btn-open-admin")?.addEventListener("click", () => { location.href = "/admin"; });
     document.getElementById("btn-save-hero-name")?.addEventListener("click", () => {
       const err = document.getElementById("hero-name-error");
@@ -4964,6 +5709,7 @@ const UI = {
     document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
     document.getElementById(`screen-${screenId}`).classList.add("active");
     if (screenId === "game") this.startPlayClock();
+    if (typeof HomeScene !== "undefined") HomeScene.sync();
   },
 
   addLog(text, npcId, itemIds) {
@@ -5212,6 +5958,7 @@ const UI = {
   },
 
   renderCombat() {
+    if (typeof HomeScene !== "undefined") HomeScene.syncFight();
     const combatPanel = document.getElementById("combat-panel");
     const actionsEl = document.getElementById("actions-panel");
 
@@ -5438,6 +6185,12 @@ const UI = {
       this.renderLocation();
       this.renderQuests();
       this.renderCombat();
+      if (typeof Combat !== "undefined" && Combat.isActive) this.openHomeSheet();
+      else this.closeHomeSheet();
+      HomeScene.sync();
+    } else {
+      this.closeHomeSheet();
+      HomeScene.sync();
     }
   },
 
@@ -5445,7 +6198,13 @@ const UI = {
     const el = document.getElementById(`modal-${id}`);
     if (!el) return;
     el.hidden = false;
-    el.classList.add("open");
+    if (Prefs.reducedMotion) {
+      el.classList.add("open");
+      return;
+    }
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => el.classList.add("open"));
+    });
   },
 
   closeModal(id) {
@@ -5453,8 +6212,63 @@ const UI = {
     const list = el ? [el] : document.querySelectorAll(".modal-overlay");
     list.forEach(node => {
       node.classList.remove("open");
-      node.hidden = true;
+      if (Prefs.reducedMotion) {
+        node.hidden = true;
+        return;
+      }
+      const done = () => {
+        node.hidden = true;
+        node.removeEventListener("transitionend", done);
+      };
+      node.addEventListener("transitionend", done);
+      setTimeout(done, 280);
     });
+  },
+
+  openHomeSheet() {
+    const sheet = document.getElementById("home-sheet");
+    if (!sheet) return;
+    this.renderLocation();
+    this.renderQuests();
+    this.renderCombat();
+    sheet.hidden = false;
+    if (Prefs.reducedMotion) {
+      sheet.classList.add("open");
+      return;
+    }
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => sheet.classList.add("open"));
+    });
+  },
+
+  closeHomeSheet() {
+    const sheet = document.getElementById("home-sheet");
+    if (!sheet) return;
+    sheet.classList.remove("open");
+    if (Prefs.reducedMotion) {
+      sheet.hidden = true;
+      return;
+    }
+    setTimeout(() => { if (!sheet.classList.contains("open")) sheet.hidden = true; }, 260);
+  },
+
+  showSoon(title, text) {
+    const t = document.getElementById("soon-title");
+    const p = document.getElementById("soon-text");
+    if (t) t.textContent = title || "Скоро";
+    if (p) p.textContent = text || "";
+    this.openModal("soon");
+  },
+
+  openDaily() {
+    const ready = Game.dailyReady();
+    const p = document.getElementById("daily-text");
+    const btn = document.getElementById("btn-claim-daily");
+    if (p) p.textContent = ready
+      ? "Заберите сегодняшний дар Искры: 5 Эфирита и зелье жизни."
+      : "Сегодняшняя награда уже получена. Возвращайтесь завтра.";
+    if (btn) btn.hidden = !ready;
+    this.openModal("daily");
   },
 
   formatPlayTime(ms) {
@@ -5687,6 +6501,7 @@ const Boot = {
       Art.named("title.webp"),
       Art.named("emblem.webp"),
       Art.named("item_premium_currency.webp"),
+      Art.named("home_plaza.webp"),
       ...["guardian", "void_herald", "dawn_blade", "star_priest", "ether_shadow"].map((id) => Art.file("class", id))
     ];
     try {

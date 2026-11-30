@@ -1,6 +1,7 @@
 /* Aeonira service worker. Cache name is tied to the art version so updates apply. */
 const ART_VERSION = "__ART_VERSION__";
-const CACHE = "aeonira-" + "__CACHE_VERSION__";
+const GAME_VERSION = "__GAME_VERSION__";
+const CACHE = "aeonira-" + GAME_VERSION + "-" + "__CACHE_VERSION__";
 const SHELL = [
   "/manifest.webmanifest",
   "/icons/icon-192.png",
@@ -8,7 +9,8 @@ const SHELL = [
   "/icons/apple-touch-icon.png",
   "/art/title.webp?v=" + ART_VERSION,
   "/art/emblem.webp?v=" + ART_VERSION,
-  "/art/item_premium_currency.webp?v=" + ART_VERSION
+  "/art/item_premium_currency.webp?v=" + ART_VERSION,
+  "/art/home_plaza.webp?v=" + ART_VERSION
 ];
 
 self.addEventListener("install", (event) => {
@@ -33,6 +35,10 @@ function isAuthApi(url) {
 
 function isAdminApi(url) {
   return url.pathname === "/api/admin" || url.pathname.startsWith("/api/admin/") || url.pathname === "/api/announcements";
+}
+
+function isVersionApi(url) {
+  return url.pathname === "/api/version" || url.pathname === "/health";
 }
 
 function isApi(url) {
@@ -75,7 +81,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  if (isAuthApi(url) || isAdminApi(url)) {
+  if (isAuthApi(url) || isAdminApi(url) || isVersionApi(url)) {
     event.respondWith(fetch(request));
     return;
   }

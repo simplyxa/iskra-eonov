@@ -1418,5 +1418,15 @@
       "height": 256,
       "bytes": 8322
     }
+  },
+  "home": {
+    "id": "home_plaza",
+    "name": "Парящая площадь",
+    "file": "home_plaza.webp",
+    "width": 720,
+    "height": 1280,
+    "bytes": 179048,
+    "purpose": "Portrait hub scene for the main screen",
+    "style": "dark techno-fantasy, matching loc_start_plaza"
   }
 }
