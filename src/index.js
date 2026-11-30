@@ -53,6 +53,7 @@ const ART_VERSION = computeArtVersion();
 function computeCacheVersion() {
   const h = crypto.createHash("sha1");
   h.update(ART_VERSION);
+  h.update(String(process.env.GAME_BUILD_NUMBER || process.env.GITHUB_RUN_NUMBER || "dev"));
   for (const rel of ["index.html", "sw.js", "manifest.webmanifest", "admin.html"]) {
     try {
       const st = fs.statSync(path.join(publicDir, rel));
@@ -65,10 +66,67 @@ function computeCacheVersion() {
 }
 const CACHE_VERSION = computeCacheVersion();
 
+function readAppVersion() {
+  const raw = String(process.env.GAME_BUILD_NUMBER || process.env.GITHUB_RUN_NUMBER || "").trim();
+  const sha = String(process.env.GAME_GIT_SHA || process.env.GITHUB_SHA || "").replace(/^#/, "").slice(0, 7);
+  const builtAt = String(process.env.GAME_BUILD_TIME || "").trim() || null;
+  if (/^\d+$/.test(raw)) {
+    return {
+      label: "Aeonira v1." + raw,
+      app: "1." + raw,
+      major: 1,
+      minor: Number(raw),
+      sha: sha || null,
+      builtAt,
+      dev: false,
+    };
+  }
+  return {
+    label: "Aeonira v1.dev",
+    app: "dev",
+    major: 1,
+    minor: null,
+    sha: sha || null,
+    builtAt,
+    dev: true,
+  };
+}
+let APP_VERSION = readAppVersion();
+
+async function resolveAppVersion() {
+  if (!APP_VERSION.dev) return;
+  if (!process.env.FLY_APP_NAME && process.env.NODE_ENV !== "production") return;
+  const url = "https://api.github.com/repos/simplyxa/iskra-eonov/actions/workflows/fly.yml/runs?per_page=5";
+  try {
+    const res = await fetch(url, {
+      headers: { Accept: "application/vnd.github+json", "User-Agent": "aeonira" },
+    });
+    if (!res.ok) return;
+    const data = await res.json();
+    const runs = Array.isArray(data.workflow_runs) ? data.workflow_runs : [];
+    const run = runs.find((r) => r.head_branch === "main" && r.run_number) || runs[0];
+    const n = run && run.run_number;
+    if (!n) return;
+    const sha = String(run.head_sha || "").slice(0, 7) || APP_VERSION.sha;
+    APP_VERSION = {
+      label: "Aeonira v1." + n,
+      app: "1." + n,
+      major: 1,
+      minor: Number(n),
+      sha: sha || null,
+      builtAt: run.run_started_at || APP_VERSION.builtAt,
+      dev: false,
+    };
+  } catch (err) {
+    console.error("version lookup", err);
+  }
+}
+
 function injectVersions(text) {
   return String(text)
     .replaceAll("__ART_VERSION__", ART_VERSION)
-    .replaceAll("__CACHE_VERSION__", CACHE_VERSION);
+    .replaceAll("__CACHE_VERSION__", CACHE_VERSION)
+    .replaceAll("__GAME_VERSION__", APP_VERSION.app);
 }
 
 
@@ -320,6 +378,7 @@ function send(req, res, status, data) {
   res.writeHead(status, {
     "Content-Type": "application/json; charset=utf-8",
     "X-Content-Type-Options": "nosniff",
+    "Cache-Control": "no-store",
     ...cors,
     "Content-Length": Buffer.byteLength(body),
   });
@@ -372,19 +431,33 @@ const server = http.createServer(async (req, res) => {
       return send(req, res, 200, {
         name: "Aeonira API",
         status: "ok",
-        version: "0.3.0",
+        version: APP_VERSION.label,
         art: ART_VERSION,
         play: "/",
       });
     }
 
     if (method === "GET" && reqPath === "/api/version") {
-      return send(req, res, 200, { version: ART_VERSION });
+      return send(req, res, 200, {
+        label: APP_VERSION.label,
+        app: APP_VERSION.app,
+        art: ART_VERSION,
+        version: ART_VERSION,
+        sha: APP_VERSION.sha,
+        builtAt: APP_VERSION.builtAt,
+        cache: CACHE_VERSION,
+        dev: APP_VERSION.dev,
+      });
     }
 
     if (method === "GET" && reqPath === "/health") {
       const rows = await sql`SELECT 1 as ok`;
-      return send(req, res, 200, { status: "ok", db: rows[0]?.ok === 1 });
+      return send(req, res, 200, {
+        status: "ok",
+        db: rows[0]?.ok === 1,
+        label: APP_VERSION.label,
+        art: ART_VERSION,
+      });
     }
 
     if (method === "POST" && reqPath === "/api/save") {
@@ -570,9 +643,10 @@ const server = http.createServer(async (req, res) => {
 });
 
 initDb()
+  .then(() => resolveAppVersion())
   .then(() => {
     server.listen(port, "0.0.0.0", () => {
-      console.log(`Server running on port ${port}`);
+      console.log(`Server running on port ${port}`, APP_VERSION.label);
     });
   })
   .catch((err) => {
