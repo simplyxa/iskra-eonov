@@ -582,7 +582,11 @@ html.reduce-motion .fighter-enemy.is-telegraph .fighter-art-wrap { animation: no
   font-size: 0.72rem;
   flex: none;
 }
-.combat-act-abilities,
+.combat-act-abilities {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
 .combat-act-items {
   display: flex;
   flex-wrap: wrap;
@@ -590,9 +594,43 @@ html.reduce-motion .fighter-enemy.is-telegraph .fighter-art-wrap { animation: no
 }
 .combat-act-abilities button,
 .combat-act-items button {
-  flex: 1 1 calc(50% - 6px);
   min-width: 0;
   margin: 0;
+}
+.combat-act-items button { flex: 1 1 calc(50% - 6px); }
+.combat-act-abilities .ability-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  text-align: left;
+  min-height: 46px;
+  padding: 6px 8px;
+  overflow: hidden;
+}
+.combat-act-abilities .ability-btn span:not(.cd-sweep):not(.cd-num) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.combat-act-abilities .ability-btn .ab-cost {
+  flex: none;
+  font-size: 0.68rem;
+  color: var(--gold);
+  margin-left: auto;
+  padding-right: 4px;
+}
+.combat-act-abilities .ability-btn.is-empty {
+  border-style: dashed;
+  opacity: 0.55;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+@media (max-height: 700px) {
+  .battle-stage { height: 196px; min-height: 168px; max-height: 210px; }
+  .combat-actions { padding: 6px 8px 8px; gap: 5px; }
+  .combat-act-abilities .ability-btn { min-height: 40px; padding: 4px 6px; font-size: 0.72rem; }
+  .combat-brief-wrap { min-height: 0; max-height: 88px; overflow: auto; }
 }
 .combat-item-btn { display: inline-flex; align-items: center; gap: 6px; text-align: left; }
 .combat-item-btn img {
@@ -2210,6 +2248,81 @@ html.reduce-motion .scene-menu-card { transition: none; }
   align-items: flex-start;
 }
 .ability-row .ability-icon { width: 40px; height: 40px; border-radius: 8px; }
+.loadout-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+  margin: 0 0 0.35rem;
+}
+.loadout-slot {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 58px;
+  min-width: 0;
+  padding: 0.4rem 0.5rem;
+  background: rgba(12, 18, 24, 0.8);
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  text-align: left;
+}
+.loadout-slot.has-skill {
+  border-style: solid;
+  border-color: var(--gold);
+  color: var(--text);
+}
+.loadout-slot img, .loadout-slot .ability-icon { width: 36px; height: 36px; border-radius: 6px; object-fit: cover; flex: none; }
+.loadout-slot .lo-copy { min-width: 0; }
+.loadout-slot .lo-name {
+  display: block;
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.loadout-slot .lo-meta { display: block; font-size: 0.7rem; color: var(--text-muted); }
+.loadout-hint { font-size: 0.78rem; color: var(--text-muted); margin: 0.15rem 0 0; }
+.char-section .loadout-grid + .loadout-hint { margin-bottom: 0; }
+.loadout-list { max-height: min(58vh, 420px); overflow: auto; -webkit-overflow-scrolling: touch; }
+.loadout-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  width: 100%;
+  margin: 0 0 0.4rem;
+  padding: 0.45rem 0.5rem;
+  text-align: left;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+}
+.loadout-row.is-on { border-color: var(--gold); }
+.loadout-row.is-locked, .loadout-row:disabled {
+  opacity: 0.62;
+  color: var(--text-muted);
+}
+.loadout-row img, .loadout-row .ability-icon { width: 40px; height: 40px; border-radius: 8px; flex: none; }
+.loadout-row .lo-copy { min-width: 0; flex: 1; }
+.loadout-row .lo-name { font-weight: 600; color: var(--accent); }
+.loadout-row .lo-meta { font-size: 0.75rem; color: var(--gold); margin: 0.1rem 0; }
+.loadout-row .lo-desc, .loadout-row .lo-lock { font-size: 0.75rem; color: var(--text-muted); }
+.inv-combat-hint { font-size: 0.78rem; color: var(--gold); margin: 0.15rem 0 0; }
+.talent-loadout-link {
+  display: block;
+  width: 100%;
+  margin: 0 0 0.9rem;
+  padding: 0.55rem 0.7rem;
+  text-align: left;
+  border: 1px solid var(--gold);
+  border-radius: 10px;
+  background: rgba(12, 18, 24, 0.85);
+  color: var(--text);
+  font-size: 0.82rem;
+}
 .life-list { font-size: 0.85rem; color: var(--text-muted); }
 .life-list div { padding: 0.2rem 0; }
 .ach-list { display: flex; flex-wrap: wrap; gap: 0.35rem; }
@@ -3235,6 +3348,18 @@ html.reduce-motion .home-sheet { transition: none !important; }
       <p id="soon-text"></p>
       <div class="modal-actions">
         <button type="button" class="btn-primary" data-close-modal="soon">Понятно</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-loadout" class="modal-overlay" hidden>
+    <div class="modal-card loadout-card" role="dialog" aria-labelledby="loadout-title">
+      <h2 id="loadout-title">Умение в ячейке</h2>
+      <p class="loadout-hint" id="loadout-sub">Выберите умение для этой ячейки. В бой можно взять только четыре.</p>
+      <div id="loadout-list" class="loadout-list"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-quiet" id="btn-loadout-clear">Снять</button>
+        <button type="button" class="btn-primary" data-close-modal="loadout">Закрыть</button>
       </div>
     </div>
   </div>
@@ -4634,7 +4759,7 @@ const SKILL_SHOP = {
 };
 
 const Talents = {
-  EQUIP_SLOTS: 2,
+  EQUIP_SLOTS: 4,
 
   empty() {
     return {
@@ -4642,7 +4767,7 @@ const Talents = {
       earned: 0,
       spent: { might: 0, stout: 0, ether: 0 },
       nodes: {},
-      equipped: [null, null],
+      equipped: [null, null, null, null],
       respecs: 0,
       shopSkills: []
     };
@@ -4682,10 +4807,29 @@ const Talents = {
   },
 
   skillDef(id) {
+    if (!id) return null;
     const node = this.node(id);
     if (node && node.skill) return node.skill;
     const shop = SKILL_SHOP.skills.find(s => s.id === id);
-    return shop ? shop.skill : null;
+    if (shop) return shop.skill;
+    const player = typeof GameState !== "undefined" ? GameState.player : null;
+    const classId = player && player.classId;
+    const cls = classId && CLASSES[classId];
+    const fromClass = cls && (cls.abilities || []).find(a => a.id === id);
+    if (fromClass) return fromClass;
+    if (classId && CLASS_GROWTH[classId]) {
+      const growth = CLASS_GROWTH[classId].find(a => a.id === id);
+      if (growth) return growth;
+    }
+    for (const list of Object.values(CLASSES)) {
+      const ab = (list.abilities || []).find(a => a.id === id);
+      if (ab) return ab;
+    }
+    for (const list of Object.values(CLASS_GROWTH)) {
+      const ab = (list || []).find(a => a.id === id);
+      if (ab) return ab;
+    }
+    return null;
   },
 
   state() {
@@ -4703,9 +4847,7 @@ const Talents = {
     if (!t.nodes || typeof t.nodes !== "object") t.nodes = {};
     if (!t.spent || typeof t.spent !== "object") t.spent = { might: 0, stout: 0, ether: 0 };
     ["might", "stout", "ether"].forEach(k => { t.spent[k] = Number(t.spent[k]) || 0; });
-    if (!Array.isArray(t.equipped)) t.equipped = [null, null];
-    while (t.equipped.length < this.EQUIP_SLOTS) t.equipped.push(null);
-    t.equipped = t.equipped.slice(0, this.EQUIP_SLOTS);
+    if (!Array.isArray(t.equipped)) t.equipped = [null, null, null, null];
     if (!Array.isArray(t.shopSkills)) t.shopSkills = [];
     t.respecs = Math.max(0, Number(t.respecs) || 0);
     t.points = Math.max(0, Number(t.points) || 0);
@@ -4721,6 +4863,7 @@ const Talents = {
     if (t.points < 0) t.points = 0;
     if (!player.talentBonus) player.talentBonus = { maxHealth: 0, maxEnergy: 0, crit: 0 };
     if (!player.talentMods) player.talentMods = this.emptyMods();
+    this.normalizeLoadout();
     return t;
   },
 
@@ -4819,8 +4962,12 @@ const Talents = {
     t.nodes = {};
     t.spent = { might: 0, stout: 0, ether: 0 };
     t.points = t.earned;
-    t.equipped = (t.equipped || []).map(id => (t.shopSkills || []).includes(id) ? id : null);
+    const classIds = new Set(this.unlockedClassSkills().map(s => s.id));
+    const shop = t.shopSkills || [];
+    t.equipped = (t.equipped || []).map(id => (shop.includes(id) || classIds.has(id)) ? id : null);
     while (t.equipped.length < this.EQUIP_SLOTS) t.equipped.push(null);
+    t.equipped = t.equipped.slice(0, this.EQUIP_SLOTS);
+    t.loadoutV = 1;
     this.recompute();
     this.syncKnownSkills();
     if (typeof Game !== "undefined") Game.save();
@@ -4844,7 +4991,8 @@ const Talents = {
 
   equip(id, slot) {
     const t = this.state();
-    const owned = this.ownedActives().some(s => s.id === id);
+    this.normalizeLoadout();
+    const owned = this.availableSkills().some(s => s.id === id);
     if (!owned) return { success: false, message: "Сначала изучите или купите это умение" };
     const i = Math.max(0, Math.min(this.EQUIP_SLOTS - 1, Number(slot) || 0));
     const other = t.equipped.findIndex((x, idx) => x === id && idx !== i);
@@ -4863,7 +5011,8 @@ const Talents = {
   },
 
   ownedActives() {
-    const t = this.state();
+    const player = GameState.player;
+    const t = (player && player.talents && typeof player.talents === "object") ? player.talents : this.empty();
     const list = [];
     this.allNodes().forEach(n => {
       if (n.skill && (t.nodes[n.id] || 0) > 0) list.push(n.skill);
@@ -4875,17 +5024,116 @@ const Talents = {
     return list;
   },
 
+  unlockedClassSkills() {
+    const player = GameState.player;
+    if (!player) return [];
+    const list = [];
+    const cls = CLASSES[player.classId];
+    (cls && cls.abilities || []).forEach(a => list.push({ ...a, source: "class" }));
+    const rankIndex = RANKS.findIndex(row => row.name === player.rank);
+    (CLASS_GROWTH[player.classId] || []).forEach(a => {
+      const need = RANKS.findIndex(row => row.name === a.rank);
+      if (need >= 0 && rankIndex >= need) list.push({ ...a, source: "class", rank: a.rank });
+    });
+    return list;
+  },
+
+  availableSkills() {
+    const list = this.unlockedClassSkills();
+    this.ownedActives().forEach(s => {
+      if (!list.some(x => x.id === s.id)) {
+        const shop = (this.state().shopSkills || []).includes(s.id);
+        list.push({ ...s, source: shop ? "shop" : "tree" });
+      }
+    });
+    return list;
+  },
+
+  pickerSkills() {
+    const available = this.availableSkills();
+    const have = new Set(available.map(s => s.id));
+    const list = available.map(s => ({ ...s, locked: false }));
+    const player = GameState.player;
+    const rankIndex = player ? RANKS.findIndex(row => row.name === player.rank) : -1;
+    (CLASS_GROWTH[player && player.classId] || []).forEach(a => {
+      if (have.has(a.id)) return;
+      const need = RANKS.findIndex(row => row.name === a.rank);
+      if (need >= 0 && rankIndex >= need) return;
+      list.push({
+        ...a,
+        source: "class",
+        locked: true,
+        lockText: "Откроется на ранге «" + a.rank + "»"
+      });
+      have.add(a.id);
+    });
+    this.allNodes().forEach(n => {
+      if (!n.skill || have.has(n.skill.id)) return;
+      const branch = (typeof TALENT_BRANCHES !== "undefined" && TALENT_BRANCHES.find(b => b.id === n.branch));
+      const branchName = branch ? branch.name : n.branch;
+      const req = n.req || 0;
+      list.push({
+        ...n.skill,
+        source: "tree",
+        locked: true,
+        lockText: req
+          ? "Изучите в древе развития (ветвь «" + branchName + "», нужно " + req + " оч.)"
+          : "Изучите в древе развития, ветвь «" + branchName + "»"
+      });
+      have.add(n.skill.id);
+    });
+    (SKILL_SHOP.skills || []).forEach(row => {
+      if (have.has(row.id)) return;
+      list.push({
+        ...row.skill,
+        source: "shop",
+        locked: true,
+        lockText: "Купите в магазине умений"
+      });
+    });
+    return list;
+  },
+
+  defaultLoadoutIds() {
+    const ids = this.availableSkills().map(s => s.id).slice(0, this.EQUIP_SLOTS);
+    while (ids.length < this.EQUIP_SLOTS) ids.push(null);
+    return ids;
+  },
+
+  normalizeLoadout() {
+    const player = GameState.player;
+    if (!player) return [];
+    const t = player.talents || this.empty();
+    player.talents = t;
+    const allowed = new Set(this.availableSkills().map(s => s.id));
+    const raw = Array.isArray(t.equipped) ? t.equipped : [];
+    const unique = [];
+    const seen = new Set();
+    raw.forEach(id => {
+      if (typeof id === "string" && allowed.has(id) && !seen.has(id)) {
+        unique.push(id);
+        seen.add(id);
+      }
+    });
+    if (t.loadoutV !== 1) {
+      t.equipped = this.defaultLoadoutIds();
+      t.loadoutV = 1;
+    } else {
+      while (unique.length < this.EQUIP_SLOTS) unique.push(null);
+      t.equipped = unique.slice(0, this.EQUIP_SLOTS);
+    }
+    return t.equipped;
+  },
+
   combatAbilities() {
     const player = GameState.player;
     if (!player) return [];
-    const classIds = new Set(((CLASSES[player.classId] || {}).abilities || []).map(a => a.id));
-    const growthIds = new Set((CLASS_GROWTH[player.classId] || []).map(a => a.id));
+    this.ensure();
     const have = player.abilities || [];
-    const classAbs = have.filter(a => classIds.has(a.id));
-    const rankAbs = have.filter(a => growthIds.has(a.id));
-    const t = player.talents || this.empty();
-    const extras = (t.equipped || []).map(id => have.find(a => a.id === id)).filter(Boolean);
-    return [...classAbs, ...rankAbs, ...extras];
+    return (player.talents.equipped || []).map(id => {
+      if (!id) return null;
+      return have.find(a => a.id === id) || this.skillDef(id);
+    }).filter(Boolean);
   },
 
   refreshClassSkills() {
@@ -5009,8 +5257,8 @@ const Talents = {
       const found = this.node(node.id);
       t.spent[found.branch] = (t.spent[found.branch] || 0) + 1;
     }
-    const actives = this.ownedActives();
-    t.equipped = [actives[0] && actives[0].id || null, actives[1] && actives[1].id || null];
+    t.equipped = this.defaultLoadoutIds();
+    t.loadoutV = 1;
     this.recompute();
     this.syncKnownSkills();
   }
@@ -8157,7 +8405,12 @@ const Game = {
     const player = GameState.player;
 
     if (item.slot) return this.equipItem(itemId);
-    if (typeof Combat !== "undefined" && Combat.isActive && item.effect && (item.effect.heal || item.effect.energy)) {
+    const isPotion = !!(item.effect && (item.effect.heal || item.effect.energy));
+    if (isPotion) {
+      const inFight = typeof Combat !== "undefined" && Combat.isActive && !Combat.showingResult;
+      if (!inFight) {
+        return { success: false, message: "Зелья можно использовать только в бою" };
+      }
       if (!Combat.canUsePotion()) {
         const left = Math.ceil(Combat.potionCd || 0);
         return { success: false, message: `Зелье ещё восстанавливается (${left} сек.)` };
@@ -10940,6 +11193,14 @@ const UI = {
     document.querySelectorAll("[data-close-modal]").forEach(btn => {
       btn.addEventListener("click", () => this.closeModal(btn.dataset.closeModal));
     });
+    document.getElementById("loadout-list")?.addEventListener("click", (e) => {
+      const row = e.target.closest("[data-pick-skill]");
+      if (!row || row.disabled || row.classList.contains("is-locked")) return;
+      this.pickLoadoutSkill(row.dataset.pickSkill);
+    });
+    document.getElementById("btn-loadout-clear")?.addEventListener("click", () => {
+      this.clearLoadoutSlot();
+    });
     document.querySelectorAll(".modal-overlay").forEach(el => {
       el.addEventListener("click", (e) => {
         if (e.target === el) this.closeModal(el.id.replace("modal-", ""));
@@ -10948,6 +11209,12 @@ const UI = {
     document.getElementById("talents-root")?.addEventListener("click", (e) => {
       if (e.target.closest("[data-talent-back]")) {
         this.switchView("character");
+        return;
+      }
+      if (e.target.closest("[data-open-loadout]")) {
+        this.switchView("character");
+        const grid = document.getElementById("loadout-grid");
+        if (grid) grid.scrollIntoView({ block: "center", behavior: "smooth" });
         return;
       }
       if (e.target.closest("[data-close-sheet]")) {
@@ -11013,6 +11280,11 @@ const UI = {
       }
       if (e.target.closest("#char-auth-prompt") || e.target.closest("#btn-save-hero")) {
         Account.open("register");
+        return;
+      }
+      const loadoutBtn = e.target.closest("[data-loadout-slot]");
+      if (loadoutBtn) {
+        this.openLoadoutPicker(Number(loadoutBtn.dataset.loadoutSlot));
         return;
       }
       const slotBtn = e.target.closest("[data-eq-slot]");
@@ -11465,12 +11737,21 @@ const UI = {
       html += `<button type="button" id="btn-auto-attack" data-action="auto-attack" class="${Combat.autoAttack ? "is-on" : ""}">Автоудар</button>`;
       html += `<button type="button" id="btn-auto-skills" data-action="auto-skills" class="${Combat.autoSkills ? "is-on" : ""}">Автоумения</button>`;
       html += `</div><div class="combat-act-abilities">`;
-      const combatAbs = (typeof Talents !== "undefined" ? Talents.combatAbilities() : (p.abilities || []));
-      combatAbs.forEach(ab => {
+      const equipped = (typeof Talents !== "undefined" && Talents.state)
+        ? (Talents.state().equipped || [null, null, null, null]).slice(0, 4)
+        : ((p.abilities || []).map(a => a.id).concat([null, null, null, null])).slice(0, 4);
+      while (equipped.length < 4) equipped.push(null);
+      equipped.forEach(id => {
+        const ab = id && ((p.abilities || []).find(a => a.id === id) || (typeof Talents !== "undefined" && Talents.skillDef(id)));
+        if (!ab) {
+          html += `<button type="button" class="ability-btn is-empty" disabled>Пусто</button>`;
+          return;
+        }
         if (!/^[a-z0-9_]+$/.test(ab.id || "")) return;
         html += `<button type="button" class="ability-btn" data-action="ability" data-target="${ab.id}" ${locked ? "disabled" : ""}>
           ${this.abilityIcon(ab.id)}
-          <span>${this.escapeHtml(ab.name)} (${Number(ab.energyCost) || 0})</span>
+          <span>${this.escapeHtml(ab.name)}</span>
+          <span class="ab-cost">${Number(ab.energyCost) || 0}</span>
           <span class="cd-sweep"></span>
           <span class="cd-num" hidden></span>
         </button>`;
@@ -11804,10 +12085,13 @@ const UI = {
       pack.forEach(([id, count]) => {
         const item = Game.itemDef(id);
         if (!item || !/^[a-z0-9_]+$/.test(id)) return;
+        const isPotion = !!(item.effect && (item.effect.heal || item.effect.energy));
         html += `<div class="inv-item">
           <div class="inv-head">${icon(id, item)}<div class="inv-name">${this.escapeHtml(item.name)} ×${Number(count) || 0}</div></div>
           <div class="inv-desc">${this.escapeHtml(item.description || "")}</div>
-          <button data-action="use-item" data-target="${id}">Использовать</button>
+          ${isPotion
+            ? `<p class="inv-combat-hint">Можно использовать только в бою</p>`
+            : `<button data-action="use-item" data-target="${id}">Использовать</button>`}
         </div>`;
       });
     }
@@ -12142,17 +12426,7 @@ const UI = {
     if (!root || !p || typeof Talents === "undefined") return;
     const t = Talents.ensure();
     const spentTotal = t.spent.might + t.spent.stout + t.spent.ether;
-    const slots = [0, 1].map(i => {
-      const id = (t.equipped || [])[i];
-      const def = id && Talents.skillDef(id);
-      if (!def) {
-        return `<button type="button" class="equip-slot" data-equip-slot="${i}">Ячейка ${i + 1}<br>пусто</button>`;
-      }
-      return `<button type="button" class="equip-slot has-skill" data-equip-slot="${i}">${this.abilityIcon(def.id)}<span>${this.escapeHtml(def.name)}</span></button>`;
-    }).join("");
-    const owned = Talents.ownedActives();
-    const pick = owned.map(s => `<button type="button" data-equip-id="${s.id}">${this.abilityIcon(s.id)}<span>${this.escapeHtml(s.name)}</span></button>`).join("")
-      + `<button type="button" data-equip-id="">Снять</button>`;
+    const loadoutLink = `<button type="button" class="talent-loadout-link" data-open-loadout>Умения в бою настраиваются на странице персонажа. Можно взять 4 умения.</button>`;
     const cols = TALENT_BRANCHES.map(branch => {
       const nodes = TALENT_TREE[branch.id] || [];
       const items = nodes.map((node, idx) => {
@@ -12183,8 +12457,7 @@ const UI = {
         <span>Доступно: <strong>${t.points}</strong></span>
         <span>Вложено: ${spentTotal} / ${t.earned}</span>
       </div>
-      <div class="talent-equip">${slots}</div>
-      <div class="equip-pick" id="talent-equip-pick" data-slot="">${pick}</div>
+      ${loadoutLink}
       <div class="talent-branches">${cols}</div>
       <div id="talent-sheet" class="talent-sheet" hidden></div>
     `;
@@ -12259,6 +12532,90 @@ const UI = {
   hideSlotHint() {
     const pop = document.getElementById("slot-hint");
     if (pop) pop.hidden = true;
+  },
+
+  loadoutSlotHtml() {
+    if (typeof Talents === "undefined") return "";
+    const equipped = Talents.normalizeLoadout();
+    let html = "";
+    for (let i = 0; i < 4; i++) {
+      const id = equipped[i];
+      const def = id && Talents.skillDef(id);
+      if (!def) {
+        html += `<button type="button" class="loadout-slot" data-loadout-slot="${i}"><span class="lo-copy"><span class="lo-name">Ячейка ${i + 1}</span><span class="lo-meta">Пусто</span></span></button>`;
+        continue;
+      }
+      html += `<button type="button" class="loadout-slot has-skill" data-loadout-slot="${i}">
+        ${this.abilityIcon(def.id)}
+        <span class="lo-copy"><span class="lo-name">${this.escapeHtml(def.name)}</span><span class="lo-meta">Эн. ${Number(def.energyCost) || 0} · ${Number(def.cooldown) || 0} с</span></span>
+      </button>`;
+    }
+    return html;
+  },
+
+  openLoadoutPicker(slot) {
+    const i = Math.max(0, Math.min(3, Number(slot) || 0));
+    this._loadoutSlot = i;
+    const title = document.getElementById("loadout-title");
+    if (title) title.textContent = "Ячейка " + (i + 1);
+    this.renderLoadoutPicker();
+    this.openModal("loadout");
+  },
+
+  renderLoadoutPicker() {
+    const list = document.getElementById("loadout-list");
+    if (!list || typeof Talents === "undefined") return;
+    const slot = this._loadoutSlot || 0;
+    const equipped = (Talents.state().equipped || []);
+    const current = equipped[slot] || "";
+    const groups = { class: "Приёмы класса", tree: "Древо развития", shop: "Магазин умений" };
+    const skills = Talents.pickerSkills();
+    let html = "";
+    Object.keys(groups).forEach(src => {
+      const rows = skills.filter(s => s.source === src);
+      if (!rows.length) return;
+      html += `<h3 class="loadout-hint" style="margin:0.55rem 0 0.35rem">${groups[src]}</h3>`;
+      rows.forEach(s => {
+        const locked = !!s.locked;
+        const isOn = s.id === current;
+        const used = equipped.indexOf(s.id);
+        let meta = "Энергия: " + (Number(s.energyCost) || 0) + " · Перезарядка: " + (Number(s.cooldown) || 0) + " с";
+        if (!locked && used >= 0 && used !== slot) meta += " · уже в ячейке " + (used + 1);
+        const cls = "loadout-row" + (isOn ? " is-on" : "") + (locked ? " is-locked" : "");
+        html += `<button type="button" class="${cls}" data-pick-skill="${s.id}" ${locked ? "disabled" : ""}>
+          ${this.abilityIcon(s.id)}
+          <span class="lo-copy">
+            <span class="lo-name">${this.escapeHtml(s.name)}</span>
+            <span class="lo-meta">${this.escapeHtml(meta)}</span>
+            <span class="lo-desc">${this.escapeHtml(s.description || s.desc || "")}</span>
+            ${locked ? `<span class="lo-lock">${this.escapeHtml(s.lockText || "Ещё не открыто")}</span>` : ""}
+          </span>
+        </button>`;
+      });
+    });
+    list.innerHTML = html || "<p class='empty'>Пока нет доступных умений</p>";
+    const clearBtn = document.getElementById("btn-loadout-clear");
+    if (clearBtn) clearBtn.hidden = !current;
+  },
+
+  pickLoadoutSkill(id) {
+    if (typeof Talents === "undefined") return;
+    const slot = this._loadoutSlot || 0;
+    const res = Talents.equip(id, slot);
+    this.addLog(res.message);
+    this.closeModal("loadout");
+    this.renderCharacter();
+    this.renderPlayerPanel();
+  },
+
+  clearLoadoutSlot() {
+    if (typeof Talents === "undefined") return;
+    const slot = this._loadoutSlot || 0;
+    const res = Talents.unequip(slot);
+    this.addLog(res.message);
+    this.closeModal("loadout");
+    this.renderCharacter();
+    this.renderPlayerPanel();
   },
 
   renderCharacter() {
@@ -12346,6 +12703,11 @@ const UI = {
     root.innerHTML = `
       ${savePlaque}
       ${talentBtn}
+      <div class="char-section">
+        <h3>Умения в бою</h3>
+        <div class="loadout-grid" id="loadout-grid">${this.loadoutSlotHtml(p)}</div>
+        <p class="loadout-hint">В бой можно взять только 4 умения. Нажмите на ячейку, чтобы выбрать или снять умение.</p>
+      </div>
       <div class="hero-stage">
         ${PAPER_LEFT.map(slotButton).join("")}
         <div class="hero-avatar-wrap">

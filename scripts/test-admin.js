@@ -169,7 +169,7 @@ const st = dirtyTree.player.talents;
 check("sanitize grants retroactive earned points", st.earned === 11);
 check("sanitize caps node ranks and drops unknown", st.nodes.might_power === 3 && st.nodes.might_rupture === 1 && st.nodes.stout_vital === 3 && !("fake_node" in st.nodes));
 check("sanitize derives unspent from earned minus spent", st.points === 11 - (3 + 1 + 3) && st.spent.might === 4 && st.spent.stout === 3);
-check("sanitize keeps shop skills and unique equip", st.shopSkills.includes("void_curse") && st.shopSkills.includes("aeon_blade") && !st.shopSkills.includes("hack") && st.equipped[0] === "might_rupture" && st.equipped[1] === null);
+check("sanitize keeps shop skills and unique equip", st.shopSkills.includes("void_curse") && st.shopSkills.includes("aeon_blade") && !st.shopSkills.includes("hack") && st.equipped[0] === "might_rupture" && st.equipped[1] === "void_curse" && st.equipped[2] === "aeon_blade" && st.equipped[3] === null && st.equipped.length === 4 && st.loadoutV === 1);
 check("sanitize keeps respec count", st.respecs === 2);
 
 const over = sanitizeTalents({
@@ -183,9 +183,31 @@ const reset = resetTalents({
     talents: { nodes: { might_power: 3 }, shopSkills: ["void_curse"], equipped: ["might_rupture", "void_curse"], respecs: 1 },
   },
 });
-check("reset refunds tree and keeps shop skill", reset.player.talents.points === 11 && reset.player.talents.earned === 11 && !reset.player.talents.nodes.might_power && reset.player.talents.shopSkills[0] === "void_curse" && reset.player.talents.equipped[0] === "void_curse" && reset.player.talents.equipped[1] === null);
+check("reset refunds tree and keeps shop skill", reset.player.talents.points === 11 && reset.player.talents.earned === 11 && !reset.player.talents.nodes.might_power && reset.player.talents.shopSkills[0] === "void_curse" && reset.player.talents.equipped[0] === "void_curse" && reset.player.talents.equipped[1] === null && reset.player.talents.equipped.length === 4);
 
-check("empty talents shape", emptyTalents().equipped.length === 2 && emptyTalents().points === 0);
+check("empty talents shape", emptyTalents().equipped.length === 4 && emptyTalents().points === 0);
+
+const migrated = sanitizeTalents({
+  player: {
+    classId: "guardian",
+    rank: "Уголь",
+    level: 4,
+    talents: { equipped: ["void_curse", "second_breath"], shopSkills: ["void_curse", "second_breath"] },
+  },
+});
+const mig = migrated.player.talents;
+check("sanitize migrates old 2-slot loadout to class skills first", mig.equipped[0] === "chrono_shield" && mig.equipped[1] === "time_strike" && mig.equipped[2] === "flow_slow" && mig.equipped[3] === "bastion_pulse" && mig.loadoutV === 1);
+
+const kept = sanitizeTalents({
+  player: {
+    classId: "guardian",
+    rank: "Искра",
+    level: 2,
+    talents: { loadoutV: 1, equipped: ["flow_slow", "chrono_shield", "hack", "flow_slow", "time_strike"], shopSkills: [] },
+  },
+});
+const keepEq = kept.player.talents.equipped;
+check("sanitize drops stale ids and duplicates but keeps a custom 4-slot loadout", keepEq[0] === "flow_slow" && keepEq[1] === "chrono_shield" && keepEq[2] === "time_strike" && keepEq[3] === null && keepEq.length === 4);
 
 const lowStam = refillStamina({ stamina: 12, staminaMax: 100, staminaAt: 1 });
 check("refill stamina fills to max", lowStam.stamina === HUNT_STAMINA_MAX && lowStam.staminaMax === HUNT_STAMINA_MAX && lowStam.staminaAt > 1);
