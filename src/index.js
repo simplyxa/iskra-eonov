@@ -133,7 +133,7 @@ function injectVersions(text) {
 
 const port = process.env.PORT || 3000;
 const databaseUrl = process.env.DATABASE_URL;
-const MAX_BODY = 64 * 1024;
+const MAX_BODY = 128 * 1024;
 const WRITE_LIMIT = 30;
 const WRITE_WINDOW_MS = 60_000;
 const writeHits = new Map();

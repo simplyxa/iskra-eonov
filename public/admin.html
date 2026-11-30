@@ -245,6 +245,7 @@
       <div class="actions">
         <button type="button" class="ghost" id="btn-reset">Сбросить квесты</button>
         <button type="button" class="ghost" id="btn-reset-talents">Сбросить дерево</button>
+        <button type="button" class="ghost" id="btn-refill-stamina">Пополнить выносливость</button>
         <button type="button" class="ghost" id="btn-ban">Заблокировать</button>
         <button type="button" class="danger" id="btn-delete">Удалить героя</button>
       </div>
@@ -479,11 +480,13 @@
       document.getElementById("grant-form").hidden = noHero;
       document.getElementById("btn-reset").hidden = noHero;
       document.getElementById("btn-reset-talents").hidden = noHero;
+      document.getElementById("btn-refill-stamina").hidden = noHero;
       document.getElementById("btn-delete").hidden = noHero;
       const talentLine = document.getElementById("card-talents");
       if (talentLine) {
         talentLine.hidden = noHero;
-        talentLine.textContent = noHero ? "" : ("Очки развития: " + (p.talentPoints ?? 0) + " свободно, вложено " + (p.talentSpent ?? 0) + " из " + (p.talentEarned ?? 0));
+        const stam = noHero ? "" : ("Выносливость: " + (p.stamina ?? "—") + " / " + (p.staminaMax ?? 100) + ". ");
+        talentLine.textContent = noHero ? "" : (stam + "Очки развития: " + (p.talentPoints ?? 0) + " свободно, вложено " + (p.talentSpent ?? 0) + " из " + (p.talentEarned ?? 0));
       }
       document.getElementById("btn-ban").textContent = p.banned ? "Разблокировать" : "Заблокировать";
       document.getElementById("sheet").hidden = false;
@@ -680,6 +683,13 @@
       if (!confirm("Сбросить дерево развития этого героя? Очки вернутся, купленные умения лавки останутся.")) return;
       await api("/api/admin/players/" + id + "/reset-talents", { method: "POST", body: "{}" });
       toast("Дерево сброшено");
+      await openCard(id);
+    });
+    document.getElementById("btn-refill-stamina").addEventListener("click", async () => {
+      const id = currentId();
+      if (!id) return;
+      await api("/api/admin/players/" + id + "/refill-stamina", { method: "POST", body: "{}" });
+      toast("Выносливость пополнена");
       await openCard(id);
     });
     document.getElementById("btn-reset").addEventListener("click", async () => {
