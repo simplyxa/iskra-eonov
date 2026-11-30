@@ -2790,27 +2790,35 @@ html.reduce-motion .home-sheet { transition: none !important; }
 .modal-center {
   align-items: center;
   justify-content: center;
+  overflow: visible;
   padding:
-    max(18px, env(safe-area-inset-top, 0px))
-    max(16px, env(safe-area-inset-right, 0px))
-    max(18px, env(safe-area-inset-bottom, 0px))
-    max(16px, env(safe-area-inset-left, 0px));
+    max(28px, env(safe-area-inset-top, 0px))
+    max(24px, env(safe-area-inset-right, 0px))
+    max(28px, env(safe-area-inset-bottom, 0px))
+    max(24px, env(safe-area-inset-left, 0px));
   background: rgba(0, 0, 0, 0.74);
 }
 .modal-card.modal-framed {
   --frame-glow: radial-gradient(ellipse at 50% 0%, rgba(62, 200, 192, 0.14), transparent 58%);
+  --frame-bw: 48px;
+  --frame-slice: 168;
+  --corner-src: 340;
+  --ring-x: 141;
+  --ring-y: 127;
+  position: relative;
+  display: flex;
+  flex-direction: column;
   width: min(100%, 360px);
   max-width: 360px;
   margin: 0;
   border-radius: 0;
-  border: 54px solid transparent;
+  border: var(--frame-bw) solid transparent;
   border-image-source: url("/art/ui_modal_frame.webp?v=__ART_VERSION__");
-  border-image-slice: 216;
+  border-image-slice: 168;
   border-image-repeat: round;
   padding: 0.7rem 0.85rem 0.9rem;
-  max-height: min(78dvh, calc(100dvh - 36px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
-  overflow-x: hidden;
-  overflow-y: auto;
+  max-height: min(78dvh, calc(100dvh - 56px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
+  overflow: visible;
   background: var(--frame-glow), #121c1f;
   background-clip: padding-box;
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
@@ -2826,7 +2834,49 @@ html.reduce-motion .home-sheet { transition: none !important; }
   opacity: 1;
 }
 @media (max-width: 380px) {
-  .modal-card.modal-framed { border-width: 44px; padding: 0.6rem 0.7rem 0.8rem; }
+  .modal-card.modal-framed { --frame-bw: 40px; padding: 0.6rem 0.7rem 0.8rem; }
+}
+.modal-framed-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.modal-framed > .modal-actions { flex: 0 0 auto; }
+.modal-frame-corners {
+  position: absolute;
+  inset: calc(-1 * var(--frame-bw));
+  pointer-events: none;
+  z-index: 3;
+  overflow: visible;
+}
+.modal-frame-corner {
+  position: absolute;
+  width: calc(var(--corner-src) * var(--frame-bw) / var(--frame-slice));
+  height: calc(var(--corner-src) * var(--frame-bw) / var(--frame-slice));
+  background: url("/art/ui_modal_corner.webp?v=__ART_VERSION__") center / contain no-repeat;
+  pointer-events: none;
+}
+.modal-frame-corner--tl {
+  left: calc(var(--ring-x) * var(--frame-bw) / var(--frame-slice));
+  top: calc(var(--ring-y) * var(--frame-bw) / var(--frame-slice));
+  transform: translate(-50%, -50%);
+}
+.modal-frame-corner--tr {
+  right: calc(var(--ring-x) * var(--frame-bw) / var(--frame-slice));
+  top: calc(var(--ring-y) * var(--frame-bw) / var(--frame-slice));
+  transform: translate(50%, -50%) scaleX(-1);
+}
+.modal-frame-corner--bl {
+  left: calc(var(--ring-x) * var(--frame-bw) / var(--frame-slice));
+  bottom: calc(var(--ring-y) * var(--frame-bw) / var(--frame-slice));
+  transform: translate(-50%, 50%) scaleY(-1);
+}
+.modal-frame-corner--br {
+  right: calc(var(--ring-x) * var(--frame-bw) / var(--frame-slice));
+  bottom: calc(var(--ring-y) * var(--frame-bw) / var(--frame-slice));
+  transform: translate(50%, 50%) scale(-1, -1);
 }
 .modal-framed .modal-actions {
   justify-content: center;
@@ -3934,9 +3984,17 @@ html.reduce-motion .home-sheet { transition: none !important; }
 
   <div id="modal-story" class="modal-overlay modal-center" hidden>
     <div class="modal-card modal-framed" role="dialog" aria-labelledby="story-title">
-      <img id="story-portrait" class="story-portrait art" alt="">
-      <h2 id="story-title">Наставница Элара</h2>
-      <p id="story-text" class="story-dialogue"></p>
+      <div class="modal-frame-corners" aria-hidden="true">
+        <span class="modal-frame-corner modal-frame-corner--tl"></span>
+        <span class="modal-frame-corner modal-frame-corner--tr"></span>
+        <span class="modal-frame-corner modal-frame-corner--bl"></span>
+        <span class="modal-frame-corner modal-frame-corner--br"></span>
+      </div>
+      <div class="modal-framed-body">
+        <img id="story-portrait" class="story-portrait art" alt="">
+        <h2 id="story-title">Наставница Элара</h2>
+        <p id="story-text" class="story-dialogue"></p>
+      </div>
       <div class="modal-actions" id="story-actions"></div>
     </div>
   </div>
@@ -4006,10 +4064,18 @@ html.reduce-motion .home-sheet { transition: none !important; }
 
   <div id="modal-levelup" class="modal-overlay modal-center" hidden>
     <div class="modal-card modal-framed" role="dialog" aria-labelledby="levelup-title" aria-modal="true">
-      <p class="levelup-kicker" id="levelup-title">Новый уровень</p>
-      <p class="levelup-num" id="levelup-num">1</p>
-      <p class="levelup-lead" id="levelup-lead"></p>
-      <ul class="levelup-gains" id="levelup-gains"></ul>
+      <div class="modal-frame-corners" aria-hidden="true">
+        <span class="modal-frame-corner modal-frame-corner--tl"></span>
+        <span class="modal-frame-corner modal-frame-corner--tr"></span>
+        <span class="modal-frame-corner modal-frame-corner--bl"></span>
+        <span class="modal-frame-corner modal-frame-corner--br"></span>
+      </div>
+      <div class="modal-framed-body">
+        <p class="levelup-kicker" id="levelup-title">Новый уровень</p>
+        <p class="levelup-num" id="levelup-num">1</p>
+        <p class="levelup-lead" id="levelup-lead"></p>
+        <ul class="levelup-gains" id="levelup-gains"></ul>
+      </div>
       <div class="modal-actions">
         <button type="button" class="btn-primary" id="btn-levelup-ok">Отлично</button>
       </div>
@@ -4018,8 +4084,16 @@ html.reduce-motion .home-sheet { transition: none !important; }
 
   <div id="modal-update" class="modal-overlay modal-center" hidden>
     <div class="modal-card modal-framed" role="dialog" aria-labelledby="update-title" aria-modal="true">
-      <p class="update-kicker" id="update-title">Обновление</p>
-      <p class="update-lead" id="update-lead">Доступна новая версия</p>
+      <div class="modal-frame-corners" aria-hidden="true">
+        <span class="modal-frame-corner modal-frame-corner--tl"></span>
+        <span class="modal-frame-corner modal-frame-corner--tr"></span>
+        <span class="modal-frame-corner modal-frame-corner--bl"></span>
+        <span class="modal-frame-corner modal-frame-corner--br"></span>
+      </div>
+      <div class="modal-framed-body">
+        <p class="update-kicker" id="update-title">Обновление</p>
+        <p class="update-lead" id="update-lead">Доступна новая версия</p>
+      </div>
       <div class="modal-actions">
         <button type="button" class="btn-quiet" id="btn-update-later">Позже</button>
         <button type="button" class="btn-primary" id="btn-update-now">Обновить</button>
@@ -4625,6 +4699,7 @@ const Art = {
       add(this.named("ui_battles.webp"));
       add(this.named("ui_stamina.webp"));
       add(this.named("ui_modal_frame.webp"));
+      add(this.named("ui_modal_corner.webp"));
       if (typeof HUNT_ZONES !== "undefined") {
         HUNT_ZONES.forEach((z) => add(this.file("loc", z.locArt)));
       }
