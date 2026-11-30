@@ -2311,7 +2311,7 @@ html.reduce-motion .scene-menu-card { transition: none; }
   padding: 1px 6px;
 }
 .admin-preview-box[hidden] { display: none !important; }
-#game-log, .modal-card, .location-content, #view-character, #view-backpack, #view-chat, #view-pantheon {
+#game-log, .modal-card, .location-content, #view-character, #view-backpack, #view-chat, #view-pantheon, #view-skills, #view-skillshop, #view-talents {
   overscroll-behavior: contain;
 }
 
@@ -2361,7 +2361,7 @@ html.reduce-motion .scene-menu-card { transition: none; }
 }
 
 /* Character page */
-#view-character, #view-backpack {
+#view-character, #view-backpack, #view-skills, #view-skillshop, #view-talents {
   padding: 0.8rem 0.9rem 1.4rem;
 }
 .hero-stage {
@@ -3113,6 +3113,127 @@ html.reduce-motion .home-sheet { transition: none !important; }
   font-weight: 700;
   text-align: center;
 }
+
+.skills-entry .pts { min-width: 36px; }
+.skill-passives-box {
+  margin: 0.15rem 0 0.7rem;
+  padding: 0.45rem 0.6rem;
+  background: var(--bg3);
+  border-radius: 8px;
+  min-width: 0;
+}
+.skill-passives-box .k { color: var(--text-muted); font-size: 0.72rem; margin-bottom: 0.2rem; }
+.skill-passives-box .v {
+  font-size: 0.8rem;
+  color: var(--text);
+  line-height: 1.35;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+.skills-shop-link {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  margin: 0 0 0.75rem;
+  padding: 0.55rem 0.7rem;
+  background: rgba(12, 18, 24, 0.85);
+  border: 1px solid var(--gold);
+  border-radius: 12px;
+  color: var(--text);
+  text-align: left;
+}
+.skills-shop-link img {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex: none;
+}
+.skills-shop-link .name { display: block; font-weight: 700; color: var(--gold); }
+.skills-shop-link .desc {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+.skills-loadout-head {
+  margin: 0.15rem 0 0.4rem;
+  font-size: 0.82rem;
+  color: var(--gold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.skill-card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.65rem 0.7rem;
+  margin-bottom: 0.55rem;
+  min-width: 0;
+}
+.skill-card.is-locked { opacity: 0.72; }
+.skill-card.is-in-fight { border-color: var(--gold); }
+.skill-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  min-width: 0;
+}
+.skill-card-head .ability-icon,
+.skill-card-head img {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex: none;
+}
+.skill-card .copy { min-width: 0; flex: 1; }
+.skill-card .sk-name {
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1.2;
+  overflow-wrap: break-word;
+  word-break: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  max-height: 2.4em;
+}
+.skill-card .sk-meta {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--gold);
+  margin: 0.12rem 0 0;
+}
+.skill-card .sk-active,
+.skill-card .sk-passive,
+.skill-card .sk-lock {
+  margin: 0.3rem 0 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+.skill-card .sk-passive { color: var(--text); }
+.skill-card .sk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 0.5rem;
+}
+.skill-card .sk-actions button {
+  font-size: 0.78rem;
+  padding: 0.4rem 0.7rem;
+  min-height: 40px;
+}
+.skills-foot-link { margin-top: 0.4rem; }
+
+
 .talent-entry .pts.is-zero {
   background: rgba(212, 162, 74, 0.18);
   color: var(--gold);
@@ -3593,6 +3714,10 @@ html.reduce-motion .home-sheet { transition: none !important; }
 
       <section id="view-talents" class="game-view scroll-view">
         <div id="talents-root"></div>
+      </section>
+
+      <section id="view-skills" class="game-view scroll-view">
+        <div id="skills-root"></div>
       </section>
 
       <section id="view-skillshop" class="game-view scroll-view">
@@ -5085,6 +5210,62 @@ const SKILL_SHOP = {
   ]
 };
 
+const SKILL_PLUS_MAX = 5;
+const SKILL_PLUS_COST = {
+  1: { gold: 80, resId: "res_scrap_ether", resN: 2 },
+  2: { gold: 140, resId: "res_scrap_ether", resN: 3 },
+  3: { gold: 220, resId: "res_scrap_ether", resN: 4 },
+  4: { gold: 340, resId: "res_scrap_ether", resN: 6 },
+  5: { gold: 520, resId: "res_scrap_ether", resN: 9 }
+};
+const SKILL_ACTIVE_SCALE = 0.08;
+const SKILL_PASSIVES = {
+  chrono_shield: { key: "dmgTakenPct", base: 0.015, per: 0.004, kind: "mod" },
+  time_strike: { key: "damagePct", base: 0.015, per: 0.004, kind: "mod" },
+  flow_slow: { key: "hastePct", base: 0.02, per: 0.006, kind: "mod" },
+  reality_rift: { key: "damagePct", base: 0.015, per: 0.004, kind: "mod" },
+  void_whisper: { key: "siphon", base: 0.02, per: 0.006, kind: "mod" },
+  collapse: { key: "dodge", base: 0.012, per: 0.003, kind: "mod" },
+  light_slash: { key: "dodge", base: 0.012, per: 0.003, kind: "mod" },
+  flash: { key: "crit", base: 0.015, per: 0.004, kind: "mod" },
+  blade_dance: { key: "hastePct", base: 0.02, per: 0.006, kind: "mod" },
+  star_blessing: { key: "healPct", base: 0.03, per: 0.01, kind: "mod" },
+  light_chain: { key: "energyRegenPct", base: 0.04, per: 0.015, kind: "mod" },
+  constellation_judgment: { key: "crit", base: 0.015, per: 0.004, kind: "mod" },
+  vanish: { key: "dodge", base: 0.015, per: 0.004, kind: "mod" },
+  strike_from_nowhere: { key: "crit", base: 0.018, per: 0.004, kind: "mod" },
+  death_mark: { key: "damagePct", base: 0.015, per: 0.004, kind: "mod" },
+  bastion_pulse: { key: "startShield", base: 6, per: 2, kind: "mod" },
+  epoch_slam: { key: "damagePct", base: 0.015, per: 0.004, kind: "mod" },
+  aegis_slow: { key: "dmgTakenPct", base: 0.015, per: 0.004, kind: "mod" },
+  throne_guard: { key: "hpPct", base: 0.02, per: 0.006, kind: "mod" },
+  rift_needles: { key: "hastePct", base: 0.02, per: 0.006, kind: "mod" },
+  hollow_bleed: { key: "siphon", base: 0.02, per: 0.006, kind: "mod" },
+  null_blind: { key: "dodge", base: 0.012, per: 0.003, kind: "mod" },
+  event_horizon: { key: "damagePct", base: 0.02, per: 0.005, kind: "mod" },
+  second_sun: { key: "crit", base: 0.015, per: 0.004, kind: "mod" },
+  glare_cut: { key: "accuracy", base: 1, per: 0.4, kind: "stat" },
+  sunrise_mark: { key: "damagePct", base: 0.015, per: 0.004, kind: "mod" },
+  dawn_finale: { key: "hastePct", base: 0.025, per: 0.006, kind: "mod" },
+  minor_litany: { key: "healPct", base: 0.03, per: 0.01, kind: "mod" },
+  star_chain: { key: "energyFlat", base: 3, per: 1, kind: "mod" },
+  veil_of_stars: { key: "startShield", base: 6, per: 2, kind: "mod" },
+  apotheosis: { key: "hpPct", base: 0.02, per: 0.006, kind: "mod" },
+  needle_pair: { key: "crit", base: 0.015, per: 0.004, kind: "mod" },
+  ether_venom: { key: "siphon", base: 0.02, per: 0.006, kind: "mod" },
+  second_vanish: { key: "dodge", base: 0.015, per: 0.004, kind: "mod" },
+  requiem: { key: "damagePct", base: 0.02, per: 0.005, kind: "mod" },
+  might_rupture: { key: "damagePct", base: 0.015, per: 0.004, kind: "mod" },
+  might_onslaught: { key: "hastePct", base: 0.02, per: 0.006, kind: "mod" },
+  stout_barrier: { key: "startShield", base: 8, per: 2, kind: "mod" },
+  stout_stance: { key: "dmgTakenPct", base: 0.02, per: 0.005, kind: "mod" },
+  ether_surge: { key: "energyRegenPct", base: 0.05, per: 0.015, kind: "mod" },
+  ether_nova: { key: "damagePct", base: 0.015, per: 0.004, kind: "mod" },
+  void_curse: { key: "siphon", base: 0.025, per: 0.006, kind: "mod" },
+  second_breath: { key: "healPct", base: 0.04, per: 0.012, kind: "mod" },
+  aeon_blade: { key: "damagePct", base: 0.02, per: 0.005, kind: "mod" }
+};
+
 const Talents = {
   EQUIP_SLOTS: 4,
 
@@ -5096,7 +5277,8 @@ const Talents = {
       nodes: {},
       equipped: [null, null, null, null],
       respecs: 0,
-      shopSkills: []
+      shopSkills: [],
+      skillLevels: {}
     };
   },
 
@@ -5176,6 +5358,7 @@ const Talents = {
     ["might", "stout", "ether"].forEach(k => { t.spent[k] = Number(t.spent[k]) || 0; });
     if (!Array.isArray(t.equipped)) t.equipped = [null, null, null, null];
     if (!Array.isArray(t.shopSkills)) t.shopSkills = [];
+    if (!t.skillLevels || typeof t.skillLevels !== "object" || Array.isArray(t.skillLevels)) t.skillLevels = {};
     t.respecs = Math.max(0, Number(t.respecs) || 0);
     t.points = Math.max(0, Number(t.points) || 0);
     t.earned = Math.max(0, Number(t.earned) || 0);
@@ -5217,7 +5400,13 @@ const Talents = {
 
   mods() {
     const player = GameState.player;
-    return (player && player.talentMods) || this.emptyMods();
+    const talent = (player && player.talentMods) || this.emptyMods();
+    const skill = (player && player.skillMods) || this.emptyMods();
+    const out = this.emptyMods();
+    Object.keys(out).forEach(k => {
+      out[k] = (Number(talent[k]) || 0) + (Number(skill[k]) || 0);
+    });
+    return out;
   },
 
   nodeRank(id) {
@@ -5311,7 +5500,10 @@ const Talents = {
     t.shopSkills = [...(t.shopSkills || []), id];
     const slot = t.equipped.findIndex(x => !x);
     if (slot >= 0 && !t.equipped.includes(id)) t.equipped[slot] = id;
+    if (!t.skillLevels || typeof t.skillLevels !== "object") t.skillLevels = {};
+    if (t.skillLevels[id] == null) t.skillLevels[id] = 0;
     this.syncKnownSkills();
+    this.recomputeSkillPassives();
     if (typeof Game !== "undefined") Game.save();
     return { success: true, message: `Куплено умение «${row.name}»` };
   },
@@ -5461,7 +5653,8 @@ const Talents = {
     const have = player.abilities || [];
     return (player.talents.equipped || []).map(id => {
       if (!id) return null;
-      return have.find(a => a.id === id) || this.skillDef(id);
+      const def = have.find(a => a.id === id) || this.skillDef(id);
+      return def ? this.scaledSkill(def) : null;
     }).filter(Boolean);
   },
 
@@ -5482,6 +5675,7 @@ const Talents = {
       cur.cdLeft = cd || 0;
     });
     player.abilities = have;
+    this.applySkillLevelsToAbilities();
   },
 
   syncKnownSkills() {
@@ -5504,6 +5698,7 @@ const Talents = {
       Object.assign(cur, JSON.parse(JSON.stringify(tpl)));
       cur.cdLeft = cd || 0;
     });
+    this.applySkillLevelsToAbilities();
   },
 
   bonusText(node, rank) {
@@ -5560,6 +5755,7 @@ const Talents = {
     }
     player.talentBonus = next;
     player.talentMods = mods;
+    this.recomputeSkillPassives();
   },
 
   spendTypical(player) {
@@ -5590,7 +5786,253 @@ const Talents = {
     t.loadoutV = 1;
     this.recompute();
     this.syncKnownSkills();
+  },
+  skillPlus(id) {
+    const t = GameState.player && GameState.player.talents;
+    if (!t || !t.skillLevels) return 0;
+    const n = Number(t.skillLevels[id]);
+    if (!Number.isFinite(n)) return 0;
+    return Math.max(0, Math.min(SKILL_PLUS_MAX, Math.trunc(n)));
+  },
+
+  enhanceCost(plus) {
+    return SKILL_PLUS_COST[plus] || null;
+  },
+
+  canEnhanceSkill(id) {
+    if (!id || !this.isSkillOwned(id)) return { ok: false, message: "Сначала откройте это умение" };
+    const plus = this.skillPlus(id);
+    if (plus >= SKILL_PLUS_MAX) return { ok: false, message: "Уже максимальное усиление +5" };
+    const cost = this.enhanceCost(plus + 1);
+    if (!cost) return { ok: false, message: "Это нельзя усилить" };
+    return { ok: true, plus, cost };
+  },
+
+  enhanceSkill(id) {
+    const check = this.canEnhanceSkill(id);
+    if (!check.ok) return { success: false, message: check.message };
+    const { cost } = check;
+    const rname = (typeof Game !== "undefined" && Game.itemDef(cost.resId) || {}).name || cost.resId;
+    if ((GameState.gold || 0) < cost.gold) return { success: false, message: "Не хватает золота (" + cost.gold + ")" };
+    if ((GameState.inventory[cost.resId] || 0) < cost.resN) {
+      return { success: false, message: "Не хватает ресурса: " + rname + " ×" + cost.resN };
+    }
+    GameState.gold -= cost.gold;
+    GameState.inventory[cost.resId] -= cost.resN;
+    if (GameState.inventory[cost.resId] <= 0) delete GameState.inventory[cost.resId];
+    const t = this.state();
+    if (!t.skillLevels || typeof t.skillLevels !== "object") t.skillLevels = {};
+    t.skillLevels[id] = (this.skillPlus(id) || 0) + 1;
+    this.syncKnownSkills();
+    this.recomputeSkillPassives();
+    if (typeof Game !== "undefined") Game.save();
+    const def = this.skillDef(id);
+    return { success: true, message: "Усилено «" + ((def && def.name) || id) + "» до +" + t.skillLevels[id] };
+  },
+
+  isSkillOwned(id) {
+    return this.availableSkills().some(s => s.id === id);
+  },
+
+  loadoutCount() {
+    this.normalizeLoadout();
+    return (GameState.player.talents.equipped || []).filter(Boolean).length;
+  },
+
+  toggleLoadout(id) {
+    if (!this.isSkillOwned(id)) return { success: false, message: "Сначала откройте это умение" };
+    const t = this.state();
+    this.normalizeLoadout();
+    const idx = t.equipped.findIndex(x => x === id);
+    if (idx >= 0) {
+      t.equipped[idx] = null;
+      if (typeof Game !== "undefined") Game.save();
+      return { success: true, message: "Умение убрано из боя" };
+    }
+    const slot = t.equipped.findIndex(x => !x);
+    if (slot < 0) return { success: false, message: "В бою уже 4 умения. Сначала освободите ячейку." };
+    t.equipped[slot] = id;
+    if (typeof Game !== "undefined") Game.save();
+    return { success: true, message: "Умение взято в бой" };
+  },
+
+  scaledSkill(def) {
+    if (!def) return null;
+    const base = (def.id && this.skillDef(def.id)) || def;
+    const plus = this.skillPlus(base.id || def.id);
+    const copy = JSON.parse(JSON.stringify(base));
+    if (!plus) return copy;
+    const mul = 1 + SKILL_ACTIVE_SCALE * plus;
+    const scaleNum = (v) => {
+      const n = Number(v);
+      if (!Number.isFinite(n)) return v;
+      if (Math.abs(n) >= 10) return Math.max(1, Math.round(n * mul));
+      return Math.round(n * mul * 1000) / 1000;
+    };
+    if (copy.damageMultiplier) copy.damageMultiplier = scaleNum(copy.damageMultiplier);
+    if (copy.effect && typeof copy.effect === "object") {
+      ["heal", "shield", "dot", "markDamage", "nextDamageBonus", "evadeBonus", "critBonus"].forEach(k => {
+        if (copy.effect[k] != null) copy.effect[k] = scaleNum(copy.effect[k]);
+      });
+    }
+    return copy;
+  },
+
+  applySkillLevelsToAbilities() {
+    const player = GameState.player;
+    if (!player || !Array.isArray(player.abilities)) return;
+    player.abilities = player.abilities.map(ab => {
+      if (!ab || !ab.id) return ab;
+      const cd = ab.cdLeft;
+      const scaled = this.scaledSkill(ab);
+      if (scaled) scaled.cdLeft = cd || 0;
+      return scaled || ab;
+    });
+  },
+
+  passiveValue(id, plus) {
+    const spec = SKILL_PASSIVES[id];
+    if (!spec) return 0;
+    const p = Math.max(0, Math.min(SKILL_PLUS_MAX, plus | 0));
+    const raw = (Number(spec.base) || 0) + (Number(spec.per) || 0) * p;
+    if (spec.key === "startShield" || spec.key === "energyFlat" || spec.key === "accuracy" || spec.key === "power") {
+      return Math.round(raw);
+    }
+    return Math.round(raw * 1000) / 1000;
+  },
+
+  formatPassiveValue(key, v) {
+    if (key === "startShield" || key === "energyFlat" || key === "accuracy" || key === "power") return String(Math.round(v));
+    const pct = Math.round(v * 1000) / 10;
+    return String(pct) + "%";
+  },
+
+  passiveLabel(key, v) {
+    const n = this.formatPassiveValue(key, v);
+    const map = {
+      dmgTakenPct: "Получаемый урон: −" + n,
+      damagePct: "Урон: +" + n,
+      hastePct: "Скорость зарядки: +" + n,
+      siphon: "Часть урона в энергию: +" + n,
+      dodge: "Уклонение: +" + n,
+      crit: "Шанс крита: +" + n,
+      healPct: "Сила лечения: +" + n,
+      energyRegenPct: "Восстановление энергии: +" + n,
+      startShield: "Щит в начале боя: +" + n,
+      hpPct: "Максимум здоровья: +" + n,
+      energyFlat: "Запас энергии: +" + n,
+      accuracy: "Точность: +" + n,
+      power: "Сила: +" + n
+    };
+    return map[key] || (key + ": +" + n);
+  },
+
+  passiveLine(id, plus) {
+    const spec = SKILL_PASSIVES[id];
+    if (!spec) return "Пассив: нет";
+    return "Пассив: " + this.passiveLabel(spec.key, this.passiveValue(id, plus == null ? this.skillPlus(id) : plus));
+  },
+
+  passiveTotals() {
+    const bits = [];
+    const player = GameState.player;
+    if (!player) return bits;
+    const mods = player.skillMods || this.emptyMods();
+    const bonus = player.skillBonus || {};
+    const order = ["damagePct", "crit", "hastePct", "hpPct", "energyFlat", "energyRegenPct", "healPct", "dodge", "dmgTakenPct", "startShield", "siphon"];
+    order.forEach(k => {
+      const v = Number(mods[k]) || 0;
+      if (v) bits.push(this.passiveLabel(k, v));
+    });
+    if (bonus.accuracy) bits.push(this.passiveLabel("accuracy", bonus.accuracy));
+    if (bonus.power) bits.push(this.passiveLabel("power", bonus.power));
+    return bits;
+  },
+
+  emptySkillBonus() {
+    return { maxHealth: 0, maxEnergy: 0, crit: 0, power: 0, accuracy: 0, vitality: 0, speed: 0 };
+  },
+
+  recomputeSkillPassives() {
+    const player = GameState.player;
+    if (!player) return;
+    const prev = player.skillBonus || this.emptySkillBonus();
+    player.maxHealth -= prev.maxHealth || 0;
+    player.maxEnergy -= prev.maxEnergy || 0;
+    player.crit = (player.crit || 0) - (prev.crit || 0);
+    player.power = (player.power || 0) - (prev.power || 0);
+    player.accuracy = (player.accuracy || 0) - (prev.accuracy || 0);
+    player.vitality = (player.vitality || 0) - (prev.vitality || 0);
+    player.speed = (player.speed || 0) - (prev.speed || 0);
+    const mods = this.emptyMods();
+    const flat = this.emptySkillBonus();
+    this.availableSkills().forEach(s => {
+      const spec = SKILL_PASSIVES[s.id];
+      if (!spec) return;
+      const val = this.passiveValue(s.id, this.skillPlus(s.id));
+      if (spec.kind === "stat") flat[spec.key] = (flat[spec.key] || 0) + val;
+      else mods[spec.key] = (mods[spec.key] || 0) + val;
+    });
+    flat.maxHealth = Math.round(Math.max(0, player.maxHealth) * (mods.hpPct || 0));
+    flat.maxEnergy = Math.round(mods.energyFlat || 0);
+    flat.crit = mods.crit || 0;
+    player.maxHealth += flat.maxHealth;
+    player.maxEnergy += flat.maxEnergy;
+    player.crit = (player.crit || 0) + (flat.crit || 0);
+    player.power = (player.power || 0) + (flat.power || 0);
+    player.accuracy = (player.accuracy || 0) + (flat.accuracy || 0);
+    player.vitality = (player.vitality || 0) + (flat.vitality || 0);
+    player.speed = (player.speed || 0) + (flat.speed || 0);
+    if (player.health > player.maxHealth) player.health = player.maxHealth;
+    if (player.energy > player.maxEnergy) player.energy = player.maxEnergy;
+    if (player.health < 1 && player.maxHealth > 0 && !(typeof Combat !== "undefined" && Combat.isActive)) {
+      player.health = 1;
+    }
+    player.skillBonus = flat;
+    player.skillMods = mods;
+  },
+
+  catalogEntries() {
+    const player = GameState.player;
+    if (!player) return [];
+    const entries = [];
+    const seen = new Set();
+    const push = (def, source, extra) => {
+      if (!def || !def.id || seen.has(def.id)) return;
+      seen.add(def.id);
+      entries.push(Object.assign({}, def, { source: source }, extra || {}));
+    };
+    const cls = CLASSES[player.classId];
+    (cls && cls.abilities || []).forEach(a => push(a, "class"));
+    const rankIndex = RANKS.findIndex(row => row.name === player.rank);
+    (CLASS_GROWTH[player.classId] || []).forEach(a => {
+      const need = RANKS.findIndex(row => row.name === a.rank);
+      const locked = !(need >= 0 && rankIndex >= need);
+      push(a, "class", {
+        locked,
+        lockText: locked ? ("Откроется на ранге «" + a.rank + "»") : "",
+        rank: a.rank
+      });
+    });
+    this.allNodes().forEach(n => {
+      if (!n.skill) return;
+      const have = (player.talents && player.talents.nodes && player.talents.nodes[n.id]) || 0;
+      push(n.skill, "tree", {
+        locked: have < 1,
+        lockText: have < 1 ? "Откроется в древе развития" : ""
+      });
+    });
+    (SKILL_SHOP.skills || []).forEach(row => {
+      const have = ((player.talents && player.talents.shopSkills) || []).includes(row.id);
+      push(row.skill, "shop", {
+        locked: !have,
+        lockText: have ? "" : "Купить в магазине умений",
+        gold: row.gold
+      });
+    });
+    return entries;
   }
+
 };
 
 const LOCATIONS = {
@@ -10297,7 +10739,10 @@ const SceneMenus = {
       return;
     }
     if (item.id === "skill_shop") {
-      if (typeof UI !== "undefined") UI.switchView("skillshop");
+      if (typeof UI !== "undefined") {
+        UI._shopBackView = "home";
+        UI.switchView("skillshop");
+      }
       return;
     }
     if (typeof UI !== "undefined") UI.showSoon(item.name, item.desc + " Этот раздел ещё готовится.");
@@ -11953,9 +12398,7 @@ const UI = {
         return;
       }
       if (e.target.closest("[data-open-loadout]")) {
-        this.switchView("character");
-        const grid = document.getElementById("loadout-grid");
-        if (grid) grid.scrollIntoView({ block: "center", behavior: "smooth" });
+        this.switchView("skills");
         return;
       }
       if (e.target.closest("[data-close-sheet]")) {
@@ -11993,9 +12436,47 @@ const UI = {
       const nodeBtn = e.target.closest("[data-node]");
       if (nodeBtn) this.openTalentNode(nodeBtn.dataset.node);
     });
+    document.getElementById("skills-root")?.addEventListener("click", (e) => {
+      if (e.target.closest("[data-skills-back]")) {
+        this.switchView("character");
+        return;
+      }
+      if (e.target.closest("[data-open-skillshop]")) {
+        this._shopBackView = "skills";
+        this.switchView("skillshop");
+        return;
+      }
+      if (e.target.closest("[data-open-talents-from-skills]")) {
+        this.switchView("talents");
+        return;
+      }
+      const loadoutBtn = e.target.closest("[data-loadout-slot]");
+      if (loadoutBtn) {
+        this.openLoadoutPicker(Number(loadoutBtn.dataset.loadoutSlot));
+        return;
+      }
+      const toggle = e.target.closest("[data-toggle-loadout]");
+      if (toggle) {
+        const res = Talents.toggleLoadout(toggle.dataset.toggleLoadout);
+        this.addLog(res.message);
+        this.renderSkills();
+        this.renderPlayerPanel();
+        return;
+      }
+      const enhance = e.target.closest("[data-enhance-skill]");
+      if (enhance) {
+        const res = Talents.enhanceSkill(enhance.dataset.enhanceSkill);
+        this.addLog(res.message);
+        this.renderSkills();
+        this.renderCharacter();
+        this.renderPlayerPanel();
+        return;
+      }
+    });
     document.getElementById("skillshop-root")?.addEventListener("click", (e) => {
       if (e.target.closest("[data-shop-back]")) {
-        this.switchView("home");
+        this.switchView(this._shopBackView || "home");
+        this._shopBackView = "";
         return;
       }
       if (e.target.closest("[data-buy-respec]")) {
@@ -12017,6 +12498,10 @@ const UI = {
     document.getElementById("character-root")?.addEventListener("click", (e) => {
       if (e.target.closest("#btn-open-talents")) {
         this.switchView("talents");
+        return;
+      }
+      if (e.target.closest("#btn-open-skills")) {
+        this.switchView("skills");
         return;
       }
       if (e.target.closest("#char-auth-prompt") || e.target.closest("#btn-save-hero")) {
@@ -12343,14 +12828,14 @@ const UI = {
     if (!combatView) return;
     const first = !this._combatPageOpen;
     if (first) {
-      const views = ["home", "pantheon", "character", "backpack", "chat", "talents", "skillshop", "hunt"];
+      const views = ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "hunt"];
       this._returnView = views.find(id => document.getElementById("view-" + id)?.classList.contains("active")) || "home";
       const sheet = document.getElementById("home-sheet");
       this._returnSheet = !!(sheet && !sheet.hidden && sheet.classList.contains("open"));
     }
     this._combatPageOpen = true;
     this.closeHomeSheet();
-    ["home", "pantheon", "character", "backpack", "chat", "talents", "skillshop", "hunt"].forEach(id => {
+    ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "hunt"].forEach(id => {
       document.getElementById("view-" + id)?.classList.remove("active");
     });
     combatView.classList.add("active");
@@ -12833,17 +13318,18 @@ const UI = {
       this.showCombatPage();
       return;
     }
-    const views = ["home", "pantheon", "character", "backpack", "chat", "talents", "skillshop", "hunt"];
+    const views = ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "hunt"];
     if (!views.includes(name)) name = "home";
     views.forEach(id => {
       document.getElementById(`view-${id}`)?.classList.toggle("active", id === name);
     });
-    const navName = name === "talents" ? "character" : name;
+    const navName = (name === "talents" || name === "skills" || name === "skillshop") ? "character" : name;
     document.querySelectorAll("#bottom-nav .nav-btn").forEach(btn => {
       btn.classList.toggle("active", btn.dataset.view === navName);
     });
     if (name === "character") this.renderCharacter();
     if (name === "talents") this.renderTalents();
+    if (name === "skills") this.renderSkills();
     if (name === "skillshop") this.renderSkillShop();
     if (name === "backpack") this.renderInventory();
     if (name === "hunt" && typeof Hunt !== "undefined") Hunt.renderPicker();
@@ -13195,7 +13681,7 @@ const UI = {
     if (!root || !p || typeof Talents === "undefined") return;
     const t = Talents.ensure();
     const spentTotal = t.spent.might + t.spent.stout + t.spent.ether;
-    const loadoutLink = `<button type="button" class="talent-loadout-link" data-open-loadout>Умения в бою настраиваются на странице персонажа. Можно взять 4 умения.</button>`;
+    const loadoutLink = `<button type="button" class="talent-loadout-link" data-open-loadout>Умения в бою настраиваются на странице умений. Можно взять 4 умения.</button>`;
     const cols = TALENT_BRANCHES.map(branch => {
       const nodes = TALENT_TREE[branch.id] || [];
       const items = nodes.map((node, idx) => {
@@ -13257,6 +13743,85 @@ const UI = {
       </div>
     `;
     sheet.scrollIntoView({ block: "nearest" });
+  },
+
+
+  renderSkills() {
+    const root = document.getElementById("skills-root");
+    if (!root || !GameState.player || typeof Talents === "undefined") return;
+    Talents.ensure();
+    Talents.normalizeLoadout();
+    const fightN = Talents.loadoutCount();
+    const gold = GameState.gold || 0;
+    const scrap = (GameState.inventory && GameState.inventory.res_scrap_ether) || 0;
+    const scrapName = (Game.itemDef("res_scrap_ether") || {}).name || "Обломки эфира";
+    const shopBtn = (where) => `<button type="button" class="skills-shop-link${where === "foot" ? " skills-foot-link" : ""}" data-open-skillshop>
+        <img alt="" src="${Art.named("ui_skill_shop.webp")}">
+        <span class="copy"><span class="name">Магазин умений</span><span class="desc">Купить редкие умения за золото</span></span>
+      </button>`;
+    const groups = { class: "Приёмы класса", tree: "Древо развития", shop: "Магазин умений" };
+    const entries = Talents.catalogEntries();
+    const bySrc = { class: [], tree: [], shop: [] };
+    entries.forEach(s => (bySrc[s.source] || bySrc.class).push(s));
+    const equipped = new Set((GameState.player.talents.equipped || []).filter(Boolean));
+    let body = "";
+    ["class", "tree", "shop"].forEach(src => {
+      const list = bySrc[src];
+      if (!list.length) return;
+      body += `<h3 class="skills-loadout-head">${groups[src]}</h3>`;
+      list.forEach(raw => {
+        const plus = raw.locked ? 0 : Talents.skillPlus(raw.id);
+        const def = raw.locked ? raw : (Talents.scaledSkill(raw) || raw);
+        const name = (def.name || raw.name || raw.id) + (plus ? (" +" + plus) : "");
+        const meta = "Эн. " + (Number(def.energyCost) || 0) + " · " + (Number(def.cooldown) || 0) + " с";
+        const inFight = equipped.has(raw.id);
+        const cls = "skill-card" + (raw.locked ? " is-locked" : "") + (inFight ? " is-in-fight" : "");
+        let actions = "";
+        if (raw.locked) {
+          if (raw.source === "shop") {
+            actions = `<button type="button" data-open-skillshop>Купить в магазине</button>`;
+          } else if (raw.source === "tree") {
+            actions = `<button type="button" data-open-talents-from-skills>Открыть в древе</button>`;
+          } else {
+            actions = "";
+          }
+        } else {
+          actions = `<button type="button" data-toggle-loadout="${this.escapeHtml(raw.id)}">${inFight ? "Снять из боя" : "Взять в бой"}</button>`;
+          const chk = Talents.canEnhanceSkill(raw.id);
+          if (chk.ok) {
+            const cost = chk.cost;
+            const rname = (Game.itemDef(cost.resId) || {}).name || cost.resId;
+            actions += `<button type="button" data-enhance-skill="${this.escapeHtml(raw.id)}">Усилить +${cost.plus || (plus + 1)} (${cost.gold} зол., ${this.escapeHtml(rname)} ×${cost.resN})</button>`;
+          } else if (plus >= SKILL_PLUS_MAX) {
+            actions += `<span class="loot-cmp">Усиление +5</span>`;
+          }
+        }
+        const lock = raw.locked && raw.lockText ? `<p class="sk-lock">${this.escapeHtml(raw.lockText)}</p>` : "";
+        body += `<div class="${cls}">
+          <div class="skill-card-head">${this.abilityIcon(raw.id)}<div class="copy">
+            <div class="sk-name">${this.escapeHtml(name)}</div>
+            <span class="sk-meta">${meta}</span>
+          </div></div>
+          <p class="sk-active">${this.escapeHtml(def.description || raw.description || "")}</p>
+          <p class="sk-passive">${this.escapeHtml(Talents.passiveLine(raw.id, plus))}</p>
+          ${lock}
+          ${actions ? `<div class="sk-actions">${actions}</div>` : ""}
+        </div>`;
+      });
+    });
+    root.innerHTML = `
+      <div class="shop-head">
+        <button type="button" class="btn-back-view" data-skills-back>Назад</button>
+        <h2>Умения</h2>
+      </div>
+      <div class="talent-summary"><span>В бою: <strong>${fightN}/4</strong></span><span>Золото: <strong>${gold}</strong></span><span>${this.escapeHtml(scrapName)}: <strong>${scrap}</strong></span></div>
+      ${shopBtn("top")}
+      <h3 class="skills-loadout-head">Умения в бою</h3>
+      <div class="loadout-grid" id="loadout-grid">${this.loadoutSlotHtml()}</div>
+      <p class="loadout-hint">В бой можно взять только 4 умения. Пассивы всех открытых умений действуют всегда.</p>
+      ${body}
+      ${shopBtn("foot")}
+    `;
   },
 
   renderSkillShop() {
@@ -13374,6 +13939,7 @@ const UI = {
     this.addLog(res.message);
     this.closeModal("loadout");
     this.renderCharacter();
+    this.renderSkills();
     this.renderPlayerPanel();
   },
 
@@ -13384,6 +13950,7 @@ const UI = {
     this.addLog(res.message);
     this.closeModal("loadout");
     this.renderCharacter();
+    this.renderSkills();
     this.renderPlayerPanel();
   },
 
@@ -13479,14 +14046,16 @@ const UI = {
         <span class="copy"><span class="name">Древо развития</span><span class="desc">Общие умения и пассивные бонусы</span></span>
         <span class="pts${unspent ? "" : " is-zero"}">${unspent ? "+" + unspent : "0"}</span>
       </button>`;
+    const fightN = typeof Talents !== "undefined" ? Talents.loadoutCount() : 0;
+    const skillsBtn = `<button type="button" id="btn-open-skills" class="talent-entry skills-entry">
+        <img alt="" src="${Art.named("ui_skill_shop.webp")}">
+        <span class="copy"><span class="name">Умения</span><span class="desc">Приёмы, усиление и пассивы</span></span>
+        <span class="pts${fightN ? "" : " is-zero"}">${fightN}/4</span>
+      </button>`;
     root.innerHTML = `
       ${savePlaque}
       ${talentBtn}
-      <div class="char-section">
-        <h3>Умения в бою</h3>
-        <div class="loadout-grid" id="loadout-grid">${this.loadoutSlotHtml(p)}</div>
-        <p class="loadout-hint">В бой можно взять только 4 умения. Нажмите на ячейку, чтобы выбрать или снять умение.</p>
-      </div>
+      ${skillsBtn}
       <div class="hero-stage">
         ${PAPER_LEFT.map(slotButton).join("")}
         <div class="hero-avatar-wrap">
@@ -13514,9 +14083,9 @@ const UI = {
         <div class="stat-cell"><div class="k">Здоровье</div><div class="v" id="stat-hp">${p.health} / ${p.maxHealth}</div></div>
         <div class="stat-cell"><div class="k">Энергия</div><div class="v" id="stat-energy">${p.energy} / ${p.maxEnergy}</div></div>
       </div>
-      <div class="char-section">
-        <h3>Приёмы</h3>
-        <div id="abilities-list">${abilityHtml}</div>
+      <div class="skill-passives-box">
+        <div class="k">Пассивы умений</div>
+        <div class="v">${this.escapeHtml((typeof Talents !== "undefined" && Talents.passiveTotals().length) ? Talents.passiveTotals().join(" · ") : "Пока нет. Открывайте и усиливайте умения на странице умений.")}</div>
       </div>
       <div class="char-section">
         <h3>Путь</h3>
