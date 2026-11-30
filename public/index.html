@@ -859,6 +859,15 @@ const API_BASE = (location.protocol === "http:" || location.protocol === "https:
   : "";
 const SAVE_KEY = "skyforge_text_rpg_save";
 const PLAYER_ID_KEY = "skyforge_text_rpg_player_id";
+const TOKEN_KEY = "skyforge_text_rpg_player_token";
+
+function cloudHeaders(json) {
+  const headers = {};
+  if (json) headers["Content-Type"] = "application/json";
+  const token = localStorage.getItem(TOKEN_KEY);
+  if (token) headers.Authorization = `Bearer ${token}`;
+  return headers;
+}
 
 const Art = {
   seen: new Set(),
@@ -2212,7 +2221,7 @@ const Game = {
     const sentAt = data.updatedAt;
     const res = await fetch(API_BASE + "/api/save", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: cloudHeaders(true),
       body: JSON.stringify({
         playerId: GameState.playerId || undefined,
         name: GameState.player.name,
@@ -2222,6 +2231,7 @@ const Game = {
       })
     });
     const body = await res.json().catch(() => ({}));
+    if (body && body.token) localStorage.setItem(TOKEN_KEY, body.token);
     if (res.status === 409 && body && body.data) {
       const remoteTs = Date.parse(body.updatedAt || body.data.updatedAt || 0);
       const localTs = Date.parse((JSON.parse(localStorage.getItem(SAVE_KEY) || "{}")).updatedAt || 0);
@@ -2267,7 +2277,7 @@ const Game = {
     const id = localStorage.getItem(PLAYER_ID_KEY) || GameState.playerId;
     if (!id) return false;
     try {
-      const res = await fetch(API_BASE + "/api/load/" + id);
+      const res = await fetch(API_BASE + "/api/load/" + id, { headers: cloudHeaders(false) });
       if (!res.ok) return false;
       const remote = await res.json();
       if (!remote || !remote.data) return false;
@@ -2294,6 +2304,7 @@ const Game = {
   deleteSave() {
     localStorage.removeItem(SAVE_KEY);
     localStorage.removeItem(PLAYER_ID_KEY);
+    localStorage.removeItem(TOKEN_KEY);
     GameState.player = null;
     GameState.playerId = null;
     GameState.gameStarted = false;
@@ -2435,7 +2446,9 @@ const UI = {
     return String(text)
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;");
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   },
 
   renderLog() {
@@ -2571,7 +2584,10 @@ const UI = {
     const actionsEl = document.getElementById("actions-panel");
 
     nameEl.textContent = loc.name;
-    descEl.innerHTML = `<p>${loc.description}</p>`;
+    descEl.textContent = "";
+    const descP = document.createElement("p");
+    descP.textContent = loc.description;
+    descEl.appendChild(descP);
     Art.showLocation(loc.id);
     if (loc.exits) Object.values(loc.exits).forEach(id => Art.preload(Art.file("loc", id)));
     if (loc.enemies) loc.enemies.forEach(id => Art.preload(Art.file("enemy", id)));
@@ -2606,7 +2622,7 @@ const UI = {
       for (const [dir, locId] of Object.entries(loc.exits)) {
         const targetLoc = LOCATIONS[locId];
         const cls = this.buttonClass("go", locId, focus);
-        html += `<button class="${cls}" data-action="go" data-target="${locId}">→ ${targetLoc.name}</button>`;
+        html += `<button class="${cls}" data-action="go" data-target="${locId}">→ ${this.escapeHtml(targetLoc.name)}</button>`;
       }
       html += `</div>`;
     }
@@ -2616,7 +2632,7 @@ const UI = {
       html += `<div class="action-group"><div class="group-title">Действия</div>`;
       loc.actions.forEach(act => {
         const cls = this.buttonClass("act", act.id, focus);
-        html += `<button class="${cls}" data-action="act" data-target="${act.id}">${act.name}</button>`;
+        html += `<button class="${cls}" data-action="act" data-target="${act.id}">${this.escapeHtml(act.name)}</button>`;
       });
       html += `</div>`;
     }
@@ -2679,9 +2695,10 @@ const UI = {
     html += `<button class="btn-primary" data-action="attack">Обычная атака</button>`;
 
     p.abilities.forEach(ab => {
+      if (!/^[a-z0-9_]+$/.test(ab.id || "")) return;
       const canUse = p.energy >= ab.energyCost;
       html += `<button data-action="ability" data-target="${ab.id}" ${canUse ? "" : "disabled"}>
-        ${ab.name} (${ab.energyCost} энергии)
+        ${this.escapeHtml(ab.name)} (${Number(ab.energyCost) || 0} энергии)
       </button>`;
     });
 
@@ -2773,12 +2790,12 @@ const UI = {
     quests.forEach(q => {
       if (q.completed) return;
       html += `<div class="quest-item">
-        <div class="quest-title">${q.title}</div>
-        <div class="quest-desc">${q.description}</div>
+        <div class="quest-title">${this.escapeHtml(q.title)}</div>
+        <div class="quest-desc">${this.escapeHtml(q.description)}</div>
         <ul>`;
       q.stages.forEach((st, idx) => {
         const done = st.completed ? "done" : (idx === q.currentStage ? "current" : "");
-        html += `<li class="${done}">${st.text}</li>`;
+        html += `<li class="${done}">${this.escapeHtml(st.text)}</li>`;
       });
       html += `</ul></div>`;
     });
@@ -2801,12 +2818,13 @@ const UI = {
       const item = ITEMS[id];
       if (!item) return;
       Art.preload(Art.file("item", id));
+      if (!/^[a-z0-9_]+$/.test(id)) return;
       html += `<div class="inv-item">
         <div class="inv-head">
           <img class="item-icon art" src="${Art.file("item", id)}" alt="" onerror="this.classList.add('art-failed')">
-          <div class="inv-name">${item.name} ×${count}</div>
+          <div class="inv-name">${this.escapeHtml(item.name)} ×${Number(count) || 0}</div>
         </div>
-        <div class="inv-desc">${item.description}</div>
+        <div class="inv-desc">${this.escapeHtml(item.description)}</div>
         <button data-action="use-item" data-target="${id}">Использовать</button>
       </div>`;
     });
@@ -2828,9 +2846,9 @@ const UI = {
     let html = `<p class="abilities-note">Приёмы доступны в бою.</p>`;
     GameState.player.abilities.forEach(ab => {
       html += `<div class="ability-item">
-        <div class="ability-name">${ab.name}</div>
-        <div class="ability-cost">Энергия: ${ab.energyCost}</div>
-        <div class="ability-desc">${ab.description}</div>
+        <div class="ability-name">${this.escapeHtml(ab.name)}</div>
+        <div class="ability-cost">Энергия: ${Number(ab.energyCost) || 0}</div>
+        <div class="ability-desc">${this.escapeHtml(ab.description)}</div>
       </div>`;
     });
     el.innerHTML = html;

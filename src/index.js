@@ -2,7 +2,7 @@ import http from "http";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
-import { randomUUID } from "crypto";
+import crypto, { randomUUID } from "crypto";
 import { neon } from "@neondatabase/serverless";
 import dotenv from "dotenv";
 
@@ -15,6 +15,11 @@ const gameFile = path.join(publicDir, "index.html");
 
 const port = process.env.PORT || 3000;
 const databaseUrl = process.env.DATABASE_URL;
+const MAX_BODY = 64 * 1024;
+const WRITE_LIMIT = 30;
+const WRITE_WINDOW_MS = 60_000;
+const writeHits = new Map();
+const CLASS_IDS = new Set(["guardian", "void_herald", "dawn_blade", "star_priest", "ether_shadow"]);
 
 if (!databaseUrl) {
   console.error("DATABASE_URL is not set");
@@ -46,43 +51,164 @@ async function initDb() {
         OR (older.updated_at = newer.updated_at AND older.id::text < newer.id::text)
       )
   `;
+  await sql`ALTER TABLE players ADD COLUMN IF NOT EXISTS token_hash TEXT`;
   console.log("DB ready");
 }
 
+function clientIp(req) {
+  const fly = req.headers["fly-client-ip"];
+  if (typeof fly === "string" && fly.trim()) return fly.trim();
+  return req.socket?.remoteAddress || "unknown";
+}
+
+function allowWrite(ip) {
+  const now = Date.now();
+  const recent = (writeHits.get(ip) || []).filter((t) => now - t < WRITE_WINDOW_MS);
+  if (recent.length >= WRITE_LIMIT) {
+    writeHits.set(ip, recent);
+    return false;
+  }
+  recent.push(now);
+  writeHits.set(ip, recent);
+  if (writeHits.size > 5000) {
+    for (const [key, times] of writeHits) {
+      if (!times.some((t) => now - t < WRITE_WINDOW_MS)) writeHits.delete(key);
+    }
+  }
+  return true;
+}
+
+function originAllowed(origin) {
+  if (!origin) return false;
+  const extras = String(process.env.CORS_ORIGINS || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const list = new Set([
+    "https://iskra-eonov.fly.dev",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    ...extras,
+  ]);
+  if (list.has(origin)) return true;
+  return /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+}
+
+function corsHeaders(req) {
+  const origin = req.headers.origin;
+  if (!origin) return {};
+  if (!originAllowed(origin)) return null;
+  return {
+    "Access-Control-Allow-Origin": origin,
+    Vary: "Origin",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization",
+  };
+}
+
+function newToken() {
+  return crypto.randomBytes(32).toString("base64url");
+}
+
+function hashToken(token) {
+  return crypto.createHash("sha256").update(token).digest("hex");
+}
+
+function bearerToken(req) {
+  const header = req.headers.authorization || "";
+  const match = /^Bearer\s+([A-Za-z0-9_-]{20,200})$/.exec(header);
+  return match ? match[1] : null;
+}
+
+function tokenMatches(presented, storedHash) {
+  if (!presented || !storedHash) return false;
+  const got = Buffer.from(hashToken(presented));
+  const want = Buffer.from(String(storedHash));
+  if (got.length !== want.length) return false;
+  return crypto.timingSafeEqual(got, want);
+}
+
+function isUuid(value) {
+  return typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+}
+
+function cleanName(name) {
+  if (typeof name !== "string") return null;
+  const trimmed = name.trim();
+  if (trimmed.length < 1 || trimmed.length > 20) return null;
+  if (!/^[\p{L}\p{N} _.'’-]+$/u.test(trimmed)) return null;
+  return trimmed;
+}
+
 function readBody(req) {
+  const declared = Number(req.headers["content-length"] || 0);
+  if (declared > MAX_BODY) {
+    const err = new Error("too_large");
+    err.status = 413;
+    return Promise.reject(err);
+  }
   return new Promise((resolve, reject) => {
     const chunks = [];
-    req.on("data", (c) => chunks.push(c));
+    let size = 0;
+    let settled = false;
+    const fail = (err) => {
+      if (settled) return;
+      settled = true;
+      reject(err);
+    };
+    req.on("data", (chunk) => {
+      size += chunk.length;
+      if (size > MAX_BODY) {
+        const err = new Error("too_large");
+        err.status = 413;
+        req.destroy();
+        fail(err);
+        return;
+      }
+      chunks.push(chunk);
+    });
     req.on("end", () => {
+      if (settled) return;
+      settled = true;
       try {
         const raw = Buffer.concat(chunks).toString("utf8");
-        resolve(raw ? JSON.parse(raw) : {});
+        if (!raw) return resolve({});
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+          const err = new Error("bad_json");
+          err.status = 400;
+          return reject(err);
+        }
+        resolve(parsed);
       } catch (e) {
-        reject(e);
+        if (e && e.status) return reject(e);
+        const err = new Error("bad_json");
+        err.status = 400;
+        reject(err);
       }
     });
-    req.on("error", reject);
+    req.on("error", (e) => fail(e));
   });
 }
 
-function serveArt(res, reqPath) {
+function serveArt(req, res, reqPath) {
   if (reqPath !== "/art" && !reqPath.startsWith("/art/")) return false;
   const name = path.basename(reqPath);
   // npc_mentor_elara.webp и item_health_potion.webp входят в тот же шаблон.
   if (reqPath !== "/art/" + name || !/^[a-z0-9_]+\.(webp|json)$/.test(name)) {
-    send(res, 404, { error: "Not found" });
+    send(req, res, 404, { error: "Not found" });
     return true;
   }
   const filePath = path.resolve(artDir, name);
   if (filePath !== artDir + path.sep + name) {
-    send(res, 404, { error: "Not found" });
+    send(req, res, 404, { error: "Not found" });
     return true;
   }
   let data;
   try {
     data = fs.readFileSync(filePath);
   } catch {
-    send(res, 404, { error: "Not found" });
+    send(req, res, 404, { error: "Not found" });
     return true;
   }
   const isWebp = name.endsWith(".webp");
@@ -96,13 +222,21 @@ function serveArt(res, reqPath) {
   return true;
 }
 
-function send(res, status, data) {
+function send(req, res, status, data) {
+  const cors = corsHeaders(req);
+  if (cors === null) {
+    res.writeHead(403, {
+      "Content-Type": "application/json; charset=utf-8",
+      "X-Content-Type-Options": "nosniff",
+    });
+    res.end(JSON.stringify({ error: "Origin not allowed" }));
+    return;
+  }
   const body = JSON.stringify(data);
   res.writeHead(status, {
     "Content-Type": "application/json; charset=utf-8",
-    "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
+    "X-Content-Type-Options": "nosniff",
+    ...cors,
     "Content-Length": Buffer.byteLength(body),
   });
   res.end(body);
@@ -114,96 +248,149 @@ const server = http.createServer(async (req, res) => {
   const method = req.method || "GET";
 
   if (method === "OPTIONS") {
-    res.writeHead(204, {
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type",
-    });
+    const cors = corsHeaders(req);
+    if (cors === null) return send(req, res, 403, { error: "Origin not allowed" });
+    res.writeHead(204, cors);
     return res.end();
   }
 
   try {
     if (method === "GET" && reqPath === "/api") {
-      return send(res, 200, {
+      return send(req, res, 200, {
         name: "Aeonira API",
         status: "ok",
-        version: "0.2.0",
+        version: "0.3.0",
         play: "/",
       });
     }
 
     if (method === "GET" && reqPath === "/health") {
       const rows = await sql`SELECT 1 as ok`;
-      return send(res, 200, { status: "ok", db: rows[0]?.ok === 1 });
+      return send(req, res, 200, { status: "ok", db: rows[0]?.ok === 1 });
     }
 
     if (method === "POST" && reqPath === "/api/save") {
-      const body = await readBody(req);
-      const { playerId, name, classId, data } = body;
-      if (!name || !classId || !data) {
-        return send(res, 400, { error: "name, classId and data are required" });
+      if (!allowWrite(clientIp(req))) {
+        return send(req, res, 429, { error: "Too many requests" });
       }
-      const id = playerId || randomUUID();
+      const body = await readBody(req);
+      const name = cleanName(body.name);
+      const classId = body.classId;
+      const data = body.data;
+      if (!name || typeof classId !== "string" || !CLASS_IDS.has(classId)) {
+        return send(req, res, 400, { error: "Invalid request" });
+      }
+      if (!data || typeof data !== "object" || Array.isArray(data)) {
+        return send(req, res, 400, { error: "Invalid request" });
+      }
+      if (body.playerId !== undefined && body.playerId !== null && !isUuid(body.playerId)) {
+        return send(req, res, 400, { error: "Invalid request" });
+      }
+      if (body.updatedAt !== undefined && (typeof body.updatedAt !== "string" || body.updatedAt.length > 40)) {
+        return send(req, res, 400, { error: "Invalid request" });
+      }
+      const id = body.playerId || randomUUID();
       const clientStamp = body.updatedAt || data.updatedAt;
       const parsed = clientStamp ? new Date(clientStamp) : new Date();
       const updatedAt = (Number.isNaN(parsed.getTime()) ? new Date() : parsed).toISOString();
       data.updatedAt = updatedAt;
+      data.playerId = id;
+      const presented = bearerToken(req);
       const existing = await sql`
-        SELECT updated_at, name, class_id, data
+        SELECT updated_at, name, class_id, data, token_hash
         FROM players WHERE id = ${id}
       `;
-      if (existing.length) {
-        const serverTs = new Date(existing[0].updated_at).getTime();
+      if (!existing.length) {
+        const token = newToken();
+        await sql`
+          INSERT INTO players (id, name, class_id, data, updated_at, token_hash)
+          VALUES (${id}, ${name}, ${classId}, ${data}, ${updatedAt}, ${hashToken(token)})
+          ON CONFLICT (id) DO NOTHING
+        `;
+        return send(req, res, 200, { success: true, playerId: id, updatedAt, token });
+      }
+      const row = existing[0];
+      if (!row.token_hash) {
+        const token = newToken();
+        const claimed = await sql`
+          UPDATE players
+          SET token_hash = ${hashToken(token)}
+          WHERE id = ${id} AND token_hash IS NULL
+          RETURNING id
+        `;
+        if (!claimed.length) return send(req, res, 401, { error: "Unauthorized" });
+        row.token_hash = hashToken(token);
+        const serverTs = new Date(row.updated_at).getTime();
         const clientTs = new Date(updatedAt).getTime();
         if (serverTs > clientTs) {
-          const stored = existing[0].data || {};
-          return send(res, 409, {
+          const stored = row.data || {};
+          return send(req, res, 409, {
             error: "newer_exists",
             playerId: id,
-            name: existing[0].name,
-            classId: existing[0].class_id,
+            name: row.name,
+            classId: row.class_id,
             data: stored,
-            updatedAt: stored.updatedAt || existing[0].updated_at,
+            updatedAt: stored.updatedAt || row.updated_at,
+            token,
           });
         }
+        await sql`
+          UPDATE players
+          SET name = ${name}, class_id = ${classId}, data = ${data}, updated_at = ${updatedAt}
+          WHERE id = ${id}
+        `;
+        return send(req, res, 200, { success: true, playerId: id, updatedAt, token });
+      }
+      if (!tokenMatches(presented, row.token_hash)) {
+        return send(req, res, 401, { error: "Unauthorized" });
+      }
+      const serverTs = new Date(row.updated_at).getTime();
+      const clientTs = new Date(updatedAt).getTime();
+      if (serverTs > clientTs) {
+        const stored = row.data || {};
+        return send(req, res, 409, {
+          error: "newer_exists",
+          playerId: id,
+          name: row.name,
+          classId: row.class_id,
+          data: stored,
+          updatedAt: stored.updatedAt || row.updated_at,
+        });
       }
       await sql`
-        INSERT INTO players (id, name, class_id, data, updated_at)
-        VALUES (${id}, ${name}, ${classId}, ${data}, ${updatedAt})
-        ON CONFLICT (id) DO UPDATE SET
-          name = EXCLUDED.name,
-          class_id = EXCLUDED.class_id,
-          data = EXCLUDED.data,
-          updated_at = EXCLUDED.updated_at
+        UPDATE players
+        SET name = ${name}, class_id = ${classId}, data = ${data}, updated_at = ${updatedAt}
+        WHERE id = ${id}
       `;
-      return send(res, 200, { success: true, playerId: id, updatedAt });
+      return send(req, res, 200, { success: true, playerId: id, updatedAt });
     }
 
     if (method === "GET" && reqPath.startsWith("/api/load/")) {
       const playerId = reqPath.slice("/api/load/".length);
+      if (!isUuid(playerId)) return send(req, res, 404, { error: "Not found" });
       const rows = await sql`
-        SELECT id, name, class_id, data, updated_at
+        SELECT id, name, class_id, data, updated_at, token_hash
         FROM players WHERE id = ${playerId}
       `;
-      if (!rows.length) {
-        return send(res, 404, { error: "Player not found" });
+      if (!rows.length || !rows[0].token_hash) {
+        return send(req, res, 401, { error: "Unauthorized" });
+      }
+      if (!tokenMatches(bearerToken(req), rows[0].token_hash)) {
+        return send(req, res, 401, { error: "Unauthorized" });
       }
       const row = rows[0];
-      return send(res, 200, {
+      const stored = row.data || {};
+      return send(req, res, 200, {
         playerId: row.id,
         name: row.name,
         classId: row.class_id,
-        data: row.data,
-        updatedAt: row.updated_at,
+        data: stored,
+        updatedAt: stored.updatedAt || row.updated_at,
       });
     }
 
     if (method === "GET" && reqPath === "/api/players") {
-      const rows = await sql`
-        SELECT id, name, class_id, updated_at
-        FROM players ORDER BY updated_at DESC LIMIT 50
-      `;
-      return send(res, 200, rows);
+      return send(req, res, 404, { error: "Not found" });
     }
 
     if (method === "GET" && (reqPath === "/" || reqPath === "/play" || reqPath === "/play/" || reqPath === "/game" || reqPath === "/play/index.html")) {
@@ -212,19 +399,23 @@ const server = http.createServer(async (req, res) => {
         res.writeHead(200, {
           "Content-Type": "text/html; charset=utf-8",
           "Cache-Control": "no-cache",
+          "X-Content-Type-Options": "nosniff",
         });
         return res.end(html);
       } catch (e) {
-        return send(res, 404, { error: "Game file not found", detail: String(e.message || e) });
+        console.error(e);
+        return send(req, res, 404, { error: "Not found" });
       }
     }
 
-    if (method === "GET" && serveArt(res, reqPath)) return;
+    if (method === "GET" && serveArt(req, res, reqPath)) return;
 
-    send(res, 404, { error: "Not found" });
+    send(req, res, 404, { error: "Not found" });
   } catch (err) {
+    if (err && err.status === 413) return send(req, res, 413, { error: "Payload too large" });
+    if (err && err.status === 400) return send(req, res, 400, { error: "Invalid request" });
     console.error(err);
-    send(res, 500, { error: "Internal error", detail: String(err.message || err) });
+    send(req, res, 500, { error: "Internal error" });
   }
 });
 
