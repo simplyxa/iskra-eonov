@@ -330,6 +330,11 @@ body {
 .art-failed {
   display: none !important;
 }
+.combat-effects {
+  margin-top: 0.45rem;
+  font-size: 0.8rem;
+  color: var(--gold);
+}
 .npc-card,
 .log-line-rich {
   display: flex;
@@ -807,6 +812,7 @@ button.btn-flee {
             <div class="bar-wrap"><div id="bar-enemy-hp" class="bar-hp" style="width: 100%; background: var(--red);"></div></div>
           </div>
           </div>
+          <div id="combat-effects" class="combat-effects"></div>
         </div>
 
         <div class="location-content">
@@ -1347,6 +1353,21 @@ const ENEMIES = {
   }
 };
 
+const UNIQUE_ENEMIES = {
+  street_thug: true,
+  void_wisp: true,
+  arena_guardian: true
+};
+
+// need — сколько «шагов» (ранг квеста или уровни сверх первого) нужно для ступени.
+const RANKS = [
+  { name: "Искра", need: 0 },
+  { name: "Уголь", need: 1 },
+  { name: "Пламя", need: 3 },
+  { name: "Маяк", need: 5 },
+  { name: "Созвездие", need: 8 }
+];
+
 const QUESTS = {
   first_awakening: {
     id: "first_awakening",
@@ -1447,12 +1468,17 @@ const Combat = {
     const enemyData = ENEMIES[enemyId];
     if (!enemyData) return false;
 
+    if (Game.isDefeated(enemyId)) return false;
+
     this.enemy = {
       ...enemyData,
       health: enemyData.maxHealth,
       energy: enemyData.maxEnergy,
+      shield: 0,
       effects: []
     };
+    GameState.player.effects = GameState.player.effects || [];
+    GameState.player.effects = [];
 
     this.isActive = true;
     this.turn = "player";
@@ -1467,95 +1493,186 @@ const Combat = {
     if (typeof UI !== "undefined") UI.addLog(text);
   },
 
+  statusName(type) {
+    return {
+      slow: "Замедление",
+      weaken: "Ослабление",
+      dot: "Кровотечение",
+      blind: "Ослепление",
+      mark: "Метка",
+      evade: "Уклонение",
+      nextDamage: "Усиление удара"
+    }[type] || type;
+  },
+
+  findEffect(unit, type) {
+    return (unit?.effects || []).find(e => e.type === type && e.turns > 0);
+  },
+
+  addStatus(target, spec) {
+    target.effects = target.effects || [];
+    const existing = target.effects.find(e => e.type === spec.type);
+    if (existing) {
+      existing.turns = Math.max(existing.turns, spec.turns);
+      if (spec.damage) existing.damage = spec.damage;
+      if (spec.value) existing.value = spec.value;
+    } else {
+      target.effects.push({ ...spec });
+    }
+    const who = target === GameState.player ? "Вы" : (this.enemy?.name || "Враг");
+    this.addLog(`${who}: ${this.statusName(spec.type)} на ${spec.turns} ход.`);
+  },
+
+  takeDamage(target, amount) {
+    let dmg = Math.max(0, amount);
+    if (target.shield > 0 && dmg > 0) {
+      const absorbed = Math.min(target.shield, dmg);
+      target.shield -= absorbed;
+      dmg -= absorbed;
+      if (absorbed > 0) this.addLog(`Щит поглотил ${absorbed} урона`);
+    }
+    target.health -= dmg;
+    return dmg;
+  },
+
+  applyDots(unit) {
+    const dots = (unit.effects || []).filter(e => e.type === "dot" && e.damage);
+    if (!dots.length) return false;
+    const who = unit === GameState.player ? "Вы" : (unit.name || "Враг");
+    dots.forEach(e => {
+      const dealt = this.takeDamage(unit, e.damage);
+      this.addLog(`${who} получает ${dealt} урона от кровотечения`);
+    });
+    return unit.health <= 0;
+  },
+
+  tickStatuses(unit) {
+    if (!unit.effects) return;
+    unit.effects.forEach(e => { e.turns -= 1; });
+    const expired = unit.effects.filter(e => e.turns <= 0);
+    unit.effects = unit.effects.filter(e => e.turns > 0);
+    const who = unit === GameState.player ? "Вы" : (unit.name || "Враг");
+    expired.forEach(e => this.addLog(`${who}: «${this.statusName(e.type)}» проходит`));
+  },
+
+  applyStatuses(caster, target, effect) {
+    if (!effect) return;
+    if (effect.slow) this.addStatus(target, { type: "slow", turns: effect.slow });
+    if (effect.weaken) this.addStatus(target, { type: "weaken", turns: effect.weaken });
+    if (effect.dot) {
+      const turns = effect.weaken || effect.slow || effect.blind || effect.mark || 2;
+      this.addStatus(target, { type: "dot", turns, damage: effect.dot });
+    }
+    if (effect.blind) this.addStatus(target, { type: "blind", turns: effect.blind });
+    if (effect.mark) this.addStatus(target, { type: "mark", turns: effect.mark, damage: effect.markDamage || 0 });
+    if (effect.evadeBonus) this.addStatus(caster, { type: "evade", turns: 2, value: effect.evadeBonus });
+    if (effect.nextDamageBonus) this.addStatus(caster, { type: "nextDamage", turns: 2, value: effect.nextDamageBonus });
+    if (effect.heal) {
+      const healed = effect.heal;
+      caster.health = Math.min(caster.maxHealth, caster.health + healed);
+      const who = caster === GameState.player ? "Вы восстанавливаете" : `${caster.name} восстанавливает`;
+      this.addLog(`${who} ${healed} здоровья`);
+    }
+    if (effect.shield) {
+      caster.shield = (caster.shield || 0) + effect.shield;
+      const who = caster === GameState.player ? "Вы получаете" : `${caster.name} получает`;
+      this.addLog(`${who} щит на ${effect.shield}`);
+    }
+  },
+
   // Базовый расчёт урона
   calculateDamage(attacker, defender, ability = null) {
-    let basePower = attacker.power || 10;
-    let multiplier = 1.0;
+    let multiplier = ability?.damageMultiplier || 1.0;
     let critChance = 0.1;
     let isCrit = false;
 
-    if (ability) {
-      multiplier = ability.damageMultiplier || 1.0;
-      if (ability.effect && ability.effect.critBonus) {
-        critChance += ability.effect.critBonus;
-      }
-    }
+    if (ability?.effect?.critBonus) critChance += ability.effect.critBonus;
 
-    // Учитываем точность
-    const hitChance = Math.min(0.95, 0.7 + (attacker.accuracy - defender.speed) * 0.02);
+    let defSpeed = defender.speed || 10;
+    if (this.findEffect(defender, "slow")) defSpeed = Math.max(1, defSpeed - 4);
+    let hitChance = 0.7 + ((attacker.accuracy || 10) - defSpeed) * 0.02;
+    if (this.findEffect(attacker, "blind")) hitChance -= 0.35;
+    const evade = this.findEffect(defender, "evade");
+    if (evade) hitChance -= evade.value || 0.3;
+    hitChance = Math.max(0.08, Math.min(0.95, hitChance));
     if (Math.random() > hitChance) {
-      return { damage: 0, missed: true, isCrit: false };
+      return { damage: 0, missed: true, isCrit: false, markBonus: 0 };
     }
 
-    let damage = Math.floor(basePower * multiplier);
-
-    // Крит
+    let damage = Math.floor((attacker.power || 10) * multiplier);
+    if (this.findEffect(attacker, "weaken")) damage = Math.floor(damage * 0.7);
+    const boosted = (attacker.effects || []).find(e => e.type === "nextDamage" && e.turns > 0);
+    if (boosted) {
+      damage = Math.floor(damage * (1 + (boosted.value || 0)));
+      boosted.turns = 0;
+      attacker.effects = attacker.effects.filter(e => e.turns > 0);
+      this.addLog("Усиление удара сработало");
+    }
     if (Math.random() < critChance) {
       damage = Math.floor(damage * 1.7);
       isCrit = true;
     }
-
-    // Защита
     const defense = Math.floor((defender.vitality || 10) * 0.4);
     damage = Math.max(1, damage - defense);
+    const mark = this.findEffect(defender, "mark");
+    let markBonus = 0;
+    if (mark && mark.damage) {
+      markBonus = mark.damage;
+      damage += markBonus;
+    }
+    return { damage, missed: false, isCrit, markBonus };
+  },
 
-    return { damage, missed: false, isCrit };
+  strike(attacker, defender, ability, hits) {
+    const count = Math.max(1, hits || 1);
+    for (let n = 1; n <= count; n++) {
+      const result = this.calculateDamage(attacker, defender, ability);
+      const prefix = count > 1 ? `Удар ${n}/${count}: ` : "";
+      const name = ability ? `«${ability.name}»` : null;
+      if (result.missed) {
+        const who = attacker === GameState.player ? "Вы" : attacker.name;
+        this.addLog(name && count > 1
+          ? `${prefix}${name} — промах`
+          : `${who} промахивается`);
+      } else {
+        const dealt = this.takeDamage(defender, result.damage);
+        let msg = attacker === GameState.player
+          ? (name ? `${prefix}${name} наносит ${dealt} урона` : `${prefix}Вы атакуете и наносите ${dealt} урона`)
+          : `${prefix}${attacker.name} наносит вам ${dealt} урона`;
+        if (result.isCrit) msg += " (КРИТ!)";
+        if (result.markBonus) msg += ` (+${result.markBonus} метка)`;
+        this.addLog(msg);
+      }
+      if (defender.health <= 0) {
+        defender.health = 0;
+        break;
+      }
+    }
   },
 
   playerAttack(abilityId = null) {
     if (!this.isActive || this.turn !== "player") return null;
 
     const player = GameState.player;
-    let ability = null;
-    let energyCost = 0;
+    player.effects = player.effects || [];
+    if (this.applyDots(player)) {
+      player.health = 0;
+      return this.endCombat(false);
+    }
 
+    let ability = null;
     if (abilityId) {
       ability = player.abilities.find(a => a.id === abilityId);
       if (!ability) return { error: "Способность не найдена" };
-      energyCost = ability.energyCost || 0;
-      if (player.energy < energyCost) {
-        return { error: "Недостаточно энергии" };
-      }
+      if (player.energy < (ability.energyCost || 0)) return { error: "Недостаточно энергии" };
+      player.energy -= ability.energyCost || 0;
     }
 
-    // Тратим энергию
-    if (energyCost > 0) {
-      player.energy -= energyCost;
-    }
+    this.strike(player, this.enemy, ability, ability?.hits || 1);
+    if (ability?.effect) this.applyStatuses(player, this.enemy, ability.effect);
 
-    const result = this.calculateDamage(player, this.enemy, ability);
-
-    if (result.missed) {
-      this.addLog(`Вы промахнулись!`);
-    } else {
-      this.enemy.health -= result.damage;
-      let msg = ability 
-        ? `Вы используете «${ability.name}» и наносите ${result.damage} урона`
-        : `Вы атакуете и наносите ${result.damage} урона`;
-      if (result.isCrit) msg += " (КРИТ!)";
-      this.addLog(msg);
-
-      // Эффекты способности
-      if (ability && ability.effect) {
-        this.applyEffect(this.enemy, ability.effect, "enemy");
-        if (ability.effect.heal) {
-          const healAmount = ability.effect.heal;
-          player.health = Math.min(player.maxHealth, player.health + healAmount);
-          this.addLog(`Вы восстанавливаете ${healAmount} здоровья`);
-        }
-        if (ability.effect.shield) {
-          player.shield = (player.shield || 0) + ability.effect.shield;
-          this.addLog(`Вы получаете щит на ${ability.effect.shield} единиц`);
-        }
-      }
-    }
-
-    // Проверка смерти врага
-    if (this.enemy.health <= 0) {
-      this.enemy.health = 0;
-      return this.endCombat(true);
-    }
-
+    if (this.enemy.health <= 0) return this.endCombat(true);
+    this.tickStatuses(player);
     this.turn = "enemy";
     return { success: true };
   },
@@ -1565,71 +1682,41 @@ const Combat = {
 
     const enemy = this.enemy;
     const player = GameState.player;
+    enemy.effects = enemy.effects || [];
+    if (this.applyDots(enemy)) {
+      enemy.health = 0;
+      return this.endCombat(true);
+    }
 
-    // Простая логика: 70% обычная атака, 30% способность (если есть энергия)
     let ability = null;
     if (enemy.abilities && enemy.abilities.length > 0 && enemy.energy >= 15 && Math.random() < 0.35) {
       ability = enemy.abilities[Math.floor(Math.random() * enemy.abilities.length)];
-      if (enemy.energy >= (ability.energyCost || 0)) {
-        enemy.energy -= (ability.energyCost || 0);
-      } else {
-        ability = null;
-      }
+      if (enemy.energy >= (ability.energyCost || 0)) enemy.energy -= ability.energyCost || 0;
+      else ability = null;
     }
 
-    const result = this.calculateDamage(enemy, player, ability);
-
-    if (result.missed) {
-      this.addLog(`${enemy.name} промахивается!`);
-    } else {
-      // Учитываем щит игрока
-      let finalDamage = result.damage;
-      if (player.shield && player.shield > 0) {
-        const absorbed = Math.min(player.shield, finalDamage);
-        player.shield -= absorbed;
-        finalDamage -= absorbed;
-        this.addLog(`Щит поглотил ${absorbed} урона`);
-      }
-
-      player.health -= finalDamage;
-      let msg = ability
-        ? `${enemy.name} использует «${ability.name}» и наносит вам ${finalDamage} урона`
-        : `${enemy.name} атакует и наносит вам ${finalDamage} урона`;
-      if (result.isCrit) msg += " (КРИТ!)";
-      this.addLog(msg);
-    }
+    this.strike(enemy, player, ability, ability?.hits || 1);
+    if (ability?.effect) this.applyStatuses(enemy, player, ability.effect);
 
     if (player.health <= 0) {
       player.health = 0;
       return this.endCombat(false);
     }
 
+    this.tickStatuses(enemy);
     this.turn = "player";
-    // Небольшая регенерация энергии
     player.energy = Math.min(player.maxEnergy, player.energy + 8);
     enemy.energy = Math.min(enemy.maxEnergy, enemy.energy + 5);
   },
 
-  applyEffect(target, effect, who) {
-    if (effect.slow) {
-      this.addLog(`${who === "enemy" ? "Враг" : "Вы"} замедлен(ы)`);
-    }
-    if (effect.weaken) {
-      this.addLog(`${who === "enemy" ? "Враг" : "Вы"} ослаблен(ы)`);
-    }
-    if (effect.dot) {
-      // Упрощённо — сразу наносим часть
-      target.health -= effect.dot;
-      this.addLog(`Урон со временем: ${effect.dot}`);
-    }
-  },
-
   endCombat(playerWon) {
     this.isActive = false;
+    const enemyId = this.enemy.id;
     const enemyName = this.enemy.name;
     const exp = this.enemy.experience || 0;
 
     if (playerWon) {
+      Game.markDefeated(enemyId);
       this.addLog(`Вы победили ${enemyName}!`);
       GameState.player.experience += exp;
       this.addLog(`Получено опыта: ${exp}`);
@@ -1653,6 +1740,7 @@ const Combat = {
       GameState.player.health = Math.floor(GameState.player.maxHealth * 0.3);
     }
 
+    GameState.player.effects = [];
     this.enemy = null;
     return { finished: true, won: playerWon };
   },
@@ -1728,7 +1816,7 @@ const Game = {
     };
 
     GameState.currentLocation = "start_plaza";
-    GameState.flags = {};
+    GameState.flags = { defeated: {} };
     GameState.gameStarted = true;
 
     this.save();
@@ -1808,6 +1896,36 @@ const Game = {
 
       UI.addLog(`Уровень повышен! Теперь вы ${player.level} уровня.`);
     }
+    this.checkRank();
+  },
+
+  checkRank() {
+    const player = GameState.player;
+    if (!player) return;
+    const score = Math.max(player.rankProgress || 0, (player.level || 1) - 1);
+    let name = RANKS[0].name;
+    for (const row of RANKS) {
+      if (score >= row.need) name = row.name;
+    }
+    if (player.rank !== name) {
+      const prev = player.rank || "Искра";
+      player.rank = name;
+      if (typeof UI !== "undefined") UI.addLog(`Новый ранг: ${name} (было: ${prev}).`);
+    }
+  },
+
+  isDefeated(enemyId) {
+    const flags = GameState.flags || {};
+    if (enemyId === "street_thug" && flags.foughtThug) return true;
+    return !!(flags.defeated && flags.defeated[enemyId]);
+  },
+
+  markDefeated(enemyId) {
+    if (!UNIQUE_ENEMIES[enemyId]) return;
+    GameState.flags = GameState.flags || {};
+    GameState.flags.defeated = GameState.flags.defeated || {};
+    GameState.flags.defeated[enemyId] = true;
+    if (enemyId === "street_thug") GameState.flags.foughtThug = true;
   },
 
   // Обновление квестов после боя
@@ -1852,6 +1970,7 @@ const Game = {
       q4.completed = true;
       GameState.player.experience += q4.rewards.experience;
       GameState.player.rankProgress = (GameState.player.rankProgress || 0) + (q4.rewards.rankProgress || 0);
+      this.checkRank();
       if (q4.rewards.item) this.addItem(q4.rewards.item, 1);
       UI.addLog(`Квест «${q4.title}» выполнен! +${q4.rewards.experience} опыта`, null, q4.rewards.item ? [q4.rewards.item] : []);
       this.checkLevelUp();
@@ -1885,6 +2004,7 @@ const Game = {
           this.addItem("minor_divine_shard", 1);
           player.rankProgress += 1;
           this.checkLevelUp();
+          this.checkRank();
           GameState.flags.quest1Done = true;
           return {
             npc: "mentor_elara",
@@ -1934,7 +2054,7 @@ const Game = {
         };
 
       case "search":
-        if (!GameState.flags.foughtThug) {
+        if (!this.isDefeated("street_thug")) {
           return {
             text: "Внезапно из темноты выскакивает уличный громила!",
             startCombat: "street_thug"
@@ -1945,6 +2065,9 @@ const Game = {
         };
 
       case "challenge_guardian":
+        if (this.isDefeated("arena_guardian")) {
+          return { text: "Страж Арены больше не выходит против вас." };
+        }
         if (!GameState.flags.arenaQuest) {
           GameState.flags.arenaQuest = true;
           GameState.quests.arena_trial = JSON.parse(JSON.stringify(QUESTS.arena_trial));
@@ -1990,6 +2113,9 @@ const Game = {
         };
 
       case "enter_rift":
+        if (this.isDefeated("void_wisp")) {
+          return { text: "Разлом тих. Огонёк Пустоты уже рассеян." };
+        }
         if (!GameState.flags.voidQuest) {
           GameState.flags.voidQuest = true;
           GameState.quests.void_whispers = JSON.parse(JSON.stringify(QUESTS.void_whispers));
@@ -2020,8 +2146,7 @@ const Game = {
     }
   },
 
-  // Локальное + облачное сохранение
-  save() {
+  stampSave(updatedAt) {
     const data = {
       player: GameState.player,
       currentLocation: GameState.currentLocation,
@@ -2029,34 +2154,95 @@ const Game = {
       inventory: GameState.inventory,
       flags: GameState.flags,
       gameStarted: GameState.gameStarted,
-      playerId: GameState.playerId || null
+      playerId: GameState.playerId || null,
+      updatedAt: updatedAt || new Date().toISOString()
     };
     localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+    if (GameState.playerId) localStorage.setItem(PLAYER_ID_KEY, GameState.playerId);
+    return data;
+  },
 
-    // Облако (не блокирует игру)
-    if (API_BASE && GameState.player) {
-      const body = {
+  applySaveData(data, playerId, updatedAt) {
+    GameState.player = data.player;
+    GameState.currentLocation = data.currentLocation;
+    GameState.quests = data.quests || {};
+    GameState.inventory = data.inventory || {};
+    GameState.flags = data.flags || {};
+    if (!GameState.flags.defeated) GameState.flags.defeated = {};
+    if (GameState.flags.foughtThug) GameState.flags.defeated.street_thug = true;
+    GameState.gameStarted = data.gameStarted !== false;
+    GameState.playerId = playerId || data.playerId || localStorage.getItem(PLAYER_ID_KEY) || null;
+    const stamp = data.updatedAt || updatedAt || null;
+    this.stampSave(stamp || undefined);
+    if (stamp) {
+      const stored = JSON.parse(localStorage.getItem(SAVE_KEY));
+      stored.updatedAt = stamp;
+      localStorage.setItem(SAVE_KEY, JSON.stringify(stored));
+    }
+  },
+
+  // Локальное + облачное сохранение. Облако шлётся очередью, чтобы не плодить UUID.
+  save() {
+    const data = this.stampSave();
+    this._dirty = true;
+    if (!this._flushing) this.flushCloud();
+    return data;
+  },
+
+  async flushCloud() {
+    if (!API_BASE || !GameState.player) return;
+    this._flushing = true;
+    try {
+      while (this._dirty) {
+        this._dirty = false;
+        await this.pushCloud();
+      }
+    } catch {
+      /* офлайн — только localStorage */
+    }
+    this._flushing = false;
+    if (this._dirty) this.flushCloud();
+  },
+
+  async pushCloud() {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw || !GameState.player) return;
+    const data = JSON.parse(raw);
+    data.playerId = GameState.playerId || data.playerId || null;
+    const sentAt = data.updatedAt;
+    const res = await fetch(API_BASE + "/api/save", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
         playerId: GameState.playerId || undefined,
         name: GameState.player.name,
         classId: GameState.player.classId,
-        data: data
-      };
-      fetch(API_BASE + "/api/save", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body)
+        data,
+        updatedAt: sentAt
       })
-        .then(r => r.json())
-        .then(res => {
-          if (res && res.playerId) {
-            GameState.playerId = res.playerId;
-            localStorage.setItem(PLAYER_ID_KEY, res.playerId);
-            // обновить локальный сейв с id
-            data.playerId = res.playerId;
-            localStorage.setItem(SAVE_KEY, JSON.stringify(data));
-          }
-        })
-        .catch(() => { /* офлайн — только localStorage */ });
+    });
+    const body = await res.json().catch(() => ({}));
+    if (res.status === 409 && body && body.data) {
+      const remoteTs = Date.parse(body.updatedAt || body.data.updatedAt || 0);
+      const localTs = Date.parse((JSON.parse(localStorage.getItem(SAVE_KEY) || "{}")).updatedAt || 0);
+      if (localTs > remoteTs) return;
+      this.applySaveData(body.data, body.playerId, body.updatedAt);
+      if (typeof UI !== "undefined") {
+        UI.renderAll();
+        UI.addLog("На сервере копия новее — взята она.");
+      }
+      this._dirty = false;
+      return;
+    }
+    if (body && body.playerId) {
+      GameState.playerId = body.playerId;
+      const current = JSON.parse(localStorage.getItem(SAVE_KEY) || "{}");
+      current.playerId = body.playerId;
+      if (!current.updatedAt || Date.parse(current.updatedAt) === Date.parse(sentAt)) {
+        current.updatedAt = body.updatedAt || sentAt;
+      }
+      localStorage.setItem(SAVE_KEY, JSON.stringify(current));
+      localStorage.setItem(PLAYER_ID_KEY, body.playerId);
     }
   },
 
@@ -2065,13 +2251,10 @@ const Game = {
     if (!raw) return false;
     try {
       const data = JSON.parse(raw);
-      GameState.player = data.player;
-      GameState.currentLocation = data.currentLocation;
-      GameState.quests = data.quests || {};
-      GameState.inventory = data.inventory || {};
-      GameState.flags = data.flags || {};
-      GameState.gameStarted = data.gameStarted;
-      GameState.playerId = data.playerId || localStorage.getItem(PLAYER_ID_KEY) || null;
+      this.applySaveData(data, data.playerId, data.updatedAt);
+      if (!data.updatedAt) {
+        this.stampSave(new Date().toISOString());
+      }
       return true;
     } catch (e) {
       console.error("Ошибка загрузки", e);
@@ -2088,20 +2271,19 @@ const Game = {
       if (!res.ok) return false;
       const remote = await res.json();
       if (!remote || !remote.data) return false;
-      const data = remote.data;
-      GameState.player = data.player;
-      GameState.currentLocation = data.currentLocation;
-      GameState.quests = data.quests || {};
-      GameState.inventory = data.inventory || {};
-      GameState.flags = data.flags || {};
-      GameState.gameStarted = true;
-      GameState.playerId = remote.playerId || id;
-      localStorage.setItem(SAVE_KEY, JSON.stringify({
-        ...data,
-        playerId: GameState.playerId,
-        gameStarted: true
-      }));
-      localStorage.setItem(PLAYER_ID_KEY, GameState.playerId);
+      const remoteData = remote.data;
+      const remoteTs = Date.parse(remoteData.updatedAt || remote.updatedAt || 0);
+      let local = null;
+      try { local = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); } catch { local = null; }
+      if (local && local.player && !local.updatedAt) {
+        this.stampSave(new Date().toISOString());
+        this._dirty = true;
+        if (!this._flushing) this.flushCloud();
+        return false;
+      }
+      const localTs = local && local.updatedAt ? Date.parse(local.updatedAt) : 0;
+      if (local && local.player && localTs >= remoteTs) return false;
+      this.applySaveData(remoteData, remote.playerId || id, remote.updatedAt || remoteData.updatedAt);
       return true;
     } catch (e) {
       console.error("Облачная загрузка не удалась", e);
@@ -2170,13 +2352,11 @@ const UI = {
         this.showScreen("game");
         this.renderAll();
         this.addLog("Игра загружена.");
-        // подтянуть свежее из облака в фоне
-        Game.loadFromCloud().then(cloudOk => {
-          if (cloudOk) {
-            this.renderAll();
-            this.addLog("Синхронизировано с облаком.");
-          }
-        });
+        const cloudNewer = await Game.loadFromCloud();
+        if (cloudNewer) {
+          this.renderAll();
+          this.addLog("Загружена более новая облачная копия.");
+        }
       } else {
         this.addLog("Сохранение не найдено.");
       }
@@ -2482,6 +2662,15 @@ const UI = {
     document.getElementById("bar-enemy-hp").style.width = enemyHpPercent + "%";
     const turnEl = document.getElementById("turn-label");
     turnEl.textContent = Combat.turn === "player" ? "Ваш ход" : "Ход противника";
+    const effectsEl = document.getElementById("combat-effects");
+    if (effectsEl) {
+      const describe = (unit, title) => {
+        const parts = (unit.effects || []).filter(e => e.turns > 0).map(e => `${Combat.statusName(e.type)} ${e.turns}`);
+        if (unit.shield > 0) parts.push(`Щит ${unit.shield}`);
+        return parts.length ? `${title}: ${parts.join(", ")}` : "";
+      };
+      effectsEl.textContent = [describe(p, "Вы"), describe(enemy, "Враг")].filter(Boolean).join(" · ");
+    }
     const hintEl = document.getElementById("quest-hint");
     if (hintEl) hintEl.hidden = true;
 
