@@ -18,6 +18,7 @@ const PRECACHE_ART = [
   "/art/emblem.webp?v=" + ART_VERSION,
   "/art/item_premium_currency.webp?v=" + ART_VERSION,
   "/art/ui_etherit_frame.webp?v=" + ART_VERSION,
+  "/art/ui_etherit_plus.webp?v=" + ART_VERSION,
   "/art/home_plaza.webp?v=" + ART_VERSION
 ];
 
