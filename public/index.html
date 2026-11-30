@@ -1990,6 +1990,50 @@ html.reduce-motion .scene-btn-reward { animation: none; }
 .scene-btn-boss:not(.is-dim) {
   box-shadow: 0 0 0 1px #0b1214, 0 0 14px rgba(212,162,74,.4);
 }
+
+/* Gentle hover/float for home-scene panels and icons */
+.scene-float {
+  flex: none;
+  animation: scene-float-bob var(--float-dur, 8.4s) ease-in-out var(--float-delay, 0s) infinite;
+  transform-origin: 50% 50%;
+}
+.scene-col-left .scene-float { width: 100%; }
+.scene-col-left .scene-float-boss { width: auto; align-self: flex-start; border-radius: 50%; }
+.scene-col-right .scene-float {
+  width: 66px;
+  height: 66px;
+  border-radius: 10px;
+}
+.scene-float-1 { --float-y: -4px; --float-rot: 2deg; --float-dur: 8.4s; --float-delay: -1.1s; }
+.scene-float-2 { --float-y: -3px; --float-rot: -1.8deg; --float-dur: 9.6s; --float-delay: -3.4s; }
+.scene-float-3 { --float-y: -4px; --float-rot: 2.4deg; --float-dur: 7.2s; --float-delay: -2s; }
+.scene-float-4 { --float-y: -3.5px; --float-rot: -2deg; --float-dur: 7.8s; --float-delay: -0.6s; }
+.scene-float-5 { --float-y: -3px; --float-rot: 1.6deg; --float-dur: 9s; --float-delay: -4.2s; }
+.scene-float-6 { --float-y: -4px; --float-rot: -2.3deg; --float-dur: 8s; --float-delay: -5.5s; }
+.scene-float-7 { --float-y: -3.5px; --float-rot: 1.8deg; --float-dur: 10s; --float-delay: -6.8s; }
+@keyframes scene-float-bob {
+  0%, 100% {
+    transform: translateY(0) rotate(calc(var(--float-rot, 2deg) * -1));
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  }
+  50% {
+    transform: translateY(var(--float-y, -4px)) rotate(var(--float-rot, 2deg));
+    box-shadow: 0 8px 14px rgba(8, 16, 20, 0.28);
+  }
+}
+html.reduce-motion .scene-float {
+  animation: none;
+  transform: none;
+  box-shadow: none;
+}
+#view-home:not(.active) .scene-float,
+#screen-game:not(.active) .scene-float {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-float { animation: none; transform: none; box-shadow: none; }
+}
+
 .scene-menu {
   position: absolute;
   inset: 0;
@@ -3157,33 +3201,47 @@ html.reduce-motion .home-sheet { transition: none !important; }
           <canvas id="home-canvas" aria-hidden="true"></canvas>
           <div id="motd" class="motd" hidden></div>
           <div class="scene-col scene-col-left">
-            <div class="scene-panel" id="panel-events">
-              <div class="scene-panel-title">События</div>
-              <div class="scene-panel-list" id="events-list"></div>
+            <div class="scene-float scene-float-1">
+              <div class="scene-panel" id="panel-events">
+                <div class="scene-panel-title">События</div>
+                <div class="scene-panel-list" id="events-list"></div>
+              </div>
             </div>
-            <div class="scene-panel" id="panel-promos">
-              <div class="scene-panel-title">Акции</div>
-              <div class="scene-panel-list" id="promos-list"></div>
+            <div class="scene-float scene-float-2">
+              <div class="scene-panel" id="panel-promos">
+                <div class="scene-panel-title">Акции</div>
+                <div class="scene-panel-list" id="promos-list"></div>
+              </div>
             </div>
-            <button type="button" class="scene-btn scene-btn-round scene-btn-boss" id="btn-scene-boss" aria-label="Мировой босс">
-              <img class="scene-btn-icon art" src="/art/ui_world_boss.webp?v=__ART_VERSION__" alt="" />
-              <span>В бой</span>
-              <span class="scene-btn-soon" id="boss-soon-tag">скоро</span>
-            </button>
+            <div class="scene-float scene-float-3 scene-float-boss">
+              <button type="button" class="scene-btn scene-btn-round scene-btn-boss" id="btn-scene-boss" aria-label="Мировой босс">
+                <img class="scene-btn-icon art" src="/art/ui_world_boss.webp?v=__ART_VERSION__" alt="" />
+                <span>В бой</span>
+                <span class="scene-btn-soon" id="boss-soon-tag">скоро</span>
+              </button>
+            </div>
           </div>
           <div class="scene-col scene-col-right">
-            <button type="button" class="scene-btn scene-btn-square" id="btn-scene-battles" aria-label="Сражения" title="Сражения">
-              <img class="scene-btn-icon art" src="/art/ui_battles.webp?v=__ART_VERSION__" alt="" />
-            </button>
-            <button type="button" class="scene-btn scene-btn-square" id="btn-scene-social" aria-label="Общение" title="Общение">
-              <img class="scene-btn-icon art" src="/art/ui_social.webp?v=__ART_VERSION__" alt="" />
-            </button>
-            <button type="button" class="scene-btn scene-btn-square" id="btn-scene-tavern" aria-label="Таверна" title="Таверна">
-              <img class="scene-btn-icon art" src="/art/ui_tavern.webp?v=__ART_VERSION__" alt="" />
-            </button>
-            <button type="button" class="scene-btn scene-btn-square" id="btn-scene-market" aria-label="Рынок" title="Рынок">
-              <img class="scene-btn-icon art" src="/art/ui_market.webp?v=__ART_VERSION__" alt="" />
-            </button>
+            <div class="scene-float scene-float-4">
+              <button type="button" class="scene-btn scene-btn-square" id="btn-scene-battles" aria-label="Сражения" title="Сражения">
+                <img class="scene-btn-icon art" src="/art/ui_battles.webp?v=__ART_VERSION__" alt="" />
+              </button>
+            </div>
+            <div class="scene-float scene-float-5">
+              <button type="button" class="scene-btn scene-btn-square" id="btn-scene-social" aria-label="Общение" title="Общение">
+                <img class="scene-btn-icon art" src="/art/ui_social.webp?v=__ART_VERSION__" alt="" />
+              </button>
+            </div>
+            <div class="scene-float scene-float-6">
+              <button type="button" class="scene-btn scene-btn-square" id="btn-scene-tavern" aria-label="Таверна" title="Таверна">
+                <img class="scene-btn-icon art" src="/art/ui_tavern.webp?v=__ART_VERSION__" alt="" />
+              </button>
+            </div>
+            <div class="scene-float scene-float-7">
+              <button type="button" class="scene-btn scene-btn-square" id="btn-scene-market" aria-label="Рынок" title="Рынок">
+                <img class="scene-btn-icon art" src="/art/ui_market.webp?v=__ART_VERSION__" alt="" />
+              </button>
+            </div>
           </div>
           <div id="scene-menu" class="scene-menu" hidden>
             <div class="scene-menu-card" role="dialog" aria-modal="true" aria-labelledby="scene-menu-title">
