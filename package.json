@@ -8,6 +8,7 @@
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",
     "build": "node -e \"console.log('build ok')\"",
+    "test": "node scripts/test-auth.js",
     "test:db": "node scripts/test-db.js"
   },
   "dependencies": {

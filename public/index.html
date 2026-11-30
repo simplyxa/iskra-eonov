@@ -2,7 +2,15 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1214" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Aeonira" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
   <title>Aeonira — Текстовая RPG</title>
   <style>
 :root {
@@ -26,12 +34,28 @@
   padding: 0;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  touch-action: manipulation;
+  height: 100%;
+}
+
+html, body, button, a, .nav-btn, [role="button"] {
+  touch-action: manipulation;
+}
+
+input, select, textarea {
+  font-size: 16px;
+}
+
 body {
   font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
   background: var(--bg);
   color: var(--text);
   line-height: 1.5;
   min-height: 100vh;
+  touch-action: manipulation;
 }
 
 /* Экраны */
@@ -50,7 +74,7 @@ body {
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 2rem;
+  padding: calc(2rem + env(safe-area-inset-top, 0px)) calc(2rem + env(safe-area-inset-right, 0px)) calc(2rem + env(safe-area-inset-bottom, 0px)) calc(2rem + env(safe-area-inset-left, 0px));
   background-color: #0b1214;
   background-image:
     linear-gradient(to bottom, rgba(8, 14, 16, 0.35) 0%, rgba(8, 14, 16, 0.78) 55%, rgba(8, 14, 16, 0.92) 100%),
@@ -124,7 +148,7 @@ body {
 
 /* ===== Создание персонажа ===== */
 #screen-create {
-  padding: 1.5rem;
+  padding: calc(1.5rem + env(safe-area-inset-top, 0px)) calc(1.5rem + env(safe-area-inset-right, 0px)) calc(1.5rem + env(safe-area-inset-bottom, 0px)) calc(1.5rem + env(safe-area-inset-left, 0px));
   max-width: 900px;
   margin: 0 auto;
 }
@@ -149,7 +173,7 @@ body {
   border: 1px solid var(--border);
   border-radius: 8px;
   color: var(--text);
-  font-size: 1rem;
+  font-size: 16px;
 }
 
 .class-grid {
@@ -399,9 +423,9 @@ body {
   border: 1px solid var(--border);
 }
 .equip-board {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
   margin-bottom: 0.8rem;
 }
 .equip-slot {
@@ -682,7 +706,9 @@ body {
   z-index: 20;
   background: var(--bg2);
   border-bottom: 1px solid var(--border);
-  padding-top: env(safe-area-inset-top, 0);
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
 }
 .xp-track {
   position: relative;
@@ -725,6 +751,8 @@ body {
   justify-content: space-between;
   gap: 0.6rem;
   padding: 0.4rem 0.7rem 0.5rem;
+  padding-left: max(0.7rem, env(safe-area-inset-left, 0px));
+  padding-right: max(0.7rem, env(safe-area-inset-right, 0px));
 }
 .etherit-block {
   display: flex;
@@ -806,7 +834,7 @@ body {
   gap: 0;
   background: var(--bg2);
   border-top: 1px solid var(--border);
-  padding: 0.2rem 0 env(safe-area-inset-bottom, 0.25rem);
+  padding: 0.2rem env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0.25rem) env(safe-area-inset-left, 0px);
   z-index: 20;
 }
 .nav-btn {
@@ -901,14 +929,15 @@ body {
 }
 .hero-stage {
   display: grid;
-  grid-template-columns: 76px 1fr 76px;
-  gap: 0.5rem 0.55rem;
+  grid-template-columns: 68px 1fr 68px;
+  grid-template-rows: repeat(5, auto);
+  gap: 0.3rem 0.4rem;
   align-items: center;
   margin-bottom: 0.8rem;
 }
 .hero-avatar-wrap {
   grid-column: 2;
-  grid-row: 1 / span 2;
+  grid-row: 1 / span 5;
   text-align: center;
 }
 .hero-avatar {
@@ -925,29 +954,39 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  justify-content: center;
+  gap: 2px;
   background: var(--bg3);
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 0.35rem;
+  padding: 0.25rem 0.15rem;
   width: 100%;
-  min-height: 84px;
-  font-size: 0.68rem;
+  min-height: 58px;
+  font-size: 0.58rem;
   color: var(--text-muted);
 }
-.eq-slot img {
-  width: 36px;
-  height: 36px;
+.eq-slot img,
+.eq-slot .eq-sil {
+  width: 28px;
+  height: 28px;
   border-radius: 6px;
   object-fit: cover;
+  flex: none;
 }
-.eq-slot .eq-name {
+.eq-slot .eq-sil {
+  opacity: 0.38;
+  color: var(--text-muted);
+  display: block;
+}
+.eq-slot .eq-name,
+.eq-slot .eq-label {
   color: var(--text);
   font-weight: 600;
   text-align: center;
-  line-height: 1.2;
-  font-size: 0.7rem;
+  line-height: 1.15;
+  font-size: 0.58rem;
 }
+.eq-slot.empty .eq-label { color: var(--text-muted); font-weight: 500; }
 .char-id {
   text-align: center;
   margin-bottom: 0.8rem;
@@ -1068,14 +1107,156 @@ body {
 }
 
 
-  .eq-slot[data-eq-slot="weapon"] { grid-column: 1; grid-row: 1; }
-  .eq-slot[data-eq-slot="armor"] { grid-column: 1; grid-row: 2; }
-  .eq-slot[data-eq-slot="trinket"] { grid-column: 3; grid-row: 1 / span 2; justify-self: stretch; }
-  .xp-label { gap: 0.25em; }
+.eq-slot[data-eq-slot="helm"] { grid-column: 1; grid-row: 1; }
+.eq-slot[data-eq-slot="shoulders"] { grid-column: 1; grid-row: 2; }
+.eq-slot[data-eq-slot="chest"] { grid-column: 1; grid-row: 3; }
+.eq-slot[data-eq-slot="gloves"] { grid-column: 1; grid-row: 4; }
+.eq-slot[data-eq-slot="legs"] { grid-column: 1; grid-row: 5; }
+.eq-slot[data-eq-slot="amulet"] { grid-column: 3; grid-row: 1; }
+.eq-slot[data-eq-slot="mainhand"] { grid-column: 3; grid-row: 2; }
+.eq-slot[data-eq-slot="offhand"] { grid-column: 3; grid-row: 3; }
+.eq-slot[data-eq-slot="belt"] { grid-column: 3; grid-row: 4; }
+.eq-slot[data-eq-slot="boots"] { grid-column: 3; grid-row: 5; }
+.xp-label { gap: 0.25em; }
+
+.equip-board {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+  margin-bottom: 0.8rem;
+}
+
+.boot-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: calc(2rem + env(safe-area-inset-top, 0px)) 1.5rem calc(2rem + env(safe-area-inset-bottom, 0px));
+  background-color: #0b1214;
+  background-image:
+    linear-gradient(to bottom, rgba(8, 14, 16, 0.45) 0%, rgba(8, 14, 16, 0.82) 55%, rgba(8, 14, 16, 0.94) 100%),
+    url("/art/title.webp?v=__ART_VERSION__");
+  background-size: cover;
+  background-position: center;
+  transition: opacity 0.5s ease;
+}
+.boot-loader.fade { opacity: 0; pointer-events: none; }
+.boot-loader.done { display: none; }
+.boot-emblem {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 50%;
+  margin-bottom: 0.8rem;
+  box-shadow: 0 0 24px rgba(62, 200, 192, 0.25);
+}
+.boot-name {
+  font-size: 2.2rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 1.1rem;
+  background: linear-gradient(90deg, #3ec8c0, #e7d7a1, #d4a24a);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.boot-bar {
+  width: min(240px, 70vw);
+  height: 8px;
+  background: #071016;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 0.9rem;
+}
+.boot-bar-fill {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #147e78, #3ec8c0, #d4a24a);
+  transition: width 0.25s ease;
+}
+.boot-tip {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  max-width: 22rem;
+  min-height: 2.6em;
+  line-height: 1.4;
+}
+
+.auth-prompt {
+  display: none;
+  width: calc(100% - 1.4rem);
+  margin: 0 0.7rem 0.5rem;
+  background: rgba(212, 162, 74, 0.12);
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  border-radius: 10px;
+  padding: 0.4rem 0.7rem;
+  font-size: 0.8rem;
+  text-align: center;
+}
+.auth-prompt.show { display: block; }
+.account-box {
+  border-top: 1px solid var(--border);
+  margin-top: 0.8rem;
+  padding-top: 0.8rem;
+}
+.account-note { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 0.6rem; }
+.account-login { color: var(--gold); }
+.auth-tabs {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 0.8rem;
+}
+.auth-tab {
+  flex: 1;
+  background: var(--bg3);
+}
+.auth-tab.active {
+  background: var(--accent2);
+  border-color: var(--accent);
+  font-weight: 700;
+}
+.auth-form label {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin: 0.45rem 0 0.2rem;
+}
+.auth-form input {
+  width: 100%;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 0.55rem 0.7rem;
+  font-size: 16px;
+}
+.auth-error { color: var(--red); font-size: 0.82rem; margin: 0.5rem 0; }
+.social-buttons { margin-top: 0.9rem; }
+.social-buttons .group-title { margin-bottom: 0.45rem; }
+.social-btn {
+  width: 100%;
+  margin-bottom: 0.4rem;
+}
+#telegram-login-slot { display: flex; justify-content: center; margin: 0.4rem 0 0.2rem; }
+.char-auth-prompt {
+  margin-bottom: 0.8rem;
+}
 
   </style>
 </head>
 <body>
+  <div id="boot-loader" class="boot-loader" role="status" aria-live="polite">
+    <img class="boot-emblem art" src="/art/emblem.webp?v=__ART_VERSION__" alt="" onerror="this.classList.add('art-failed')" />
+    <div class="boot-name">Aeonira</div>
+    <div class="boot-bar" aria-hidden="true"><div class="boot-bar-fill" id="boot-bar-fill"></div></div>
+    <p class="boot-tip" id="boot-tip">Искра в тебе ещё слаба, но она уже горит.</p>
+  </div>
 
   <!-- ===== Титульный экран ===== -->
   <div id="screen-title" class="screen active">
@@ -1087,6 +1268,7 @@ body {
     <div class="title-buttons">
       <button id="btn-continue" class="btn-primary" style="display: none;">Продолжить</button>
       <button id="btn-new-game" class="btn-primary">Новая игра</button>
+      <button type="button" id="btn-title-auth" class="btn-quiet" style="margin-top:0.6rem;">Войти в аккаунт</button>
     </div>
   </div>
 
@@ -1295,10 +1477,73 @@ body {
           <option value="fast">Быстро</option>
         </select>
       </div>
+      <div class="account-box">
+        <div id="account-anon">
+          <p class="account-note">Сохраните прогресс — войдите, и он будет доступен на других устройствах.</p>
+          <button type="button" class="btn-primary" id="btn-open-auth">Войти</button>
+        </div>
+        <div id="account-user" hidden>
+          <div class="setting-row"><span>Вы вошли как</span><strong class="account-login" id="account-login"></strong></div>
+          <button type="button" class="btn-quiet" id="btn-account-logout">Выйти</button>
+        </div>
+      </div>
       <div class="modal-actions">
         <button type="button" class="btn-quiet" id="btn-logout">На титульный экран</button>
         <button type="button" class="btn-flee" id="btn-reset-save">Сбросить сохранение</button>
         <button type="button" class="btn-primary" data-close-modal="settings">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-save-prompt" class="modal-overlay" hidden>
+    <div class="modal-card" role="dialog" aria-labelledby="save-prompt-title">
+      <h2 id="save-prompt-title">Пробуждение пройдено</h2>
+      <p id="save-prompt-text">Вы прошли пробуждение — сохраните прогресс, чтобы не потерять героя</p>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" id="btn-save-register">Зарегистрироваться</button>
+        <button type="button" class="btn-quiet" id="btn-save-later">Позже</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-auth" class="modal-overlay" hidden>
+    <div class="modal-card" role="dialog" aria-labelledby="auth-title">
+      <h2 id="auth-title">Аккаунт</h2>
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" data-auth-tab="login">Вход</button>
+        <button type="button" class="auth-tab" data-auth-tab="register">Регистрация</button>
+      </div>
+      <form id="form-login" class="auth-form">
+        <label for="login-name">Логин</label>
+        <input id="login-name" name="login" maxlength="24" autocomplete="username" required pattern="[A-Za-z0-9_]{3,24}" placeholder="от 3 до 24 символов" />
+        <label for="login-pass">Пароль</label>
+        <input id="login-pass" name="password" type="password" minlength="8" maxlength="200" autocomplete="current-password" required />
+        <p class="auth-error" id="auth-login-error" hidden></p>
+        <div class="modal-actions">
+          <button type="submit" class="btn-primary">Войти</button>
+        </div>
+      </form>
+      <form id="form-register" class="auth-form" hidden>
+        <label for="reg-name">Логин</label>
+        <input id="reg-name" name="login" maxlength="24" autocomplete="username" required pattern="[A-Za-z0-9_]{3,24}" placeholder="буквы, цифры и _" />
+        <label for="reg-pass">Пароль</label>
+        <input id="reg-pass" name="password" type="password" minlength="8" maxlength="200" autocomplete="new-password" required />
+        <p class="auth-hint" style="font-size:0.8rem;color:var(--text-muted);margin-top:0.35rem;">Минимум 8 символов. Текущий прогресс привяжется к аккаунту.</p>
+        <p class="auth-error" id="auth-register-error" hidden></p>
+        <div class="modal-actions">
+          <button type="submit" class="btn-primary">Создать аккаунт</button>
+        </div>
+      </form>
+      <div id="social-buttons" class="social-buttons" hidden>
+        <div class="group-title">Или войти через</div>
+        <button type="button" class="social-btn" id="btn-auth-google" hidden data-provider="google">Google</button>
+        <button type="button" class="social-btn" id="btn-auth-telegram" hidden data-provider="telegram">Telegram</button>
+        <div id="telegram-login-slot" hidden></div>
+        <button type="button" class="social-btn" id="btn-auth-vk" hidden data-provider="vk">VK</button>
+        <button type="button" class="social-btn" id="btn-auth-discord" hidden data-provider="discord">Discord</button>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-quiet" data-close-modal="auth">Закрыть</button>
       </div>
     </div>
   </div>
@@ -1315,14 +1560,284 @@ const API_BASE = (location.protocol === "http:" || location.protocol === "https:
 const SAVE_KEY = "skyforge_text_rpg_save";
 const PLAYER_ID_KEY = "skyforge_text_rpg_player_id";
 const TOKEN_KEY = "skyforge_text_rpg_player_token";
+const SESSION_KEY = "skyforge_text_rpg_session";
 
 function cloudHeaders(json) {
+  const headers = {};
+  if (json) headers["Content-Type"] = "application/json";
+  const session = localStorage.getItem(SESSION_KEY);
+  const token = localStorage.getItem(TOKEN_KEY);
+  if (session) headers.Authorization = `Bearer ${session}`;
+  else if (token) headers.Authorization = `Bearer ${token}`;
+  return headers;
+}
+
+function playerHeaders(json) {
   const headers = {};
   if (json) headers["Content-Type"] = "application/json";
   const token = localStorage.getItem(TOKEN_KEY);
   if (token) headers.Authorization = `Bearer ${token}`;
   return headers;
 }
+
+const Account = {
+  user: null,
+  providers: { google: false, discord: false, vk: false, telegram: false, telegramBotUsername: null },
+
+  isLoggedIn() { return !!(this.user && this.user.login); },
+
+  consumeRedirect() {
+    const hash = String(location.hash || "");
+    const m = /(?:^#|&)?session=([^&]+)/.exec(hash);
+    if (m) {
+      try { localStorage.setItem(SESSION_KEY, decodeURIComponent(m[1])); } catch {}
+      const q = new URLSearchParams(location.search);
+      q.delete("auth");
+      const search = q.toString() ? "?" + q.toString() : "";
+      history.replaceState(null, "", location.pathname + search);
+    }
+    const q = new URLSearchParams(location.search);
+    if (q.get("auth") === "error") {
+      this._redirectError = "Не удалось войти через социальную сеть. Попробуйте ещё раз.";
+      q.delete("auth");
+      history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q.toString() : ""));
+    }
+  },
+
+  syncUI() {
+    const logged = this.isLoggedIn();
+    document.getElementById("account-anon")?.toggleAttribute("hidden", logged);
+    document.getElementById("account-user")?.toggleAttribute("hidden", !logged);
+    const name = document.getElementById("account-login");
+    if (name) name.textContent = logged ? this.user.login : "";
+  },
+
+  offerSave(kind) {
+    if (this.isLoggedIn() || !GameState.player) return;
+    let deferred = false;
+    let reminded = false;
+    try {
+      deferred = sessionStorage.getItem("aeonira_save_deferred") === "1";
+      reminded = sessionStorage.getItem("aeonira_save_reminded") === "1";
+    } catch { /* private mode */ }
+    if (kind === "boss") {
+      if (!deferred || reminded) return;
+      try { sessionStorage.setItem("aeonira_save_reminded", "1"); } catch { /* */ }
+      this.showSavePrompt("boss");
+      return;
+    }
+    this.showSavePrompt("awakening");
+  },
+
+  showSavePrompt(kind) {
+    const title = document.getElementById("save-prompt-title");
+    const text = document.getElementById("save-prompt-text");
+    if (kind === "boss") {
+      if (title) title.textContent = "Сохраните героя";
+      if (text) text.textContent = "Вы одержали победу. Зарегистрируйтесь, чтобы не потерять прогресс.";
+    } else {
+      if (title) title.textContent = "Пробуждение пройдено";
+      if (text) text.textContent = "Вы прошли пробуждение — сохраните прогресс, чтобы не потерять героя";
+    }
+    UI.openModal("save-prompt");
+  },
+
+  dismissSavePrompt() {
+    try { sessionStorage.setItem("aeonira_save_deferred", "1"); } catch { /* */ }
+    UI.closeModal("save-prompt");
+  },
+
+  async loadProviders() {
+    if (!API_BASE) return;
+    try {
+      const res = await fetch(API_BASE + "/api/auth/providers");
+      if (!res.ok) return;
+      this.providers = await res.json();
+      this.mountSocial();
+    } catch { /* offline */ }
+  },
+
+  mountSocial() {
+    const box = document.getElementById("social-buttons");
+    if (!box) return;
+    const p = this.providers || {};
+    const show = p.google || p.discord || p.vk || p.telegram;
+    box.hidden = !show;
+    const set = (id, on) => { const el = document.getElementById(id); if (el) el.hidden = !on; };
+    set("btn-auth-google", !!p.google);
+    set("btn-auth-vk", !!p.vk);
+    set("btn-auth-discord", !!p.discord);
+    const slot = document.getElementById("telegram-login-slot");
+    const tgBtn = document.getElementById("btn-auth-telegram");
+    if (slot) {
+      slot.hidden = !p.telegram;
+      slot.innerHTML = "";
+    }
+    if (tgBtn) tgBtn.hidden = true;
+    if (p.telegram && p.telegramBotUsername && slot) {
+      window.onTelegramAuth = (user) => Account.handleTelegram(user);
+      const s = document.createElement("script");
+      s.async = true;
+      s.src = "https://telegram.org/js/telegram-widget.js?22";
+      s.setAttribute("data-telegram-login", p.telegramBotUsername);
+      s.setAttribute("data-size", "large");
+      s.setAttribute("data-radius", "8");
+      s.setAttribute("data-onauth", "onTelegramAuth(user)");
+      s.setAttribute("data-request-access", "write");
+      slot.appendChild(s);
+    }
+  },
+
+  async restore() {
+    this.consumeRedirect();
+    if (!API_BASE) return;
+    const session = localStorage.getItem(SESSION_KEY);
+    if (!session) {
+      this.user = null;
+      this.syncUI();
+      if (this._redirectError) this.open("login", this._redirectError);
+      return;
+    }
+    try {
+      const res = await fetch(API_BASE + "/api/auth/me", { headers: cloudHeaders(false) });
+      if (!res.ok) {
+        localStorage.removeItem(SESSION_KEY);
+        this.user = null;
+        this.syncUI();
+        return;
+      }
+      const body = await res.json();
+      await this.apply(body, { silent: true });
+    } catch {
+      this.syncUI();
+    }
+    if (this._redirectError) this.open("login", this._redirectError);
+  },
+
+  async apply(body, opts) {
+    if (!body || !body.login) return false;
+    if (body.session) localStorage.setItem(SESSION_KEY, body.session);
+    this.user = { login: body.login, userId: body.userId, playerId: body.playerId || null };
+    this.syncUI();
+    if (body.playerId && body.data) {
+      await Game.acceptAccountSave(body);
+    }
+    if (!opts || !opts.silent) {
+      if (typeof UI !== "undefined") UI.addLog(`Вы вошли как ${body.login}.`);
+    }
+    document.getElementById("btn-continue").style.display =
+      (localStorage.getItem(SAVE_KEY) || localStorage.getItem(PLAYER_ID_KEY) || body.playerId) ? "inline-block" : document.getElementById("btn-continue").style.display;
+    return true;
+  },
+
+  open(tab, error) {
+    UI.openModal("auth");
+    this.showTab(tab || "login");
+    const loginErr = document.getElementById("auth-login-error");
+    const regErr = document.getElementById("auth-register-error");
+    if (loginErr) {
+      loginErr.hidden = !error;
+      loginErr.textContent = error || "";
+    }
+    if (regErr) { regErr.hidden = true; regErr.textContent = ""; }
+  },
+
+  showTab(tab) {
+    const login = tab !== "register";
+    document.getElementById("form-login").hidden = !login;
+    document.getElementById("form-register").hidden = login;
+    document.querySelectorAll(".auth-tab").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.authTab === (login ? "login" : "register"));
+    });
+  },
+
+  async submit(kind, form) {
+    const login = form.login.value.trim();
+    const password = form.password.value;
+    const errId = kind === "register" ? "auth-register-error" : "auth-login-error";
+    const err = document.getElementById(errId);
+    const show = (msg) => { if (err) { err.hidden = !msg; err.textContent = msg || ""; } };
+    show("");
+    if (!API_BASE) { show("Облако недоступно."); return; }
+    const payload = { login, password };
+    const playerId = localStorage.getItem(PLAYER_ID_KEY);
+    if (playerId) payload.playerId = playerId;
+    try {
+      const res = await fetch(API_BASE + "/api/auth/" + kind, {
+        method: "POST",
+        headers: playerHeaders(true),
+        body: JSON.stringify(payload)
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        show(body.error || "Не удалось войти");
+        return;
+      }
+      await this.apply(body);
+      UI.closeModal("auth");
+      if (body.playerId && body.data && !GameState.gameStarted) {
+        document.getElementById("btn-continue").style.display = "inline-block";
+      }
+    } catch {
+      show("Нет связи с сервером");
+    }
+  },
+
+  async startSocial(provider) {
+    if (!API_BASE) return;
+    const payload = {};
+    const playerId = localStorage.getItem(PLAYER_ID_KEY);
+    if (playerId) payload.playerId = playerId;
+    try {
+      const res = await fetch(API_BASE + "/api/auth/" + provider + "/start", {
+        method: "POST",
+        headers: playerHeaders(true),
+        body: JSON.stringify(payload)
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok || !body.url) {
+        this.open("login", body.error || "Не удалось начать вход");
+        return;
+      }
+      location.href = body.url;
+    } catch {
+      this.open("login", "Нет связи с сервером");
+    }
+  },
+
+  async handleTelegram(user) {
+    if (!API_BASE || !user) return;
+    const payload = { ...user };
+    const playerId = localStorage.getItem(PLAYER_ID_KEY);
+    if (playerId) payload.playerId = playerId;
+    try {
+      const res = await fetch(API_BASE + "/api/auth/telegram", {
+        method: "POST",
+        headers: playerHeaders(true),
+        body: JSON.stringify(payload)
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        this.open("login", body.error || "Не удалось войти");
+        return;
+      }
+      await this.apply(body);
+      UI.closeModal("auth");
+    } catch {
+      this.open("login", "Нет связи с сервером");
+    }
+  },
+
+  async logout() {
+    try {
+      if (API_BASE) await fetch(API_BASE + "/api/auth/logout", { method: "POST", headers: cloudHeaders(false) });
+    } catch { /* offline */ }
+    localStorage.removeItem(SESSION_KEY);
+    this.user = null;
+    this.syncUI();
+    if (typeof UI !== "undefined") UI.addLog("Вы вышли из аккаунта. Прогресс на этом устройстве сохранён.");
+  }
+};
 
 const ART_VERSION = "__ART_VERSION__";
 const SOUND_KEY = "skyforge_text_rpg_sound";
@@ -1439,9 +1954,15 @@ const Sound = {
     }));
   },
   ensure() {
-    if (this.ctx) return this.ctx;
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
+    if (this.ctx && this.ctx.state === "closed") {
+      this._nodes = [];
+      this._playingMusic = false;
+      this.ctx = null;
+      this.master = this.sfxGain = this.musicGain = null;
+    }
+    if (this.ctx) return this.ctx;
     this.ctx = new AC();
     this.master = this.ctx.createGain();
     this.sfxGain = this.ctx.createGain();
@@ -1452,10 +1973,36 @@ const Sound = {
     this.applyGains();
     return this.ctx;
   },
+  async resumeCtx() {
+    if (!this.ensure()) return null;
+    const state = this.ctx.state;
+    if (state === "suspended" || state === "interrupted") {
+      try { await this.ctx.resume(); } catch { /* ignore */ }
+    }
+    return this.ctx;
+  },
+  async revive() {
+    await this.resumeCtx();
+    if (this.musicOn && !this.muted && this.ctx && this.ctx.state === "running") {
+      if (!this._playingMusic) this.startMusic();
+    }
+  },
+  watch() {
+    if (this._watched) return;
+    this._watched = true;
+    const kick = () => { this.revive(); };
+    document.addEventListener("pointerdown", kick, { passive: true });
+    document.addEventListener("touchstart", kick, { passive: true });
+    document.addEventListener("click", kick, { passive: true });
+    document.addEventListener("keydown", kick);
+    window.addEventListener("focus", kick);
+    window.addEventListener("pageshow", kick);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") this.revive();
+    });
+  },
   unlock() {
-    this.ensure();
-    if (this.ctx && this.ctx.state === "suspended") this.ctx.resume();
-    if (this.musicOn && !this.muted) this.startMusic();
+    this.revive();
   },
   applyGains() {
     if (!this.master) return;
@@ -1508,6 +2055,10 @@ const Sound = {
     g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
     osc.connect(g);
     g.connect(dest || this.sfxGain);
+    osc.onended = () => {
+      try { osc.disconnect(); } catch { /* */ }
+      try { g.disconnect(); } catch { /* */ }
+    };
     osc.start(start);
     osc.stop(start + dur + 0.02);
   },
@@ -1528,13 +2079,18 @@ const Sound = {
     n.connect(filter);
     filter.connect(g);
     g.connect(this.sfxGain);
+    n.onended = () => {
+      try { n.disconnect(); } catch { /* */ }
+      try { filter.disconnect(); } catch { /* */ }
+      try { g.disconnect(); } catch { /* */ }
+    };
     n.start(start);
     n.stop(start + dur + 0.02);
   },
   play(name) {
     if (this.muted) return;
     if (!this.ensure()) return;
-    if (this.ctx.state === "suspended") this.ctx.resume();
+    if (this.ctx.state === "suspended" || this.ctx.state === "interrupted") this.ctx.resume();
     const t = this.ctx.currentTime;
     if (name === "click") {
       this.tone(1800, "square", t, 0.035, 0.05);
@@ -1560,7 +2116,8 @@ const Sound = {
   startMusic() {
     if (this._playingMusic || this.muted || !this.musicOn) return;
     if (!this.ensure()) return;
-    if (this.ctx.state === "suspended") this.ctx.resume();
+    if (this.ctx.state === "suspended" || this.ctx.state === "interrupted") this.ctx.resume();
+    if (this._playingMusic) return;
     this._playingMusic = true;
     this.applyGains();
     const ctx = this.ctx;
@@ -2167,7 +2724,7 @@ const ENEMIES = {
       { id: "shield_bash", name: "Удар щитом", damageMultiplier: 1.4, energyCost: 15 },
       { id: "power_slash", name: "Мощный удар", damageMultiplier: 1.9, energyCost: 25 }
     ],
-    experience: 150, loot: ["health_potion", "minor_divine_shard"]
+    experience: 150, loot: ["health_potion", "minor_divine_shard", "brass_shoulders"]
   },
   gear_sentry: {
     id: "gear_sentry",
@@ -2176,7 +2733,7 @@ const ENEMIES = {
     health: 150, maxHealth: 150, power: 14, accuracy: 12, will: 8, vitality: 14, speed: 8,
     energy: 70, maxEnergy: 70,
     abilities: [{ id: "jam", name: "Заедание", damageMultiplier: 1.1, energyCost: 12, effect: { slow: 2 } }],
-    experience: 90, loot: ["minor_shard"]
+    experience: 90, loot: ["minor_shard", "gear_gloves"]
   },
   void_chorister: {
     id: "void_chorister",
@@ -2185,7 +2742,7 @@ const ENEMIES = {
     health: 170, maxHealth: 170, power: 15, accuracy: 14, will: 14, vitality: 10, speed: 12,
     energy: 80, maxEnergy: 80,
     abilities: [{ id: "slice_note", name: "Режущая нота", damageMultiplier: 1.2, energyCost: 14, effect: { dot: 10, weaken: 2 } }],
-    experience: 110, loot: ["minor_shard"]
+    experience: 110, loot: ["minor_shard", "echo_boots"]
   },
   clockwork_wraith: {
     id: "clockwork_wraith",
@@ -2194,7 +2751,7 @@ const ENEMIES = {
     health: 210, maxHealth: 210, power: 16, accuracy: 15, will: 12, vitality: 12, speed: 13,
     energy: 90, maxEnergy: 90,
     abilities: [{ id: "glass_gaze", name: "Стеклянный взгляд", damageMultiplier: 1.2, energyCost: 16, effect: { blind: 2 } }],
-    experience: 140, loot: ["minor_divine_shard"]
+    experience: 140, loot: ["minor_divine_shard", "wraith_greaves"]
   },
   boss_cog_saint: {
     id: "boss_cog_saint",
@@ -2206,7 +2763,7 @@ const ENEMIES = {
       { id: "brass_halo", name: "Латунный нимб", damageMultiplier: 0.9, energyCost: 18, effect: { shield: 45, slow: 2 } },
       { id: "cog_lock", name: "Замок зубцов", damageMultiplier: 1.4, energyCost: 20, effect: { slow: 2 } }
     ],
-    experience: 220, loot: ["cog_blade", "health_potion"]
+    experience: 220, loot: ["cog_blade", "health_potion", "cog_guard"]
   },
   boss_choir_heart: {
     id: "boss_choir_heart",
@@ -2472,7 +3029,7 @@ const ITEMS = {
     name: "Клинок Шестерни",
     description: "Зубец древней машины, заточенный в клинок. Бьёт тяжелее.",
     type: "weapon",
-    slot: "weapon",
+    slot: "mainhand",
     bonus: { power: 4 },
     stackable: false
   },
@@ -2481,7 +3038,7 @@ const ITEMS = {
     name: "Панцирь Хора",
     description: "Нагрудник с резонаторами. Держит удар и добавляет живучести.",
     type: "armor",
-    slot: "armor",
+    slot: "chest",
     bonus: { vitality: 3, maxHealth: 20 },
     stackable: false
   },
@@ -2490,10 +3047,102 @@ const ITEMS = {
     name: "Линза Искры",
     description: "Монокль, в котором виден следующий удар. Повышает точность.",
     type: "trinket",
-    slot: "trinket",
+    slot: "amulet",
     bonus: { accuracy: 4, crit: 0.06 },
     stackable: false
+  },
+  spark_helm: {
+    id: "spark_helm",
+    name: "Шлем Искры",
+    description: "Тёмный шлем с янтарным огоньком на лбу. Смягчает удар.",
+    type: "armor",
+    slot: "helm",
+    bonus: { vitality: 1, maxHealth: 8 },
+    stackable: false
+  },
+  brass_shoulders: {
+    id: "brass_shoulders",
+    name: "Наплечники Латуни",
+    description: "Тяжёлые наплечники с зубчатым краем. Держат плечо.",
+    type: "armor",
+    slot: "shoulders",
+    bonus: { vitality: 2 },
+    stackable: false
+  },
+  gear_gloves: {
+    id: "gear_gloves",
+    name: "Перчатки Зацепки",
+    description: "Перчатки с шестернями на костяшках. Удар точнее и жёстче.",
+    type: "armor",
+    slot: "gloves",
+    bonus: { power: 1, accuracy: 1 },
+    stackable: false
+  },
+  choir_belt: {
+    id: "choir_belt",
+    name: "Пояс Резонанса",
+    description: "Ремень с диском-резонатором. Держит стойку и добавляет силы.",
+    type: "armor",
+    slot: "belt",
+    bonus: { power: 1, vitality: 1, maxHealth: 8 },
+    stackable: false
+  },
+  wraith_greaves: {
+    id: "wraith_greaves",
+    name: "Поножи Призрака",
+    description: "Поножи из тёмного металла с холодным свечением. Крепко держат шаг.",
+    type: "armor",
+    slot: "legs",
+    bonus: { vitality: 2, maxHealth: 12 },
+    stackable: false
+  },
+  echo_boots: {
+    id: "echo_boots",
+    name: "Сапоги Эха",
+    description: "Лёгкие сапоги, оставляющие бирюзовый след. Чуть быстрее и точнее.",
+    type: "armor",
+    slot: "boots",
+    bonus: { accuracy: 1, speed: 1 },
+    stackable: false
+  },
+  cog_guard: {
+    id: "cog_guard",
+    name: "Щит Шестерни",
+    description: "Круглый щит с латунной шестернёй. Принимает удар на себя.",
+    type: "armor",
+    slot: "offhand",
+    bonus: { vitality: 2, maxHealth: 12 },
+    stackable: false
   }
+};
+
+const EQUIP_SLOTS = ["helm", "amulet", "shoulders", "chest", "gloves", "belt", "legs", "boots", "mainhand", "offhand"];
+const SLOT_NAMES = {
+  helm: "Шлем",
+  amulet: "Амулет",
+  shoulders: "Наплечники",
+  chest: "Нагрудник",
+  gloves: "Перчатки",
+  belt: "Пояс",
+  legs: "Поножи",
+  boots: "Сапоги",
+  mainhand: "Основное оружие",
+  offhand: "Вторая рука"
+};
+const SLOT_MIGRATE = { weapon: "mainhand", armor: "chest", trinket: "amulet" };
+const PAPER_LEFT = ["helm", "shoulders", "chest", "gloves", "legs"];
+const PAPER_RIGHT = ["amulet", "mainhand", "offhand", "belt", "boots"];
+const SLOT_GLYPH = {
+  helm: '<svg class="eq-sil" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M5 13v-1c0-5 3-8 7-8s7 3 7 8v1M5 13c0 3 2.5 5 7 6 4.5-1 7-3 7-6M9 13v2.5M15 13v2.5"/></svg>',
+  amulet: '<svg class="eq-sil" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M7 6c2 4 3 6 5 6s3-2 5-6M12 12v2.5M12 18.5l2-2.5-2-1-2 1z"/></svg>',
+  shoulders: '<svg class="eq-sil" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M4 10c2-3 4-4 8-4s6 1 8 4M4 10v4c2 1 3 1 5 .5M20 10v4c-2 1-3 1-5 .5"/></svg>',
+  chest: '<svg class="eq-sil" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M8 6l-3 3v9h14V9l-3-3H8zM8 6l4 3 4-3M12 9v9"/></svg>',
+  gloves: '<svg class="eq-sil" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M8 11V6.5a1 1 0 0 1 2 0V10m0 0V5.5a1 1 0 0 1 2 0V10m0 0V6.5a1 1 0 0 1 2 0V11c0 3-1 6-4 6s-4-3-4-6v-1"/></svg>',
+  belt: '<svg class="eq-sil" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M3 12h6m6 0h6M9 10h6v4H9z"/></svg>',
+  legs: '<svg class="eq-sil" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M8 5h8l-1 5-1 9H13l-1-8-1 8H9L8 10 8 5z"/></svg>',
+  boots: '<svg class="eq-sil" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M8 4h4v10h5l2 3H7V4z"/></svg>',
+  mainhand: '<svg class="eq-sil" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M14 4l6 6-8 8-3-3 8-8M9 15l-5 5M11 17l-1.5 3M7 13l-3 1.5"/></svg>',
+  offhand: '<svg class="eq-sil" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M12 4c4 2 6 4 6 8s-2 7-6 8c-4-1-6-4-6-8s2-6 6-8z"/></svg>'
 };
 
 // Боевая система
@@ -2851,8 +3500,8 @@ const Game = {
       shield: 0,
       abilities: JSON.parse(JSON.stringify(classData.abilities)),
       effects: [],
-      equipment: { weapon: null, armor: null, trinket: null },
-      gearBonus: { power: 0, vitality: 0, maxHealth: 0, accuracy: 0, crit: 0 }
+      equipment: Object.fromEntries(EQUIP_SLOTS.map(s => [s, null])),
+      gearBonus: { power: 0, vitality: 0, maxHealth: 0, accuracy: 0, crit: 0, speed: 0 }
     };
 
     // Стартовые квесты
@@ -2990,12 +3639,19 @@ const Game = {
   ensureEquipment() {
     const player = GameState.player;
     if (!player) return;
-    if (!player.equipment) player.equipment = { weapon: null, armor: null, trinket: null };
-    ["weapon", "armor", "trinket"].forEach(slot => {
+    if (!player.equipment) player.equipment = {};
+    Object.entries(SLOT_MIGRATE).forEach(([from, to]) => {
+      if (player.equipment[from] != null && !player.equipment[to]) {
+        player.equipment[to] = player.equipment[from];
+      }
+      delete player.equipment[from];
+    });
+    EQUIP_SLOTS.forEach(slot => {
       if (player.equipment[slot] === undefined) player.equipment[slot] = null;
     });
-    if (!player.gearBonus) player.gearBonus = { power: 0, vitality: 0, maxHealth: 0, accuracy: 0, crit: 0 };
+    if (!player.gearBonus) player.gearBonus = { power: 0, vitality: 0, maxHealth: 0, accuracy: 0, crit: 0, speed: 0 };
     if (player.gearBonus.crit == null) player.gearBonus.crit = 0;
+    if (player.gearBonus.speed == null) player.gearBonus.speed = 0;
   },
 
   recomputeGear() {
@@ -3008,7 +3664,8 @@ const Game = {
     player.maxHealth -= prev.maxHealth || 0;
     player.accuracy -= prev.accuracy || 0;
     player.crit = (player.crit || 0) - (prev.crit || 0);
-    const next = { power: 0, vitality: 0, maxHealth: 0, accuracy: 0, crit: 0 };
+    player.speed = (player.speed || 0) - (prev.speed || 0);
+    const next = { power: 0, vitality: 0, maxHealth: 0, accuracy: 0, crit: 0, speed: 0 };
     Object.values(player.equipment).forEach(id => {
       const bonus = ITEMS[id] && ITEMS[id].bonus;
       if (!bonus) return;
@@ -3017,6 +3674,7 @@ const Game = {
       next.maxHealth += bonus.maxHealth || 0;
       next.accuracy += bonus.accuracy || 0;
       next.crit += bonus.crit || 0;
+      next.speed += bonus.speed || 0;
     });
     player.power += next.power;
     player.vitality += next.vitality;
@@ -3024,6 +3682,7 @@ const Game = {
     player.health = Math.min(player.health, player.maxHealth);
     player.accuracy += next.accuracy;
     player.crit = (player.crit || 0) + next.crit;
+    player.speed = (player.speed || 0) + next.speed;
     player.gearBonus = next;
   },
 
@@ -3055,10 +3714,10 @@ const Game = {
   },
 
   merchantStock() {
-    const list = ["health_potion", "minor_divine_shard"];
-    if (GameState.flags && GameState.flags.act1Done) list.push("cog_blade");
-    if (GameState.flags && GameState.flags.act2Done) list.push("choir_mail");
-    if (GameState.flags && GameState.flags.act3Done) list.push("spark_lens");
+    const list = ["health_potion", "minor_divine_shard", "spark_helm"];
+    if (GameState.flags && GameState.flags.act1Done) list.push("gear_gloves", "cog_guard", "cog_blade");
+    if (GameState.flags && GameState.flags.act2Done) list.push("choir_belt", "echo_boots", "choir_mail");
+    if (GameState.flags && GameState.flags.act3Done) list.push("wraith_greaves", "spark_lens");
     return list;
   },
 
@@ -3120,7 +3779,10 @@ const Game = {
     const quest = this.currentChainQuest();
     if (!quest) return;
     const step = quest.stages[quest.currentStage];
-    if (step && step.enemy === enemyId) this.advanceQuest(quest.id);
+    if (step && step.enemy === enemyId) {
+      this.advanceQuest(quest.id);
+      if (String(enemyId).startsWith("boss_")) Account.offerSave("boss");
+    }
   },
 
   ensureStory() {
@@ -3244,6 +3906,7 @@ const Game = {
           return {
             npc: "mentor_elara",
             items: ["minor_divine_shard"],
+            offerSave: "awakening",
             text: `Элара улыбается:\n\n«Хорошо. Ты сделал первый шаг. Прими этот осколок — он поможет тебе на пути. Теперь ты официально Вступивший на Путь.»\n\nПолучено: 150 опыта, Малый Божественный Осколок.`
           };
         } else {
@@ -3679,6 +4342,25 @@ const Game = {
     }
   },
 
+  async acceptAccountSave(remote) {
+    if (!remote || !remote.playerId || !remote.data) return false;
+    const remoteData = remote.data;
+    const remoteTs = Date.parse(remoteData.updatedAt || remote.updatedAt || 0);
+    let local = null;
+    try { local = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); } catch { local = null; }
+    const localTs = local && local.updatedAt ? Date.parse(local.updatedAt) : 0;
+    if (local && local.player && localTs >= remoteTs) {
+      GameState.playerId = remote.playerId;
+      localStorage.setItem(PLAYER_ID_KEY, remote.playerId);
+      this._dirty = true;
+      if (!this._flushing) this.flushCloud();
+      return false;
+    }
+    this.applySaveData(remoteData, remote.playerId, remote.updatedAt || remoteData.updatedAt);
+    if (typeof UI !== "undefined" && GameState.gameStarted) UI.renderAll();
+    return true;
+  },
+
   deleteSave() {
     localStorage.removeItem(SAVE_KEY);
     localStorage.removeItem(PLAYER_ID_KEY);
@@ -3701,6 +4383,8 @@ const UI = {
     Sound.load();
     this.bindEvents();
     Sound.syncUI();
+    Account.loadProviders();
+    Account.restore();
     this.showScreen("title");
     if (ART_VERSION && String(ART_VERSION).indexOf("__") === 0) {
       fetch("/api/version").then(r => r.json()).then(d => {
@@ -3834,6 +4518,30 @@ const UI = {
       this.closeModal();
       this.showScreen("title");
     });
+    const openAuth = () => Account.open("login");
+    document.getElementById("btn-save-register")?.addEventListener("click", () => {
+      UI.closeModal("save-prompt");
+      Account.open("register");
+    });
+    document.getElementById("btn-save-later")?.addEventListener("click", () => Account.dismissSavePrompt());
+    document.getElementById("btn-open-auth")?.addEventListener("click", openAuth);
+    document.getElementById("btn-title-auth")?.addEventListener("click", openAuth);
+    document.getElementById("auth-prompt")?.addEventListener("click", openAuth);
+    document.getElementById("btn-account-logout")?.addEventListener("click", () => Account.logout());
+    document.querySelectorAll(".auth-tab").forEach(btn => {
+      btn.addEventListener("click", () => Account.showTab(btn.dataset.authTab));
+    });
+    document.getElementById("form-login")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      Account.submit("login", e.target);
+    });
+    document.getElementById("form-register")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      Account.submit("register", e.target);
+    });
+    document.getElementById("btn-auth-google")?.addEventListener("click", () => Account.startSocial("google"));
+    document.getElementById("btn-auth-vk")?.addEventListener("click", () => Account.startSocial("vk"));
+    document.getElementById("btn-auth-discord")?.addEventListener("click", () => Account.startSocial("discord"));
     document.getElementById("btn-reset-save")?.addEventListener("click", () => {
       if (!confirm("Сбросить сохранение? Весь прогресс будет удалён.")) return;
       Game.deleteSave();
@@ -3850,6 +4558,10 @@ const UI = {
       });
     });
     document.getElementById("character-root")?.addEventListener("click", (e) => {
+      if (e.target.closest("#char-auth-prompt")) {
+        Account.open("login");
+        return;
+      }
       const slotBtn = e.target.closest("[data-eq-slot]");
       if (!slotBtn || !GameState.player) return;
       const slot = slotBtn.dataset.eqSlot;
@@ -4113,6 +4825,7 @@ const UI = {
     }
 
     if (result.text) this.addLog(result.text, result.npc, result.items);
+    if (result.offerSave) Account.offerSave(result.offerSave);
 
     this.renderPlayerPanel();
     this.renderQuests();
@@ -4273,13 +4986,12 @@ const UI = {
     if (!el) return;
 
     const items = Object.entries(GameState.inventory);
-    const slots = (GameState.player && GameState.player.equipment) || { weapon: null, armor: null, trinket: null };
-    const slotNames = { weapon: "Оружие", armor: "Броня", trinket: "Амулет" };
+    const slots = (GameState.player && GameState.player.equipment) || {};
     let html = `<div class="equip-board">`;
-    Object.keys(slotNames).forEach(slot => {
+    EQUIP_SLOTS.forEach(slot => {
       const id = slots[slot];
       const item = id && ITEMS[id];
-      html += `<div class="equip-slot"><div class="group-title">${slotNames[slot]}</div>`;
+      html += `<div class="equip-slot"><div class="group-title">${SLOT_NAMES[slot]}</div>`;
       if (item) {
         const bonus = item.bonus || {};
         const bits = [];
@@ -4287,6 +4999,7 @@ const UI = {
         if (bonus.vitality) bits.push(`+${bonus.vitality} защита`);
         if (bonus.maxHealth) bits.push(`+${bonus.maxHealth} здоровье`);
         if (bonus.accuracy) bits.push(`+${bonus.accuracy} точность`);
+        if (bonus.speed) bits.push(`+${bonus.speed} скорость`);
         if (bonus.crit) bits.push(`+${Math.round(bonus.crit * 100)}% крит`);
         html += `<div class="inv-head"><img class="item-icon art" src="${Art.file("item", id)}" data-fallback="${Art.named("item_minor_shard.webp")}" alt="" onerror="if(this.dataset.fallback&&this.src.indexOf('item_minor_shard')<0){this.src=this.dataset.fallback}else{this.classList.add('art-failed')}">`;
         html += `<div class="inv-name">${this.escapeHtml(item.name)}</div></div>`;
@@ -4418,12 +5131,12 @@ const UI = {
       const bonusHtml = add ? ` <span class="bonus">(+${key === "crit" ? Math.round(add * 100) + "%" : add})</span>` : "";
       return `<div class="stat-cell"><div class="k">${label}</div><div class="v">${value}${bonusHtml}${extra || ""}</div></div>`;
     };
-    const slotNames = { weapon: "Оружие", armor: "Броня", trinket: "Амулет" };
     const slotButton = (slot) => {
       const id = (p.equipment || {})[slot];
       const item = id && ITEMS[id];
+      const label = SLOT_NAMES[slot];
       if (!item) {
-        return `<button type="button" class="eq-slot" data-eq-slot="${slot}"><span>${slotNames[slot]}</span><span>Пусто</span></button>`;
+        return `<button type="button" class="eq-slot empty" data-eq-slot="${slot}" title="${label}"><span class="eq-sil-wrap">${SLOT_GLYPH[slot] || ""}</span><span class="eq-label">${label}</span></button>`;
       }
       Art.preload(Art.file("item", item.id));
       return `<button type="button" class="eq-slot" data-eq-slot="${slot}" data-item="${item.id}" title="${this.escapeHtml(item.description || "")}">
@@ -4462,17 +5175,16 @@ const UI = {
       { on: !!defeated.boss_void_crown, title: "Корона сломана" },
       { on: rankIndex >= 1, title: "Ранг Уголь" },
       { on: rankIndex >= 2, title: "Ранг Пламя" },
-      { on: !!(p.equipment && (p.equipment.weapon || p.equipment.armor || p.equipment.trinket)), title: "В доспехах" }
+      { on: !!(p.equipment && EQUIP_SLOTS.some(s => p.equipment[s])), title: "В доспехах" }
     ];
     const critBase = Math.round(((p.crit || 0) - (bonus.crit || 0)) * 100);
     root.innerHTML = `
       <div class="hero-stage">
-        ${slotButton("weapon")}
+        ${PAPER_LEFT.map(slotButton).join("")}
         <div class="hero-avatar-wrap">
           <img id="hero-avatar" class="hero-avatar art" alt="">
         </div>
-        ${slotButton("armor")}
-        ${slotButton("trinket")}
+        ${PAPER_RIGHT.map(slotButton).join("")}
       </div>
       <div class="char-id">
         <h2 id="stat-name">${this.escapeHtml(p.name)}</h2>
@@ -4522,20 +5234,118 @@ const UI = {
   }
 };
 
-// Точка входа
+// Загрузка, масштаб и PWA
+
+(function preventMobileZoom() {
+  const stop = (e) => { e.preventDefault(); };
+  ["gesturestart", "gesturechange", "gestureend"].forEach((ev) => {
+    document.addEventListener(ev, stop, { passive: false });
+  });
+  document.addEventListener("dblclick", stop, { passive: false });
+})();
+
+const Boot = {
+  tips: [
+    "Искра в тебе ещё слаба, но она уже горит.",
+    "На рыночной площади цена слуха — осколок.",
+    "Пустота поёт тише, если слушать ритм шестерён.",
+    "Элара говорит: сначала стойка, потом удар.",
+    "Ранг — это не титул, а то, сколько света ты удержал.",
+    "Корона Пустоты тяжёлая. Не потому что золотая."
+  ],
+  tipTimer: null,
+
+  criticalUrls() {
+    const urls = [
+      Art.named("title.webp"),
+      Art.named("emblem.webp"),
+      Art.named("item_premium_currency.webp"),
+      ...["guardian", "void_herald", "dawn_blade", "star_priest", "ether_shadow"].map((id) => Art.file("class", id))
+    ];
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        const data = JSON.parse(raw);
+        const loc = (data && (data.currentLocation || (data.data && data.data.currentLocation))) || "start_plaza";
+        const classId = data && (data.player && data.player.classId || data.classId);
+        urls.push(Art.file("loc", loc || "start_plaza"));
+        if (classId) urls.push(Art.file("class", classId));
+      } else {
+        urls.push(Art.file("loc", "start_plaza"));
+      }
+    } catch {
+      urls.push(Art.file("loc", "start_plaza"));
+    }
+    return [...new Set(urls.filter(Boolean))];
+  },
+
+  rotateTip() {
+    const el = document.getElementById("boot-tip");
+    if (!el) return;
+    const next = this.tips[Math.floor(Math.random() * this.tips.length)];
+    if (next && next !== el.textContent) el.textContent = next;
+  },
+
+  loadOne(url) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      const done = () => resolve(url);
+      img.onload = done;
+      img.onerror = done;
+      img.src = url;
+    });
+  },
+
+  start() {
+    const bar = document.getElementById("boot-bar-fill");
+    const urls = this.criticalUrls();
+    let done = 0;
+    this.rotateTip();
+    this.tipTimer = window.setInterval(() => this.rotateTip(), 2400);
+    const tick = () => {
+      done += 1;
+      if (bar) bar.style.width = Math.min(100, Math.round((done / Math.max(1, urls.length)) * 100)) + "%";
+    };
+    const preload = Promise.all(urls.map((u) => this.loadOne(u).then(tick)));
+    const cap = new Promise((resolve) => window.setTimeout(resolve, 8000));
+    return Promise.race([preload, cap]).then(() => this.hide());
+  },
+
+  hide() {
+    if (this.tipTimer) {
+      window.clearInterval(this.tipTimer);
+      this.tipTimer = null;
+    }
+    const el = document.getElementById("boot-loader");
+    if (!el) return;
+    if (document.getElementById("boot-bar-fill")) document.getElementById("boot-bar-fill").style.width = "100%";
+    el.classList.add("fade");
+    return new Promise((resolve) => {
+      window.setTimeout(() => {
+        el.classList.add("done");
+        resolve();
+      }, 480);
+    });
+  }
+};
 
 document.addEventListener("DOMContentLoaded", () => {
-  UI.init();
-  Art.preload(Art.file("loc", "start_plaza"));
-  ["guardian", "void_herald", "dawn_blade", "star_priest", "ether_shadow"].forEach(id => {
-    Art.preload(Art.file("class", id));
-  });
-
-  // Проверяем, есть ли сохранение
-  const hasSave = localStorage.getItem(SAVE_KEY) || localStorage.getItem(PLAYER_ID_KEY);
-  if (hasSave) {
-    document.getElementById("btn-continue").style.display = "inline-block";
+  Sound.watch();
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
   }
+  Boot.start().finally(() => {
+    UI.init();
+    Art.preload(Art.file("loc", "start_plaza"));
+    ["guardian", "void_herald", "dawn_blade", "star_priest", "ether_shadow"].forEach(id => {
+      Art.preload(Art.file("class", id));
+    });
+    const hasSave = localStorage.getItem(SAVE_KEY) || localStorage.getItem(PLAYER_ID_KEY);
+    if (hasSave) {
+      const btn = document.getElementById("btn-continue");
+      if (btn) btn.style.display = "inline-block";
+    }
+  });
 });
   </script>
 </body>
