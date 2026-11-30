@@ -5,6 +5,10 @@ import {
   cleanHeroName,
   isAdminRole,
   allowAdminAttempt,
+  validateEventPayload,
+  eventIsLive,
+  publicEvent,
+  EVENT_ICON_KEYS,
 } from "../src/admin.js";
 import { adminLoginsFromEnv, BAN_MESSAGE } from "../src/auth.js";
 
@@ -93,6 +97,48 @@ for (let i = 0; i < 70; i++) {
   else blocked = true;
 }
 check("admin rate limit eventually blocks", allowed === 60 && blocked);
+
+const evOk = validateEventPayload({
+  kind: "event",
+  title: " Искра ",
+  body: "Знамение.",
+  icon: "ui_event",
+  sortOrder: 3,
+  active: true,
+});
+check("valid event payload is accepted", evOk.event && evOk.event.title === "Искра" && evOk.event.kind === "event" && evOk.event.icon === "ui_event" && evOk.event.sortOrder === 3);
+
+check("event kind is required", validateEventPayload({ title: "A" }).error);
+check("event title length is checked", Boolean(validateEventPayload({ kind: "event", title: "" }).error) && Boolean(validateEventPayload({ kind: "event", title: "я".repeat(81) }).error));
+check("event body length is checked", Boolean(validateEventPayload({ kind: "promo", title: "Акция", body: "x".repeat(401) }).error));
+check("unknown event icon is rejected", Boolean(validateEventPayload({ kind: "event", title: "А", icon: "../secret" }).error));
+check("event icon default depends on kind", validateEventPayload({ kind: "promo", title: "Акция" }).event.icon === "ui_promo");
+check("event icon strips webp suffix", validateEventPayload({ kind: "event", title: "А", icon: "ui_event.webp" }).event.icon === "ui_event");
+check("invalid start date is rejected", Boolean(validateEventPayload({ kind: "event", title: "А", startsAt: "not-a-date" }).error));
+check("end before start is rejected", Boolean(validateEventPayload({ kind: "event", title: "А", startsAt: "2026-12-02T00:00:00.000Z", endsAt: "2026-12-01T00:00:00.000Z" }).error));
+check("EVENT_ICON_KEYS has core home icons", EVENT_ICON_KEYS.includes("ui_event") && EVENT_ICON_KEYS.includes("ui_world_boss"));
+
+const liveRow = { kind: "event", title: "A", active: true, startsAt: null, endsAt: null };
+check("active event without dates is live", eventIsLive(liveRow, Date.parse("2026-11-30T12:00:00.000Z")));
+check("inactive event is not live", !eventIsLive({ ...liveRow, active: false }, Date.parse("2026-11-30T12:00:00.000Z")));
+check("future event is not live", !eventIsLive({ ...liveRow, startsAt: "2026-12-10T00:00:00.000Z" }, Date.parse("2026-11-30T12:00:00.000Z")));
+check("expired event is not live", !eventIsLive({ ...liveRow, endsAt: "2026-11-01T00:00:00.000Z" }, Date.parse("2026-11-30T12:00:00.000Z")));
+
+const pub = publicEvent({
+  id: "11111111-1111-4111-8111-111111111111",
+  kind: "event",
+  title: "Искра",
+  body: "Текст",
+  icon: "ui_event",
+  starts_at: null,
+  ends_at: null,
+  active: true,
+  sort_order: 10,
+  created_login: "Admin",
+  created_at: "2026-11-30T10:00:00.000Z",
+});
+check("public event maps fields", pub.id.startsWith("1111") && pub.title === "Искра" && pub.icon === "ui_event" && pub.sortOrder === 10 && pub.active === true);
+check("public event drops unknown icon", publicEvent({ ...pub, icon: "http://evil" }).icon === "ui_event");
 
 if (failed) {
   console.error(`\n${failed} test(s) failed`);

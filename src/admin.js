@@ -29,6 +29,82 @@ export const CLASS_NAMES = {
   ether_shadow: "Тень Эфира",
 };
 
+export const EVENT_ICON_KEYS = [
+  "ui_event", "ui_promo", "ui_daily", "ui_world_boss", "ui_battles", "ui_hunt",
+  "ui_campaign", "ui_arena", "ui_live_arena", "ui_raids", "ui_market", "ui_tavern",
+  "ui_social", "ui_chat", "ui_pantheon", "ui_guild",
+];
+
+export function parseEventDate(value) {
+  if (value == null || value === "") return null;
+  if (value instanceof Date) {
+    return Number.isNaN(value.getTime()) ? undefined : value;
+  }
+  const s = String(value).trim();
+  if (!s) return null;
+  const t = Date.parse(s);
+  if (Number.isNaN(t)) return undefined;
+  return new Date(t);
+}
+
+export function validateEventPayload(body = {}) {
+  const kind = body.kind === "promo" ? "promo" : body.kind === "event" ? "event" : null;
+  if (!kind) return { error: "Тип: event или promo" };
+  const title = typeof body.title === "string" ? body.title.trim() : "";
+  if (!title || title.length > 80) return { error: "Название: 1–80 символов" };
+  const text = typeof body.body === "string" ? body.body.trim() : "";
+  if (text.length > 400) return { error: "Текст: до 400 символов" };
+  let icon = typeof body.icon === "string" ? body.icon.trim() : "";
+  if (icon.endsWith(".webp")) icon = icon.slice(0, -5);
+  if (icon && !EVENT_ICON_KEYS.includes(icon)) return { error: "Неизвестная иконка" };
+  if (!icon) icon = kind === "promo" ? "ui_promo" : "ui_event";
+  const startsAt = parseEventDate(body.startsAt ?? body.starts_at);
+  if (startsAt === undefined) return { error: "Некорректная дата начала" };
+  const endsAt = parseEventDate(body.endsAt ?? body.ends_at);
+  if (endsAt === undefined) return { error: "Некорректная дата окончания" };
+  if (startsAt && endsAt && endsAt.getTime() < startsAt.getTime()) {
+    return { error: "Окончание раньше начала" };
+  }
+  const sortRaw = body.sortOrder ?? body.sort_order ?? 0;
+  const sortOrder = Number.isInteger(sortRaw) ? sortRaw : (Number.isInteger(Number(sortRaw)) ? Number(sortRaw) : null);
+  if (sortOrder == null || sortOrder < -9999 || sortOrder > 9999) return { error: "Некорректный порядок" };
+  const active = body.active === undefined ? true : Boolean(body.active);
+  return { event: { kind, title, body: text, icon, startsAt, endsAt, sortOrder, active } };
+}
+
+export function eventIsLive(row, now = Date.now()) {
+  if (!row || row.active === false) return false;
+  const start = row.startsAt ?? row.starts_at;
+  const end = row.endsAt ?? row.ends_at;
+  if (start) {
+    const t = start instanceof Date ? start.getTime() : Date.parse(start);
+    if (Number.isFinite(t) && t > now) return false;
+  }
+  if (end) {
+    const t = end instanceof Date ? end.getTime() : Date.parse(end);
+    if (Number.isFinite(t) && t < now) return false;
+  }
+  return true;
+}
+
+export function publicEvent(row) {
+  if (!row) return null;
+  return {
+    id: row.id,
+    kind: row.kind,
+    title: row.title,
+    body: row.body || "",
+    icon: EVENT_ICON_KEYS.includes(row.icon) ? row.icon : (row.kind === "promo" ? "ui_promo" : "ui_event"),
+    startsAt: row.starts_at || row.startsAt || null,
+    endsAt: row.ends_at || row.endsAt || null,
+    active: row.active !== false,
+    sortOrder: Number(row.sort_order ?? row.sortOrder ?? 0) || 0,
+    createdLogin: row.created_login || row.createdLogin || null,
+    createdAt: row.created_at || row.createdAt || null,
+  };
+}
+
+
 const ITEM_IDS = new Set(ITEM_CATALOG.map((item) => item.id));
 const SECRET_KEYS = new Set([
   "password",
@@ -132,6 +208,51 @@ export async function initAdminTables(sql) {
     )
   `;
   await sql`CREATE INDEX IF NOT EXISTS announcements_created_at ON announcements (created_at DESC)`;
+  await sql`
+    CREATE TABLE IF NOT EXISTS game_events (
+      id UUID PRIMARY KEY,
+      kind TEXT NOT NULL,
+      title TEXT NOT NULL,
+      body TEXT NOT NULL DEFAULT '',
+      icon TEXT,
+      starts_at TIMESTAMPTZ,
+      ends_at TIMESTAMPTZ,
+      active BOOLEAN NOT NULL DEFAULT TRUE,
+      sort_order INT NOT NULL DEFAULT 0,
+      created_by UUID,
+      created_login TEXT,
+      created_at TIMESTAMPTZ DEFAULT NOW(),
+      updated_at TIMESTAMPTZ DEFAULT NOW()
+    )
+  `;
+  await sql`CREATE INDEX IF NOT EXISTS game_events_kind_sort ON game_events (kind, active, sort_order, created_at DESC)`;
+  const eventCount = await sql`SELECT COUNT(*)::int AS n FROM game_events`;
+  if (!eventCount[0]?.n) {
+    await sql`
+      INSERT INTO game_events (id, kind, title, body, icon, active, sort_order, created_login)
+      VALUES
+        (
+          ${"a1111111-1111-4111-8111-111111111111"},
+          ${"event"},
+          ${"Искра над площадью"},
+          ${"Над обелиском сгущаются знамения. Скоро откроются новые испытания."},
+          ${"ui_event"},
+          ${true},
+          ${10},
+          ${"system"}
+        ),
+        (
+          ${"a2222222-2222-4222-8222-222222222222"},
+          ${"promo"},
+          ${"Эфирный прилив"},
+          ${"В эти сутки площадь щедрее обычного. Следите за акциями бессмертных."},
+          ${"ui_promo"},
+          ${true},
+          ${20},
+          ${"system"}
+        )
+    `;
+  }
 }
 
 async function audit(sql, admin, action, target, payload) {
@@ -480,6 +601,20 @@ export async function handlePublicAnnouncements(req, res, ctx) {
       createdAt: rows[0]?.created_at || null,
     });
   }
+  if (method === "GET" && reqPath === "/api/events") {
+    const rows = await sql`
+      SELECT id, kind, title, body, icon, starts_at, ends_at, active, sort_order
+      FROM game_events
+      WHERE active = TRUE
+      ORDER BY sort_order ASC, created_at DESC
+    `;
+    const now = Date.now();
+    const items = rows.map(publicEvent).filter((row) => eventIsLive(row, now));
+    return send(req, res, 200, {
+      events: items.filter((item) => item.kind === "event"),
+      promotions: items.filter((item) => item.kind === "promo"),
+    });
+  }
   return false;
 }
 
@@ -571,6 +706,68 @@ export async function handleAdmin(req, res, ctx) {
     if (!deleted.length) return send(req, res, 404, { error: "Not found" });
     await insertAudit(sql, ctx, admin, "announcement.delete", id, {});
     return send(req, res, 200, { success: true });
+  }
+
+  if (method === "GET" && rest === "/events") {
+    const rows = await sql`
+      SELECT id, kind, title, body, icon, starts_at, ends_at, active, sort_order, created_login, created_at
+      FROM game_events
+      ORDER BY sort_order ASC, created_at DESC
+    `;
+    return send(req, res, 200, { events: rows.map(publicEvent), icons: EVENT_ICON_KEYS });
+  }
+
+  if (method === "POST" && rest === "/events") {
+    const body = await readBody(req);
+    const parsed = validateEventPayload(body);
+    if (parsed.error) return send(req, res, 400, { error: parsed.error });
+    const ev = parsed.event;
+    const id = randomUUID();
+    await sql`
+      INSERT INTO game_events (id, kind, title, body, icon, starts_at, ends_at, active, sort_order, created_by, created_login)
+      VALUES (
+        ${id}, ${ev.kind}, ${ev.title}, ${ev.body}, ${ev.icon},
+        ${ev.startsAt}, ${ev.endsAt}, ${ev.active}, ${ev.sortOrder},
+        ${admin.userId}, ${admin.login}
+      )
+    `;
+    await insertAudit(sql, ctx, admin, "event.create", id, { kind: ev.kind, title: ev.title });
+    return send(req, res, 200, { success: true, id });
+  }
+
+  const eventOne = rest.match(/^\/events\/([0-9a-f-]+)$/i);
+  if (eventOne && isUuid(eventOne[1])) {
+    const id = eventOne[1];
+    if (method === "POST") {
+      const body = await readBody(req);
+      const parsed = validateEventPayload(body);
+      if (parsed.error) return send(req, res, 400, { error: parsed.error });
+      const ev = parsed.event;
+      const updated = await sql`
+        UPDATE game_events
+        SET kind = ${ev.kind},
+            title = ${ev.title},
+            body = ${ev.body},
+            icon = ${ev.icon},
+            starts_at = ${ev.startsAt},
+            ends_at = ${ev.endsAt},
+            active = ${ev.active},
+            sort_order = ${ev.sortOrder},
+            updated_at = NOW()
+        WHERE id = ${id}
+        RETURNING id
+      `;
+      if (!updated.length) return send(req, res, 404, { error: "Not found" });
+      await insertAudit(sql, ctx, admin, "event.update", id, { kind: ev.kind, title: ev.title, active: ev.active });
+      return send(req, res, 200, { success: true, id });
+    }
+    if (method === "DELETE") {
+      const deleted = await sql`DELETE FROM game_events WHERE id = ${id} RETURNING id`;
+      if (!deleted.length) return send(req, res, 404, { error: "Not found" });
+      await insertAudit(sql, ctx, admin, "event.delete", id, {});
+      return send(req, res, 200, { success: true });
+    }
+    return send(req, res, 405, { error: "Method not allowed" });
   }
 
   const playerGet = rest.match(/^\/players\/([0-9a-f-]+)$/i);

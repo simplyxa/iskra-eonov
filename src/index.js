@@ -413,7 +413,7 @@ const server = http.createServer(async (req, res) => {
       if (handled !== false) return;
     }
 
-    if (method === "GET" && reqPath === "/api/announcements") {
+    if (method === "GET" && (reqPath === "/api/announcements" || reqPath === "/api/events")) {
       const handled = await handlePublicAnnouncements(req, res, {
         method, reqPath, url, sql, send, readBody, bearerToken, clientIp, isUuid,
       });
