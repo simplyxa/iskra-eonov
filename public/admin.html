@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="robots" content="noindex,nofollow" />
+  <meta name="theme-color" content="#0b1214" />
+  <title>Админка · Aeonira</title>
+  <style>
+    :root {
+      --bg: #0b1214;
+      --bg2: #121c1f;
+      --bg3: #1a282c;
+      --border: #2c4246;
+      --text: #e7f2f1;
+      --text-muted: #8aa3a6;
+      --accent: #3ec8c0;
+      --accent2: #146e6c;
+      --gold: #d4a24a;
+      --green: #3fb980;
+      --red: #e15b55;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; touch-action: manipulation; height: 100%; }
+    html, body, button, a, [role="button"] { touch-action: manipulation; }
+    input, select, textarea { font-size: 16px; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100%;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .top {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 14px calc(10px + env(safe-area-inset-top) * 0);
+      background: rgba(11,18,20,.94);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+    .top h1 { font-size: 16px; font-weight: 600; letter-spacing: .04em; color: var(--gold); flex: 1; }
+    .top .who { font-size: 12px; color: var(--text-muted); }
+    a.back, button.ghost, button.primary, button.danger, button.quiet {
+      appearance: none; border-radius: 8px; cursor: pointer;
+      font: inherit; padding: 8px 12px; text-decoration: none;
+    }
+    a.back, button.ghost, button.quiet {
+      background: var(--bg3); color: var(--text); border: 1px solid var(--border);
+    }
+    button.primary { background: var(--accent2); color: #fff; border: 1px solid var(--accent); }
+    button.danger { background: #4a1f1d; color: #ffd4d2; border: 1px solid var(--red); }
+    button:disabled { opacity: .55; }
+    nav.tabs {
+      display: flex; gap: 6px; padding: 8px 12px;
+      overflow-x: auto; border-bottom: 1px solid var(--border);
+      background: var(--bg2);
+      position: sticky; top: 46px; z-index: 15;
+    }
+    nav.tabs button {
+      flex: 1; min-width: 72px; padding: 8px 6px; border-radius: 8px;
+      border: 1px solid transparent; background: transparent; color: var(--text-muted);
+      font: inherit; font-size: 13px; cursor: pointer;
+    }
+    nav.tabs button.active { color: var(--text); border-color: var(--accent); background: #163336; }
+    main { padding: 12px; padding-bottom: 32px; max-width: 720px; margin: 0 auto; }
+    .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .card {
+      background: var(--bg2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px;
+    }
+    .card .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-muted); }
+    .card .val { font-size: 22px; font-weight: 650; color: var(--accent); margin-top: 4px; }
+    .section-title { margin: 16px 0 8px; font-size: 13px; color: var(--gold); }
+    .list { display: flex; flex-direction: column; gap: 8px; }
+    .row {
+      display: flex; gap: 10px; align-items: flex-start;
+      background: var(--bg2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; text-align: left; color: inherit; width: 100%;
+      font: inherit; cursor: pointer;
+    }
+    .row:hover, .row:focus { border-color: var(--accent); }
+    .row .meta { flex: 1; min-width: 0; }
+    .row .name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .row .sub { font-size: 12px; color: var(--text-muted); }
+    .tag { font-size: 11px; padding: 2px 6px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-muted); }
+    .tag.ban { color: var(--red); border-color: var(--red); }
+    .tag.admin { color: var(--gold); border-color: var(--gold); }
+    .search { display: flex; gap: 8px; margin-bottom: 10px; }
+    .search input, form input, form select, textarea {
+      width: 100%; background: var(--bg3); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font: inherit;
+    }
+    .pager { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; gap: 8px; color: var(--text-muted); font-size: 13px; }
+    .gate, .empty, .err { text-align: center; padding: 32px 16px; color: var(--text-muted); }
+    .err { color: var(--red); }
+    .sheet {
+      position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.55);
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    .sheet[hidden] { display: none; }
+    .sheet-card {
+      background: var(--bg); border-top: 1px solid var(--border);
+      border-radius: 16px 16px 0 0; width: 100%; max-width: 720px;
+      max-height: min(92vh, 900px); overflow: auto;
+      padding: 12px 14px calc(16px + env(safe-area-inset-bottom));
+    }
+    .sheet-card h2 { font-size: 18px; margin-bottom: 4px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+    .form-grid label, .stack label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+    .form-grid .wide { grid-column: 1 / -1; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .summary { font-size: 13px; color: var(--text-muted); margin: 6px 0 10px; }
+    .toast {
+      position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+      background: #163336; color: var(--text); border: 1px solid var(--accent);
+      border-radius: 999px; padding: 8px 14px; font-size: 13px; z-index: 50;
+    }
+    .toast[hidden] { display: none; }
+    textarea { min-height: 90px; resize: vertical; }
+    .log-item { font-size: 13px; }
+    .log-item time { color: var(--text-muted); font-size: 11px; }
+    @media (min-width: 720px) {
+      .cards { grid-template-columns: repeat(4, 1fr); }
+      .sheet { align-items: center; padding: 20px; }
+      .sheet-card { border-radius: 16px; border: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a class="back" href="/">К игре</a>
+    <h1>Админка</h1>
+    <div class="who" id="who"></div>
+  </header>
+  <nav class="tabs" id="tabs" hidden>
+    <button type="button" class="active" data-tab="dash">Сводка</button>
+    <button type="button" data-tab="players">Игроки</button>
+    <button type="button" data-tab="news">Объявления</button>
+    <button type="button" data-tab="log">Журнал</button>
+  </nav>
+  <main>
+    <section id="gate" class="gate">Проверяю доступ…</section>
+    <section id="tab-dash" hidden>
+      <div class="cards" id="dash-cards"></div>
+      <h2 class="section-title">Топ по уровню</h2>
+      <div class="list" id="dash-top"></div>
+    </section>
+    <section id="tab-players" hidden>
+      <form class="search" id="search-form">
+        <input type="search" id="search-q" placeholder="Логин, имя героя или id" />
+        <button class="primary" type="submit">Найти</button>
+      </form>
+      <div class="list" id="player-list"></div>
+      <div class="pager">
+        <button type="button" class="quiet" id="prev-page">Назад</button>
+        <span id="page-info"></span>
+        <button type="button" class="quiet" id="next-page">Вперёд</button>
+      </div>
+    </section>
+    <section id="tab-news" hidden>
+      <form id="news-form" class="stack">
+        <label for="news-body">Сообщение дня (видят игроки на главной)</label>
+        <textarea id="news-body" maxlength="500" placeholder="Текст объявления"></textarea>
+        <div class="actions"><button class="primary" type="submit">Опубликовать</button></div>
+      </form>
+      <h2 class="section-title">Последние</h2>
+      <div class="list" id="news-list"></div>
+    </section>
+    <section id="tab-log" hidden>
+      <div class="list" id="log-list"></div>
+    </section>
+  </main>
+
+  <div id="sheet" class="sheet" hidden>
+    <div class="sheet-card" role="dialog" aria-labelledby="card-title">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <h2 id="card-title">Игрок</h2>
+        <button type="button" class="quiet" id="card-close">Закрыть</button>
+      </div>
+      <div class="summary" id="card-summary"></div>
+      <form id="edit-form">
+        <div class="form-grid">
+          <label class="wide">Имя героя<input id="f-name" maxlength="20" /></label>
+          <label>Уровень<input id="f-level" type="number" min="1" max="999" /></label>
+          <label>Опыт<input id="f-xp" type="number" min="0" max="10000000" /></label>
+          <label>Эфирит<input id="f-etherit" type="number" min="0" max="10000000" /></label>
+          <label>Золото<input id="f-gold" type="number" min="0" max="10000000" /></label>
+        </div>
+        <div class="actions"><button class="primary" type="submit">Сохранить</button></div>
+      </form>
+      <form id="grant-form" class="stack" style="margin-top:12px;">
+        <label for="f-item">Выдать предмет</label>
+        <div class="search">
+          <select id="f-item"></select>
+          <input id="f-count" type="number" min="1" max="99" value="1" style="max-width:88px" />
+          <button class="primary" type="submit">Выдать</button>
+        </div>
+      </form>
+      <div class="actions">
+        <button type="button" class="ghost" id="btn-reset">Сбросить квесты</button>
+        <button type="button" class="ghost" id="btn-ban">Заблокировать</button>
+        <button type="button" class="danger" id="btn-delete">Удалить героя</button>
+      </div>
+    </div>
+  </div>
+  <div id="toast" class="toast" hidden></div>
+
+  <script>
+    const SESSION_KEY = "skyforge_text_rpg_session";
+    const TZ = "Asia/Jerusalem";
+    const state = { tab: "dash", page: 1, q: "", catalog: { items: [] }, current: null };
+
+    function session() { try { return localStorage.getItem(SESSION_KEY) || ""; } catch { return ""; } }
+    function headers() {
+      const h = { Accept: "application/json", "Content-Type": "application/json" };
+      const t = session();
+      if (t) h.Authorization = "Bearer " + t;
+      return h;
+    }
+    async function api(path, opts) {
+      const res = await fetch(path, { ...opts, headers: { ...headers(), ...(opts && opts.headers) } });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const err = new Error(body.error || "Ошибка запроса");
+        err.status = res.status;
+        err.body = body;
+        throw err;
+      }
+      return body;
+    }
+    function fmtTime(value) {
+      if (!value) return "—";
+      const d = new Date(value);
+      if (Number.isNaN(d.getTime())) return "—";
+      return new Intl.DateTimeFormat("ru-RU", {
+        timeZone: TZ, day: "2-digit", month: "2-digit", year: "numeric",
+        hour: "2-digit", minute: "2-digit"
+      }).format(d);
+    }
+    function actLabel(act) {
+      if (act === 1) return "Акт I";
+      if (act === 2) return "Акт II";
+      if (act === 3) return "Акт III";
+      if (act === 0) return "Пробуждение";
+      return "—";
+    }
+    function escapeText(value) {
+      return String(value ?? "");
+    }
+    function toast(text) {
+      const el = document.getElementById("toast");
+      el.textContent = text;
+      el.hidden = false;
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => { el.hidden = true; }, 2400);
+    }
+    function showTab(id) {
+      state.tab = id;
+      document.querySelectorAll("nav.tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === id));
+      ["dash", "players", "news", "log"].forEach((name) => {
+        document.getElementById("tab-" + name).hidden = name !== id;
+      });
+    }
+
+    function playerRow(p) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "row";
+      btn.addEventListener("click", () => openCard(p.playerId || p.userId));
+      const tags = [];
+      if (p.banned) tags.push('<span class="tag ban">бан</span>');
+      if (p.role === "admin") tags.push('<span class="tag admin">админ</span>');
+      const hero = p.name || "Без героя";
+      const login = p.login ? "Аккаунт: " + p.login : "Гость";
+      const line = p.playerId
+        ? [p.className || p.classId || "—", p.level != null ? "ур. " + p.level : "", p.rank || "", actLabel(p.act), p.etherit != null ? "Эфирит " + p.etherit : ""]
+            .filter(Boolean).join(" · ")
+        : "Нет сохранения";
+      btn.innerHTML = '<div class="meta"><div class="name"></div><div class="sub"></div><div class="sub last"></div></div><div>' + tags.join(" ") + "</div>";
+      btn.querySelector(".name").textContent = hero;
+      btn.querySelector(".sub").textContent = login + " · " + line;
+      btn.querySelector(".last").textContent = "Был: " + fmtTime(p.lastSeen);
+      return btn;
+    }
+
+    async function loadDash() {
+      const data = await api("/api/admin/dashboard");
+      const items = [
+        ["Пользователи", data.users],
+        ["Герои", data.players],
+        ["Гости", data.guests],
+        ["С аккаунтом", data.registered],
+        ["Регистрации сегодня", data.registrationsToday],
+        ["За 7 дней", data.registrations7d],
+        ["Активны за 24 ч", data.active24h],
+      ];
+      const box = document.getElementById("dash-cards");
+      box.innerHTML = "";
+      items.forEach(([lbl, val]) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        const a = document.createElement("div"); a.className = "lbl"; a.textContent = lbl;
+        const b = document.createElement("div"); b.className = "val"; b.textContent = String(val ?? 0);
+        card.append(a, b);
+        box.append(card);
+      });
+      const top = document.getElementById("dash-top");
+      top.innerHTML = "";
+      (data.topLevels || []).forEach((p) => top.append(playerRow(p)));
+      if (!(data.topLevels || []).length) top.innerHTML = '<div class="empty">Пока нет героев</div>';
+    }
+
+    async function loadPlayers() {
+      const data = await api("/api/admin/players?q=" + encodeURIComponent(state.q) + "&page=" + state.page);
+      const list = document.getElementById("player-list");
+      list.innerHTML = "";
+      (data.players || []).forEach((p) => list.append(playerRow(p)));
+      if (!(data.players || []).length) list.innerHTML = '<div class="empty">Никого не нашлось</div>';
+      document.getElementById("page-info").textContent = "Стр. " + data.page + " из " + data.pages + " · " + data.total;
+      document.getElementById("prev-page").disabled = data.page <= 1;
+      document.getElementById("next-page").disabled = data.page >= data.pages;
+    }
+
+    async function loadNews() {
+      const data = await api("/api/admin/announcements");
+      const list = document.getElementById("news-list");
+      list.innerHTML = "";
+      (data.announcements || []).forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "row";
+        row.style.cursor = "default";
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        const name = document.createElement("div");
+        name.className = "name";
+        name.textContent = item.body;
+        const sub = document.createElement("div");
+        sub.className = "sub";
+        sub.textContent = (item.createdLogin || "") + " · " + fmtTime(item.createdAt);
+        meta.append(name, sub);
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "danger";
+        del.textContent = "Удалить";
+        del.addEventListener("click", async () => {
+          await api("/api/admin/announcements/" + item.id, { method: "DELETE" });
+          toast("Объявление удалено");
+          loadNews();
+        });
+        row.append(meta, del);
+        list.append(row);
+      });
+      if (!(data.announcements || []).length) list.innerHTML = '<div class="empty">Объявлений нет</div>';
+    }
+
+    const ACTION_LABELS = {
+      "player.edit": "правка героя",
+      "player.grant_item": "выдача предмета",
+      "player.reset_quests": "сброс квестов",
+      "player.ban": "блокировка",
+      "player.unban": "снятие бана",
+      "player.delete": "удаление героя",
+      "announcement.create": "объявление",
+      "announcement.delete": "удаление объявления",
+    };
+
+    async function loadLog() {
+      const data = await api("/api/admin/log");
+      const list = document.getElementById("log-list");
+      list.innerHTML = "";
+      (data.actions || []).forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "row log-item";
+        row.style.cursor = "default";
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        const name = document.createElement("div");
+        name.className = "name";
+        name.textContent = (item.adminLogin || "admin") + " — " + (ACTION_LABELS[item.action] || item.action);
+        const sub = document.createElement("div");
+        sub.className = "sub";
+        let extra = item.target ? "цель: " + item.target : "";
+        if (item.payload && Object.keys(item.payload).length) {
+          extra += (extra ? " · " : "") + JSON.stringify(item.payload);
+        }
+        sub.textContent = extra;
+        const time = document.createElement("time");
+        time.textContent = fmtTime(item.createdAt);
+        meta.append(name, sub, time);
+        row.append(meta);
+        list.append(row);
+      });
+      if (!(data.actions || []).length) list.innerHTML = '<div class="empty">Журнал пуст</div>';
+    }
+
+    function fillItems() {
+      const sel = document.getElementById("f-item");
+      sel.innerHTML = "";
+      (state.catalog.items || []).forEach((item) => {
+        const opt = document.createElement("option");
+        opt.value = item.id;
+        opt.textContent = item.name;
+        sel.append(opt);
+      });
+    }
+
+    async function openCard(id) {
+      const data = await api("/api/admin/players/" + id);
+      const p = data.player;
+      state.current = p;
+      document.getElementById("card-title").textContent = p.name || p.login || "Игрок";
+      const bits = [
+        p.login ? "Аккаунт: " + p.login : "Гость",
+        p.className || p.classId,
+        p.level != null ? "ур. " + p.level : null,
+        p.rank,
+        actLabel(p.act),
+        p.banned ? "заблокирован" : null,
+        "был " + fmtTime(p.lastSeen),
+      ].filter(Boolean);
+      document.getElementById("card-summary").textContent = bits.join(" · ");
+      document.getElementById("f-name").value = p.name || "";
+      document.getElementById("f-level").value = p.level ?? "";
+      document.getElementById("f-xp").value = p.experience ?? "";
+      document.getElementById("f-etherit").value = p.etherit ?? "";
+      document.getElementById("f-gold").value = p.gold ?? 0;
+      const noHero = !p.playerId;
+      document.getElementById("edit-form").hidden = noHero;
+      document.getElementById("grant-form").hidden = noHero;
+      document.getElementById("btn-reset").hidden = noHero;
+      document.getElementById("btn-delete").hidden = noHero;
+      document.getElementById("btn-ban").textContent = p.banned ? "Разблокировать" : "Заблокировать";
+      document.getElementById("sheet").hidden = false;
+    }
+
+    function closeCard() {
+      document.getElementById("sheet").hidden = true;
+      state.current = null;
+    }
+
+    function currentId() {
+      const p = state.current;
+      return p && (p.playerId || p.userId);
+    }
+
+    document.getElementById("tabs").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-tab]");
+      if (!btn) return;
+      showTab(btn.dataset.tab);
+      if (btn.dataset.tab === "dash") loadDash().catch(fail);
+      if (btn.dataset.tab === "players") loadPlayers().catch(fail);
+      if (btn.dataset.tab === "news") loadNews().catch(fail);
+      if (btn.dataset.tab === "log") loadLog().catch(fail);
+    });
+    document.getElementById("search-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      state.q = document.getElementById("search-q").value.trim();
+      state.page = 1;
+      loadPlayers().catch(fail);
+    });
+    document.getElementById("prev-page").addEventListener("click", () => {
+      if (state.page > 1) { state.page -= 1; loadPlayers().catch(fail); }
+    });
+    document.getElementById("next-page").addEventListener("click", () => {
+      state.page += 1; loadPlayers().catch(fail);
+    });
+    document.getElementById("card-close").addEventListener("click", closeCard);
+    document.getElementById("sheet").addEventListener("click", (e) => {
+      if (e.target.id === "sheet") closeCard();
+    });
+    document.getElementById("edit-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = currentId();
+      if (!id) return;
+      await api("/api/admin/players/" + id + "/edit", {
+        method: "POST",
+        body: JSON.stringify({
+          heroName: document.getElementById("f-name").value,
+          level: Number(document.getElementById("f-level").value),
+          experience: Number(document.getElementById("f-xp").value),
+          etherit: Number(document.getElementById("f-etherit").value),
+          gold: Number(document.getElementById("f-gold").value),
+        }),
+      });
+      toast("Сохранение обновлено");
+      await openCard(id);
+      if (state.tab === "players") loadPlayers().catch(fail);
+    });
+    document.getElementById("grant-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = currentId();
+      if (!id) return;
+      await api("/api/admin/players/" + id + "/grant-item", {
+        method: "POST",
+        body: JSON.stringify({
+          itemId: document.getElementById("f-item").value,
+          count: Number(document.getElementById("f-count").value || 1),
+        }),
+      });
+      toast("Предмет выдан");
+      await openCard(id);
+    });
+    document.getElementById("btn-reset").addEventListener("click", async () => {
+      const id = currentId();
+      if (!id) return;
+      if (!confirm("Сбросить прогресс заданий этого героя?")) return;
+      await api("/api/admin/players/" + id + "/reset-quests", { method: "POST", body: "{}" });
+      toast("Квесты сброшены");
+      await openCard(id);
+    });
+    document.getElementById("btn-ban").addEventListener("click", async () => {
+      const p = state.current;
+      const id = currentId();
+      if (!id) return;
+      const banned = !p.banned;
+      if (banned && !confirm("Заблокировать этого игрока? Войти и сохраниться он больше не сможет.")) return;
+      await api("/api/admin/players/" + id + "/ban", { method: "POST", body: JSON.stringify({ banned }) });
+      toast(banned ? "Игрок заблокирован" : "Блокировка снята");
+      await openCard(id);
+      if (state.tab === "players") loadPlayers().catch(fail);
+    });
+    document.getElementById("btn-delete").addEventListener("click", async () => {
+      const p = state.current;
+      const id = p && p.playerId;
+      if (!id) return;
+      const label = p.name || id;
+      if (!confirm("Удалить героя «" + label + "» и его сохранение? Это нельзя отменить.")) return;
+      await api("/api/admin/players/" + id + "/delete", { method: "POST", body: "{}" });
+      toast("Герой удалён");
+      closeCard();
+      loadPlayers().catch(fail);
+    });
+    document.getElementById("news-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const body = document.getElementById("news-body").value.trim();
+      if (!body) return;
+      await api("/api/admin/announcements", { method: "POST", body: JSON.stringify({ body }) });
+      document.getElementById("news-body").value = "";
+      toast("Объявление опубликовано");
+      loadNews().catch(fail);
+    });
+
+    function fail(err) {
+      if (err && (err.status === 401 || err.status === 403)) {
+        showGate(err.status === 401
+          ? "Нужно войти в игру как администратор, затем открыть админку снова."
+          : "Этот аккаунт не является администратором.");
+        return;
+      }
+      toast((err && err.message) || "Ошибка");
+    }
+
+    function showGate(text) {
+      document.getElementById("gate").hidden = false;
+      document.getElementById("gate").textContent = text;
+      document.getElementById("tabs").hidden = true;
+      ["dash", "players", "news", "log"].forEach((n) => { document.getElementById("tab-" + n).hidden = true; });
+    }
+
+    async function boot() {
+      try {
+        const me = await api("/api/admin/me");
+        document.getElementById("who").textContent = me.login || "";
+        document.getElementById("gate").hidden = true;
+        document.getElementById("tabs").hidden = false;
+        showTab("dash");
+        state.catalog = await api("/api/admin/catalog");
+        fillItems();
+        await loadDash();
+      } catch (err) {
+        fail(err);
+      }
+    }
+    boot();
+  </script>
+</body>
+</html>

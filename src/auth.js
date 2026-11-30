@@ -18,6 +18,25 @@ const AUTH_LIMIT = 10;
 const AUTH_WINDOW_MS = 60_000;
 const authHits = new Map();
 
+export const BAN_MESSAGE = "Аккаунт заблокирован";
+
+export function adminLoginsFromEnv(raw = process.env.ADMIN_LOGINS) {
+  return [...new Set(String(raw || "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean))];
+}
+
+export async function applyAdminLogins(sql) {
+  const keys = adminLoginsFromEnv();
+  for (const key of keys) {
+    await sql`UPDATE users SET role = 'admin' WHERE login_normalized = ${key}`;
+  }
+}
+
+export async function maybePromoteAdmin(sql, userId, loginNormalized) {
+  if (!loginNormalized || !adminLoginsFromEnv().includes(loginNormalized)) return;
+  await sql`UPDATE users SET role = 'admin' WHERE id = ${userId}`;
+}
+
+
 export function publicBaseUrl() {
   const raw = String(process.env.PUBLIC_BASE_URL || "https://iskra-eonov.fly.dev").trim().replace(/\/+$/, "");
   return raw || "https://iskra-eonov.fly.dev";
@@ -45,6 +64,8 @@ export async function initAuthTables(sql) {
       created_at TIMESTAMPTZ DEFAULT NOW()
     )
   `;
+  await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS role TEXT NOT NULL DEFAULT 'player'`;
+  await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS banned_at TIMESTAMPTZ`;
   await sql`
     CREATE TABLE IF NOT EXISTS user_identities (
       provider TEXT NOT NULL,
@@ -99,14 +120,23 @@ export async function getSessionUser(sql, presented) {
   if (!presented) return null;
   const hash = hashToken(presented);
   const rows = await sql`
-    SELECT user_id, expires_at FROM sessions WHERE token_hash = ${hash}
+    SELECT s.user_id, s.expires_at, u.login, u.role, u.banned_at
+    FROM sessions s
+    JOIN users u ON u.id = s.user_id
+    WHERE s.token_hash = ${hash}
   `;
   if (!rows.length) return null;
   if (new Date(rows[0].expires_at).getTime() <= Date.now()) {
     await sql`DELETE FROM sessions WHERE token_hash = ${hash}`;
     return null;
   }
-  return { userId: rows[0].user_id };
+  const row = rows[0];
+  return {
+    userId: row.user_id,
+    login: row.login,
+    role: row.role === "admin" ? "admin" : "player",
+    bannedAt: row.banned_at || null,
+  };
 }
 
 export async function playerIdForUser(sql, userId) {
@@ -164,7 +194,7 @@ async function verifiedAttachId(sql, presented, playerId, isUuid) {
 }
 
 async function userPublic(sql, userId, session) {
-  const users = await sql`SELECT id, login FROM users WHERE id = ${userId}`;
+  const users = await sql`SELECT id, login, role, banned_at FROM users WHERE id = ${userId}`;
   if (!users.length) return null;
   const playerId = await playerIdForUser(sql, userId);
   let player = null;
@@ -189,6 +219,7 @@ async function userPublic(sql, userId, session) {
     session,
     userId,
     login: users[0].login,
+    role: users[0].role === "admin" ? "admin" : "player",
     playerId: player ? player.playerId : null,
     name: player?.name,
     classId: player?.classId,
@@ -220,6 +251,9 @@ async function finishSocialLogin(sql, { provider, providerUserId, displayName, a
     `;
   }
   if (isNew && attachPlayerId) await attachPlayer(sql, userId, attachPlayerId);
+  const status = await sql`SELECT banned_at, login_normalized FROM users WHERE id = ${userId}`;
+  if (status[0]?.banned_at) return { error: "banned", message: BAN_MESSAGE };
+  if (status[0]?.login_normalized) await maybePromoteAdmin(sql, userId, status[0].login_normalized);
   const session = await createSession(sql, userId);
   return userPublic(sql, userId, session);
 }
@@ -295,6 +329,7 @@ export async function handleAuth(req, res, ctx) {
   if (method === "GET" && reqPath === "/api/auth/me") {
     const session = await getSessionUser(sql, presented);
     if (!session) return send(req, res, 401, { error: "Unauthorized" });
+    if (session.bannedAt) return send(req, res, 403, { error: "banned", message: BAN_MESSAGE });
     const body = await userPublic(sql, session.userId, null);
     if (!body) return send(req, res, 401, { error: "Unauthorized" });
     delete body.session;
@@ -327,6 +362,7 @@ export async function handleAuth(req, res, ctx) {
     }
     const attachId = await verifiedAttachId(sql, presented, body.playerId, isUuid);
     if (attachId) await attachPlayer(sql, userId, attachId);
+    await maybePromoteAdmin(sql, userId, parsed.key);
     const session = await createSession(sql, userId);
     return send(req, res, 200, await userPublic(sql, userId, session));
   }
@@ -339,7 +375,7 @@ export async function handleAuth(req, res, ctx) {
       return send(req, res, 401, { error: "Неверный логин или пароль" });
     }
     const rows = await sql`
-      SELECT id, password_salt, password_hash FROM users WHERE login_normalized = ${parsed.key}
+      SELECT id, password_salt, password_hash, banned_at FROM users WHERE login_normalized = ${parsed.key}
     `;
     const row = rows[0];
     // Dummy work if the user is missing or has no password (social-only).
@@ -347,6 +383,8 @@ export async function handleAuth(req, res, ctx) {
     const hash = row?.password_hash || "00".repeat(64);
     const ok = row?.password_hash ? await verifyPassword(body.password, salt, hash) : false;
     if (!row || !ok) return send(req, res, 401, { error: "Неверный логин или пароль" });
+    if (row.banned_at) return send(req, res, 403, { error: "banned", message: BAN_MESSAGE });
+    await maybePromoteAdmin(sql, row.id, parsed.key);
     const session = await createSession(sql, row.id);
     return send(req, res, 200, await userPublic(sql, row.id, session));
   }
@@ -364,6 +402,7 @@ export async function handleAuth(req, res, ctx) {
       displayName: checked.username || checked.firstName,
       attachPlayerId: attachId,
     });
+    if (result?.error === "banned") return send(req, res, 403, { error: "banned", message: BAN_MESSAGE });
     return send(req, res, 200, result);
   }
 
@@ -409,6 +448,7 @@ export async function handleAuth(req, res, ctx) {
         displayName: info.given_name || (info.email ? String(info.email).split("@")[0] : ""),
         attachPlayerId: saved.attach_player_id,
       });
+      if (result?.error === "banned") return redirectHome(res, "?auth=banned");
       return redirectWithSession(res, result.session);
     } catch (err) {
       console.error("google oauth", err);
@@ -458,6 +498,7 @@ export async function handleAuth(req, res, ctx) {
         displayName: info.username || "",
         attachPlayerId: saved.attach_player_id,
       });
+      if (result?.error === "banned") return redirectHome(res, "?auth=banned");
       return redirectWithSession(res, result.session);
     } catch (err) {
       console.error("discord oauth", err);
@@ -518,6 +559,7 @@ export async function handleAuth(req, res, ctx) {
         displayName: user.first_name || user.screen_name || "",
         attachPlayerId: saved.attach_player_id,
       });
+      if (result?.error === "banned") return redirectHome(res, "?auth=banned");
       return redirectWithSession(res, result.session);
     } catch (err) {
       console.error("vk oauth", err);

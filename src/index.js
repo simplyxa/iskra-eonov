@@ -13,7 +13,15 @@ import {
   authorizePlayerAccess,
   playerIdForUser,
   attachPlayer,
+  applyAdminLogins,
+  BAN_MESSAGE,
 } from "./auth.js";
+import {
+  handleAdmin,
+  handlePublicAnnouncements,
+  initAdminTables,
+  accessIsBanned,
+} from "./admin.js";
 
 dotenv.config();
 
@@ -45,7 +53,7 @@ const ART_VERSION = computeArtVersion();
 function computeCacheVersion() {
   const h = crypto.createHash("sha1");
   h.update(ART_VERSION);
-  for (const rel of ["index.html", "sw.js", "manifest.webmanifest"]) {
+  for (const rel of ["index.html", "sw.js", "manifest.webmanifest", "admin.html"]) {
     try {
       const st = fs.statSync(path.join(publicDir, rel));
       h.update(rel);
@@ -104,6 +112,8 @@ async function initDb() {
   `;
   await sql`ALTER TABLE players ADD COLUMN IF NOT EXISTS token_hash TEXT`;
   await initAuthTables(sql);
+  await initAdminTables(sql);
+  await applyAdminLogins(sql);
   console.log("DB ready");
 }
 
@@ -344,6 +354,20 @@ const server = http.createServer(async (req, res) => {
       if (handled !== false) return;
     }
 
+    if (method === "GET" && reqPath === "/api/announcements") {
+      const handled = await handlePublicAnnouncements(req, res, {
+        method, reqPath, url, sql, send, readBody, bearerToken, clientIp, isUuid,
+      });
+      if (handled !== false) return;
+    }
+
+    if (reqPath === "/api/admin" || reqPath.startsWith("/api/admin/")) {
+      const handled = await handleAdmin(req, res, {
+        method, reqPath, url, sql, send, readBody, bearerToken, clientIp, isUuid,
+      });
+      if (handled !== false) return;
+    }
+
     if (method === "GET" && reqPath === "/api") {
       return send(req, res, 200, {
         name: "Aeonira API",
@@ -392,8 +416,11 @@ const server = http.createServer(async (req, res) => {
       const updatedAt = (Number.isNaN(parsed.getTime()) ? new Date() : parsed).toISOString();
       data.updatedAt = updatedAt;
       data.playerId = id;
+      if (session?.bannedAt) {
+        return send(req, res, 403, { error: "banned", message: BAN_MESSAGE });
+      }
       const existing = await sql`
-        SELECT updated_at, name, class_id, data, token_hash, user_id
+        SELECT updated_at, name, class_id, data, token_hash, user_id, banned_at
         FROM players WHERE id = ${id}
       `;
       if (!existing.length) {
@@ -408,6 +435,9 @@ const server = http.createServer(async (req, res) => {
         return send(req, res, 200, { success: true, playerId: id, updatedAt, token });
       }
       const row = existing[0];
+      if (await accessIsBanned(sql, { session, playerRow: row })) {
+        return send(req, res, 403, { error: "banned", message: BAN_MESSAGE });
+      }
       if (!row.token_hash) {
         const token = newToken();
         const claimed = await sql`
@@ -469,7 +499,7 @@ const server = http.createServer(async (req, res) => {
       const playerId = reqPath.slice("/api/load/".length);
       if (!isUuid(playerId)) return send(req, res, 404, { error: "Not found" });
       const rows = await sql`
-        SELECT id, name, class_id, data, updated_at, token_hash, user_id
+        SELECT id, name, class_id, data, updated_at, token_hash, user_id, banned_at
         FROM players WHERE id = ${playerId}
       `;
       if (!rows.length || !rows[0].token_hash) {
@@ -479,6 +509,10 @@ const server = http.createServer(async (req, res) => {
         return send(req, res, 401, { error: "Unauthorized" });
       }
       const row = rows[0];
+      const loadSession = await getSessionUser(sql, bearerToken(req));
+      if (await accessIsBanned(sql, { session: loadSession, playerRow: row })) {
+        return send(req, res, 403, { error: "banned", message: BAN_MESSAGE });
+      }
       const stored = row.data || {};
       return send(req, res, 200, {
         playerId: row.id,
@@ -496,6 +530,21 @@ const server = http.createServer(async (req, res) => {
     if (method === "GET" && (reqPath === "/" || reqPath === "/play" || reqPath === "/play/" || reqPath === "/game" || reqPath === "/play/index.html")) {
       try {
         const html = injectVersions(fs.readFileSync(gameFile, "utf8"));
+        res.writeHead(200, {
+          "Content-Type": "text/html; charset=utf-8",
+          "Cache-Control": "no-cache",
+          "X-Content-Type-Options": "nosniff",
+        });
+        return res.end(html);
+      } catch (e) {
+        console.error(e);
+        return send(req, res, 404, { error: "Not found" });
+      }
+    }
+
+    if (method === "GET" && (reqPath === "/admin" || reqPath === "/admin/")) {
+      try {
+        const html = fs.readFileSync(path.join(publicDir, "admin.html"), "utf8");
         res.writeHead(200, {
           "Content-Type": "text/html; charset=utf-8",
           "Cache-Control": "no-cache",
