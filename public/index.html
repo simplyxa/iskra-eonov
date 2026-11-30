@@ -1675,9 +1675,10 @@ html.reduce-motion .xp-bar { transition: none; }
   inset: 0;
   width: 100%;
   height: 100%;
-  mix-blend-mode: soft-light;
-  opacity: 0.55;
-  transition: background 1.2s ease;
+  mix-blend-mode: normal;
+  opacity: 0;
+  background: transparent;
+  pointer-events: none;
 }
 .home-scene .motd {
   position: absolute;
@@ -3393,6 +3394,16 @@ html.reduce-motion .home-sheet { transition: none !important; }
             <option value="dimmed">Уже ударили</option>
           </select>
         </div>
+        <div class="setting-row">
+          <label for="set-home-hour">Время на главной</label>
+          <select id="set-home-hour">
+            <option value="auto">Как сейчас</option>
+            <option value="dawn">Рассвет</option>
+            <option value="day">День</option>
+            <option value="sunset">Закат</option>
+            <option value="night">Ночь</option>
+          </select>
+        </div>
       </div>
       <p class="settings-version game-version-text" aria-label="Версия игры">__GAME_LABEL__</p>
       <div class="modal-actions">
@@ -3572,6 +3583,11 @@ const Account = {
     if (previewBox) previewBox.hidden = !isAdmin;
     const previewSel = document.getElementById("set-boss-preview");
     if (previewSel && typeof Game !== "undefined") previewSel.value = Game.bossPreview();
+    const hourSel = document.getElementById("set-home-hour");
+    if (hourSel && typeof HomeScene !== "undefined") {
+      HomeScene.readHourOverride();
+      hourSel.value = HomeScene.storedHourLabel();
+    }
   },
 
   offerSave(kind) {
@@ -9667,6 +9683,8 @@ const HomeScene = {
   sparks: [],
   fog: [],
   isles: [],
+  clouds: [],
+  stars: [],
   flyer: null,
   nextFlyer: 0,
   shimmerAt: 0,
@@ -9679,6 +9697,46 @@ const HomeScene = {
   tiltOn: false,
   askedTilt: false,
   idle: 0,
+  overrideHour: null,
+  urlHour: null,
+  glowMul: 1,
+  _acc: 0,
+  _phaseTimer: 0,
+
+  PHASE: {
+    dawn: {
+      skyTop: [255, 148, 128], skyMid: [255, 188, 140], skyHor: [255, 206, 172],
+      skyTopA: 0.55, skyMidA: 0.34, skyHorA: 0.12,
+      veil: [255, 168, 118], veilA: 0.12,
+      mist: [255, 206, 186], mistA: 0.30,
+      cloud: [255, 236, 226], cloudA: 0.14,
+      stars: 0, glow: 0.95, spark: 0.85, shadow: 0.04, glint: 0.28, bright: 0.10, warm: 0.38
+    },
+    day: {
+      skyTop: [150, 205, 235], skyMid: [196, 224, 236], skyHor: [220, 232, 226],
+      skyTopA: 0.26, skyMidA: 0.14, skyHorA: 0.05,
+      veil: [200, 230, 240], veilA: 0.06,
+      mist: [214, 230, 236], mistA: 0.08,
+      cloud: [255, 255, 255], cloudA: 0.18,
+      stars: 0, glow: 0.55, spark: 0.55, shadow: 0, glint: 0, bright: 0.24, warm: 0
+    },
+    sunset: {
+      skyTop: [78, 42, 108], skyMid: [230, 88, 54], skyHor: [255, 152, 68],
+      skyTopA: 0.48, skyMidA: 0.40, skyHorA: 0.22,
+      veil: [220, 80, 40], veilA: 0.15,
+      mist: [255, 148, 92], mistA: 0.18,
+      cloud: [255, 196, 160], cloudA: 0.12,
+      stars: 0.10, glow: 1.08, spark: 0.95, shadow: 0.30, glint: 0.88, bright: 0.05, warm: 0.48
+    },
+    night: {
+      skyTop: [4, 10, 38], skyMid: [12, 22, 62], skyHor: [22, 32, 58],
+      skyTopA: 0.58, skyMidA: 0.32, skyHorA: 0.10,
+      veil: [8, 14, 36], veilA: 0.16,
+      mist: [48, 74, 118], mistA: 0.10,
+      cloud: [120, 150, 200], cloudA: 0.03,
+      stars: 1, glow: 1.55, spark: 1.2, shadow: 0.20, glint: 0, bright: 0, warm: 0
+    }
+  },
 
   reduced() {
     return !!(typeof Prefs !== "undefined" && Prefs.reducedMotion);
@@ -9689,6 +9747,145 @@ const HomeScene = {
     const game = document.getElementById("screen-game");
     const home = document.getElementById("view-home");
     return !!(game && game.classList.contains("active") && home && home.classList.contains("active"));
+  },
+
+  canOverrideHour() {
+    try {
+      if (/localhost|127\.0\.0\.1/.test(location.hostname)) return true;
+    } catch {}
+    try {
+      if (typeof clientApp === "function" && clientApp() === "dev") return true;
+    } catch {}
+    if (typeof Account !== "undefined" && Account.user && Account.user.role === "admin") return true;
+    return false;
+  },
+
+  parseHour(raw) {
+    if (raw == null || raw === "") return null;
+    const s = String(raw).trim().toLowerCase();
+    if (s === "auto") return null;
+    const named = { dawn: 6.5, sunrise: 6.5, day: 12, noon: 12, sunset: 18.5, dusk: 18.5, night: 23, midnight: 0 };
+    if (Object.prototype.hasOwnProperty.call(named, s)) return named[s];
+    const n = Number(s);
+    if (!isFinite(n)) return null;
+    let h = n % 24;
+    if (h < 0) h += 24;
+    return h;
+  },
+
+  readHourOverride() {
+    this.urlHour = null;
+    try {
+      const q = new URLSearchParams(location.search).get("hour");
+      if (q != null && q !== "" && this.canOverrideHour()) this.urlHour = this.parseHour(q);
+    } catch {}
+    if (this.overrideHour != null) return;
+    try {
+      const stored = localStorage.getItem("aeonira_home_hour");
+      if (stored && stored !== "auto" && this.canOverrideHour()) {
+        this.overrideHour = this.parseHour(stored);
+      }
+    } catch {}
+  },
+
+  storedHourLabel() {
+    try {
+      const stored = localStorage.getItem("aeonira_home_hour");
+      if (!stored || stored === "auto") return "auto";
+      const named = { "6.5": "dawn", "12": "day", "18.5": "sunset", "23": "night" };
+      if (named[stored]) return named[stored];
+      const h = this.parseHour(stored);
+      if (h == null) return "auto";
+      if (h >= 5 && h < 8) return "dawn";
+      if (h >= 8 && h < 17) return "day";
+      if (h >= 17 && h < 20) return "sunset";
+      return "night";
+    } catch {
+      return "auto";
+    }
+  },
+
+  setHour(value) {
+    const parsed = this.parseHour(value);
+    this.overrideHour = parsed;
+    try {
+      if (parsed == null) localStorage.removeItem("aeonira_home_hour");
+      else localStorage.setItem("aeonira_home_hour", String(value === "dawn" || value === "day" || value === "sunset" || value === "night" ? ({ dawn: "6.5", day: "12", sunset: "18.5", night: "23" })[value] : parsed));
+    } catch {}
+    this.paintTint();
+    if (this.visible()) {
+      if (this.reduced() || !this.running) this.drawStatic();
+    }
+    return this.hourOfDay();
+  },
+
+  hourOfDay() {
+    if (this.urlHour != null && isFinite(this.urlHour)) return this.urlHour;
+    if (this.overrideHour != null && isFinite(this.overrideHour)) return this.overrideHour;
+    const d = new Date();
+    return d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600;
+  },
+
+  smooth01(t) {
+    t = Math.max(0, Math.min(1, t));
+    return t * t * (3 - 2 * t);
+  },
+
+  phaseWeights(h) {
+    const half = 10 / 60;
+    const wrap = (x) => {
+      let d = x;
+      if (d > 12) d -= 24;
+      if (d < -12) d += 24;
+      return d;
+    };
+    const bounds = [
+      { at: 5, from: "night", to: "dawn" },
+      { at: 8, from: "dawn", to: "day" },
+      { at: 17, from: "day", to: "sunset" },
+      { at: 20, from: "sunset", to: "night" }
+    ];
+    const w = { dawn: 0, day: 0, sunset: 0, night: 0 };
+    for (let i = 0; i < bounds.length; i++) {
+      const b = bounds[i];
+      const d = wrap(h - b.at);
+      if (Math.abs(d) <= half) {
+        const t = this.smooth01((d + half) / (2 * half));
+        w[b.from] = 1 - t;
+        w[b.to] = t;
+        return w;
+      }
+    }
+    let cur = "night";
+    if (h >= 5 && h < 8) cur = "dawn";
+    else if (h >= 8 && h < 17) cur = "day";
+    else if (h >= 17 && h < 20) cur = "sunset";
+    w[cur] = 1;
+    return w;
+  },
+
+  mixPhase(w, key) {
+    const P = this.PHASE;
+    return P.dawn[key] * w.dawn + P.day[key] * w.day + P.sunset[key] * w.sunset + P.night[key] * w.night;
+  },
+
+  mixColor(w, key) {
+    const P = this.PHASE;
+    const ids = ["dawn", "day", "sunset", "night"];
+    let r = 0, g = 0, b = 0;
+    for (let i = 0; i < ids.length; i++) {
+      const id = ids[i];
+      const c = P[id][key];
+      const t = w[id];
+      r += c[0] * t;
+      g += c[1] * t;
+      b += c[2] * t;
+    }
+    return [r, g, b];
+  },
+
+  rgba(c, a) {
+    return "rgba(" + (c[0] | 0) + "," + (c[1] | 0) + "," + (c[2] | 0) + "," + a + ")";
   },
 
   boot() {
@@ -9708,6 +9905,7 @@ const HomeScene = {
       window.addEventListener("resize", () => this.resize());
     }
     document.addEventListener("visibilitychange", () => this.sync());
+    this.readHourOverride();
     this.paintTint();
     this.loadSprites();
     this.syncBoss();
@@ -9738,13 +9936,38 @@ const HomeScene = {
     this.fog = [
       { x: 0.15, y: 0.42, w: 0.7, h: 0.12, s: 0.008, p: 0, a: 0.07 },
       { x: 0.4, y: 0.5, w: 0.8, h: 0.1, s: -0.006, p: 1.2, a: 0.06 },
-      { x: 0.1, y: 0.36, w: 0.55, h: 0.08, s: 0.004, p: 2.1, a: 0.05 }
+      { x: 0.1, y: 0.36, w: 0.55, h: 0.08, s: 0.004, p: 2.1, a: 0.05 },
+      { x: 0.05, y: 0.78, w: 0.9, h: 0.16, s: 0.005, p: 0.8, a: 0.08 },
+      { x: 0.55, y: 0.84, w: 0.85, h: 0.14, s: -0.004, p: 2.6, a: 0.07 }
     ];
     this.isles = [
       { x: 0.22, y: 0.16, w: 0.16, h: 0.035, p: 0.6, a: 0.9 },
       { x: 0.78, y: 0.2, w: 0.13, h: 0.03, p: 1.7, a: 0.75 },
       { x: 0.62, y: 0.12, w: 0.1, h: 0.022, p: 2.4, a: 0.6 }
     ];
+    this.stars = [];
+    for (let i = 0; i < 90; i++) {
+      const y = Math.pow(Math.random(), 1.35) * 0.48;
+      this.stars.push({
+        x: Math.random(),
+        y,
+        r: y < 0.2 ? 0.6 + Math.random() * 1.4 : 0.4 + Math.random() * 0.9,
+        ph: Math.random() * Math.PI * 2,
+        sp: 0.4 + Math.random() * 1.2,
+        a: 0.35 + Math.random() * 0.65
+      });
+    }
+    this.clouds = [];
+    for (let i = 0; i < 6; i++) {
+      this.clouds.push({
+        x: Math.random(),
+        y: 0.04 + Math.random() * 0.26,
+        s: 0.18 + Math.random() * 0.28,
+        h: 0.035 + Math.random() * 0.05,
+        sp: 0.003 + Math.random() * 0.005,
+        a: 0.08 + Math.random() * 0.1
+      });
+    }
   },
 
   mkSpark(any) {
@@ -9796,13 +10019,21 @@ const HomeScene = {
 
   paintTint() {
     const el = document.getElementById("home-tint");
-    if (!el) return;
-    const h = new Date().getHours() + new Date().getMinutes() / 60;
-    let color = "rgba(80, 140, 160, 0.18)"; // day
-    if (h >= 5 && h < 8) color = "rgba(230, 150, 90, 0.32)";
-    else if (h >= 17 && h < 20) color = "rgba(200, 90, 70, 0.34)";
-    else if (h >= 20 || h < 5) color = "rgba(20, 30, 90, 0.42)";
-    el.style.background = color;
+    if (el) {
+      el.style.background = "transparent";
+      el.style.opacity = "0";
+    }
+    const scene = document.getElementById("home-scene");
+    if (scene) {
+      const w = this.phaseWeights(this.hourOfDay());
+      let main = "day";
+      let best = -1;
+      for (const id in w) {
+        if (w[id] > best) { best = w[id]; main = id; }
+      }
+      scene.dataset.phase = main;
+      scene.dataset.hour = String(Math.round(this.hourOfDay() * 100) / 100);
+    }
   },
 
   syncReward() {
@@ -9824,16 +10055,49 @@ const HomeScene = {
   onPrefs() {
     if (this.reduced()) {
       this.stopLoop();
-      this.clearCanvas();
       this.applyParallax(0, 0);
+      this.drawStatic();
+      this.startPhaseWatch();
     } else {
+      this.stopPhaseWatch();
       this.sync();
     }
   },
 
+  startPhaseWatch() {
+    this.stopPhaseWatch();
+    this._phaseTimer = setInterval(() => {
+      if (this.visible() && this.reduced()) this.drawStatic();
+    }, 15000);
+  },
+
+  stopPhaseWatch() {
+    if (this._phaseTimer) {
+      clearInterval(this._phaseTimer);
+      this._phaseTimer = 0;
+    }
+  },
+
+  drawStatic() {
+    if (!this.ctx) return;
+    this.resize();
+    this.paintTint();
+    this.draw(performance.now(), 0, true);
+  },
+
   sync() {
-    if (this.visible() && !this.reduced()) this.startLoop();
-    else this.stopLoop();
+    this.readHourOverride();
+    this.paintTint();
+    if (this.visible() && !this.reduced()) {
+      this.stopPhaseWatch();
+      this.startLoop();
+    } else {
+      this.stopLoop();
+      if (this.visible() && this.reduced()) {
+        this.drawStatic();
+        this.startPhaseWatch();
+      }
+    }
     this.syncReward();
     this.syncFight();
   },
@@ -9843,16 +10107,27 @@ const HomeScene = {
     this.running = true;
     this.t0 = performance.now();
     this.idle = 0;
+    this._acc = 0;
     const step = (now) => {
       if (!this.running) return;
       if (!this.visible() || this.reduced()) {
         this.running = false;
+        if (this.visible() && this.reduced()) this.drawStatic();
         return;
       }
-      const dt = Math.min(0.05, (now - this.t0) / 1000) || 0.016;
+      const raw = Math.min(0.08, (now - this.t0) / 1000) || 0.016;
       this.t0 = now;
+      this._acc += raw * 1000;
+      const busy = this.bolts && this.bolts.length > 0;
+      const minMs = busy ? 22 : 40;
+      if (this._acc < minMs) {
+        this.raf = requestAnimationFrame(step);
+        return;
+      }
+      const dt = Math.min(0.08, this._acc / 1000);
+      this._acc = 0;
       this.idle += dt;
-      this.draw(now, dt);
+      this.draw(now, dt, false);
       this.raf = requestAnimationFrame(step);
     };
     this.raf = requestAnimationFrame(step);
@@ -9890,7 +10165,190 @@ const HomeScene = {
     if (tint) tint.style.transform = t;
   },
 
-  draw(now, dt) {
+  drawSky(ctx, w, h, weights) {
+    const top = this.mixColor(weights, "skyTop");
+    const mid = this.mixColor(weights, "skyMid");
+    const hor = this.mixColor(weights, "skyHor");
+    const g = ctx.createLinearGradient(0, 0, 0, h * 0.72);
+    g.addColorStop(0, this.rgba(top, this.mixPhase(weights, "skyTopA")));
+    g.addColorStop(0.35, this.rgba(mid, this.mixPhase(weights, "skyMidA")));
+    g.addColorStop(0.62, this.rgba(hor, this.mixPhase(weights, "skyHorA")));
+    g.addColorStop(1, this.rgba(hor, 0));
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h * 0.75);
+
+    const bright = this.mixPhase(weights, "bright");
+    if (bright > 0.01) {
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      const sg = ctx.createLinearGradient(0, 0, 0, h);
+      sg.addColorStop(0, "rgba(180,210,230," + (0.30 * bright) + ")");
+      sg.addColorStop(0.45, "rgba(200,220,230," + (0.10 * bright) + ")");
+      sg.addColorStop(1, "rgba(160,190,200," + (0.04 * bright) + ")");
+      ctx.fillStyle = sg;
+      ctx.fillRect(0, 0, w, h);
+      ctx.restore();
+    }
+
+    const shadow = this.mixPhase(weights, "shadow");
+    const nightAmt = weights.night;
+    if (shadow > 0.01 || nightAmt > 0.02) {
+      ctx.save();
+      ctx.globalCompositeOperation = "multiply";
+      const mg = ctx.createLinearGradient(0, 0, 0, h);
+      const topA = 0.50 * shadow + 0.22 * nightAmt;
+      mg.addColorStop(0, "rgba(8,14,40," + topA + ")");
+      mg.addColorStop(0.4, "rgba(12,18,42," + (0.38 * shadow + 0.12 * nightAmt) + ")");
+      mg.addColorStop(0.7, "rgba(10,14,28," + (0.24 * shadow + 0.06 * nightAmt) + ")");
+      mg.addColorStop(1, "rgba(8,10,18," + (0.12 * shadow) + ")");
+      ctx.fillStyle = mg;
+      ctx.fillRect(0, 0, w, h);
+      if (weights.sunset > 0.05) {
+        const lg = ctx.createLinearGradient(0, h * 0.18, w * 0.9, h);
+        lg.addColorStop(0, "rgba(40,16,10,0)");
+        lg.addColorStop(0.45, "rgba(30,12,8," + (0.18 * weights.sunset) + ")");
+        lg.addColorStop(1, "rgba(12,6,6," + (0.32 * weights.sunset) + ")");
+        ctx.fillStyle = lg;
+        ctx.fillRect(0, 0, w, h);
+      }
+      ctx.restore();
+    }
+
+    const warm = this.mixPhase(weights, "warm");
+    if (warm > 0.01) {
+      ctx.save();
+      ctx.globalCompositeOperation = "overlay";
+      const wg = ctx.createLinearGradient(0, h * 0.12, 0, h * 0.72);
+      wg.addColorStop(0, this.rgba(top, 0.16 * warm));
+      wg.addColorStop(0.5, this.rgba(mid, 0.38 * warm));
+      wg.addColorStop(1, this.rgba(hor, 0.08 * warm));
+      ctx.fillStyle = wg;
+      ctx.fillRect(0, 0, w, h);
+      ctx.restore();
+    }
+  },
+
+  drawStars(ctx, w, h, amount, now, frozen) {
+    if (amount < 0.02 || !this.stars.length) return;
+    ctx.save();
+    for (let i = 0; i < this.stars.length; i++) {
+      const s = this.stars[i];
+      const tw = frozen ? 0.85 : 0.55 + 0.45 * Math.sin(now * 0.0015 * s.sp + s.ph);
+      const alpha = s.a * amount * tw;
+      if (alpha < 0.03) continue;
+      const x = s.x * w;
+      const y = s.y * h;
+      const r = s.r;
+      ctx.fillStyle = "rgba(230,240,255," + alpha + ")";
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+      if (s.r > 1.3 && amount > 0.5) {
+        ctx.strokeStyle = "rgba(200,220,255," + (alpha * 0.45) + ")";
+        ctx.lineWidth = 0.7;
+        ctx.beginPath();
+        ctx.moveTo(x - r * 2.2, y);
+        ctx.lineTo(x + r * 2.2, y);
+        ctx.moveTo(x, y - r * 2.2);
+        ctx.lineTo(x, y + r * 2.2);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  },
+
+  drawClouds(ctx, w, h, weights, dt, frozen) {
+    const a = this.mixPhase(weights, "cloudA");
+    if (a < 0.015 || !this.clouds.length) return;
+    const col = this.mixColor(weights, "cloud");
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    for (let i = 0; i < this.clouds.length; i++) {
+      const c = this.clouds[i];
+      if (!frozen && dt > 0) {
+        c.x += c.sp * dt;
+        if (c.x > 1.35) c.x = -0.35;
+      }
+      if (c.y > 0.34) continue;
+      const x = c.x * w;
+      const y = c.y * h;
+      const cw = c.s * w * 1.15;
+      const ch = Math.max(c.h * h * 1.8, h * 0.05);
+      const g = ctx.createRadialGradient(x, y, 0, x, y, cw * 0.65);
+      g.addColorStop(0, this.rgba(col, a * 0.42));
+      g.addColorStop(0.45, this.rgba(col, a * 0.18));
+      g.addColorStop(1, this.rgba(col, 0));
+      ctx.fillStyle = g;
+      ctx.fillRect(x - cw, y - ch * 2, cw * 2, ch * 4);
+    }
+    ctx.restore();
+  },
+
+  drawSunsetGlints(ctx, w, h, amount) {
+    if (amount < 0.05) return;
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    const spots = [
+      { x: 0.36, y: 0.42, r: 0.10 },
+      { x: 0.50, y: 0.30, r: 0.16 },
+      { x: 0.64, y: 0.40, r: 0.10 },
+      { x: 0.22, y: 0.48, r: 0.08 },
+      { x: 0.78, y: 0.46, r: 0.08 }
+    ];
+    for (let i = 0; i < spots.length; i++) {
+      const s = spots[i];
+      const rad = s.r * Math.min(w, h);
+      const g = ctx.createRadialGradient(s.x * w, s.y * h, 0, s.x * w, s.y * h, rad);
+      g.addColorStop(0, "rgba(255,160,80," + (0.34 * amount) + ")");
+      g.addColorStop(0.5, "rgba(255,100,40," + (0.14 * amount) + ")");
+      g.addColorStop(1, "rgba(255,80,30,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(s.x * w - rad, s.y * h - rad, rad * 2, rad * 2);
+    }
+    ctx.restore();
+  },
+
+  drawNightGlow(ctx, w, h, amount) {
+    if (amount < 0.05) return;
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    const glows = [
+      { x: 0.50, y: 0.355, r: 0.28, c: [90, 220, 230], a: 0.46 },
+      { x: 0.50, y: 0.22, r: 0.22, c: [255, 210, 120], a: 0.24 },
+      { x: 0.50, y: 0.78, r: 0.32, c: [40, 180, 190], a: 0.20 },
+      { x: 0.18, y: 0.40, r: 0.10, c: [80, 200, 210], a: 0.18 },
+      { x: 0.82, y: 0.38, r: 0.10, c: [80, 200, 210], a: 0.18 },
+      { x: 0.36, y: 0.48, r: 0.05, c: [255, 200, 120], a: 0.24 },
+      { x: 0.64, y: 0.46, r: 0.05, c: [255, 200, 120], a: 0.22 },
+      { x: 0.43, y: 0.52, r: 0.04, c: [255, 190, 110], a: 0.18 },
+      { x: 0.57, y: 0.50, r: 0.04, c: [255, 190, 110], a: 0.18 }
+    ];
+    for (let i = 0; i < glows.length; i++) {
+      const g = glows[i];
+      const rad = g.r * Math.min(w, h);
+      const grd = ctx.createRadialGradient(g.x * w, g.y * h, 0, g.x * w, g.y * h, rad);
+      grd.addColorStop(0, "rgba(" + g.c[0] + "," + g.c[1] + "," + g.c[2] + "," + (g.a * amount) + ")");
+      grd.addColorStop(0.45, "rgba(" + g.c[0] + "," + g.c[1] + "," + g.c[2] + "," + (g.a * 0.35 * amount) + ")");
+      grd.addColorStop(1, "rgba(" + g.c[0] + "," + g.c[1] + "," + g.c[2] + ",0)");
+      ctx.fillStyle = grd;
+      ctx.fillRect(g.x * w - rad, g.y * h - rad, rad * 2, rad * 2);
+    }
+    ctx.restore();
+  },
+
+  drawGroundMist(ctx, w, h, weights) {
+    const amount = weights.dawn * 0.32 + weights.sunset * 0.16 + weights.night * 0.08;
+    if (amount < 0.02) return;
+    const col = this.mixColor(weights, "mist");
+    const g = ctx.createLinearGradient(0, h * 0.62, 0, h);
+    g.addColorStop(0, this.rgba(col, 0));
+    g.addColorStop(0.45, this.rgba(col, amount * 0.38));
+    g.addColorStop(1, this.rgba(col, amount * 0.58));
+    ctx.fillStyle = g;
+    ctx.fillRect(0, h * 0.62, w, h * 0.38);
+  },
+
+  draw(now, dt, frozen) {
     const ctx = this.ctx;
     if (!ctx) return;
     const w = this.w;
@@ -9898,16 +10356,24 @@ const HomeScene = {
     const dpr = this.dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
-    const { tx, ty } = this.parallax();
-    this.applyParallax(tx, ty);
+    const weights = this.phaseWeights(this.hourOfDay());
+    this.glowMul = this.mixPhase(weights, "glow");
+    if (frozen) this.applyParallax(0, 0);
+    const { tx, ty } = frozen ? { tx: 0, ty: 0 } : this.parallax();
+    if (!frozen) this.applyParallax(tx, ty);
     const farX = tx * 10;
     const farY = ty * 8;
     const midX = tx * 5;
     const midY = ty * 4;
 
-    // Distant bobbing isles
+    this.drawSky(ctx, w, h, weights);
+    this.drawStars(ctx, w, h, this.mixPhase(weights, "stars"), now, !!frozen);
+    this.drawClouds(ctx, w, h, weights, frozen ? 0 : dt, !!frozen);
+    this.drawSunsetGlints(ctx, w, h, this.mixPhase(weights, "glint"));
+    this.drawNightGlow(ctx, w, h, this.mixPhase(weights, "stars"));
+
     this.isles.forEach((isle) => {
-      const bob = Math.sin(this.idle * 0.7 + isle.p) * 5;
+      const bob = frozen ? 0 : Math.sin(this.idle * 0.7 + isle.p) * 5;
       const x = isle.x * w + farX;
       const y = isle.y * h + bob + farY;
       ctx.save();
@@ -9919,48 +10385,67 @@ const HomeScene = {
       ctx.restore();
     });
 
-    // Fog bands
+    const mistCol = this.mixColor(weights, "mist");
+    const mistBoost = 0.65 + this.mixPhase(weights, "mistA") * 2.4;
     this.fog.forEach((f) => {
-      f.x += f.s * dt;
-      if (f.x > 1.2) f.x = -0.4;
-      if (f.x < -0.5) f.x = 1.1;
+      if (!frozen && dt > 0) {
+        f.x += f.s * dt;
+        if (f.x > 1.2) f.x = -0.4;
+        if (f.x < -0.5) f.x = 1.1;
+      }
       const x = f.x * w + midX;
-      const y = f.y * h + Math.sin(this.idle * 0.3 + f.p) * 6 + midY;
+      const y = f.y * h + (frozen ? 0 : Math.sin(this.idle * 0.3 + f.p) * 6) + midY;
       const grd = ctx.createRadialGradient(x, y, 4, x, y, f.w * w * 0.55);
-      grd.addColorStop(0, "rgba(180, 210, 220, " + f.a + ")");
-      grd.addColorStop(1, "rgba(180, 210, 220, 0)");
+      const a = f.a * mistBoost;
+      grd.addColorStop(0, this.rgba(mistCol, a));
+      grd.addColorStop(1, this.rgba(mistCol, 0));
       ctx.fillStyle = grd;
       ctx.beginPath();
       ctx.ellipse(x, y, f.w * w * 0.55, f.h * h, 0, 0, Math.PI * 2);
       ctx.fill();
     });
+    this.drawGroundMist(ctx, w, h, weights);
 
-    // Rune shimmer across the obelisk (center)
-    const since = now % 7000;
-    if (since < 1400) {
-      const u = since / 1400;
-      const x = w * (0.35 + u * 0.3) + midX;
+    if (!frozen) {
+      const since = now % 7000;
+      if (since < 1400) {
+        const u = since / 1400;
+        const x = w * (0.35 + u * 0.3) + midX;
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        const g = ctx.createLinearGradient(x - 18, 0, x + 18, 0);
+        const shimmerA = 0.18 * Math.sin(u * Math.PI) * this.glowMul;
+        g.addColorStop(0, "rgba(62, 200, 192, 0)");
+        g.addColorStop(0.5, "rgba(232, 196, 96, " + shimmerA + ")");
+        g.addColorStop(1, "rgba(62, 200, 192, 0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(x - 22, h * 0.06 + midY, 44, h * 0.52);
+        ctx.restore();
+      }
+    } else if (this.glowMul > 0.8) {
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
-      const g = ctx.createLinearGradient(x - 18, 0, x + 18, 0);
-      g.addColorStop(0, "rgba(62, 200, 192, 0)");
-      g.addColorStop(0.5, "rgba(232, 196, 96, " + (0.18 * Math.sin(u * Math.PI)) + ")");
-      g.addColorStop(1, "rgba(62, 200, 192, 0)");
+      const g = ctx.createRadialGradient(w * 0.5, h * 0.32, 8, w * 0.5, h * 0.32, w * 0.22);
+      g.addColorStop(0, "rgba(80, 230, 230, " + (0.10 * this.glowMul) + ")");
+      g.addColorStop(1, "rgba(80, 230, 230, 0)");
       ctx.fillStyle = g;
-      ctx.fillRect(x - 22, h * 0.06 + midY, 44, h * 0.52);
+      ctx.fillRect(w * 0.28, h * 0.08, w * 0.44, h * 0.5);
       ctx.restore();
     }
 
-    this.drawLightning(ctx, w, h, midX, midY, now);
+    this.drawLightning(ctx, w, h, midX, midY, now, !!frozen);
 
-    // Sparks
+    const sparkMul = this.mixPhase(weights, "spark");
     this.sparks.forEach((sp) => {
-      sp.y -= sp.v * dt * (0.55 + (1 - sp.y) * 0.5);
-      sp.tw += dt * 4;
-      if (sp.y < 0.05) Object.assign(sp, this.mkSpark(false));
+      if (!frozen && dt > 0) {
+        sp.y -= sp.v * dt * (0.55 + (1 - sp.y) * 0.5);
+        sp.tw += dt * 4;
+        if (sp.y < 0.05) Object.assign(sp, this.mkSpark(false));
+      }
       const x = sp.x * w + midX * (1.2 - sp.y);
       const y = sp.y * h + midY;
-      const a = 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(sp.tw));
+      const a = (0.35 + 0.45 * (0.5 + 0.5 * Math.sin(sp.tw))) * sparkMul;
+      if (a < 0.04) return;
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
       ctx.fillStyle = sp.hue === "gold" ? "rgba(232, 196, 96, " + a + ")" : "rgba(90, 220, 214, " + a + ")";
@@ -9970,9 +10455,10 @@ const HomeScene = {
       ctx.restore();
     });
 
-    // Occasional flyer
-    if (!this.flyer && now > this.nextFlyer) this.spawnFlyer(now);
-    if (this.flyer) this.drawFlyer(ctx, w, h, dt, midX, midY, now);
+    if (!frozen) {
+      if (!this.flyer && now > this.nextFlyer) this.spawnFlyer(now);
+      if (this.flyer) this.drawFlyer(ctx, w, h, dt, midX, midY, now);
+    }
   },
 
   spawnBolt(w, h, midX, midY, heavy) {
@@ -10018,14 +10504,15 @@ const HomeScene = {
     if (this.bolts.length > 6) this.bolts.shift();
   },
 
-  drawLightning(ctx, w, h, midX, midY, now) {
-    if (now > this.nextBolt) {
+  drawLightning(ctx, w, h, midX, midY, now, frozen) {
+    if (!frozen && now > this.nextBolt) {
       const heavy = Math.random() < 0.28;
       this.spawnBolt(w, h, midX, midY, heavy);
       this.nextBolt = now + (heavy ? 450 + Math.random() * 900 : 120 + Math.random() * 400);
     }
     this.bolts = this.bolts.filter((b) => now - b.born < b.life);
     if (!this.bolts.length) return;
+    const mul = this.glowMul || 1;
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
     ctx.lineJoin = "round";
@@ -10035,9 +10522,10 @@ const HomeScene = {
       b.branches.forEach((br) => {
         ctx.beginPath();
         br.pts.forEach((pt, i) => i ? ctx.lineTo(pt.x, pt.y) : ctx.moveTo(pt.x, pt.y));
+        const a = br.a * u * mul;
         ctx.strokeStyle = br.color === "cyan"
-          ? "rgba(90, 220, 214, " + (br.a * u) + ")"
-          : "rgba(232, 196, 96, " + (br.a * u) + ")";
+          ? "rgba(90, 220, 214, " + a + ")"
+          : "rgba(232, 196, 96, " + a + ")";
         ctx.lineWidth = br.w;
         ctx.shadowColor = br.color === "cyan" ? "#3ec8c0" : "#e8c460";
         ctx.shadowBlur = 10;
@@ -10102,6 +10590,7 @@ const HomeScene = {
     ctx.restore();
   }
 };
+
 
 // Управление интерфейсом
 
@@ -10401,6 +10890,9 @@ const UI = {
     });
     document.getElementById("set-boss-preview")?.addEventListener("change", (e) => {
       Game.setBossPreview(e.target.value);
+    });
+    document.getElementById("set-home-hour")?.addEventListener("change", (e) => {
+      if (typeof HomeScene !== "undefined") HomeScene.setHour(e.target.value);
     });
     document.getElementById("btn-open-admin")?.addEventListener("click", () => { location.href = "/admin"; });
     document.getElementById("btn-save-hero-name")?.addEventListener("click", () => {
