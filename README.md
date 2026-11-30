@@ -59,6 +59,7 @@ npm run build      # ничего не собирает, печатает build 
 |---|---|---|
 | `DATABASE_URL` | сервер, секрет Fly | строка Neon, без неё сервер не стартует |
 | `PORT` | сервер | порт, по умолчанию `3000`. В `Dockerfile` и `fly.toml` уже `3000` |
+| `CORS_ORIGINS` | сервер | дополнительные origin через запятую. Уже разрешены `https://iskra-eonov.fly.dev` и `localhost` |
 | `FLY_API_TOKEN` | секрет репозитория GitHub | нужен workflow `.github/workflows/fly.yml` |
 
 Файл `.env` в корне подхватывается через `dotenv` и в git не входит.
@@ -70,12 +71,11 @@ npm run build      # ничего не собирает, печатает build 
 | GET | `/` | игра |
 | GET | `/api` | статус сервиса |
 | GET | `/health` | сервер и `SELECT 1` |
-| POST | `/api/save` | сохранить персонажа (`name`, `classId`, `data`, необязательный `playerId`) |
-| GET | `/api/load/:playerId` | загрузить персонажа |
-| GET | `/api/players` | последние 50 записей |
+| POST | `/api/save` | сохранить персонажа. В ответе один раз приходит секрет `token`; дальше нужен `Authorization: Bearer` |
+| GET | `/api/load/:playerId` | загрузить персонажа, только с тем же токеном |
 | GET | `/play`, `/game` | та же игра, что и на `/` |
 
-Таблица `players`: `id UUID`, `name`, `class_id`, `data JSONB`, `created_at`, `updated_at`. Создаётся при старте.
+Таблица `players`: `id UUID`, `name`, `class_id`, `data JSONB`, `token_hash` (не сам секрет), `created_at`, `updated_at`. Создаётся при старте. Токен браузер хранит рядом с id, в колонке только хэш. Старый сейв без токена получает его при первом сохранении с этого клиента.
 
 ## Деплой на Fly.io
 
