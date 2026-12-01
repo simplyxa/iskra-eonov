@@ -8,7 +8,7 @@
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",
     "build": "node -e \"console.log('build ok')\"",
-    "test": "node scripts/test-auth.js && node scripts/test-admin.js",
+    "test": "node scripts/test-auth.js && node scripts/test-admin.js && node scripts/test-world-boss.js",
     "test:db": "node scripts/test-db.js"
   },
   "dependencies": {

@@ -23,6 +23,7 @@ import {
   accessIsBanned,
 } from "./admin.js";
 import { sanitizeTalents } from "./talents.js";
+import { initWorldBossTables, handleWorldBoss, handleClock, createSqlStore } from "./world-boss.js";
 
 dotenv.config();
 
@@ -199,6 +200,7 @@ async function initDb() {
   await initAuthTables(sql);
   await initAdminTables(sql);
   await applyAdminLogins(sql);
+  await initWorldBossTables(sql);
   console.log("DB ready");
 }
 
@@ -466,6 +468,18 @@ const server = http.createServer(async (req, res) => {
         version: APP_VERSION.label,
         art: ART_VERSION,
         play: "/",
+      });
+    }
+
+    if (method === "GET" && reqPath === "/api/clock") {
+      return handleClock(req, res, { send, url });
+    }
+
+    if (method === "GET" && (reqPath === "/api/world-boss" || reqPath === "/api/world-boss/") ||
+        (method === "POST" && (reqPath === "/api/world-boss/hit" || reqPath === "/api/world-boss/claim"))) {
+      return handleWorldBoss(req, res, {
+        method, reqPath, url, sql, send, readBody, bearerToken, clientIp, isUuid,
+        getSessionUser, playerIdForUser, allowWrite, store: createSqlStore(sql),
       });
     }
 

@@ -2680,9 +2680,248 @@ html.reduce-motion .scene-menu-card { transition: none; }
 }
 
 /* Character page */
-#view-character, #view-backpack, #view-skills, #view-skillshop, #view-talents, #view-forge {
+#view-character, #view-backpack, #view-skills, #view-skillshop, #view-talents, #view-forge, #view-dailies, #view-dungeons, #view-worldboss {
   padding: 0.8rem 0.9rem 1.4rem;
 }
+#view-dailies, #view-dungeons, #view-worldboss {
+  padding-bottom: 2.2rem;
+}
+.dailies-head, .dung-copy, .wb-copy {
+  min-width: 0;
+}
+.dailies-head h2, .dung-copy h2, .wb-copy h2 {
+  margin: 0.1rem 0 0.25rem;
+  font-size: 1.15rem;
+  color: #e8efe8;
+}
+.dailies-kicker, .wb-kicker {
+  margin: 0;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #7ec9c3;
+}
+.dailies-reset, .dailies-streak, .dung-meta, .dung-desc, .wb-status, .wb-hp-lab, .wb-timer, .wb-me, .wb-note, .dung-note {
+  margin: 0.15rem 0 0;
+  font-size: 0.78rem;
+  color: #9aa7ab;
+  line-height: 1.35;
+}
+.dailies-list, .daily-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-width: 0;
+}
+.dailies-list { margin-top: 0.75rem; }
+.daily-card {
+  padding: 0.7rem 0.75rem 0.8rem;
+  background: rgba(8, 14, 16, 0.55);
+  border: 1px solid rgba(90, 140, 140, 0.22);
+  gap: 0.4rem;
+}
+.daily-card.is-ready { box-shadow: 0 0 0 1px rgba(62, 200, 192, 0.45), 0 0 16px rgba(62, 200, 192, 0.16); }
+.daily-card.is-claimed { opacity: 0.72; }
+.daily-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.daily-card-head h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  color: #e8efe8;
+  min-width: 0;
+  flex: 1;
+}
+.daily-prog {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+  color: #d4a24a;
+  font-size: 0.78rem;
+}
+.daily-hint { margin: 0; font-size: 0.75rem; color: #9aa7ab; }
+.daily-bar {
+  height: 4px;
+  background: rgba(255,255,255,0.08);
+  overflow: hidden;
+}
+.daily-bar > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #1e8f88, #3ec8c0);
+}
+.daily-loot { font-size: 0.72rem; color: #c8b27a; }
+.daily-card .btn-primary, .daily-card .btn-quiet { width: 100%; }
+.dung-tabs, .dung-floors, .dung-actions, .wb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  min-width: 0;
+}
+.dung-tabs { margin-bottom: 0.65rem; }
+.dung-tab, .dung-floor {
+  flex: 1 1 0;
+  min-width: 0;
+  border: 1px solid rgba(212, 162, 74, 0.28);
+  background: rgba(8, 14, 16, 0.55);
+  color: #e2d2a6;
+  font-size: 0.78rem;
+  padding: 0.4rem 0.35rem;
+}
+.dung-tab.is-on, .dung-floor.is-on {
+  border-color: #3ec8c0;
+  color: #e8fff8;
+  box-shadow: 0 0 10px rgba(62, 200, 192, 0.25);
+}
+.dung-tab.is-locked, .dung-floor.is-locked { opacity: 0.45; }
+.dung-art {
+  height: 110px;
+  background: #0b1214 center / cover no-repeat;
+  border: 1px solid rgba(90, 140, 140, 0.22);
+  margin-bottom: 0.55rem;
+}
+.dung-floors {
+  margin: 0.7rem 0 0.55rem;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.3rem;
+}
+.dung-floor {
+  flex: none;
+  aspect-ratio: 1;
+  padding: 0;
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+.dung-floor.is-boss { color: #d4a24a; border-color: rgba(212, 162, 74, 0.55); }
+.dung-actions { margin-top: 0.2rem; }
+.dung-actions .btn-primary { flex: 1 1 100%; }
+.wb-hero {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 0.7rem;
+  align-items: center;
+  min-width: 0;
+}
+.wb-art {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  object-position: 50% 18%;
+  background: #0b1214;
+  border: 1px solid rgba(212, 162, 74, 0.28);
+}
+.wb-hp {
+  margin-top: 0.7rem;
+  height: 10px;
+  background: rgba(255,255,255,0.08);
+  overflow: hidden;
+}
+.wb-hp > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #7a1e1e, #d44a4a);
+}
+.wb-actions { margin-top: 0.65rem; }
+.wb-actions .btn-primary, .wb-actions .btn-quiet { flex: 1 1 0; min-width: 0; }
+.wb-board-title {
+  margin: 0.9rem 0 0.4rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #7ec9c3;
+}
+.wb-board {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.wb-board li {
+  display: grid;
+  grid-template-columns: 1.4rem 1fr auto;
+  gap: 0.4rem;
+  align-items: center;
+  min-width: 0;
+  padding: 0.35rem 0.45rem;
+  background: rgba(8, 14, 16, 0.55);
+  font-size: 0.8rem;
+}
+.wb-board .rk { color: #d4a24a; font-variant-numeric: tabular-nums; }
+.wb-board .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #e8efe8; }
+.wb-board .dm { color: #9aa7ab; font-variant-numeric: tabular-nums; }
+.wb-board .empty { display: block; color: #9aa7ab; }
+.reward-list {
+  list-style: none;
+  margin: 0.7rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  text-align: left;
+}
+.reward-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  padding: 0.4rem 0.5rem;
+  background: rgba(8, 14, 16, 0.55);
+  border: 1px solid rgba(90, 140, 140, 0.22);
+}
+.reward-row img.reward-ico,
+.reward-row .reward-ico {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  object-fit: cover;
+  display: block;
+}
+.reward-row .reward-svg { color: transparent; }
+.reward-row .reward-svg svg { width: 36px; height: 36px; display: block; }
+.reward-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.88rem;
+  color: #e8efe8;
+}
+.reward-amt {
+  flex: 0 0 auto;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #d4a24a;
+}
+.reward-row.r-uncommon .reward-name { color: #3fb980; }
+.reward-row.r-rare .reward-name { color: #5aa8ff; }
+.reward-row.r-epic .reward-name { color: #b57cff; }
+.reward-row.r-legendary .reward-name { color: #d4a24a; }
+.reward-lead {
+  margin: 0.25rem 0 0;
+  font-size: 0.82rem;
+  color: #9aa7ab;
+}
+#modal-reward #reward-title {
+  margin: 0.15rem 0 0;
+  font-size: 1.15rem;
+  color: #e8efe8;
+  font-weight: 650;
+}
+#modal-reward .modal-framed { width: min(100%, 360px); }
+@media (max-width: 380px) {
+  .dung-floors { gap: 0.24rem; }
+  .dung-floor { font-size: 0.68rem; }
+  .wb-hero { grid-template-columns: 80px 1fr; gap: 0.55rem; }
+  .wb-art { width: 80px; height: 80px; }
+}
+
 .hero-stage {
   display: grid;
   grid-template-columns: 80px 1fr 80px;
@@ -3069,12 +3308,14 @@ html.reduce-motion .home-sheet { transition: none !important; }
   background: rgba(8, 14, 16, 0.55);
 }
 .modal-framed .update-kicker,
-.modal-framed .levelup-kicker {
+.modal-framed .levelup-kicker,
+.modal-framed .reward-kicker {
   position: relative;
   padding-bottom: 0.15rem;
 }
 .modal-framed .update-kicker::after,
-.modal-framed .levelup-kicker::after {
+.modal-framed .levelup-kicker::after,
+.modal-framed .reward-kicker::after {
   content: "";
   display: block;
   width: min(52%, 160px);
@@ -4114,6 +4355,24 @@ html.reduce-motion .home-sheet { transition: none !important; }
         <div id="forge-root"></div>
       </section>
 
+      <section id="view-dailies" class="game-view scroll-view">
+        <div class="dailies-head">
+          <p class="dailies-kicker">Контракты</p>
+          <h2>Ежедневные поручения</h2>
+          <p class="dailies-reset" id="dailies-reset"></p>
+          <p class="dailies-streak" id="dailies-streak"></p>
+        </div>
+        <div id="dailies-list" class="dailies-list"></div>
+      </section>
+
+      <section id="view-dungeons" class="game-view scroll-view">
+        <div id="dungeons-root"></div>
+      </section>
+
+      <section id="view-worldboss" class="game-view scroll-view">
+        <div id="worldboss-root"></div>
+      </section>
+
       <section id="view-chat" class="game-view scroll-view">
         <div class="coming-soon">
           <span class="soon-badge">Скоро</span>
@@ -4156,6 +4415,26 @@ html.reduce-motion .home-sheet { transition: none !important; }
       <div class="modal-actions">
         <button type="button" class="btn-primary" id="btn-claim-daily">Забрать</button>
         <button type="button" class="btn-quiet" data-close-modal="daily">Позже</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-reward" class="modal-overlay modal-center" hidden>
+    <div class="modal-card modal-framed" role="dialog" aria-labelledby="reward-title" aria-modal="true">
+      <div class="modal-frame-corners" aria-hidden="true">
+        <span class="modal-frame-corner modal-frame-corner--tl"></span>
+        <span class="modal-frame-corner modal-frame-corner--tr"></span>
+        <span class="modal-frame-corner modal-frame-corner--bl"></span>
+        <span class="modal-frame-corner modal-frame-corner--br"></span>
+      </div>
+      <div class="modal-framed-body">
+        <p class="reward-kicker" id="reward-kicker">Награда</p>
+        <h2 id="reward-title">Дар Искры</h2>
+        <p class="reward-lead" id="reward-lead"></p>
+        <ul class="reward-list" id="reward-list"></ul>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" id="btn-reward-ok">Принять</button>
       </div>
     </div>
   </div>
@@ -4895,6 +5174,18 @@ const Art = {
     }
     if (view === "character" && typeof GameState !== "undefined" && GameState.player) {
       add(this.classFile(GameState.player.classId, GameState.player.gender));
+    }
+    if (view === "dailies") {
+      add(this.named("ui_contracts.webp"));
+      add(this.named("item_premium_currency.webp"));
+    }
+    if (view === "dungeons") {
+      add(this.file("loc", "dungeon_rift_depths"));
+      add(this.file("loc", "dungeon_silent_foundry"));
+    }
+    if (view === "worldboss") {
+      add(this.file("enemy", "world_ether_tyrant"));
+      add(this.named("ui_world_boss.webp"));
     }
     if (view === "forge") {
       add(this.named("ui_forge.webp"));
@@ -9489,6 +9780,7 @@ const Forge = {
     Game.addItem(id, 1);
     if (typeof Game !== "undefined") Game.save();
     const def = Game.itemDef(id);
+    if (typeof Dailies !== "undefined") Dailies.note("craft", { n: 1 });
     return { success: true, message: "Выковано «" + def.name + "».", itemId: id };
   },
 
@@ -9721,6 +10013,7 @@ const Hunt = {
       return false;
     }
     session.waves += 1;
+    if (typeof Dailies !== "undefined") Dailies.note("hunt_waves", { zoneId: zone.id, n: 1 });
     let mini = this.isMiniWave(session.waves) || this.forceRole === "mini";
     let elite = false;
     if (mini) {
@@ -9943,6 +10236,10 @@ const Hunt = {
         got.items.push(id);
       }
     }
+    if (typeof Dailies !== "undefined") {
+      Dailies.note("hunt_kills", { zoneId: zone.id, n: 1 });
+      if (elite || mini) Dailies.note("hunt_elite", { zoneId: zone.id, n: 1, elite: !!elite, mini: !!mini });
+    }
     return got;
   },
 
@@ -10052,6 +10349,7 @@ const Hunt = {
       Game.save();
     }
     const now = Game.itemDef(itemId);
+    if (typeof Dailies !== "undefined") Dailies.note("enhance", { n: 1 });
     return { success: true, message: "Усилено до «" + now.name + "»" };
   },
 
@@ -10358,11 +10656,11 @@ const Combat = {
     enemy.attackCharge = 0;
     this.potionCd = this.potionCd || 0;
     this.abilityGcd = 0;
-    if (GameState.player && (!this.hunt || (this.huntSession && this.huntSession.waves === 1))) {
+    if (GameState.player && !this._keepVitals && (!this.hunt || (this.huntSession && this.huntSession.waves === 1))) {
       GameState.player.energy = Math.min(GameState.player.energy, Math.round(GameState.player.maxEnergy * 0.35));
     }
     if (!this.waveHold) this.waveHold = 0.4;
-    if (GameState.player && (!this.hunt || (this.huntSession && this.huntSession.waves === 1))) {
+    if (GameState.player && !this._keepVitals && (!this.hunt || (this.huntSession && this.huntSession.waves === 1))) {
       const sh = (typeof Talents !== "undefined" && Talents.mods().startShield) || 0;
       if (sh) GameState.player.shield = (GameState.player.shield || 0) + sh;
       this._secondWindUsed = false;
@@ -10371,7 +10669,7 @@ const Combat = {
     this._acc = 0;
     this.lastResult = null;
     this._huntWaveSeq = (this._huntWaveSeq || 0) + 1;
-    if (!this.hunt) this.fightTime = 0;
+    if (!this.hunt && !this._keepVitals) this.fightTime = 0;
     if (!this.hunt || !this.log || (this.huntSession && this.huntSession.waves === 1)) {
       this.log = [];
       this.briefLog = [];
@@ -10716,6 +11014,9 @@ const Combat = {
       if (absorbed > 0) this.addLog(`Щит поглотил ${absorbed} урона`);
     }
     target.health -= dmg;
+    if (target !== GameState.player && dmg > 0 && (this.dungeon || this.worldBoss)) {
+      this.strikeDamage = (this.strikeDamage || 0) + dmg;
+    }
     if (target === GameState.player && !this._secondWindUsed && typeof Talents !== "undefined") {
       const pct = Talents.mods().secondWindPct || 0;
       if (pct && target.health > 0 && target.health / Math.max(1, target.maxHealth) < 0.4) {
@@ -11047,7 +11348,7 @@ const Combat = {
     this.showingResult = true;
 
     if (playerWon) {
-      if (!enemy.isHunt && !this.hunt) Game.markDefeated(enemyId);
+      if (!enemy.isHunt && !this.hunt && !this.dungeon && !this.worldBoss) Game.markDefeated(enemyId);
       this.addLog(`Вы победили ${enemyName}!`, { ui: true });
       GameState.player.experience += exp;
       GameState.gold = (GameState.gold || 0) + gold;
@@ -11056,7 +11357,11 @@ const Combat = {
 
       Game.checkLevelUp();
 
-      if (this.hunt && this.huntSession && this.huntSession.zoneId && typeof Hunt !== "undefined") {
+      if (this.dungeon && typeof Dungeon !== "undefined") {
+        Dungeon.onVictory();
+      } else if (this.worldBoss && typeof WorldBoss !== "undefined") {
+        WorldBoss.submitHit();
+      } else if (this.hunt && this.huntSession && this.huntSession.zoneId && typeof Hunt !== "undefined") {
         const extra = Hunt.grantKillRewards(enemy, this.huntSession);
         (extra.items || []).forEach(itemId => {
           items.push(itemId);
@@ -11077,7 +11382,7 @@ const Combat = {
         });
       }
 
-      if (!enemy.isHunt && !this.hunt) Game.updateQuestsAfterCombat(enemy.id);
+      if (!enemy.isHunt && !this.hunt && !this.dungeon && !this.worldBoss) Game.updateQuestsAfterCombat(enemy.id);
       if (this.hunt && typeof Story !== "undefined") {
         Story.onHuntWaveCleared(this.huntSession && this.huntSession.zoneId);
       }
@@ -11085,6 +11390,8 @@ const Combat = {
       this.addLog(`Вы потерпели поражение...`, { ui: true });
       GameState.player.health = Math.floor(GameState.player.maxHealth * 0.3);
       if (this.hunt && typeof Hunt !== "undefined") Hunt.finish("death");
+      if (this.dungeon && typeof Dungeon !== "undefined") Dungeon.onDefeatOrFlee();
+      if (this.worldBoss && typeof WorldBoss !== "undefined") WorldBoss.submitHit();
     }
 
     const result = {
@@ -11093,6 +11400,8 @@ const Combat = {
       lost: !playerWon,
       fled: false,
       hunt: !!this.hunt,
+      dungeon: !!this.dungeon,
+      worldBoss: !!this.worldBoss,
       enemy: { id: enemyId, name: enemyName, huntFrom: enemy.huntFrom },
       exp: playerWon ? exp : 0,
       gold: gold,
@@ -11115,17 +11424,20 @@ const Combat = {
 
   flee() {
     if (!this.isActive) return false;
+    const guaranteed = !!(this.dungeon || this.worldBoss);
     const chance = 0.55 + (GameState.player.speed - this.enemy.speed) * 0.03;
-    if (Math.random() < chance) {
+    if (guaranteed || Math.random() < chance) {
       this.addLog("Вы успешно сбежали!", { ui: true });
       this.isActive = false;
       this.telegraph = null;
       this.stopLoop();
       this.displayEnemy = this.enemy;
       this.enemy = null;
-      this.lastResult = { finished: true, won: false, lost: false, fled: true, hunt: !!this.hunt, exp: 0, gold: 0, items: [] };
-      this.showingResult = !!this.hunt;
+      this.lastResult = { finished: true, won: false, lost: false, fled: true, hunt: !!this.hunt, dungeon: !!this.dungeon, worldBoss: !!this.worldBoss, exp: 0, gold: 0, items: [] };
+      this.showingResult = !!this.hunt || !!this.dungeon || !!this.worldBoss;
       if (this.hunt && typeof Hunt !== "undefined") Hunt.finish("flee");
+      if (this.dungeon && typeof Dungeon !== "undefined") Dungeon.onDefeatOrFlee();
+      if (this.worldBoss && typeof WorldBoss !== "undefined") WorldBoss.submitHit();
       return true;
     }
     this.addLog("Сбежать не удалось!", { ui: true });
@@ -11540,9 +11852,1219 @@ const BattleFX = {
     }
     if (r.won) await this.showLoot();
     else if (r.lost) await this.showDefeat();
+    if (r.dungeon && typeof Dungeon !== "undefined") {
+      const next = Dungeon.takePendingContinue();
+      if (next) {
+        Dungeon.startFloor(next.dungeonId, next.floor, { continued: true });
+        return;
+      }
+      Combat.dungeon = null;
+      Combat.dungeonScene = null;
+      Combat.dungeonStop = false;
+      if (typeof UI !== "undefined") UI._returnView = "dungeons";
+      leave();
+      return;
+    }
+    if (r.worldBoss && typeof WorldBoss !== "undefined") {
+      await WorldBoss.submitHit();
+      Combat.worldBoss = false;
+      Combat.dungeonScene = null;
+      if (typeof UI !== "undefined") UI._returnView = "worldboss";
+      leave();
+      if (typeof DailyUi !== "undefined") DailyUi.renderWorldBoss();
+      return;
+    }
     leave();
   }
 };
+
+function jerusalemDayKey(date) {
+  try {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Jerusalem",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).formatToParts(date || new Date());
+    const y = parts.find(p => p.type === "year")?.value;
+    const m = parts.find(p => p.type === "month")?.value;
+    const d = parts.find(p => p.type === "day")?.value;
+    if (y && m && d) return y + "-" + m + "-" + d;
+  } catch (e) { /* fall through */ }
+  const dt = date || new Date();
+  return dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0");
+}
+
+function prevCalendarDay(day) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(day || ""));
+  if (!m) return "";
+  const dt = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  dt.setUTCDate(dt.getUTCDate() - 1);
+  return dt.toISOString().slice(0, 10);
+}
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0;
+    a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+function hashSeed(str) {
+  let h = 2166136261;
+  const s = String(str || "");
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function formatRemain(ms) {
+  const s = Math.max(0, Math.ceil((Number(ms) || 0) / 1000));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  if (h > 0 && m > 0) return h + " ч " + m + " мин";
+  if (h > 0) return h + " ч";
+  if (m > 0) return m + " мин";
+  return "меньше минуты";
+}
+
+function applyRewardList(list) {
+  const items = Array.isArray(list) ? list : [];
+  items.forEach((it) => {
+    const n = Math.max(0, Math.round(Number(it.amount) || 0));
+    const kind = it.kind || it.type;
+    if (!n && kind !== "item" && kind !== "material") return;
+    if (kind === "gold") GameState.gold = (GameState.gold || 0) + n;
+    else if (kind === "xp" || kind === "experience") {
+      if (GameState.player) {
+        GameState.player.experience = (GameState.player.experience || 0) + n;
+        if (typeof Game !== "undefined" && Game.checkLevelUp) Game.checkLevelUp();
+      }
+    } else if (kind === "etherit" || kind === "ether") {
+      GameState.etherit = (GameState.etherit || 0) + n;
+    } else if ((kind === "item" || kind === "material") && it.id) {
+      if (typeof Game !== "undefined") Game.addItem(it.id, n || 1);
+    }
+  });
+}
+
+const Clock = {
+  tz: "Asia/Jerusalem",
+  day: jerusalemDayKey(new Date()),
+  resetsAt: null,
+  msUntilReset: 0,
+  _timer: 0,
+  _ready: false,
+
+  dayKey() {
+    return this.day || jerusalemDayKey(new Date());
+  },
+
+  apply(payload) {
+    if (!payload) return;
+    if (payload.tz) this.tz = payload.tz;
+    if (payload.day) this.day = payload.day;
+    if (payload.resetsAt) this.resetsAt = payload.resetsAt;
+    if (payload.msUntilReset != null) this.msUntilReset = Number(payload.msUntilReset) || 0;
+    else if (this.resetsAt) this.msUntilReset = Math.max(0, Date.parse(this.resetsAt) - Date.now());
+    this._ready = true;
+  },
+
+  fallback() {
+    this.day = jerusalemDayKey(new Date());
+    const now = Date.now();
+    let t = now + 60 * 1000;
+    const start = jerusalemDayKey(new Date());
+    let hi = now + 36 * 3600 * 1000;
+    let lo = now;
+    while (hi - lo > 1000) {
+      const mid = Math.floor((lo + hi) / 2);
+      if (jerusalemDayKey(new Date(mid)) === start) lo = mid;
+      else hi = mid;
+    }
+    this.resetsAt = new Date(hi).toISOString();
+    this.msUntilReset = Math.max(0, hi - now);
+  },
+
+  async refresh() {
+    const prev = this.day;
+    try {
+      const res = await fetch("/api/clock", { cache: "no-store", headers: { Accept: "application/json" } });
+      const body = await res.json().catch(() => null);
+      if (body && body.day) this.apply(body);
+      else this.fallback();
+    } catch (e) {
+      this.fallback();
+    }
+    if (prev && this.day !== prev) this.onDayChange();
+    if (typeof DailyUi !== "undefined") DailyUi.tick();
+  },
+
+  onDayChange() {
+    if (typeof Dailies !== "undefined") Dailies.ensure();
+    if (typeof Dungeon !== "undefined") Dungeon.ensure();
+    if (typeof WorldBoss !== "undefined") WorldBoss.refresh();
+    if (typeof DailyUi !== "undefined") DailyUi.renderAll();
+    if (typeof HomeScene !== "undefined" && HomeScene.syncBoss) HomeScene.syncBoss();
+    if (typeof Board !== "undefined" && Board.render) Board.render();
+  },
+
+  start() {
+    if (this._timer) return;
+    this.refresh();
+    this._timer = setInterval(() => this.refresh(), 30000);
+  }
+};
+
+const Dailies = {
+  ensure() {
+    if (typeof Clock !== "undefined") Clock.fallback && !Clock._ready ? Clock.fallback() : null;
+    const day = Clock.dayKey();
+    const cur = GameState.dailies;
+    if (cur && cur.day === day && Array.isArray(cur.tasks) && cur.tasks.length) return cur;
+    this.roll(day, cur);
+    return GameState.dailies;
+  },
+
+  roll(day, prev) {
+    let streak = 0;
+    if (prev && prev.allDone && prev.day === prevCalendarDay(day)) {
+      streak = Math.max(0, Number(prev.streak) || 0);
+    }
+    GameState.dailies = {
+      day,
+      streak,
+      allDone: false,
+      streakClaimed: false,
+      tasks: this.pickTasks(day)
+    };
+    if (typeof Game !== "undefined") Game.save();
+  },
+
+  unlockedZones() {
+    const level = (GameState.player && GameState.player.level) || 1;
+    if (typeof HUNT_ZONES === "undefined" || typeof Hunt === "undefined") return [];
+    return HUNT_ZONES.filter((z) => {
+      if (z.levelMin - 4 > level) return false;
+      return !Hunt.unlocked || Hunt.unlocked(z);
+    });
+  },
+
+  pickTasks(day) {
+    const rng = mulberry32(hashSeed("dailies|" + day + "|" + (GameState.playerId || "guest")));
+    const level = (GameState.player && GameState.player.level) || 1;
+    const zones = this.unlockedZones();
+    const zone = zones.length ? zones[Math.floor(rng() * zones.length)] : null;
+    const pool = [];
+    if (zone) {
+      pool.push({
+        type: "hunt_kills",
+        zoneId: zone.id,
+        goal: 8 + Math.floor(rng() * 8),
+        title: "Охота в зоне «" + zone.name + "»",
+        hint: "Победите врагов в этой зоне."
+      });
+      pool.push({
+        type: "hunt_waves",
+        zoneId: zone.id,
+        goal: 8 + Math.floor(rng() * 8),
+        title: "Волны в зоне «" + zone.name + "»",
+        hint: "Пройдите волны охоты."
+      });
+      if (zone.elite) {
+        pool.push({
+          type: "hunt_elite",
+          zoneId: zone.id,
+          goal: 1,
+          title: "Элита зоны «" + zone.name + "»",
+          hint: "Победите элиту или мини-босса зоны."
+        });
+      }
+    }
+    pool.push({
+      type: "craft",
+      goal: 1,
+      title: "Работа в кузне",
+      hint: "Выкуйте любой предмет."
+    });
+    pool.push({
+      type: "enhance",
+      goal: 1,
+      title: "Заточка снаряжения",
+      hint: "Усильте предмет в кузне."
+    });
+    const dungeons = (typeof Dungeon !== "undefined") ? Dungeon.available() : [];
+    if (dungeons.length) {
+      const dung = dungeons[Math.floor(rng() * dungeons.length)];
+      const best = Dungeon.bestFloor(dung.id);
+      const floorGoal = Math.min(30, Math.max(1, best + 1));
+      pool.push({
+        type: "dungeon_floor",
+        dungeonId: dung.id,
+        goal: 1,
+        floor: floorGoal,
+        title: "Этаж подземелья «" + dung.name + "»",
+        hint: "Пройдите этаж " + floorGoal + " или выше."
+      });
+    }
+    const picked = [];
+    const used = new Set();
+    const want = Math.min(4, pool.length);
+    let guard = 0;
+    while (picked.length < want && guard++ < 40) {
+      const row = pool[Math.floor(rng() * pool.length)];
+      if (used.has(row.type + ":" + (row.zoneId || row.dungeonId || ""))) continue;
+      used.add(row.type + ":" + (row.zoneId || row.dungeonId || ""));
+      picked.push(row);
+    }
+    return picked.map((row, i) => {
+      const gold = 40 + level * 4 + Math.floor(rng() * 20);
+      const xp = 60 + level * 8 + Math.floor(rng() * 30);
+      const rewards = [
+        { kind: "gold", amount: gold },
+        { kind: "xp", amount: xp },
+        { kind: "etherit", amount: 1 }
+      ];
+      if (zone && zone.resource) {
+        rewards.push({ kind: "material", id: zone.resource, amount: 1 + Math.floor(rng() * 2) });
+      }
+      return {
+        id: "t" + (i + 1),
+        type: row.type,
+        zoneId: row.zoneId || null,
+        dungeonId: row.dungeonId || null,
+        floor: row.floor || 0,
+        title: row.title,
+        hint: row.hint,
+        goal: row.goal,
+        progress: 0,
+        done: false,
+        claimed: false,
+        rewards
+      };
+    });
+  },
+
+  note(type, payload) {
+    if (!GameState.player) return;
+    this.ensure();
+    const data = GameState.dailies;
+    if (!data || !data.tasks) return;
+    let changed = false;
+    const info = payload || {};
+    data.tasks.forEach((task) => {
+      if (task.claimed || task.done || task.type !== type) return;
+      if (task.zoneId && info.zoneId && task.zoneId !== info.zoneId) return;
+      if (task.dungeonId && info.dungeonId && task.dungeonId !== info.dungeonId) return;
+      if (type === "hunt_elite" && !info.elite && !info.mini) return;
+      if (type === "dungeon_floor") {
+        const floor = Number(info.floor) || 0;
+        if (floor < (task.floor || 1)) return;
+        task.progress = 1;
+        task.done = true;
+        changed = true;
+        return;
+      }
+      const add = Math.max(1, Number(info.n) || 1);
+      task.progress = Math.min(task.goal, (task.progress || 0) + add);
+      if (task.progress >= task.goal) task.done = true;
+      changed = true;
+    });
+    if (changed && typeof Game !== "undefined") Game.save();
+    if (changed && typeof DailyUi !== "undefined") DailyUi.renderDailies();
+    if (changed && typeof Board !== "undefined" && Board.render) Board.render();
+  },
+
+  streakBonus(streak) {
+    const n = Math.max(1, Number(streak) || 1);
+    const gold = 40 * Math.min(n, 7);
+    const etherit = n >= 7 ? 3 : (n >= 3 ? 2 : 1);
+    return [
+      { kind: "gold", amount: gold },
+      { kind: "etherit", amount: etherit }
+    ];
+  },
+
+  claim(id) {
+    this.ensure();
+    const data = GameState.dailies;
+    const task = (data.tasks || []).find((t) => t.id === id);
+    if (!task || !task.done || task.claimed) return null;
+    task.claimed = true;
+    const rewards = (task.rewards || []).map((r) => ({ ...r }));
+    applyRewardList(rewards);
+    let streakRewards = null;
+    if ((data.tasks || []).every((t) => t.claimed) && !data.streakClaimed) {
+      data.allDone = true;
+      data.streakClaimed = true;
+      data.streak = Math.min(14, (data.streak || 0) + 1);
+      streakRewards = this.streakBonus(data.streak);
+      applyRewardList(streakRewards);
+    }
+    if (typeof Game !== "undefined") Game.save();
+    if (typeof Board !== "undefined" && Board.render) Board.render();
+    return { rewards, streakRewards, streak: data.streak };
+  },
+
+  claimableCount() {
+    this.ensure();
+    return ((GameState.dailies && GameState.dailies.tasks) || []).filter((t) => t.done && !t.claimed).length;
+  },
+
+  openCount() {
+    this.ensure();
+    return ((GameState.dailies && GameState.dailies.tasks) || []).filter((t) => !t.claimed).length;
+  }
+};
+
+const DUNGEONS = [
+  {
+    id: "rift_depths",
+    name: "Глубины Разлома",
+    desc: "Тридцать этажей трещины мира. На каждом пятом — страж глубины.",
+    levelMin: 10,
+    locArt: "dungeon_rift_depths",
+    resource: "res_void_thread",
+    zoneId: "void_fringe",
+    entries: 2,
+    portraits: ["clockwork_wraith", "void_wisp", "rift_lurker", "hollow_knight"],
+    bossPortraits: ["rift_stalker", "void_wisp", "hollow_knight", "rift_stalker", "clockwork_wraith", "rift_stalker"],
+    foes: ["Эхо разлома", "Тень трещины", "Сколотый страж", "Шёпот пустоты"],
+    bosses: ["Страж глубины", "Жрец трещины", "Хозяин расселины", "Сердце бездны", "Вестник разлома", "Тиран глубин"]
+  },
+  {
+    id: "silent_foundry",
+    name: "Немой Горн",
+    desc: "Остывающие горны Бездны. Шлак светится бирюзой, и на каждом пятом этаже ждёт надсмотрщик.",
+    levelMin: 28,
+    needZone: "abyss_foundries",
+    locArt: "dungeon_silent_foundry",
+    resource: "res_slag_ingot",
+    zoneId: "abyss_foundries",
+    entries: 2,
+    portraits: ["slag_golem", "foundry_automaton", "ember_scribe", "slag_spark"],
+    bossPortraits: ["furnace_titan", "forge_overseer", "slag_golem", "furnace_titan", "forge_overseer", "forge_overseer"],
+    foes: ["Шлаковый страж", "Угольный чертёжник", "Автоматон горна", "Искра шлака"],
+    bosses: ["Горнильный страж", "Надсмотрщик этажа", "Титан топки", "Хозяин литейной", "Колосс шлака", "Сердце горна"]
+  }
+];
+
+const Dungeon = {
+  ensure() {
+    const day = Clock.dayKey();
+    if (!GameState.dungeons || typeof GameState.dungeons !== "object") GameState.dungeons = {};
+    DUNGEONS.forEach((d) => {
+      const rec = GameState.dungeons[d.id] || { best: 0, entriesUsed: 0, day: "" };
+      if (rec.day !== day) {
+        rec.day = day;
+        rec.entriesUsed = 0;
+      }
+      rec.best = Math.max(0, Number(rec.best) || 0);
+      GameState.dungeons[d.id] = rec;
+    });
+    return GameState.dungeons;
+  },
+
+  get(id) {
+    return DUNGEONS.find((d) => d.id === id) || null;
+  },
+
+  rec(id) {
+    this.ensure();
+    return GameState.dungeons[id];
+  },
+
+  bestFloor(id) {
+    const rec = this.rec(id);
+    return rec ? (rec.best || 0) : 0;
+  },
+
+  entriesLeft(id) {
+    const dung = this.get(id);
+    const rec = this.rec(id);
+    if (!dung || !rec) return 0;
+    return Math.max(0, (dung.entries || 2) - (rec.entriesUsed || 0));
+  },
+
+  unlocked(dung) {
+    const level = (GameState.player && GameState.player.level) || 1;
+    if (!dung || level < dung.levelMin) return false;
+    if (dung.needZone && typeof Hunt !== "undefined" && Hunt.get) {
+      const zone = Hunt.get(dung.needZone);
+      if (zone && Hunt.unlocked && !Hunt.unlocked(zone)) return false;
+    }
+    return true;
+  },
+
+  available() {
+    return DUNGEONS.filter((d) => this.unlocked(d));
+  },
+
+  enemyFor(dung, floor) {
+    const isBoss = floor % 5 === 0;
+    const t = (floor - 1) / 29;
+    const baseHp = isBoss ? 520 : 260;
+    const basePow = isBoss ? 28 : 18;
+    const hp = Math.round(baseHp * (1 + t * 3.4) + dung.levelMin * 8);
+    const power = Math.round(basePow * (1 + t * 2.2) + dung.levelMin * 0.35);
+    const names = isBoss ? dung.bosses : dung.foes;
+    const portraits = isBoss ? dung.bossPortraits : dung.portraits;
+    const idx = isBoss ? Math.floor(floor / 5) - 1 : (floor - 1);
+    const name = names[idx % names.length];
+    const portrait = portraits[idx % portraits.length];
+    const exp = Math.round((isBoss ? 90 : 40) * (1 + t * 2.2) + dung.levelMin * 2);
+    const gold = Math.round((isBoss ? 28 : 12) * (1 + t * 1.8) + dung.levelMin);
+    return {
+      id: dung.id + "_f" + floor,
+      name,
+      description: isBoss ? "Страж этажа подземелья." : "Обитатель подземелья.",
+      health: hp,
+      maxHealth: hp,
+      power,
+      accuracy: 12 + Math.round(t * 8),
+      will: 10 + Math.round(t * 8),
+      vitality: (isBoss ? 16 : 10) + Math.round(t * 8),
+      speed: 8 + Math.round(t * 6),
+      energy: isBoss ? 160 : 110,
+      maxEnergy: isBoss ? 160 : 110,
+      abilities: isBoss
+        ? [{ id: "dungeon_smash", name: "Удар этажа", damageMultiplier: 1.45, energyCost: 18, cooldown: 10 }]
+        : [],
+      experience: exp,
+      goldReward: gold,
+      isHunt: true,
+      isDungeon: true,
+      isMiniBoss: isBoss,
+      huntFrom: portrait
+    };
+  },
+
+  grantFloorLoot(dung, floor) {
+    const isBoss = floor % 5 === 0;
+    const got = { items: [], resources: {} };
+    const mats = isBoss ? (2 + Math.floor(Math.random() * 2)) : (1 + (Math.random() < 0.55 ? 1 : 0));
+    if (dung.resource && typeof Game !== "undefined") {
+      Game.addItem(dung.resource, mats);
+      got.resources[dung.resource] = mats;
+    }
+    const chance = isBoss ? 0.42 + floor * 0.008 : 0.12 + floor * 0.006;
+    if (Math.random() < chance && typeof Hunt !== "undefined" && Hunt.get) {
+      const zone = Hunt.get(dung.zoneId);
+      if (zone && Hunt.rollRarity && Hunt.rollGear) {
+        const rarity = Hunt.rollRarity(isBoss, !isBoss && Math.random() < 0.35);
+        if (rarity) {
+          const id = Hunt.rollGear(zone, rarity, floor);
+          if (id) {
+            Game.addItem(id, 1);
+            got.items.push(id);
+          }
+        }
+      }
+    }
+    return got;
+  },
+
+  canEnter(id, floor) {
+    const dung = this.get(id);
+    if (!dung || !this.unlocked(dung)) return { ok: false, message: "Подземелье ещё закрыто." };
+    const f = Math.max(1, Math.min(30, Number(floor) || 1));
+    const best = this.bestFloor(id);
+    if (f > best + 1) return { ok: false, message: "Сначала пройдите предыдущие этажи." };
+    if (this.entriesLeft(id) <= 0 && !(this.run && this.run.dungeonId === id)) {
+      return { ok: false, message: "На сегодня входы закончились." };
+    }
+    return { ok: true, floor: f, dung };
+  },
+
+  startRun(id, floor) {
+    const chk = this.canEnter(id, floor);
+    if (!chk.ok) return chk;
+    const rec = this.rec(id);
+    rec.entriesUsed = (rec.entriesUsed || 0) + 1;
+    this.run = { dungeonId: id, floor: chk.floor, startedAt: Date.now() };
+    this.pendingNext = null;
+    if (typeof Game !== "undefined") Game.save();
+    this.startFloor(id, chk.floor, { continued: false });
+    return { ok: true };
+  },
+
+  startFloor(id, floor, opts) {
+    const dung = this.get(id);
+    if (!dung || !GameState.player) return false;
+    const enemy = this.enemyFor(dung, floor);
+    const continued = !!(opts && opts.continued);
+    Combat.hunt = false;
+    Combat.huntStop = false;
+    Combat.worldBoss = false;
+    Combat.dungeon = { dungeonId: id, floor, isBoss: floor % 5 === 0 };
+    Combat.dungeonScene = { name: dung.name + " · этаж " + floor, locArt: dung.locArt };
+    Combat.dungeonStop = false;
+    Combat.strikeDamage = 0;
+    Combat._keepVitals = !!continued;
+    Combat.beginFight(enemy);
+    Combat._keepVitals = false;
+    if (typeof UI !== "undefined") {
+      UI.showCombatPage();
+      UI.renderCombat({ snap: true, forceActions: true });
+    }
+    this.syncHud();
+    return true;
+  },
+
+  onVictory() {
+    if (!Combat.dungeon) return;
+    const id = Combat.dungeon.dungeonId;
+    const floor = Combat.dungeon.floor;
+    const dung = this.get(id);
+    const rec = this.rec(id);
+    if (rec) rec.best = Math.max(rec.best || 0, floor);
+    const extra = dung ? this.grantFloorLoot(dung, floor) : { items: [], resources: {} };
+    if (typeof Dailies !== "undefined") Dailies.note("dungeon_floor", { dungeonId: id, floor });
+    if (Combat.lastResult) {
+      Combat.lastResult.items = (Combat.lastResult.items || []).concat(extra.items || []);
+    }
+    if (typeof Game !== "undefined") Game.save();
+    if (Combat.dungeonStop || floor >= 30) {
+      this.pendingNext = null;
+      this.run = null;
+    } else {
+      this.pendingNext = { dungeonId: id, floor: floor + 1 };
+    }
+  },
+
+  onDefeatOrFlee() {
+    this.pendingNext = null;
+    this.run = null;
+    if (typeof Game !== "undefined") Game.save();
+  },
+
+  takePendingContinue() {
+    const next = this.pendingNext;
+    this.pendingNext = null;
+    return next;
+  },
+
+  requestLeave() {
+    if (!Combat.dungeon) return;
+    Combat.dungeonStop = true;
+    if (typeof Combat !== "undefined" && Combat.addLog) {
+      Combat.addLog("Покинете подземелье после этого боя.", { ui: true });
+    }
+    this.syncHud();
+  },
+
+  syncHud() {
+    const bar = document.getElementById("hunt-bar");
+    if (!bar) return;
+    if (!Combat.dungeon) {
+      if (!Combat.hunt) bar.hidden = true;
+      return;
+    }
+    bar.hidden = false;
+    const wave = document.getElementById("hunt-wave");
+    const live = document.getElementById("hunt-live");
+    const stam = document.getElementById("hunt-stam");
+    if (wave) wave.textContent = "Этаж " + Combat.dungeon.floor;
+    if (live) live.textContent = Combat.dungeon.isBoss ? "Босс" : (Combat.dungeonStop ? "Выход" : "");
+    if (stam) stam.textContent = "";
+    const stop = document.getElementById("btn-hunt-stop");
+    if (stop) stop.textContent = Combat.dungeonStop ? "Уход" : "Стоп";
+  }
+};
+
+const WorldBoss = {
+  snapshot: null,
+  _submitted: false,
+  _busy: false,
+
+  attemptsLeft() {
+    const me = this.snapshot && this.snapshot.me;
+    if (!me) return 3;
+    return Math.max(0, Number(me.attemptsLeft) || 0);
+  },
+
+  playerId() {
+    const key = (typeof PLAYER_ID_KEY !== "undefined") ? PLAYER_ID_KEY : "skyforge_text_rpg_player_id";
+    const id = GameState.playerId || (typeof localStorage !== "undefined" && localStorage.getItem(key));
+    return id || null;
+  },
+
+  async refresh() {
+    try {
+      const id = this.playerId();
+      const q = id ? ("?playerId=" + encodeURIComponent(id)) : "";
+      const headers = typeof cloudHeaders === "function" ? cloudHeaders(false) : { Accept: "application/json" };
+      const res = await fetch("/api/world-boss" + q, { cache: "no-store", headers });
+      const body = await res.json().catch(() => null);
+      if (body && body.ok) {
+        this.snapshot = body;
+        if (body.clock && typeof Clock !== "undefined") Clock.apply(body.clock);
+      }
+    } catch (e) { /* offline */ }
+    if (typeof DailyUi !== "undefined") DailyUi.renderWorldBoss();
+    if (typeof HomeScene !== "undefined" && HomeScene.syncBoss) HomeScene.syncBoss();
+  },
+
+  sliceEnemy() {
+    const level = (GameState.player && GameState.player.level) || 1;
+    const hp = Math.min(9000, 2800 + level * 160);
+    const power = Math.round(22 + level * 0.9);
+    return {
+      id: "world_ether_tyrant",
+      name: "Тиран Эфира",
+      description: "Общий враг всего мира. Каждый удар ослабляет его истинное тело.",
+      health: hp,
+      maxHealth: hp,
+      power,
+      accuracy: 16,
+      will: 18,
+      vitality: 22,
+      speed: 10,
+      energy: 200,
+      maxEnergy: 200,
+      abilities: [
+        { id: "tyrant_smash", name: "Удар тирана", damageMultiplier: 1.55, energyCost: 22, cooldown: 11 },
+        { id: "ether_veil", name: "Эфирный покров", damageMultiplier: 1.1, energyCost: 16, cooldown: 13, effect: { shield: 80 } }
+      ],
+      experience: 80 + level * 2,
+      goldReward: 40 + level,
+      isHunt: true,
+      isWorldBoss: true,
+      huntFrom: "world_ether_tyrant"
+    };
+  },
+
+  canStrike() {
+    if (!GameState.player) return { ok: false, message: "Сначала создайте героя." };
+    if (!this.playerId()) return { ok: false, message: "Сохраните героя, чтобы наносить урон мировому боссу." };
+    const boss = this.snapshot && this.snapshot.boss;
+    if (boss && boss.status && boss.status !== "alive") return { ok: false, message: "Тиран сейчас недоступен." };
+    if (this.attemptsLeft() <= 0) return { ok: false, message: "На сегодня удары закончились." };
+    return { ok: true };
+  },
+
+  startStrike() {
+    const chk = this.canStrike();
+    if (!chk.ok) return chk;
+    this._submitted = false;
+    Combat.hunt = false;
+    Combat.dungeon = null;
+    Combat.dungeonScene = { name: "Площадь · Тиран Эфира", locArt: "dungeon_rift_depths" };
+    Combat.worldBoss = true;
+    Combat.strikeDamage = 0;
+    Combat._keepVitals = false;
+    Combat.beginFight(this.sliceEnemy());
+    if (typeof UI !== "undefined") {
+      UI.showCombatPage();
+      UI.renderCombat({ snap: true, forceActions: true });
+    }
+    return { ok: true };
+  },
+
+  async submitHit() {
+    if (this._submitted) return this._submitPromise || null;
+    this._submitted = true;
+    this._submitPromise = this._postHit();
+    return this._submitPromise;
+  },
+
+  async _postHit() {
+    const damage = Math.max(0, Math.round(Combat.strikeDamage || 0));
+    const id = this.playerId();
+    const name = (GameState.player && GameState.player.name) || "Бессмертный";
+    const level = (GameState.player && GameState.player.level) || 1;
+    if (!id) return { ok: false, error: "need_player" };
+    try {
+      const headers = typeof cloudHeaders === "function" ? cloudHeaders(true) : { "Content-Type": "application/json", Accept: "application/json" };
+      const res = await fetch("/api/world-boss/hit", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ playerId: id, name, damage, level })
+      });
+      const body = await res.json().catch(() => null);
+      if (body && body.view) this.snapshot = body.view;
+      else if (body && body.ok && body.boss) this.snapshot = body;
+      if (typeof HomeScene !== "undefined" && HomeScene.syncBoss) HomeScene.syncBoss();
+      return body;
+    } catch (e) {
+      return { ok: false, error: "network" };
+    }
+  },
+
+  async claim() {
+    const id = this.playerId();
+    if (!id) return { ok: false, error: "need_player" };
+    try {
+      const headers = typeof cloudHeaders === "function" ? cloudHeaders(true) : { "Content-Type": "application/json", Accept: "application/json" };
+      const res = await fetch("/api/world-boss/claim", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ playerId: id })
+      });
+      const body = await res.json().catch(() => null);
+      if (body && body.view) this.snapshot = body.view;
+      if (body && body.ok && body.rewards) {
+        const list = [];
+        if (body.rewards.gold) list.push({ kind: "gold", amount: body.rewards.gold });
+        if (body.rewards.experience) list.push({ kind: "xp", amount: body.rewards.experience });
+        if (body.rewards.etherit) list.push({ kind: "etherit", amount: body.rewards.etherit });
+        applyRewardList(list);
+        if (typeof Game !== "undefined") Game.save();
+        body.rewardList = list;
+      }
+      if (typeof DailyUi !== "undefined") DailyUi.renderWorldBoss();
+      return body;
+    } catch (e) {
+      return { ok: false, error: "network" };
+    }
+  }
+};
+
+const RewardPopup = {
+  queue: [],
+  open: false,
+  _timer: 0,
+
+  show(opts) {
+    const job = opts || {};
+    const items = (job.items || []).filter((it) => it && (it.amount || it.id));
+    if (!items.length) return;
+    this.queue.push({
+      title: job.title || "Награда",
+      lead: job.lead || "",
+      items
+    });
+    this.flush();
+  },
+
+  blocked() {
+    if (!document.getElementById("screen-game")?.classList.contains("active")) return true;
+    if (typeof UI !== "undefined") {
+      if (UI._combatPageOpen) return true;
+      if (UI._levelUpOpen) return true;
+    }
+    if (document.getElementById("view-combat")?.classList.contains("active")) return true;
+    if (document.querySelector(".game-body")?.classList.contains("in-combat")) return true;
+    if (typeof Combat !== "undefined" && (Combat.isActive || Combat.showingResult || Combat.hunt)) return true;
+    if (typeof GameState !== "undefined" && GameState.levelUpPending) return true;
+    return ["levelup", "story", "update", "loot", "defeat", "hunt"].some((id) => {
+      const el = document.getElementById("modal-" + id);
+      return !!(el && !el.hidden && (el.classList.contains("open") || (typeof Prefs !== "undefined" && Prefs.reducedMotion)));
+    });
+  },
+
+  flush(opts) {
+    const delay = opts && opts.delay ? Number(opts.delay) : 0;
+    if (this._timer) {
+      clearTimeout(this._timer);
+      this._timer = 0;
+    }
+    const run = () => {
+      this._timer = 0;
+      if (this.open || !this.queue.length) return;
+      if (this.blocked()) {
+        this._timer = setTimeout(() => this.flush(), 400);
+        return;
+      }
+      const job = this.queue.shift();
+      this.fill(job);
+      this.open = true;
+      if (typeof UI !== "undefined") UI.openModal("reward");
+    };
+    if (delay > 0) this._timer = setTimeout(run, delay);
+    else run();
+  },
+
+  fill(job) {
+    const title = document.getElementById("reward-title");
+    const lead = document.getElementById("reward-lead");
+    const list = document.getElementById("reward-list");
+    if (title) title.textContent = job.title || "Награда";
+    if (lead) {
+      lead.textContent = job.lead || "";
+      lead.hidden = !job.lead;
+    }
+    if (!list) return;
+    list.innerHTML = "";
+    (job.items || []).forEach((it) => list.appendChild(this.row(it)));
+  },
+
+  row(it) {
+    const kind = it.kind || it.type || "item";
+    const li = document.createElement("li");
+    const rare = (kind === "item" || kind === "material") ? this.rarityOf(it.id) : "";
+    li.className = "reward-row" + (rare ? " r-" + rare : "");
+    const icon = this.iconEl(it, kind);
+    const name = document.createElement("span");
+    name.className = "reward-name";
+    name.textContent = this.label(it, kind);
+    const amt = document.createElement("span");
+    amt.className = "reward-amt";
+    const n = Math.max(0, Math.round(Number(it.amount) || 0));
+    amt.textContent = n ? ("+" + n) : "×1";
+    li.append(icon, name, amt);
+    return li;
+  },
+
+  rarityOf(id) {
+    if (!id) return "";
+    if (typeof itemRarity === "function") {
+      const r = itemRarity(id);
+      if (r) return r;
+    }
+    const def = typeof Game !== "undefined" && Game.itemDef ? Game.itemDef(id) : (typeof ITEMS !== "undefined" ? ITEMS[id] : null);
+    return (def && (def.rarity || def.r)) || "";
+  },
+
+  label(it, kind) {
+    if (kind === "gold") return "Золото";
+    if (kind === "xp" || kind === "experience") return "Опыт";
+    if (kind === "etherit") return "Эфирит";
+    if (kind === "ether") return "Эфир";
+    const id = it.id;
+    const def = (typeof Game !== "undefined" && Game.itemDef) ? Game.itemDef(id) : null;
+    return (def && def.name) || it.name || id || "Предмет";
+  },
+
+  iconEl(it, kind) {
+    if (kind === "gold") return this.svgIcon("gold");
+    if (kind === "xp" || kind === "experience") return this.svgIcon("xp");
+    const img = document.createElement("img");
+    img.alt = "";
+    img.className = "reward-ico art";
+    let src = "";
+    if (kind === "etherit" || kind === "ether") {
+      src = (typeof Art !== "undefined") ? Art.named("item_premium_currency.webp") : "/art/item_premium_currency.webp";
+    } else if (it.id && typeof Art !== "undefined") {
+      const def = (typeof Game !== "undefined" && Game.itemDef) ? Game.itemDef(it.id) : { icon: it.id };
+      const artId = (typeof Hunt !== "undefined" && Hunt.itemArt) ? Hunt.itemArt(def, it.id) : (def.icon || it.id);
+      src = Art.file("item", artId);
+    }
+    if (typeof Art !== "undefined" && Art.setImg) Art.setImg(img, src, Art.named("item_minor_shard.webp"));
+    else img.src = src || "";
+    return img;
+  },
+
+  svgIcon(kind) {
+    const span = document.createElement("span");
+    span.className = "reward-ico reward-svg is-" + kind;
+    span.setAttribute("aria-hidden", "true");
+    if (kind === "gold") {
+      span.innerHTML = '<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="14" fill="#6b4310"/><circle cx="18" cy="18" r="11.8" fill="#d4a24a"/><circle cx="18" cy="18" r="9.2" fill="#f0d48a"/><circle cx="18" cy="18" r="7.2" fill="none" stroke="#b07a28" stroke-width="1.4"/><path d="M18 11.5l1.15 3.4 3.55.12-2.8 2.18 1 3.45L18 18.7l-2.9 2.0 1-3.45-2.8-2.18 3.55-.12z" fill="#8a5a16"/></svg>';
+    } else {
+      span.innerHTML = '<svg viewBox="0 0 36 36"><path d="M18 3l3.2 10.2L32 18l-10.8 4.8L18 33l-3.2-10.2L4 18l10.8-4.8z" fill="#3ec8c0"/><circle cx="18" cy="18" r="4.2" fill="#e8fff8"/></svg>';
+    }
+    return span;
+  },
+
+  onClosed() {
+    this.open = false;
+    if (typeof UI !== "undefined") UI.offerLevelUp({ delay: 280 });
+    this.flush({ delay: 280 });
+    if (typeof UpdateNotice !== "undefined") UpdateNotice.offer({ delay: 480 });
+  },
+
+  bind() {
+    document.getElementById("btn-reward-ok")?.addEventListener("click", () => {
+      if (typeof UI !== "undefined") UI.closeModal("reward");
+    });
+  }
+};
+
+const DailyUi = {
+  selectedDungeon: null,
+  selectedFloor: 1,
+
+  renderAll() {
+    this.renderDailies();
+    this.renderDungeons();
+    this.renderWorldBoss();
+  },
+
+  tick() {
+    const reset = document.getElementById("dailies-reset");
+    if (reset && typeof Clock !== "undefined") {
+      reset.textContent = "Обновление через " + formatRemain(Clock.msUntilReset);
+    }
+    const bossTimer = document.getElementById("wb-timer");
+    if (bossTimer) this.fillBossTimer(bossTimer);
+  },
+
+  renderDailies() {
+    const list = document.getElementById("dailies-list");
+    if (!list || typeof Dailies === "undefined") return;
+    Dailies.ensure();
+    const data = GameState.dailies || { tasks: [], streak: 0 };
+    const streakEl = document.getElementById("dailies-streak");
+    if (streakEl) {
+      const n = data.streak || 0;
+      streakEl.textContent = n ? ("Серия: " + n + " дн.") : "Серия ещё не начата";
+    }
+    this.tick();
+    list.innerHTML = "";
+    (data.tasks || []).forEach((task) => {
+      const card = document.createElement("article");
+      card.className = "daily-card" + (task.claimed ? " is-claimed" : "") + (task.done && !task.claimed ? " is-ready" : "");
+      const head = document.createElement("div");
+      head.className = "daily-card-head";
+      const h = document.createElement("h3");
+      h.textContent = task.title;
+      const prog = document.createElement("span");
+      prog.className = "daily-prog";
+      prog.textContent = Math.min(task.goal, task.progress || 0) + " / " + task.goal;
+      head.append(h, prog);
+      const hint = document.createElement("p");
+      hint.className = "daily-hint";
+      hint.textContent = task.hint || "";
+      const bar = document.createElement("div");
+      bar.className = "daily-bar";
+      const fill = document.createElement("span");
+      fill.style.width = Math.min(100, Math.round(((task.progress || 0) / Math.max(1, task.goal)) * 100)) + "%";
+      bar.appendChild(fill);
+      const loot = document.createElement("div");
+      loot.className = "daily-loot";
+      loot.textContent = (task.rewards || []).map((r) => this.rewardShort(r)).join(" · ");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn-primary";
+      btn.dataset.claimDailyTask = task.id;
+      if (task.claimed) {
+        btn.textContent = "Получено";
+        btn.disabled = true;
+      } else if (task.done) {
+        btn.textContent = "Забрать";
+      } else {
+        btn.textContent = "В работе";
+        btn.disabled = true;
+        btn.className = "btn-quiet";
+      }
+      card.append(head, hint, bar, loot, btn);
+      list.appendChild(card);
+    });
+  },
+
+  rewardShort(r) {
+    const n = r.amount || 0;
+    if (r.kind === "gold") return n + " золота";
+    if (r.kind === "xp" || r.kind === "experience") return n + " опыта";
+    if (r.kind === "etherit" || r.kind === "ether") return n + " эфирита";
+    const def = (typeof Game !== "undefined" && Game.itemDef) ? Game.itemDef(r.id) : null;
+    return ((def && def.name) || r.id || "предмет") + " ×" + (n || 1);
+  },
+
+  renderDungeons() {
+    const root = document.getElementById("dungeons-root");
+    if (!root || typeof Dungeon === "undefined") return;
+    Dungeon.ensure();
+    if (!this.selectedDungeon) {
+      const first = Dungeon.available()[0] || DUNGEONS[0];
+      this.selectedDungeon = first && first.id;
+      this.selectedFloor = Math.min(30, Dungeon.bestFloor(this.selectedDungeon) + 1 || 1);
+    }
+    const tabs = document.createElement("div");
+    tabs.className = "dung-tabs";
+    DUNGEONS.forEach((d) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "dung-tab" + (d.id === this.selectedDungeon ? " is-on" : "") + (!Dungeon.unlocked(d) ? " is-locked" : "");
+      btn.dataset.dung = d.id;
+      btn.textContent = d.name;
+      tabs.appendChild(btn);
+    });
+    const dung = Dungeon.get(this.selectedDungeon) || DUNGEONS[0];
+    const open = Dungeon.unlocked(dung);
+    const best = Dungeon.bestFloor(dung.id);
+    const left = Dungeon.entriesLeft(dung.id);
+    const maxFloor = open ? Math.min(30, best + 1) : 0;
+    if (this.selectedFloor > maxFloor) this.selectedFloor = Math.max(1, maxFloor);
+    const art = document.createElement("div");
+    art.className = "dung-art";
+    if (typeof Art !== "undefined") art.style.backgroundImage = 'url("' + Art.file("loc", dung.locArt) + '")';
+    const copy = document.createElement("div");
+    copy.className = "dung-copy";
+    copy.innerHTML = "<h2></h2><p class='dung-desc'></p><p class='dung-meta'></p>";
+    copy.querySelector("h2").textContent = dung.name;
+    copy.querySelector(".dung-desc").textContent = dung.desc;
+    copy.querySelector(".dung-meta").textContent = open
+      ? ("С " + dung.levelMin + " ур. · Лучший этаж: " + best + " · Входов сегодня: " + left)
+      : ("Откроется с " + dung.levelMin + " уровня" + (dung.needZone ? " после мини-босса предыдущей зоны." : "."));
+    const floors = document.createElement("div");
+    floors.className = "dung-floors";
+    for (let i = 1; i <= 30; i++) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "dung-floor" + (i % 5 === 0 ? " is-boss" : "") + (i === this.selectedFloor ? " is-on" : "") + (i > maxFloor ? " is-locked" : "");
+      b.dataset.floor = String(i);
+      b.textContent = String(i);
+      b.disabled = !open || i > maxFloor;
+      floors.appendChild(b);
+    }
+    const actions = document.createElement("div");
+    actions.className = "dung-actions";
+    const enter = document.createElement("button");
+    enter.type = "button";
+    enter.className = "btn-primary";
+    enter.id = "btn-dung-enter";
+    enter.textContent = open ? ("Войти на этаж " + (this.selectedFloor || 1)) : "Закрыто";
+    enter.disabled = !open || left <= 0 || !this.selectedFloor;
+    actions.appendChild(enter);
+    if (!open) {
+      const note = document.createElement("p");
+      note.className = "dung-note";
+      note.textContent = "Подземелье ещё не открыто.";
+      actions.appendChild(note);
+    } else if (left <= 0) {
+      const note = document.createElement("p");
+      note.className = "dung-note";
+      note.textContent = "Входы на сегодня израсходованы. Обновление в полночь по Иерусалиму.";
+      actions.appendChild(note);
+    }
+    root.innerHTML = "";
+    root.append(tabs, art, copy, floors, actions);
+  },
+
+  fillBossTimer(el) {
+    const boss = WorldBoss.snapshot && WorldBoss.snapshot.boss;
+    if (!boss) {
+      el.textContent = "";
+      return;
+    }
+    if (boss.status === "alive") {
+      const ms = (typeof Clock !== "undefined" && Clock.msUntilReset)
+        ? Clock.msUntilReset
+        : (Date.parse(boss.endsAt) - Date.now());
+      el.textContent = "До бегства: " + formatRemain(ms);
+    } else if (boss.nextSpawnAt) {
+      el.textContent = "Вернётся через " + formatRemain(Date.parse(boss.nextSpawnAt) - Date.now());
+    } else el.textContent = "";
+  },
+
+  renderWorldBoss() {
+    const root = document.getElementById("worldboss-root");
+    if (!root) return;
+    const snap = WorldBoss.snapshot;
+    const boss = (snap && snap.boss) || { name: "Тиран Эфира", hp: 120000, maxHp: 120000, status: "alive" };
+    const me = (snap && snap.me) || { attemptsLeft: 3, damage: 0, claimed: false, rank: 0 };
+    const board = (snap && snap.leaderboard) || [];
+    const pct = Math.max(0, Math.min(100, Math.round((boss.hp / Math.max(1, boss.maxHp)) * 100)));
+    const statusMap = { alive: "Наступает", dead: "Повержен", waiting: "Передышка", fled: "Бежал" };
+    const canHit = boss.status === "alive" && me.attemptsLeft > 0 && !!WorldBoss.playerId();
+    const canClaim = boss.status === "dead" && me.damage > 0 && !me.claimed;
+    const artSrc = (typeof Art !== "undefined") ? Art.file("enemy", "world_ether_tyrant") : "/art/enemy_world_ether_tyrant.webp";
+    const rows = board.length
+      ? board.map((h) => "<li><span class='rk'>" + h.rank + "</span><span class='nm'></span><span class='dm'>" + h.damage + "</span></li>").join("")
+      : "<li class='empty'>Пока никто не нанёс урон</li>";
+    root.innerHTML = `
+      <div class="wb-hero">
+        <img class="wb-art art" alt="" src="${artSrc}" />
+        <div class="wb-copy">
+          <p class="wb-kicker">Мировой босс</p>
+          <h2>${boss.name || "Тиран Эфира"}</h2>
+          <p class="wb-status">${statusMap[boss.status] || "Наступает"}</p>
+        </div>
+      </div>
+      <div class="wb-hp"><span style="width:${pct}%"></span></div>
+      <p class="wb-hp-lab">${boss.hp || 0} / ${boss.maxHp || 0} · ${pct}%</p>
+      <p class="wb-timer" id="wb-timer"></p>
+      <p class="wb-me">Ваш урон: ${me.damage || 0}${me.rank ? " · место " + me.rank : ""} · осталось ударов: ${me.attemptsLeft}</p>
+      <div class="wb-actions">
+        <button type="button" class="btn-primary" id="btn-wb-hit" ${canHit ? "" : "disabled"}>В бой</button>
+        <button type="button" class="btn-quiet" id="btn-wb-claim" ${canClaim ? "" : "hidden"}>Забрать награду</button>
+      </div>
+      <p class="wb-note" id="wb-note"></p>
+      <h3 class="wb-board-title">Таблица урона</h3>
+      <ol class="wb-board" id="wb-board">${rows}</ol>
+    `;
+    const names = root.querySelectorAll(".wb-board li .nm");
+    board.forEach((h, i) => { if (names[i]) names[i].textContent = h.name || "Бессмертный"; });
+    const img = root.querySelector(".wb-art");
+    if (img && typeof Art !== "undefined" && Art.setImg) Art.setImg(img, artSrc);
+    this.fillBossTimer(document.getElementById("wb-timer"));
+    const note = document.getElementById("wb-note");
+    if (note && !WorldBoss.playerId()) note.textContent = "Сохраните героя, чтобы наносить урон общему боссу.";
+    else if (note && boss.status === "alive" && me.attemptsLeft <= 0) note.textContent = "Три удара в день по полуночи Иерусалима. Лимит общий, даже если тиран успеет возродиться.";
+    else if (note && boss.status === "dead") note.textContent = "Тиран повержен. Награда за вклад доступна до его возвращения через 2 часа.";
+  },
+
+  bind() {
+    document.getElementById("dailies-list")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-claim-daily-task]");
+      if (!btn) return;
+      const result = Dailies.claim(btn.dataset.claimDailyTask);
+      if (!result) return;
+      const items = (result.rewards || []).concat(result.streakRewards || []);
+      this.renderDailies();
+      if (typeof UI !== "undefined") {
+        UI.renderPlayerPanel && UI.renderPlayerPanel();
+        UI.addLog(result.streakRewards
+          ? "Поручение выполнено. Серия: " + result.streak + " дн."
+          : "Вы забрали награду поручения.");
+        UI.offerLevelUp({ delay: 80 });
+      }
+      RewardPopup.show({
+        title: result.streakRewards ? "Поручение и серия" : "Награда поручения",
+        lead: result.streakRewards ? ("Серия: " + result.streak + " дн.") : "Ежедневное поручение выполнено",
+        items
+      });
+    });
+    document.getElementById("dungeons-root")?.addEventListener("click", (e) => {
+      const tab = e.target.closest("[data-dung]");
+      if (tab) {
+        this.selectedDungeon = tab.dataset.dung;
+        this.selectedFloor = Math.min(30, Dungeon.bestFloor(this.selectedDungeon) + 1 || 1);
+        this.renderDungeons();
+        return;
+      }
+      const floor = e.target.closest("[data-floor]");
+      if (floor) {
+        this.selectedFloor = Number(floor.dataset.floor) || 1;
+        this.renderDungeons();
+        return;
+      }
+      if (e.target.closest("#btn-dung-enter")) {
+        const res = Dungeon.startRun(this.selectedDungeon, this.selectedFloor);
+        if (!res.ok && typeof UI !== "undefined") UI.addLog(res.message);
+        this.renderDungeons();
+      }
+    });
+    document.getElementById("worldboss-root")?.addEventListener("click", async (e) => {
+      if (e.target.closest("#btn-wb-hit")) {
+        const res = WorldBoss.startStrike();
+        if (!res.ok) {
+          const note = document.getElementById("wb-note");
+          if (note) note.textContent = res.message || "";
+          if (typeof UI !== "undefined") UI.addLog(res.message);
+        }
+        return;
+      }
+      if (e.target.closest("#btn-wb-claim")) {
+        const res = await WorldBoss.claim();
+        if (res && res.ok && res.rewardList && typeof UI !== "undefined") {
+          UI.addLog("Вы забрали награду за вклад в победу над Тираном.");
+          UI.renderPlayerPanel && UI.renderPlayerPanel();
+          UI.offerLevelUp({ delay: 80 });
+        } else if (res && !res.ok) {
+          const note = document.getElementById("wb-note");
+          const map = {
+            need_player: "Сохраните героя, чтобы забрать награду.",
+            not_kill_window: "Награду можно забрать только пока тиран повержен.",
+            no_participation: "Нужно нанести урон в этом цикле.",
+            already_claimed: "Награда уже получена."
+          };
+          if (note) note.textContent = map[res.error] || "Не удалось забрать награду.";
+        }
+        this.renderWorldBoss();
+      }
+    });
+  }
+};
+
 
 // Основное состояние игры и логика
 
@@ -12496,6 +14018,7 @@ const Game = {
     const isAdmin = typeof Account !== "undefined" && Account.user && Account.user.role === "admin";
     if (isAdmin && preview === "ready") return false;
     if (isAdmin && preview === "dimmed") return true;
+    if (typeof WorldBoss !== "undefined") return WorldBoss.attemptsLeft() <= 0;
     if (!GameState.flags) GameState.flags = {};
     return GameState.flags.worldBossHitOn === localDayKey();
   },
@@ -12520,7 +14043,10 @@ const Game = {
     this.addItem("health_potion", 1);
     this.save();
     if (typeof HomeScene !== "undefined") HomeScene.syncReward();
-    return true;
+    return [
+      { kind: "etherit", amount: 5 },
+      { kind: "item", id: "health_potion", amount: 1 }
+    ];
   },
 
   arenaLocation() {
@@ -12542,6 +14068,9 @@ const Game = {
     this.ensureGender();
     if (typeof Talents !== "undefined" && GameState.player) Talents.ensure();
     if (typeof Hunt !== "undefined") Hunt.ensure();
+    if (typeof Clock !== "undefined") Clock.start();
+    if (typeof Dailies !== "undefined") Dailies.ensure();
+    if (typeof Dungeon !== "undefined") Dungeon.ensure();
   },
 
   ensureGender() {
@@ -12584,6 +14113,8 @@ const Game = {
       staminaAt: GameState.staminaAt,
       itemCatalog: GameState.itemCatalog || {},
       levelUpPending: GameState.levelUpPending || null,
+      dailies: GameState.dailies || null,
+      dungeons: GameState.dungeons || {},
       updatedAt: updatedAt || new Date().toISOString()
     };
     localStorage.setItem(SAVE_KEY, JSON.stringify(data));
@@ -12609,6 +14140,8 @@ const Game = {
     GameState.staminaAt = data.staminaAt;
     GameState.itemCatalog = data.itemCatalog && typeof data.itemCatalog === "object" ? data.itemCatalog : {};
     GameState.levelUpPending = data.levelUpPending && typeof data.levelUpPending === "object" ? data.levelUpPending : null;
+    GameState.dailies = data.dailies && typeof data.dailies === "object" ? data.dailies : null;
+    GameState.dungeons = data.dungeons && typeof data.dungeons === "object" ? data.dungeons : {};
     this.ensureMeta();
     this.ensureStory();
     GameState.playerId = playerId || data.playerId || localStorage.getItem(PLAYER_ID_KEY) || null;
@@ -12943,7 +14476,7 @@ const UpdateNotice = {
     if (typeof GameState !== "undefined" && GameState.levelUpPending) return true;
     const lu = document.getElementById("modal-levelup");
     if (lu && !lu.hidden && lu.classList.contains("open")) return true;
-    return ["loot", "defeat", "hunt"].some((id) => {
+    return ["loot", "defeat", "hunt", "story", "reward"].some((id) => {
       const el = document.getElementById("modal-" + id);
       return !!(el && !el.hidden && el.classList.contains("open"));
     });
@@ -13103,6 +14636,19 @@ const Board = {
       action: "daily",
       ready: !!(Game.dailyReady && Game.dailyReady())
     }].concat(this.promotions || []);
+    if (typeof Dailies !== "undefined" && GameState.player) {
+      const ready = Dailies.claimableCount();
+      const open = Dailies.openCount();
+      promos.splice(1, 0, {
+        id: "contracts",
+        kind: "promo",
+        title: ready ? "Награды поручений" : "Ежедневные поручения",
+        body: ready ? "Есть выполненные поручения. Заберите награды." : (open ? "Сегодняшние контракты ждут в таверне." : "Все поручения на сегодня закрыты."),
+        icon: "ui_contracts",
+        action: "contracts",
+        ready: ready > 0
+      });
+    }
     this.fill("promos-list", promos, "Акций пока нет");
   },
   fill(id, items, emptyText) {
@@ -13136,6 +14682,10 @@ const Board = {
       if (typeof UI !== "undefined") UI.openDaily();
       return;
     }
+    if (item.action === "contracts" || item.id === "contracts") {
+      if (typeof UI !== "undefined") UI.switchView("dailies");
+      return;
+    }
     if (typeof UI !== "undefined") UI.showSoon(item.title, item.body || "");
   }
 };
@@ -13147,10 +14697,11 @@ const SceneMenus = {
       title: "Сражения",
       items: [
         { id: "hunt", icon: "ui_hunt", name: "Охота", desc: "Зоны для опыта, ресурсов и снаряжения." },
+        { id: "dungeons", icon: "ui_raids", name: "Подземелья", desc: "Этажи с боссом на каждом пятом." },
         { id: "campaign", icon: "ui_campaign", name: "Поход", desc: "Сюжет: Элара, земли охоты и боссы актов." },
         { id: "arena", icon: "ui_arena", name: "Арена", desc: "Дуэль с героем другого игрока.", soon: true },
         { id: "live_arena", icon: "ui_live_arena", name: "Живая арена", desc: "Оба бойца на одной сцене.", soon: true },
-        { id: "world_boss", icon: "ui_world_boss", name: "Мировой босс", desc: "Общий враг всего мира.", soon: true },
+        { id: "world_boss", icon: "ui_world_boss", name: "Мировой босс", desc: "Общий враг всего мира." },
         { id: "raids", icon: "ui_raids", name: "Рейды", desc: "Совместные сражения отряда.", soon: true }
       ]
     },
@@ -13168,7 +14719,7 @@ const SceneMenus = {
         { id: "elara", icon: "npc_mentor_elara", name: "Наставница Элара", desc: "Сюжет и то, что уже было." },
         { id: "rest", icon: "ui_rest", name: "Отдых", desc: "Передышка у эфирного очага.", soon: true },
         { id: "rumors", icon: "ui_rumors", name: "Слухи", desc: "Вести площади и контракты.", soon: true },
-        { id: "contracts", icon: "ui_contracts", name: "Контракты", desc: "Заказы для бессмертных.", soon: true }
+        { id: "contracts", icon: "ui_contracts", name: "Контракты", desc: "Ежедневные поручения и серия дней." }
       ]
     },
     market: {
@@ -13240,12 +14791,20 @@ const SceneMenus = {
       if (typeof UI !== "undefined") UI.switchView("hunt");
       return;
     }
+    if (item.id === "dungeons") {
+      if (typeof UI !== "undefined") UI.switchView("dungeons");
+      return;
+    }
+    if (item.id === "contracts") {
+      if (typeof UI !== "undefined") UI.switchView("dailies");
+      return;
+    }
     if (item.id === "campaign") {
       if (typeof Story !== "undefined") Story.continue();
       return;
     }
     if (item.id === "world_boss") {
-      if (typeof UI !== "undefined") UI.openWorldBoss();
+      if (typeof UI !== "undefined") UI.switchView("worldboss");
       return;
     }
     if (item.id === "chat" || item.id === "pantheon") {
@@ -13878,6 +15437,8 @@ const HomeScene = {
   syncBoss() {
     const btn = document.getElementById("btn-scene-boss");
     if (!btn) return;
+    const tag = document.getElementById("boss-soon-tag");
+    if (tag) tag.hidden = true;
     const dimmed = typeof Game !== "undefined" && Game.worldBossDimmed && Game.worldBossDimmed();
     btn.classList.toggle("is-dim", !!dimmed);
     btn.setAttribute("aria-pressed", dimmed ? "true" : "false");
@@ -14893,6 +16454,10 @@ const UI = {
       if (spd) spd.textContent = "x" + Combat.huntSpeed;
     });
     document.getElementById("btn-hunt-stop")?.addEventListener("click", () => {
+      if (typeof Combat !== "undefined" && Combat.dungeon && typeof Dungeon !== "undefined") {
+        Dungeon.requestLeave();
+        return;
+      }
       if (!Combat.hunt) return;
       Combat.huntStop = true;
       this.addLog("Охота остановится после этого боя.");
@@ -14902,13 +16467,21 @@ const UI = {
       this.updateCombatLive();
     });
     document.getElementById("btn-claim-daily")?.addEventListener("click", () => {
-      if (Game.claimDaily()) {
+      const rewards = Game.claimDaily();
+      if (rewards) {
         if (typeof UI !== "undefined") {
           UI.renderAll();
           UI.addLog("Вы забрали ежедневную награду: 5 Эфирита и зелье жизни.");
         }
         this.closeModal("daily");
         HomeScene.syncReward();
+        if (typeof RewardPopup !== "undefined") {
+          RewardPopup.show({
+            title: "Дар Искры",
+            lead: "Ежедневная награда получена",
+            items: rewards
+          });
+        }
       }
     });
     const sceneClick = (id, fn) => {
@@ -15146,6 +16719,8 @@ const UI = {
       if (btn.id === "btn-mute" || btn.id === "set-sfx" || btn.type === "range") return;
       if (btn.id !== "btn-music") Sound.play("click");
     }, true);
+    if (typeof DailyUi !== "undefined") DailyUi.bind();
+    if (typeof RewardPopup !== "undefined") RewardPopup.bind();
   },
 
   showScreen(screenId) {
@@ -15154,9 +16729,11 @@ const UI = {
     if (screenId === "game") this.startPlayClock();
     if (typeof HomeScene !== "undefined") HomeScene.sync();
     if (screenId === "game") this.offerLevelUp({ delay: 80 });
+    if (screenId === "game" && typeof RewardPopup !== "undefined") RewardPopup.flush({ delay: 360 });
     if (screenId === "game") {
       Art.prefetchFor("home");
       Art.reveal();
+      if (typeof WorldBoss !== "undefined") WorldBoss.refresh();
     }
     if (typeof UpdateNotice !== "undefined") UpdateNotice.onScreenChange();
   },
@@ -15289,6 +16866,7 @@ const UI = {
     this.renderStoryPanel();
     this.updateTalentBadge();
     if (typeof Account !== "undefined") Account.syncUI();
+    if (typeof DailyUi !== "undefined") DailyUi.renderAll();
   },
 
 
@@ -15562,14 +17140,14 @@ const UI = {
     if (!combatView) return;
     const first = !this._combatPageOpen;
     if (first) {
-      const views = ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "hunt"];
+      const views = ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "hunt", "forge", "dailies", "dungeons", "worldboss"];
       this._returnView = views.find(id => document.getElementById("view-" + id)?.classList.contains("active")) || "home";
       const sheet = document.getElementById("home-sheet");
       this._returnSheet = !!(sheet && !sheet.hidden && sheet.classList.contains("open"));
     }
     this._combatPageOpen = true;
     this.closeHomeSheet();
-    ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "hunt"].forEach(id => {
+    ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "hunt", "forge", "dailies", "dungeons", "worldboss"].forEach(id => {
       document.getElementById("view-" + id)?.classList.remove("active");
     });
     combatView.classList.add("active");
@@ -15586,6 +17164,7 @@ const UI = {
       this.renderAll();
       Game.save();
       this.offerLevelUp({ delay: 320 });
+      if (typeof RewardPopup !== "undefined") RewardPopup.flush({ delay: 400 });
       if (typeof UpdateNotice !== "undefined") UpdateNotice.offer({ delay: 700 });
       return;
     }
@@ -15601,6 +17180,7 @@ const UI = {
     if (back === "home" && sheet) this.openHomeSheet();
     Game.save();
     this.offerLevelUp({ delay: 320 });
+    if (typeof RewardPopup !== "undefined") RewardPopup.flush({ delay: 400 });
     if (typeof UpdateNotice !== "undefined") UpdateNotice.offer({ delay: 700 });
   },
 
@@ -15666,10 +17246,11 @@ const UI = {
 
     const locEl = document.getElementById("combat-loc-name");
     const huntZone = Combat.hunt && Combat.huntSession && typeof Hunt !== "undefined" ? Hunt.get(Combat.huntSession.zoneId) : null;
+    const dungeonScene = Combat.dungeonScene || null;
     const storyScene = Combat.storyScene || null;
     const locId = GameState.currentLocation;
     const loc = locId && typeof LOCATIONS !== "undefined" ? LOCATIONS[locId] : null;
-    if (locEl) locEl.textContent = (huntZone && huntZone.name) || (storyScene && storyScene.name) || (loc && loc.name) || "Бой";
+    if (locEl) locEl.textContent = (huntZone && huntZone.name) || (dungeonScene && dungeonScene.name) || (storyScene && storyScene.name) || (loc && loc.name) || "Бой";
 
     const enName = document.getElementById("enemy-name");
     const heroName = document.getElementById("hero-battle-name");
@@ -15679,12 +17260,13 @@ const UI = {
     Art.setImg(document.getElementById("enemy-portrait"), Art.file("enemy", enemyArtId), Art.file("enemy", "training_dummy"));
     Art.setImg(document.getElementById("hero-portrait"), Art.classFile(p.classId || p.class, p.gender), Art.file("class", "guardian"));
     const bg = document.getElementById("battle-bg");
-    const bgArt = (huntZone && huntZone.locArt) || (storyScene && storyScene.locArt) || locId;
+    const bgArt = (huntZone && huntZone.locArt) || (dungeonScene && dungeonScene.locArt) || (storyScene && storyScene.locArt) || locId;
     if (bg && bgArt) bg.style.backgroundImage = `url("${Art.file("loc", bgArt)}")`;
 
     const huntBar = document.getElementById("hunt-bar");
     if (typeof Hunt !== "undefined") Hunt.syncHud();
     else if (huntBar) huntBar.hidden = !Combat.hunt;
+    if (typeof Dungeon !== "undefined") Dungeon.syncHud();
 
     if (typeof BattleFX !== "undefined") BattleFX.syncBars(snap);
 
@@ -16217,7 +17799,7 @@ const UI = {
       this.showCombatPage();
       return;
     }
-    const views = ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "hunt", "forge"];
+    const views = ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "hunt", "forge", "dailies", "dungeons", "worldboss"];
     if (!views.includes(name)) name = "home";
     views.forEach(id => {
       document.getElementById(`view-${id}`)?.classList.toggle("active", id === name);
@@ -16233,6 +17815,18 @@ const UI = {
     if (name === "backpack") this.renderInventory();
     if (name === "hunt" && typeof Hunt !== "undefined") Hunt.renderPicker();
     if (name === "forge" && typeof UI !== "undefined") this.renderForge();
+    if (name === "dailies" && typeof DailyUi !== "undefined") {
+      if (typeof Dailies !== "undefined") Dailies.ensure();
+      DailyUi.renderDailies();
+    }
+    if (name === "dungeons" && typeof DailyUi !== "undefined") {
+      if (typeof Dungeon !== "undefined") Dungeon.ensure();
+      DailyUi.renderDungeons();
+    }
+    if (name === "worldboss" && typeof DailyUi !== "undefined") {
+      DailyUi.renderWorldBoss();
+      if (typeof WorldBoss !== "undefined") WorldBoss.refresh();
+    }
     if (name === "home" && typeof Combat !== "undefined" && (Combat.isActive || Combat.showingResult)) {
       this.showCombatPage();
       return;
@@ -16273,6 +17867,7 @@ const UI = {
     const nodes = list ? Array.from(list) : [];
     const closingLevelup = nodes.some(node => node.id === "modal-levelup" && (!node.hidden || node.classList.contains("open") || this._levelUpOpen));
     const closingUpdate = nodes.some(node => node.id === "modal-update" && (!node.hidden || node.classList.contains("open") || (typeof UpdateNotice !== "undefined" && UpdateNotice.shown)));
+    const closingReward = nodes.some(node => node.id === "modal-reward" && (!node.hidden || node.classList.contains("open") || (typeof RewardPopup !== "undefined" && RewardPopup.open)));
     nodes.forEach(node => {
       node.classList.remove("open");
       if (Prefs.reducedMotion) {
@@ -16289,6 +17884,8 @@ const UI = {
     if (closingLevelup) this.acknowledgeLevelUp();
     const closedStory = nodes.some(node => node.id === "modal-story");
     if (closedStory && !closingLevelup) this.offerLevelUp({ delay: 280 });
+    if (closingReward && typeof RewardPopup !== "undefined") RewardPopup.onClosed();
+    if ((closingLevelup || closedStory || closingUpdate) && typeof RewardPopup !== "undefined") RewardPopup.flush({ delay: 280 });
     if (closingUpdate && typeof UpdateNotice !== "undefined" && !UpdateNotice.applying) {
       UpdateNotice.shown = false;
       if (!UpdateNotice.snoozeUntil) {
@@ -16304,7 +17901,7 @@ const UI = {
     if (document.getElementById("view-combat")?.classList.contains("active")) return true;
     if (document.querySelector(".game-body")?.classList.contains("in-combat")) return true;
     if (typeof Combat !== "undefined" && (Combat.isActive || Combat.showingResult || Combat.hunt)) return true;
-    return ["loot", "defeat", "hunt", "story"].some(id => {
+    return ["loot", "defeat", "hunt", "story", "reward"].some(id => {
       const el = document.getElementById("modal-" + id);
       return !!(el && !el.hidden && (el.classList.contains("open") || Prefs.reducedMotion));
     });
@@ -16432,10 +18029,7 @@ const UI = {
   },
 
   openWorldBoss() {
-    this.showSoon(
-      "Мировой босс",
-      "Скоро на площади появится общий враг всего мира. После удара кнопка «В бой» затухнет до следующего появления босса."
-    );
+    this.switchView("worldboss");
   },
 
   openDaily() {
