@@ -1122,11 +1122,170 @@ html.reduce-motion .fighter-enemy.is-telegraph .fighter-art-wrap { animation: no
   color: #e8d5a3;
   font-size: 0.8rem;
 }
-.inv-item.r-common, .equip-slot.r-common { box-shadow: inset 0 0 0 1px rgba(180,190,190,0.25); }
-.inv-item.r-uncommon, .equip-slot.r-uncommon { box-shadow: inset 0 0 0 1px rgba(63,185,128,0.45); }
-.inv-item.r-rare, .equip-slot.r-rare { box-shadow: inset 0 0 0 1px rgba(90,168,255,0.5); }
-.inv-item.r-epic, .equip-slot.r-epic { box-shadow: inset 0 0 0 1px rgba(181,124,255,0.55); }
-.inv-item.r-legendary, .equip-slot.r-legendary { box-shadow: inset 0 0 0 1px rgba(212,162,74,0.6); }
+.inv-item.r-common, .equip-slot.r-common, .eq-slot.r-common, .forge-item.r-common { box-shadow: inset 3px 0 0 #8a9496, inset 0 0 0 1px rgba(180,190,190,0.3); }
+.inv-item.r-uncommon, .equip-slot.r-uncommon, .eq-slot.r-uncommon, .forge-item.r-uncommon { box-shadow: inset 3px 0 0 #3fb980, inset 0 0 0 1px rgba(63,185,128,0.5), 0 0 10px rgba(63,185,128,0.12); }
+.inv-item.r-rare, .equip-slot.r-rare, .eq-slot.r-rare, .forge-item.r-rare { box-shadow: inset 3px 0 0 #5aa8ff, inset 0 0 0 1px rgba(90,168,255,0.55), 0 0 12px rgba(90,168,255,0.16); }
+.inv-item.r-epic, .equip-slot.r-epic, .eq-slot.r-epic, .forge-item.r-epic { box-shadow: inset 3px 0 0 #b57cff, inset 0 0 0 1px rgba(181,124,255,0.6), 0 0 12px rgba(181,124,255,0.18); }
+.inv-item.r-legendary, .equip-slot.r-legendary, .eq-slot.r-legendary, .forge-item.r-legendary { box-shadow: inset 3px 0 0 #d4a24a, inset 0 0 0 1px rgba(212,162,74,0.7), 0 0 14px rgba(212,162,74,0.22); }
+.rare-tag {
+  display: inline-block;
+  font-size: 0.68rem;
+  line-height: 1.2;
+  padding: 1px 7px;
+  border-radius: 999px;
+  align-self: flex-start;
+  white-space: nowrap;
+}
+.rare-tag.r-common { color: #c5d0d2; background: rgba(180,190,190,0.14); }
+.rare-tag.r-uncommon { color: #8ee0b4; background: rgba(63,185,128,0.16); }
+.rare-tag.r-rare { color: #9cc8ff; background: rgba(90,168,255,0.18); }
+.rare-tag.r-epic { color: #d2b3ff; background: rgba(181,124,255,0.2); }
+.rare-tag.r-legendary { color: #f0d48a; background: rgba(212,162,74,0.22); }
+.inv-name-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.pack-head { display: flex; align-items: center; gap: 8px; margin-bottom: 0.6rem; }
+.pack-head h2 { font-size: 1.1rem; margin: 0; flex: 1; min-width: 0; }
+.pack-forge-btn, .forge-back, .forge-go {
+  flex: none;
+  font-size: 0.78rem;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(212,162,74,0.35);
+  background: rgba(212,162,74,0.12);
+  color: #e8d5a3;
+  white-space: nowrap;
+}
+#view-forge { padding-bottom: 1.2rem; }
+.forge-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.forge-head h2 { font-size: 1.05rem; margin: 0; flex: 1; min-width: 0; }
+.forge-lead { margin: 0 0 10px; font-size: 0.8rem; color: #c5d0d2; line-height: 1.4; overflow-wrap: break-word; }
+.forge-zones { display: flex; gap: 6px; overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 2px 0 8px; scrollbar-width: none; }
+.forge-zones::-webkit-scrollbar { display: none; }
+.forge-rares {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0 0 10px;
+}
+.forge-zone, .forge-rare, .forge-slot {
+  flex: none;
+  font-size: 0.72rem;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(8,12,14,0.5);
+  color: #c5d0d2;
+  white-space: nowrap;
+}
+.forge-rare {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 2px;
+  text-align: center;
+  white-space: normal;
+  line-height: 1.15;
+  font-size: 0.66rem;
+  border-radius: 10px;
+  min-width: 0;
+}
+.forge-zone.is-on, .forge-rare.is-on, .forge-slot.is-on, .forge-tab.is-on {
+  background: rgba(90,168,255,0.16);
+  border-color: rgba(90,168,255,0.4);
+  color: #e8eef0;
+}
+.forge-zone.is-lock { opacity: 0.55; }
+.forge-slots {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0 0 10px;
+}
+.forge-slot {
+  border-radius: 10px;
+  padding: 7px 2px;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+.forge-cost, .forge-hint {
+  font-size: 0.8rem;
+  color: #c5d0d2;
+  line-height: 1.4;
+  overflow-wrap: break-word;
+  margin: 0 0 8px;
+}
+.forge-cost strong { color: #e8eef0; }
+.forge-cost div { display: flex; justify-content: space-between; gap: 8px; min-width: 0; }
+.forge-cost .k { min-width: 0; overflow-wrap: break-word; }
+.forge-cost .v { flex: none; white-space: nowrap; }
+.forge-craft-btn, .forge-act {
+  font-size: 0.8rem;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(90,168,255,0.35);
+  background: rgba(90,168,255,0.14);
+  color: #e8eef0;
+}
+.forge-craft-btn:disabled, .forge-act:disabled { opacity: 0.45; }
+.forge-preview {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  min-width: 0;
+}
+.forge-preview img { width: 48px; height: 48px; object-fit: contain; flex: none; border-radius: 8px; background: #0c1214; }
+.forge-preview .copy { min-width: 0; flex: 1; }
+.forge-preview .name { font-size: 0.86rem; color: #e8eef0; overflow-wrap: break-word; }
+.forge-preview .bits { font-size: 0.74rem; color: #9ec9c4; overflow-wrap: break-word; }
+.forge-item {
+  background: rgba(8,12,14,0.45);
+  border-radius: 12px;
+  padding: 8px 10px;
+  margin: 0 0 8px;
+  min-width: 0;
+}
+.forge-item .row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.forge-item .meta { flex: 1; min-width: 0; }
+.forge-item .name { font-size: 0.86rem; color: #e8eef0; overflow-wrap: break-word; }
+.forge-item .sub { font-size: 0.74rem; color: #9aa7ab; overflow-wrap: break-word; margin-top: 2px; }
+.forge-item .acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.set-card {
+  margin: 12px 0 4px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(8,12,14,0.5);
+  border: 1px solid rgba(90,200,220,0.22);
+}
+.set-card h3 { margin: 0 0 6px; font-size: 0.86rem; color: #e8eef0; }
+.set-card .set-count { color: #9ec9c4; font-weight: 500; }
+.set-row {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 0.76rem;
+  line-height: 1.35;
+  padding: 5px 0;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  overflow-wrap: break-word;
+}
+.set-row .set-title { color: #e8eef0; }
+.set-row .set-bits { color: #9ec9c4; }
+.set-row.is-off { opacity: 0.42; }
+.set-empty { font-size: 0.78rem; color: #9aa7ab; line-height: 1.4; margin: 0; }
+.forge-flash {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+.forge-flash.is-ok { background: rgba(63,185,128,0.12); border: 1px solid rgba(63,185,128,0.3); color: #b7e8cc; }
+.forge-flash.is-fail { background: rgba(212,162,74,0.12); border: 1px solid rgba(212,162,74,0.3); color: #e8d5a3; }
+.forge-flash.is-err { background: rgba(180,70,70,0.12); border: 1px solid rgba(180,70,70,0.3); color: #e8b4b4; }
 .inv-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .inv-actions button, .loot-item button {
   font-size: 0.75rem;
@@ -3947,9 +4106,16 @@ html.reduce-motion .home-sheet { transition: none !important; }
       </section>
 
       <section id="view-backpack" class="game-view scroll-view">
-        <h2 style="font-size:1.1rem;margin-bottom:0.6rem;">Рюкзак</h2>
+        <div class="pack-head">
+          <h2>Рюкзак</h2>
+          <button type="button" id="btn-open-forge" class="pack-forge-btn">К кузне</button>
+        </div>
         <div id="inventory-tabs" class="inv-tabs" hidden></div>
         <div id="inventory-list"></div>
+      </section>
+
+      <section id="view-forge" class="game-view scroll-view">
+        <div id="forge-root"></div>
       </section>
 
       <section id="view-chat" class="game-view scroll-view">
@@ -4733,6 +4899,11 @@ const Art = {
     }
     if (view === "character" && typeof GameState !== "undefined" && GameState.player) {
       add(this.classFile(GameState.player.classId, GameState.player.gender));
+    }
+    if (view === "forge") {
+      add(this.named("ui_forge.webp"));
+      ["res_slag_ingot","res_memory_plate","res_keel_iron","res_mirror_glass","res_night_core","res_scrap_ether"].forEach((id) => add(this.file("item", id)));
+      EQUIP_SLOTS.forEach((s) => add(this.file("item", "hunt_" + s)));
     }
     this.idlePrefetch(urls);
   },
@@ -9168,6 +9339,200 @@ const HUNT_ZONES = [
 
 ];
 
+
+const GEAR_SETS = {
+  abyss_foundries: {
+    id: "abyss_foundries",
+    name: "Горн Бездны",
+    zoneId: "abyss_foundries",
+    bonuses: {
+      2: { title: "Шлаковый панцирь", desc: "Горн закрывает трещины в броне.", vitality: 5, maxHealth: 40 },
+      4: { title: "Жар горна", desc: "Шлак вспыхивает силой.", power: 8, vitality: 5 },
+      10: { title: "Сердце Бездны", desc: "Полный набор держит жар литейных.", power: 12, maxHealth: 80, crit: 0.05 }
+    }
+  },
+  mute_archives: {
+    id: "mute_archives",
+    name: "Немой Канон",
+    zoneId: "mute_archives",
+    bonuses: {
+      2: { title: "Тихая грамота", desc: "Архив обостряет взгляд.", accuracy: 6, will: 3 },
+      4: { title: "Канон памяти", desc: "Забытые строки ведут удар.", accuracy: 8, crit: 0.04 },
+      10: { title: "Голос Пустоты", desc: "Полный канон слушает тишину.", will: 10, crit: 0.06, accuracy: 6 }
+    }
+  },
+  rift_keel: {
+    id: "rift_keel",
+    name: "Клятва Киля",
+    zoneId: "rift_keel",
+    bonuses: {
+      2: { title: "Соль пустоты", desc: "Киль толкает шаг вперёд.", speed: 4, power: 4 },
+      4: { title: "Обет обломков", desc: "Железо держит курс.", speed: 6, vitality: 6 },
+      10: { title: "Сердце Киля", desc: "Полный набор режет волну разлома.", power: 8, speed: 6, maxHealth: 50 }
+    }
+  },
+  mirror_cortex: {
+    id: "mirror_cortex",
+    name: "Лик Кортекса",
+    zoneId: "mirror_cortex",
+    bonuses: {
+      2: { title: "Двойной блик", desc: "Зеркало ловит слабое место.", accuracy: 5, crit: 0.03 },
+      4: { title: "Мысль клинка", desc: "Отражение ведёт волю.", will: 7, crit: 0.04 },
+      10: { title: "Ядро Кортекса", desc: "Полный лик бьёт в самое сердце.", accuracy: 10, crit: 0.08, power: 8 }
+    }
+  },
+  black_meridian: {
+    id: "black_meridian",
+    name: "Обет Меридиана",
+    zoneId: "black_meridian",
+    bonuses: {
+      2: { title: "Тень орбиты", desc: "Ночь собирает силу.", power: 6, vitality: 6 },
+      4: { title: "Кольцо затмения", desc: "Искра в тьме режет глубже.", power: 8, crit: 0.05, maxHealth: 40 },
+      10: { title: "Колосс Меридиана", desc: "Полный обет держит чёрный путь.", power: 14, vitality: 10, maxHealth: 80, crit: 0.06, speed: 5 }
+    }
+  }
+};
+
+const Forge = {
+  tab: "craft",
+  craftZone: "abyss_foundries",
+  craftSlot: "mainhand",
+  craftRarity: "rare",
+  selectedId: null,
+  flash: null,
+  FAIL_PCT: [0, 0, 0, 0, 8, 15, 25, 35, 45, 55, 65],
+  CRAFT_MATS: { common: 3, uncommon: 5, rare: 8, epic: 12, legendary: 18 },
+  CRAFT_ETHER: { common: 0, uncommon: 0, rare: 1, epic: 2, legendary: 5 },
+  CRAFT_GOLD_MUL: { common: 6, uncommon: 12, rare: 22, epic: 40, legendary: 70 },
+  PLUS_CAP: 10,
+
+  setOf(zoneId) {
+    return GEAR_SETS[zoneId] || null;
+  },
+
+  equippedSetCounts() {
+    const counts = {};
+    const p = GameState.player;
+    if (!p || !p.equipment) return counts;
+    EQUIP_SLOTS.forEach((slot) => {
+      const id = p.equipment[slot];
+      if (!id) return;
+      const def = Game.itemDef(id);
+      const z = def && def.zoneId;
+      if (z && GEAR_SETS[z]) counts[z] = (counts[z] || 0) + 1;
+    });
+    return counts;
+  },
+
+  setBonusTotal() {
+    const counts = this.equippedSetCounts();
+    const next = { power: 0, vitality: 0, maxHealth: 0, accuracy: 0, crit: 0, speed: 0, will: 0 };
+    const active = [];
+    Object.keys(GEAR_SETS).forEach((zid) => {
+      const n = counts[zid] || 0;
+      const set = GEAR_SETS[zid];
+      const parts = [];
+      [2, 4, 10].forEach((th) => {
+        const b = set.bonuses[th];
+        if (!b) return;
+        const on = n >= th;
+        if (on) {
+          ["power", "vitality", "maxHealth", "accuracy", "crit", "speed", "will"].forEach((k) => {
+            if (b[k]) next[k] += b[k];
+          });
+        }
+        parts.push({ pieces: th, on, title: b.title, desc: b.desc, bonus: b });
+      });
+      if (n > 0) active.push({ set, count: n, parts });
+    });
+    return { bonus: next, active, counts };
+  },
+
+  craftCost(zoneId, rarity) {
+    const z = typeof Hunt !== "undefined" ? Hunt.get(zoneId) : null;
+    const lv = (z && (z.itemLevel || z.levelMin)) || 30;
+    return {
+      resId: (z && z.resource) || null,
+      resN: this.CRAFT_MATS[rarity] || 5,
+      etherit: this.CRAFT_ETHER[rarity] || 0,
+      gold: Math.round(lv * (this.CRAFT_GOLD_MUL[rarity] || 12)),
+      level: lv
+    };
+  },
+
+  canCraft(zoneId, slot, rarity) {
+    const z = typeof Hunt !== "undefined" ? Hunt.get(zoneId) : null;
+    if (!z || !GEAR_SETS[zoneId]) return { ok: false, message: "Этот набор нельзя выковать." };
+    if (!Hunt.unlocked(z)) return { ok: false, message: "Сначала откройте зону «" + z.name + "».", cost: this.craftCost(zoneId, rarity) };
+    if (!EQUIP_SLOTS.includes(slot)) return { ok: false, message: "Неизвестный слот." };
+    if (!HUNT_RARITY_NAME[rarity]) return { ok: false, message: "Неизвестная редкость." };
+    const cost = this.craftCost(zoneId, rarity);
+    if ((GameState.gold || 0) < cost.gold) return { ok: false, message: "Не хватает золота (" + cost.gold + ").", cost };
+    if (cost.etherit && (GameState.etherit || 0) < cost.etherit) return { ok: false, message: "Не хватает эфирита (" + cost.etherit + ").", cost };
+    if (cost.resId && (GameState.inventory[cost.resId] || 0) < cost.resN) {
+      const rname = (Game.itemDef(cost.resId) || {}).name || cost.resId;
+      return { ok: false, message: "Не хватает: " + rname + " ×" + cost.resN, cost };
+    }
+    if (Hunt.inventoryFull()) return { ok: false, message: "Сумка полна. Разберите ненужное.", cost };
+    return { ok: true, cost, zone: z };
+  },
+
+  craft(zoneId, slot, rarity) {
+    const chk = this.canCraft(zoneId, slot, rarity);
+    if (!chk.ok) return { success: false, message: chk.message };
+    const { cost } = chk;
+    GameState.gold -= cost.gold;
+    if (cost.etherit) GameState.etherit = Math.max(0, (GameState.etherit || 0) - cost.etherit);
+    if (cost.resId) {
+      GameState.inventory[cost.resId] -= cost.resN;
+      if (GameState.inventory[cost.resId] <= 0) delete GameState.inventory[cost.resId];
+    }
+    const bonus = Hunt.bonusFor(slot, rarity, cost.level);
+    const id = Hunt.newItemId();
+    GameState.itemCatalog[id] = { s: slot, r: rarity, l: cost.level, b: bonus, p: 0, z: zoneId, c: 1 };
+    Game.addItem(id, 1);
+    if (typeof Game !== "undefined") Game.save();
+    const def = Game.itemDef(id);
+    return { success: true, message: "Выковано «" + def.name + "».", itemId: id };
+  },
+
+  enhanceCost(def, nextPlus) {
+    const plus = Math.max(1, nextPlus | 0);
+    const lv = Math.max(1, def.level || 1);
+    const gold = Math.round(8 * plus * lv * (0.5 + plus * 0.06));
+    const etherit = plus <= 2 ? 0 : (plus <= 4 ? 1 : (plus <= 6 ? 2 : (plus === 7 ? 3 : (plus === 8 ? 5 : (plus === 9 ? 7 : 10)))));
+    const fail = this.FAIL_PCT[plus] != null ? this.FAIL_PCT[plus] : 65;
+    return { gold, etherit, fail, plus };
+  },
+
+  payEnhance(cost) {
+    if ((GameState.gold || 0) < cost.gold) return { ok: false, message: "Не хватает золота (" + cost.gold + ")" };
+    if ((cost.etherit || 0) > 0 && (GameState.etherit || 0) < cost.etherit) {
+      return { ok: false, message: "Не хватает эфирита (" + cost.etherit + ")" };
+    }
+    GameState.gold -= cost.gold;
+    if (cost.etherit) GameState.etherit = Math.max(0, (GameState.etherit || 0) - cost.etherit);
+    return { ok: true };
+  },
+
+  gearList(includeEquipped) {
+    const out = [];
+    const seen = new Set();
+    const push = (id, worn) => {
+      if (!id || seen.has(id)) return;
+      const def = Game.itemDef(id);
+      if (!def || !def.slot) return;
+      seen.add(id);
+      out.push({ id, def, worn: !!worn });
+    };
+    if (includeEquipped && GameState.player && GameState.player.equipment) {
+      EQUIP_SLOTS.forEach((s) => push(GameState.player.equipment[s], true));
+    }
+    Object.keys(GameState.inventory || {}).forEach((id) => push(id, false));
+    return out;
+  }
+};
+
 const Hunt = {
   zones: HUNT_ZONES,
 
@@ -9487,7 +9852,7 @@ const Hunt = {
   },
 
   applyPlus(bonus, plus) {
-    const p = Math.max(0, Math.min(5, plus | 0));
+    const p = Math.max(0, Math.min((typeof Forge !== "undefined" && Forge.PLUS_CAP) || 10, plus | 0));
     if (!p) return { ...bonus };
     const out = {};
     Object.entries(bonus || {}).forEach(([k, v]) => {
@@ -9536,7 +9901,7 @@ const Hunt = {
     return {
       id,
       name,
-      description: (HUNT_RARITY_NAME[rarity] || "") + " предмет " + this.rangeLabel(zone || { levelMin: rec.l || 1, levelMax: rec.l || 1 }) + " уровня. Добыт в охоте" + (zone ? (" («" + zone.name + "»)") : "") + ".",
+      description: (HUNT_RARITY_NAME[rarity] || "") + " предмет " + this.rangeLabel(zone || { levelMin: rec.l || 1, levelMax: rec.l || 1 }) + " уровня. " + (rec.c ? "Выкован в кузне" : "Добыт в охоте") + (zone ? (" («" + zone.name + "»)") : "") + ".",
       type,
       slot,
       bonus,
@@ -9639,19 +10004,18 @@ const Hunt = {
   },
 
   enhanceCost(def, nextPlus) {
-    const plus = nextPlus;
-    const resN = HUNT_PLUS_RES[plus] || 9;
-    const gold = 25 * plus * Math.max(1, def.level || 1);
-    const zone = this.get(def.zoneId);
-    const resId = (zone && zone.resource) || "res_scrap_ether";
-    return { gold, resId, resN, plus };
+    if (typeof Forge !== "undefined" && Forge.enhanceCost) return Forge.enhanceCost(def, nextPlus);
+    const plus = Math.max(1, nextPlus | 0);
+    const gold = 8 * plus * Math.max(1, def.level || 1);
+    return { gold, etherit: 0, fail: 0, plus };
   },
 
   canEnhance(itemId) {
     const def = Game.itemDef(itemId);
     if (!def || !def.slot) return { ok: false, message: "Это нельзя усилить" };
     const plus = def.plus || 0;
-    if (plus >= 5) return { ok: false, message: "Уже максимальное усиление +5" };
+    const cap = (typeof Forge !== "undefined" && Forge.PLUS_CAP) || 10;
+    if (plus >= cap) return { ok: false, message: "Уже максимальное усиление +" + cap };
     return { ok: true, def, plus, cost: this.enhanceCost(def, plus + 1) };
   },
 
@@ -9659,18 +10023,20 @@ const Hunt = {
     const check = this.canEnhance(itemId);
     if (!check.ok) return { success: false, message: check.message };
     const { def, cost } = check;
-    if ((GameState.gold || 0) < cost.gold) return { success: false, message: "Не хватает золота (" + cost.gold + ")" };
-    if ((GameState.inventory[cost.resId] || 0) < cost.resN) {
-      const rname = (Game.itemDef(cost.resId) || {}).name || cost.resId;
-      return { success: false, message: "Не хватает ресурса: " + rname + " ×" + cost.resN };
+    const pay = (typeof Forge !== "undefined" && Forge.payEnhance) ? Forge.payEnhance(cost) : { ok: true };
+    if (!pay.ok) return { success: false, message: pay.message };
+    const failChance = Number(cost.fail) || 0;
+    if (failChance > 0 && (Math.random() * 100) < failChance) {
+      if (typeof Game !== "undefined") Game.save();
+      return {
+        success: false,
+        failed: true,
+        message: "Усиление не удалось, но «" + def.name + "» цел."
+      };
     }
-    GameState.gold -= cost.gold;
-    GameState.inventory[cost.resId] -= cost.resN;
-    if (GameState.inventory[cost.resId] <= 0) delete GameState.inventory[cost.resId];
-    if (def.hunt && GameState.itemCatalog[itemId]) {
+    if ((def.hunt || (GameState.itemCatalog && GameState.itemCatalog[itemId])) && GameState.itemCatalog[itemId] && !GameState.itemCatalog[itemId].base) {
       GameState.itemCatalog[itemId].p = (GameState.itemCatalog[itemId].p || 0) + 1;
-    } else if (ITEMS[itemId]) {
-      // story gear: store a plus overlay in catalog as a shadow record
+    } else if (ITEMS[itemId] || (GameState.itemCatalog[itemId] && GameState.itemCatalog[itemId].base)) {
       const rec = GameState.itemCatalog[itemId] || {
         s: def.slot,
         r: itemRarity(itemId),
@@ -9682,6 +10048,8 @@ const Hunt = {
       };
       rec.p = (rec.p || 0) + 1;
       GameState.itemCatalog[itemId] = rec;
+    } else if (GameState.itemCatalog[itemId]) {
+      GameState.itemCatalog[itemId].p = (GameState.itemCatalog[itemId].p || 0) + 1;
     }
     if (typeof Game !== "undefined") {
       Game.recomputeGear();
@@ -11257,7 +11625,7 @@ const Game = {
       abilities: JSON.parse(JSON.stringify(classData.abilities)),
       effects: [],
       equipment: Object.fromEntries(EQUIP_SLOTS.map(s => [s, null])),
-      gearBonus: { power: 0, vitality: 0, maxHealth: 0, accuracy: 0, crit: 0, speed: 0 }
+      gearBonus: { power: 0, vitality: 0, maxHealth: 0, accuracy: 0, crit: 0, speed: 0, will: 0 }
     };
 
     // Стартовые квесты
@@ -11568,23 +11936,25 @@ const Game = {
     EQUIP_SLOTS.forEach(slot => {
       if (eq[slot] === undefined) eq[slot] = null;
     });
-    if (!player.gearBonus) player.gearBonus = { power: 0, vitality: 0, maxHealth: 0, accuracy: 0, crit: 0, speed: 0 };
+    if (!player.gearBonus) player.gearBonus = { power: 0, vitality: 0, maxHealth: 0, accuracy: 0, crit: 0, speed: 0, will: 0 };
     if (player.gearBonus.crit == null) player.gearBonus.crit = 0;
     if (player.gearBonus.speed == null) player.gearBonus.speed = 0;
+    if (player.gearBonus.will == null) player.gearBonus.will = 0;
   },
 
   recomputeGear() {
     const player = GameState.player;
     if (!player) return;
     this.ensureEquipment();
-    const prev = player.gearBonus;
+    const prev = player.gearBonus || {};
     player.power -= prev.power || 0;
     player.vitality -= prev.vitality || 0;
     player.maxHealth -= prev.maxHealth || 0;
     player.accuracy -= prev.accuracy || 0;
     player.crit = (player.crit || 0) - (prev.crit || 0);
     player.speed = (player.speed || 0) - (prev.speed || 0);
-    const next = { power: 0, vitality: 0, maxHealth: 0, accuracy: 0, crit: 0, speed: 0 };
+    player.will = (player.will || 0) - (prev.will || 0);
+    const next = { power: 0, vitality: 0, maxHealth: 0, accuracy: 0, crit: 0, speed: 0, will: 0 };
     Object.values(player.equipment).forEach(id => {
       const bonus = this.itemDef(id) && this.itemDef(id).bonus;
       if (!bonus) return;
@@ -11594,7 +11964,19 @@ const Game = {
       next.accuracy += bonus.accuracy || 0;
       next.crit += bonus.crit || 0;
       next.speed += bonus.speed || 0;
+      next.will += bonus.will || 0;
     });
+    if (typeof Forge !== "undefined" && Forge.setBonusTotal) {
+      const set = Forge.setBonusTotal();
+      const sb = set.bonus || {};
+      next.power += sb.power || 0;
+      next.vitality += sb.vitality || 0;
+      next.maxHealth += sb.maxHealth || 0;
+      next.accuracy += sb.accuracy || 0;
+      next.crit += sb.crit || 0;
+      next.speed += sb.speed || 0;
+      next.will += sb.will || 0;
+    }
     player.power += next.power;
     player.vitality += next.vitality;
     player.maxHealth += next.maxHealth;
@@ -11602,6 +11984,7 @@ const Game = {
     player.accuracy += next.accuracy;
     player.crit = (player.crit || 0) + next.crit;
     player.speed = (player.speed || 0) + next.speed;
+    player.will = (player.will || 0) + next.will;
     player.gearBonus = next;
     if (typeof Talents !== "undefined") Talents.recompute();
   },
@@ -12798,7 +13181,7 @@ const SceneMenus = {
         { id: "merchant", icon: "ui_merchant", name: "Торговец", desc: "Снаряжение за осколки." },
         { id: "skill_shop", icon: "ui_skill_shop", name: "Лавка умений", desc: "Свиток сброса и редкие умения." },
         { id: "auction", icon: "ui_auction", name: "Аукцион", desc: "Редкие лоты бессмертных.", soon: true },
-        { id: "forge", icon: "ui_forge", name: "Кузня", desc: "Заточка и перековка.", soon: true }
+        { id: "forge", icon: "ui_forge", name: "Кузня", desc: "Крафт, усиление и разбор снаряжения." }
       ]
     }
   },
@@ -12882,6 +13265,13 @@ const SceneMenus = {
       if (typeof UI !== "undefined") {
         UI._shopBackView = "home";
         UI.switchView("skillshop");
+      }
+      return;
+    }
+    if (item.id === "forge") {
+      if (typeof UI !== "undefined") {
+        UI._forgeBackView = "home";
+        UI.switchView("forge");
       }
       return;
     }
@@ -14256,7 +14646,7 @@ const UI = {
         const eq = GameState.player && GameState.player.equipment || {};
         const slot = Object.keys(eq).find(s => eq[s] === btn.dataset.target);
         const anchor = slot && document.querySelector(`[data-eq-slot="${slot}"]`);
-        if (result.success && slot && anchor) this.showEquipDetail(slot, anchor);
+        if ((result.success || result.failed) && slot && anchor) this.showEquipDetail(slot, anchor);
         else this.hideSlotHint();
       }
     });
@@ -14290,6 +14680,78 @@ const UI = {
       if (!btn) return;
       this.invTab = btn.dataset.invTab;
       this.renderInventory();
+    });
+    document.getElementById("btn-open-forge")?.addEventListener("click", () => {
+      this._forgeBackView = "backpack";
+      this.switchView("forge");
+    });
+    document.getElementById("character-root")?.addEventListener("click", (e) => {
+      if (e.target.closest("[data-action='open-forge']")) {
+        this._forgeBackView = "character";
+        this.switchView("forge");
+      }
+    });
+    document.getElementById("forge-root")?.addEventListener("click", (e) => {
+      if (e.target.closest("#btn-forge-back")) {
+        this.switchView(this._forgeBackView || "home");
+        return;
+      }
+      const tab = e.target.closest("[data-forge-tab]");
+      if (tab) {
+        Forge.tab = tab.dataset.forgeTab;
+        Forge.flash = null;
+        this.renderForge();
+        return;
+      }
+      const zoneBtn = e.target.closest("[data-craft-zone]");
+      if (zoneBtn) {
+        Forge.craftZone = zoneBtn.dataset.craftZone;
+        Forge.flash = null;
+        this.renderForge();
+        return;
+      }
+      const slotBtn = e.target.closest("[data-craft-slot]");
+      if (slotBtn) {
+        Forge.craftSlot = slotBtn.dataset.craftSlot;
+        this.renderForge();
+        return;
+      }
+      const rareBtn = e.target.closest("[data-craft-rare]");
+      if (rareBtn) {
+        Forge.craftRarity = rareBtn.dataset.craftRare;
+        this.renderForge();
+        return;
+      }
+      const craftBtn = e.target.closest("[data-action='forge-craft']");
+      if (craftBtn) {
+        const result = Forge.craft(Forge.craftZone, Forge.craftSlot, Forge.craftRarity);
+        Forge.flash = { ok: result.success, text: result.message };
+        this.addLog(result.message);
+        this.renderPlayerPanel();
+        this.renderInventory();
+        this.renderForge();
+        return;
+      }
+      const enh = e.target.closest("[data-action='forge-enhance']");
+      if (enh) {
+        const result = Hunt.enhanceItem(enh.dataset.target);
+        Forge.flash = { ok: result.success, fail: !!result.failed, text: result.message };
+        this.addLog(result.message);
+        this.renderPlayerPanel();
+        this.renderInventory();
+        this.renderCharacter();
+        this.renderForge();
+        return;
+      }
+      const sal = e.target.closest("[data-action='forge-salvage']");
+      if (sal) {
+        const result = Hunt.salvageItem(sal.dataset.target);
+        Forge.flash = { ok: result.success, text: result.message };
+        this.addLog(result.message);
+        this.renderPlayerPanel();
+        this.renderInventory();
+        this.renderForge();
+      }
     });
     document.getElementById("hunt-root")?.addEventListener("click", (e) => {
       if (e.target.closest("#btn-hunt-back")) {
@@ -15494,6 +15956,168 @@ const UI = {
     el.innerHTML = html || "<p class='empty'>Все квесты выполнены</p>";
   },
 
+  setBonusHtml() {
+    if (typeof Forge === "undefined") return "";
+    const info = Forge.setBonusTotal();
+    if (!info.active.length) {
+      return `<div class="set-card" id="set-bonus-card">
+        <h3>Бонусы наборов</h3>
+        <p class="set-empty">Соберите 2 предмета одного набора новых зон — Горн Бездны, Немой Канон, Клятва Киля, Лик Кортекса или Обет Меридиана — чтобы пробудить бонус. Полный набор — все 10 слотов.</p>
+        <button type="button" class="pack-forge-btn" data-action="open-forge" style="margin-top:8px;">К кузне</button>
+      </div>`;
+    }
+    const blocks = info.active.map((row) => {
+      const rows = row.parts.map((part) => {
+        const bits = (typeof Hunt !== "undefined" ? Hunt.bonusBits(part.bonus) : []).join(", ");
+        const word = part.pieces === 10 ? "полный набор" : (part.pieces + " части");
+        return `<div class="set-row${part.on ? "" : " is-off"}">
+          <div class="set-title">${part.on ? "●" : "○"} ${word} · ${this.escapeHtml(part.title)}</div>
+          <div class="set-bits">${this.escapeHtml(bits)}</div>
+        </div>`;
+      }).join("");
+      return `<h3>Набор «${this.escapeHtml(row.set.name)}» <span class="set-count">${row.count}/10</span></h3>${rows}`;
+    }).join("");
+    return `<div class="set-card" id="set-bonus-card">${blocks}
+      <button type="button" class="pack-forge-btn" data-action="open-forge" style="margin-top:8px;">К кузне</button>
+    </div>`;
+  },
+
+  renderForge() {
+    const root = document.getElementById("forge-root");
+    if (!root || typeof Forge === "undefined") return;
+    const tab = Forge.tab || "craft";
+    const flash = Forge.flash
+      ? `<div class="forge-flash ${Forge.flash.ok ? "is-ok" : (Forge.flash.fail ? "is-fail" : "is-err")}">${this.escapeHtml(Forge.flash.text)}</div>`
+      : "";
+    const tabs = [["craft", "Крафт"], ["enhance", "Усиление"], ["salvage", "Разбор"]].map(([id, label]) => {
+      return `<button type="button" class="inv-tab forge-tab${tab === id ? " is-on" : ""}" data-forge-tab="${id}">${label}</button>`;
+    }).join("");
+    let body = "";
+    if (tab === "craft") body = this.renderForgeCraft();
+    else if (tab === "enhance") body = this.renderForgeEnhance();
+    else body = this.renderForgeSalvage();
+    root.innerHTML = `
+      <div class="forge-head">
+        <button type="button" id="btn-forge-back" class="forge-back">Назад</button>
+        <h2>Кузня</h2>
+      </div>
+      <p class="forge-lead">Здесь из эфирита и трофеев новых зон куют наборные вещи, точат клинок и разбирают лишнее. Усиление никогда не уничтожает предмет.</p>
+      ${flash}
+      <div class="inv-tabs">${tabs}</div>
+      ${body}
+    `;
+  },
+
+  renderForgeCraft() {
+    const zoneId = Forge.craftZone || "abyss_foundries";
+    const slot = Forge.craftSlot || "mainhand";
+    const rarity = Forge.craftRarity || "rare";
+    const zones = Object.keys(GEAR_SETS).map((id) => {
+      const set = GEAR_SETS[id];
+      const z = Hunt.get(id);
+      const open = z && Hunt.unlocked(z);
+      return `<button type="button" class="forge-zone${zoneId === id ? " is-on" : ""}${open ? "" : " is-lock"}" data-craft-zone="${id}">${this.escapeHtml(set.name)}</button>`;
+    }).join("");
+    const shortSlot = { helm: "Шлем", amulet: "Амулет", shoulders: "Наплечи", chest: "Броня", gloves: "Перчатки", belt: "Пояс", legs: "Поножи", boots: "Сапоги", mainhand: "Клинок", offhand: "Щит" };
+    const slots = EQUIP_SLOTS.map((s) => {
+      return `<button type="button" class="forge-slot${slot === s ? " is-on" : ""}" data-craft-slot="${s}">${this.escapeHtml(shortSlot[s] || SLOT_NAMES[s] || s)}</button>`;
+    }).join("");
+    const rares = HUNT_RARITIES.map((r) => {
+      return `<button type="button" class="forge-rare r-${r}${rarity === r ? " is-on" : ""}" data-craft-rare="${r}">${this.escapeHtml(HUNT_RARITY_NAME[r])}</button>`;
+    }).join("");
+    const chk = Forge.canCraft(zoneId, slot, rarity);
+    const cost = chk.cost || Forge.craftCost(zoneId, rarity);
+    const set = GEAR_SETS[zoneId];
+    const z = Hunt.get(zoneId);
+    const haveRes = cost.resId ? (GameState.inventory[cost.resId] || 0) : 0;
+    const rname = cost.resId ? ((Game.itemDef(cost.resId) || {}).name || cost.resId) : "—";
+    const previewBonus = (z && Hunt.bonusFor(slot, rarity, cost.level)) || {};
+    const bits = Hunt.bonusBits(previewBonus).join(", ");
+    const slotName = (slot === "mainhand" ? "Клинок" : (slot === "offhand" ? "Щит" : (SLOT_NAMES[slot] || slot)));
+    const previewName = slotName + " «" + ((z && z.setName) || "набора") + "»";
+    const artId = "hunt_" + slot;
+    Art.preload(Art.file("item", artId));
+    const costHtml = `<div><span class="k">Золото</span><span class="v"><strong>${cost.gold}</strong> / ${GameState.gold || 0}</span></div>
+      <div><span class="k">Эфирит</span><span class="v">${cost.etherit ? `<strong>${cost.etherit}</strong> / ${GameState.etherit || 0}` : "не нужен"}</span></div>
+      <div><span class="k">${this.escapeHtml(rname)}</span><span class="v"><strong>×${cost.resN}</strong> / ${haveRes}</span></div>`;
+    return `
+      <p class="forge-hint">${this.escapeHtml((set && set.name) || "")} · ${(z && this.escapeHtml(z.name)) || ""}. Крафт открывается вместе с зоной.</p>
+      <div class="forge-zones">${zones}</div>
+      <div class="forge-slots">${slots}</div>
+      <div class="forge-rares">${rares}</div>
+      <div class="forge-preview">
+        <img class="art" alt="" src="${Art.file("item", artId)}" data-fallback="${Art.named("item_minor_shard.webp")}" onerror="if(this.dataset.fallback&&this.src.indexOf('item_minor_shard')<0){this.src=this.dataset.fallback}else{this.classList.add('art-failed')}">
+        <div class="copy">
+          <div class="name">${this.escapeHtml(previewName)} · ${this.escapeHtml(HUNT_RARITY_NAME[rarity] || "")} · ${cost.level} ур.</div>
+          <div class="bits">${this.escapeHtml(bits || "бонусы появятся после ковки")}</div>
+        </div>
+      </div>
+      <div class="forge-cost">${costHtml}</div>
+      ${chk.ok ? "" : `<div class="forge-hint">${this.escapeHtml(chk.message || "")}</div>`}
+      <button type="button" class="forge-craft-btn" data-action="forge-craft"${chk.ok ? "" : " disabled"}>Выковать</button>
+    `;
+  },
+
+  renderForgeEnhance() {
+    const list = Forge.gearList(true);
+    if (!list.length) return `<p class="empty">Нет снаряжения для усиления. Сначала добудьте или выкуйте вещь.</p>`;
+    return list.map(({ id, def, worn }) => {
+      const rare = itemRarity(id);
+      const rareName = (HUNT_RARITY_NAME && HUNT_RARITY_NAME[rare]) || "";
+      const chk = Hunt.canEnhance(id);
+      const bits = Hunt.bonusBits(def.bonus || {}).join(", ");
+      const artId = Hunt.itemArt(def, id);
+      Art.preload(Art.file("item", artId));
+      let act = "";
+      if (chk.ok) {
+        const c = chk.cost;
+        const ether = c.etherit ? ` · ${c.etherit} эф.` : "";
+        const chance = (c.fail || 0) > 0 ? ` · шанс ${100 - c.fail}%` : " · всегда";
+        act = `<button type="button" class="forge-act" data-action="forge-enhance" data-target="${this.escapeHtml(id)}">Усилить +${c.plus} (${c.gold} зол.${ether}${chance})</button>`;
+      } else {
+        act = `<span class="loot-cmp">${this.escapeHtml(chk.message || "")}</span>`;
+      }
+      return `<div class="forge-item r-${rare}">
+        <div class="row">
+          <img class="item-icon art" alt="" src="${Art.file("item", artId)}" data-fallback="${Art.named("item_minor_shard.webp")}" onerror="if(this.dataset.fallback&&this.src.indexOf('item_minor_shard')<0){this.src=this.dataset.fallback}else{this.classList.add('art-failed')}">
+          <div class="meta">
+            <div class="name">${this.escapeHtml(def.name)}${worn ? " · на вас" : ""}</div>
+            ${rareName ? `<span class="rare-tag r-${rare}">${this.escapeHtml(rareName)}</span>` : ""}
+            <div class="sub">${this.escapeHtml(bits)}</div>
+          </div>
+        </div>
+        <div class="acts">${act}</div>
+      </div>`;
+    }).join("");
+  },
+
+  renderForgeSalvage() {
+    const list = Forge.gearList(false);
+    if (!list.length) return `<p class="empty">В сумке нет снятого снаряжения для разбора.</p>`;
+    return list.map(({ id, def }) => {
+      const rare = itemRarity(id);
+      const rareName = (HUNT_RARITY_NAME && HUNT_RARITY_NAME[rare]) || "";
+      const zone = Hunt.get(def.zoneId);
+      const y = Hunt.salvageYield(def.rarity || rare, def.plus || 0, zone);
+      const yieldText = Object.entries(y).map(([rid, n]) => ((Game.itemDef(rid) || {}).name || rid) + " ×" + n).join(", ") || "ничего";
+      const bits = Hunt.bonusBits(def.bonus || {}).join(", ");
+      const artId = Hunt.itemArt(def, id);
+      Art.preload(Art.file("item", artId));
+      return `<div class="forge-item r-${rare}">
+        <div class="row">
+          <img class="item-icon art" alt="" src="${Art.file("item", artId)}" data-fallback="${Art.named("item_minor_shard.webp")}" onerror="if(this.dataset.fallback&&this.src.indexOf('item_minor_shard')<0){this.src=this.dataset.fallback}else{this.classList.add('art-failed')}">
+          <div class="meta">
+            <div class="name">${this.escapeHtml(def.name)}</div>
+            ${rareName ? `<span class="rare-tag r-${rare}">${this.escapeHtml(rareName)}</span>` : ""}
+            <div class="sub">${this.escapeHtml(bits)}</div>
+            <div class="sub">Разбор: ${this.escapeHtml(yieldText)}</div>
+          </div>
+        </div>
+        <div class="acts"><button type="button" class="forge-act" data-action="forge-salvage" data-target="${this.escapeHtml(id)}">Разобрать</button></div>
+      </div>`;
+    }).join("");
+  },
+
   renderInventory() {
     const el = document.getElementById("inventory-list");
     const tabsEl = document.getElementById("inventory-tabs");
@@ -15530,8 +16154,10 @@ const UI = {
         const item = Game.itemDef(id);
         if (!item || !/^[a-z0-9_]+$/.test(id)) return;
         const cmp = typeof Hunt !== "undefined" ? Hunt.compareText(id) : "";
-        html += `<div class="inv-item r-${itemRarity(id)}">
-          <div class="inv-head">${icon(id, item)}<div class="inv-name">${this.escapeHtml(item.name)} ×${Number(count) || 0}</div></div>
+        const rare = itemRarity(id);
+        const rareName = (HUNT_RARITY_NAME && HUNT_RARITY_NAME[rare]) || "";
+        html += `<div class="inv-item r-${rare}">
+          <div class="inv-head">${icon(id, item)}<div class="inv-name-col"><div class="inv-name">${this.escapeHtml(item.name)} ×${Number(count) || 0}</div>${rareName ? `<span class="rare-tag r-${rare}">${this.escapeHtml(rareName)}</span>` : ""}</div></div>
           <div class="inv-desc">${this.escapeHtml((bitsOf(item).join(", ") || item.description || "") + (cmp ? ". " + cmp : ""))}</div>
           <div class="inv-actions">
             <button data-action="equip" data-target="${id}">Надеть</button>
@@ -15595,12 +16221,12 @@ const UI = {
       this.showCombatPage();
       return;
     }
-    const views = ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "hunt"];
+    const views = ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "hunt", "forge"];
     if (!views.includes(name)) name = "home";
     views.forEach(id => {
       document.getElementById(`view-${id}`)?.classList.toggle("active", id === name);
     });
-    const navName = (name === "talents" || name === "skills" || name === "skillshop") ? "character" : name;
+    const navName = (name === "talents" || name === "skills" || name === "skillshop") ? "character" : (name === "forge" ? (this._forgeBackView === "backpack" ? "backpack" : "home") : name);
     document.querySelectorAll("#bottom-nav .nav-btn").forEach(btn => {
       btn.classList.toggle("active", btn.dataset.view === navName);
     });
@@ -15610,6 +16236,7 @@ const UI = {
     if (name === "skillshop") this.renderSkillShop();
     if (name === "backpack") this.renderInventory();
     if (name === "hunt" && typeof Hunt !== "undefined") Hunt.renderPicker();
+    if (name === "forge" && typeof UI !== "undefined") this.renderForge();
     if (name === "home" && typeof Combat !== "undefined" && (Combat.isActive || Combat.showingResult)) {
       this.showCombatPage();
       return;
@@ -15903,12 +16530,14 @@ const UI = {
     if (typeof Hunt === "undefined" || !itemId) return "";
     const item = Game.itemDef(itemId);
     const chk = Hunt.canEnhance(itemId);
+    const cap = (typeof Forge !== "undefined" && Forge.PLUS_CAP) || 10;
     if (chk.ok) {
       const cost = chk.cost;
-      const rname = (Game.itemDef(cost.resId) || {}).name || cost.resId;
-      return `<button type="button" data-action="enhance" data-target="${this.escapeHtml(itemId)}">Усилить +${cost.plus} (${cost.gold} зол., ${this.escapeHtml(rname)} ×${cost.resN})</button>`;
+      const ether = cost.etherit ? ", " + cost.etherit + " эф." : "";
+      const chance = (cost.fail || 0) > 0 ? ", шанс " + (100 - cost.fail) + "%" : ", всегда";
+      return `<button type="button" data-action="enhance" data-target="${this.escapeHtml(itemId)}">Усилить +${cost.plus} (${cost.gold} зол.${ether}${chance})</button>`;
     }
-    if (item && (item.plus || 0) >= 5) return `<span class="loot-cmp">Усиление +5</span>`;
+    if (item && (item.plus || 0) >= cap) return `<span class="loot-cmp">Усиление +${cap}</span>`;
     return "";
   },
 
@@ -16365,6 +16994,7 @@ const UI = {
         <div class="stat-cell"><div class="k">Здоровье</div><div class="v" id="stat-hp">${p.health} / ${p.maxHealth}</div></div>
         <div class="stat-cell"><div class="k">Энергия</div><div class="v" id="stat-energy">${p.energy} / ${p.maxEnergy}</div></div>
       </div>
+      ${this.setBonusHtml()}
       <div class="skill-passives-box">
         <div class="k">Пассивы умений</div>
         <div class="v">${this.escapeHtml((typeof Talents !== "undefined" && Talents.passiveTotals().length) ? Talents.passiveTotals().join(" · ") : "Пока нет. Открывайте и усиливайте умения на странице умений.")}</div>
