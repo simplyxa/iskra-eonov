@@ -2792,19 +2792,18 @@ html.reduce-motion .home-sheet { transition: none !important; }
   justify-content: center;
   overflow: visible;
   padding:
-    max(28px, env(safe-area-inset-top, 0px))
-    max(24px, env(safe-area-inset-right, 0px))
-    max(28px, env(safe-area-inset-bottom, 0px))
-    max(24px, env(safe-area-inset-left, 0px));
+    max(22px, env(safe-area-inset-top, 0px))
+    max(20px, env(safe-area-inset-right, 0px))
+    max(22px, env(safe-area-inset-bottom, 0px))
+    max(20px, env(safe-area-inset-left, 0px));
   background: rgba(0, 0, 0, 0.74);
 }
 .modal-card.modal-framed {
   --frame-glow: radial-gradient(ellipse at 50% 0%, rgba(62, 200, 192, 0.14), transparent 58%);
-  --frame-bw: 48px;
-  --frame-slice: 168;
-  --corner-src: 340;
-  --ring-x: 141;
-  --ring-y: 127;
+  --frame-bw: 20px;
+  --frame-slice: 160;
+  --corner-src: 352;
+  --corner-pad: 96;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -2814,8 +2813,8 @@ html.reduce-motion .home-sheet { transition: none !important; }
   border-radius: 0;
   border: var(--frame-bw) solid transparent;
   border-image-source: url("/art/ui_modal_frame.webp?v=__ART_VERSION__");
-  border-image-slice: 168;
-  border-image-repeat: round;
+  border-image-slice: 160;
+  border-image-repeat: stretch;
   padding: 0.7rem 0.85rem 0.9rem;
   max-height: min(78dvh, calc(100dvh - 56px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
   overflow: visible;
@@ -2834,7 +2833,7 @@ html.reduce-motion .home-sheet { transition: none !important; }
   opacity: 1;
 }
 @media (max-width: 380px) {
-  .modal-card.modal-framed { --frame-bw: 40px; padding: 0.6rem 0.7rem 0.8rem; }
+  .modal-card.modal-framed { --frame-bw: 18px; padding: 0.6rem 0.7rem 0.8rem; }
 }
 .modal-framed-body {
   flex: 1 1 auto;
@@ -2859,24 +2858,23 @@ html.reduce-motion .home-sheet { transition: none !important; }
   pointer-events: none;
 }
 .modal-frame-corner--tl {
-  left: calc(var(--ring-x) * var(--frame-bw) / var(--frame-slice));
-  top: calc(var(--ring-y) * var(--frame-bw) / var(--frame-slice));
-  transform: translate(-50%, -50%);
+  left: calc(-1 * var(--corner-pad) * var(--frame-bw) / var(--frame-slice));
+  top: calc(-1 * var(--corner-pad) * var(--frame-bw) / var(--frame-slice));
 }
 .modal-frame-corner--tr {
-  right: calc(var(--ring-x) * var(--frame-bw) / var(--frame-slice));
-  top: calc(var(--ring-y) * var(--frame-bw) / var(--frame-slice));
-  transform: translate(50%, -50%) scaleX(-1);
+  right: calc(-1 * var(--corner-pad) * var(--frame-bw) / var(--frame-slice));
+  top: calc(-1 * var(--corner-pad) * var(--frame-bw) / var(--frame-slice));
+  transform: scaleX(-1);
 }
 .modal-frame-corner--bl {
-  left: calc(var(--ring-x) * var(--frame-bw) / var(--frame-slice));
-  bottom: calc(var(--ring-y) * var(--frame-bw) / var(--frame-slice));
-  transform: translate(-50%, 50%) scaleY(-1);
+  left: calc(-1 * var(--corner-pad) * var(--frame-bw) / var(--frame-slice));
+  bottom: calc(-1 * var(--corner-pad) * var(--frame-bw) / var(--frame-slice));
+  transform: scaleY(-1);
 }
 .modal-frame-corner--br {
-  right: calc(var(--ring-x) * var(--frame-bw) / var(--frame-slice));
-  bottom: calc(var(--ring-y) * var(--frame-bw) / var(--frame-slice));
-  transform: translate(50%, 50%) scale(-1, -1);
+  right: calc(-1 * var(--corner-pad) * var(--frame-bw) / var(--frame-slice));
+  bottom: calc(-1 * var(--corner-pad) * var(--frame-bw) / var(--frame-slice));
+  transform: scale(-1, -1);
 }
 .modal-framed .modal-actions {
   justify-content: center;
