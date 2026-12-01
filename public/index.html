@@ -434,7 +434,7 @@ html.reduce-motion img.art { transition: none; opacity: 1; }
   margin-left: 0;
   max-width: 100%;
   width: 100%;
-  justify-content: flex-end;
+  justify-content: flex-start;
 }
 .btn-combat-pause {
   flex: none;
@@ -710,26 +710,46 @@ html.reduce-motion .fighter-enemy.is-telegraph .fighter-art-wrap { animation: no
 }
 .hunt-bar {
   display: flex;
-  gap: 6px;
+  flex-wrap: nowrap;
+  gap: 4px;
   align-items: center;
   pointer-events: auto;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 2px 0;
 }
 .hunt-bar[hidden] { display: none !important; }
 .hunt-bar button {
+  flex: 0 0 auto;
   pointer-events: auto;
-  font-size: 0.72rem;
-  padding: 3px 8px;
+  font-size: 0.68rem;
+  padding: 2px 7px;
   border-radius: 999px;
   border: 1px solid rgba(255,255,255,0.16);
   background: rgba(8,12,14,0.78);
   color: #e8eef0;
+  white-space: nowrap;
 }
-.hunt-wave {
-  font-size: 0.72rem;
+.hunt-wave,
+.hunt-live,
+.hunt-stam {
+  font-size: 0.66rem;
   color: #c5d0d2;
   background: rgba(8,12,14,0.72);
   border-radius: 999px;
-  padding: 3px 8px;
+  padding: 2px 6px;
+  white-space: nowrap;
+}
+.hunt-wave,
+.hunt-stam {
+  flex: 0 0 auto;
+}
+.hunt-live {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .fighters {
@@ -1021,18 +1041,14 @@ html.reduce-motion .fighter-enemy.is-telegraph .fighter-art-wrap { animation: no
 .loot-item.r-legendary { box-shadow: 0 0 0 1px #d4a24a, 0 0 18px rgba(212,162,74,0.5); }
 
 .loot-item.r-epic { box-shadow: 0 0 0 1px #b57cff, 0 0 16px rgba(181,124,255,0.45); }
-.hunt-bar {
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  max-width: 100%;
+.combat-page-top .hunt-bar {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
 }
-.hunt-live, .hunt-stam {
-  font-size: 0.68rem;
-  color: #c5d0d2;
-  background: rgba(8,12,14,0.72);
-  border-radius: 999px;
-  padding: 3px 8px;
-  white-space: nowrap;
+@media (max-width: 380px) {
+  .hunt-bar { gap: 3px; }
+  .hunt-bar button { font-size: 0.64rem; padding: 2px 6px; }
+  .hunt-wave, .hunt-live, .hunt-stam { font-size: 0.62rem; padding: 2px 5px; }
 }
 .hunt-wave.is-boss, .hunt-bar.is-boss .hunt-wave {
   color: #f0d48a;
@@ -9744,7 +9760,7 @@ const Hunt = {
       wave.classList.toggle("is-elite", !!elite);
     }
     const live = document.getElementById("hunt-live");
-    if (live) live.textContent = "+" + (s.exp || 0) + " опыта · +" + (s.gold || 0) + " зол.";
+    if (live) live.textContent = "+" + (s.exp || 0) + " оп. · +" + (s.gold || 0) + " зол.";
     const stam = document.getElementById("hunt-stam");
     if (stam) stam.textContent = "Вын. " + this.stamina() + "/" + this.staminaMax();
     const spd = document.getElementById("btn-hunt-speed");
