@@ -5042,12 +5042,220 @@ const Sound = {
       this.tone(392, "sine", t, 0.16, 0.12);
       this.tone(523, "sine", t + 0.07, 0.18, 0.12);
       this.tone(659, "sine", t + 0.14, 0.22, 0.1);
-    } else if (name === "rankup") {
-      [523, 659, 784, 1046].forEach((f, i) => this.tone(f, "triangle", t + i * 0.11, 0.22, 0.14));
+    } else if (name === "rankup" || name === "levelup") {
+      this.playLevelUp();
     } else if (name === "quest") {
       this.tone(784, "sine", t, 0.2, 0.14);
       this.tone(1175, "sine", t + 0.14, 0.28, 0.14);
     }
+  },
+  playLevelUp() {
+    if (this.muted) return;
+    this.unlockFromGesture();
+    if (!this.ctx) return;
+    const go = () => {
+      if (this.muted || !this.ctx) return;
+      const now = this.ctx.currentTime;
+      if (this._levelUpUntil && now < this._levelUpUntil - 0.04) return;
+      this._levelUpUntil = now + 2.5;
+      this.sparkLevelUp(this.ctx, now, this.sfxGain);
+    };
+    const state = this.ctx.state;
+    if (state === "suspended" || state === "interrupted") {
+      try {
+        const p = this.ctx.resume();
+        if (p && typeof p.then === "function") {
+          p.then(go).catch(() => {});
+          return;
+        }
+      } catch { /* ignore */ }
+    }
+    go();
+  },
+  sparkLevelUp(ctx, t0, dest) {
+    if (!ctx) return;
+    const out = dest || this.sfxGain || ctx.destination;
+    const bus = ctx.createGain();
+    const dry = ctx.createGain();
+    dry.gain.value = 0.9;
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -14;
+    comp.knee.value = 8;
+    comp.ratio.value = 3.4;
+    comp.attack.value = 0.008;
+    comp.release.value = 0.28;
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = 2800;
+    filter.Q.value = 0.5;
+    const delay = ctx.createDelay(1);
+    delay.delayTime.value = 0.28;
+    const fb = ctx.createGain();
+    fb.gain.setValueAtTime(0.4, t0);
+    fb.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.45);
+    const wet = ctx.createGain();
+    wet.gain.value = 0.4;
+    const delay2 = ctx.createDelay(1);
+    delay2.delayTime.value = 0.52;
+    const fb2 = ctx.createGain();
+    fb2.gain.setValueAtTime(0.24, t0);
+    fb2.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.45);
+    const wet2 = ctx.createGain();
+    wet2.gain.value = 0.24;
+    bus.connect(dry);
+    dry.connect(comp);
+    bus.connect(filter);
+    filter.connect(delay);
+    delay.connect(fb);
+    fb.connect(delay);
+    delay.connect(wet);
+    wet.connect(comp);
+    bus.connect(delay2);
+    delay2.connect(fb2);
+    fb2.connect(delay2);
+    delay2.connect(wet2);
+    wet2.connect(comp);
+    comp.connect(out);
+    const nodes = [bus, dry, comp, filter, delay, fb, wet, delay2, fb2, wet2];
+
+    const voice = (freq, type, start, dur, gain, opts) => {
+      const o = opts || {};
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = type || "sine";
+      if (o.slideTo) {
+        osc.frequency.setValueAtTime(freq, start);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(1, o.slideTo), start + (o.slideTime || Math.min(dur * 0.5, 0.24)));
+      } else {
+        osc.frequency.value = freq;
+      }
+      if (o.detune) osc.detune.value = o.detune;
+      const atk = o.attack || 0.02;
+      g.gain.setValueAtTime(0.0001, start);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.001, gain), start + atk);
+      g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+      if (o.cutoff) {
+        const flt = ctx.createBiquadFilter();
+        flt.type = "lowpass";
+        flt.frequency.setValueAtTime(o.cutoff, start);
+        if (o.cutoffTo) flt.frequency.exponentialRampToValueAtTime(Math.max(80, o.cutoffTo), start + dur * 0.55);
+        osc.connect(flt);
+        flt.connect(g);
+        osc.onended = () => {
+          try { osc.disconnect(); } catch { /* */ }
+          try { flt.disconnect(); } catch { /* */ }
+          try { g.disconnect(); } catch { /* */ }
+        };
+      } else {
+        osc.connect(g);
+        osc.onended = () => {
+          try { osc.disconnect(); } catch { /* */ }
+          try { g.disconnect(); } catch { /* */ }
+        };
+      }
+      g.connect(bus);
+      osc.start(start);
+      osc.stop(start + dur + 0.03);
+    };
+
+    const burst = (start, dur, gain, freq, type) => {
+      const n = ctx.createBufferSource();
+      const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      n.buffer = buf;
+      const flt = ctx.createBiquadFilter();
+      flt.type = type || "lowpass";
+      flt.frequency.value = freq || 500;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(Math.max(0.001, gain), start);
+      g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+      n.connect(flt);
+      flt.connect(g);
+      g.connect(bus);
+      n.onended = () => {
+        try { n.disconnect(); } catch { /* */ }
+        try { flt.disconnect(); } catch { /* */ }
+        try { g.disconnect(); } catch { /* */ }
+      };
+      n.start(start);
+      n.stop(start + dur + 0.03);
+    };
+
+    // War-drum and sub-bass boom
+    voice(118, "sine", t0, 0.55, 0.48, { slideTo: 32, slideTime: 0.22 });
+    voice(56, "sine", t0, 0.95, 0.24, { slideTo: 28, slideTime: 0.4 });
+    voice(82, "triangle", t0 + 0.01, 0.28, 0.1, { cutoff: 420 });
+    burst(t0, 0.2, 0.3, 240, "lowpass");
+    burst(t0 + 0.06, 0.16, 0.12, 160, "lowpass");
+
+    // Dark choir pad: detuned saws through a lowpass
+    const pad = [
+      [65.41, -9], [65.41, 8],
+      [98.00, -6], [98.00, 7],
+      [130.81, -11], [155.56, 5]
+    ];
+    pad.forEach(([f, cents]) => {
+      voice(f, "sawtooth", t0, 2.25, 0.045, {
+        detune: cents,
+        attack: 0.38,
+        cutoff: 680,
+        cutoffTo: 1280
+      });
+    });
+
+    // Ominous C Phrygian rise that tightens into a tritone, then resolves
+    const rise = [
+      [0.16, 130.81, 0.12],
+      [0.32, 138.59, 0.11],
+      [0.48, 155.56, 0.12],
+      [0.66, 196.00, 0.12],
+      [0.84, 207.65, 0.13],
+      [0.96, 185.00, 0.1],
+      [1.10, 261.63, 0.14]
+    ];
+    rise.forEach(([at, f, g]) => {
+      voice(f, "triangle", t0 + at, 0.62, g, { attack: 0.03, cutoff: 1600 });
+      voice(f, "sawtooth", t0 + at + 0.01, 0.5, g * 0.35, { detune: -7, attack: 0.05, cutoff: 1100 });
+    });
+
+    // Heavy C-minor power chord (root–fifth–octave plus the minor third)
+    const peak = t0 + 1.12;
+    const brass = { attack: 0.1, cutoff: 720, cutoffTo: 1500 };
+    [
+      [32.70, 0.1, "sine"],
+      [65.41, 0.13, "sine"],
+      [98.00, 0.1, "triangle"],
+      [130.81, 0.12, "sawtooth"],
+      [155.56, 0.1, "triangle"],
+      [196.00, 0.09, "sawtooth"],
+      [261.63, 0.08, "triangle"]
+    ].forEach(([f, g, typ]) => voice(f, typ, peak, 1.15, g, brass));
+
+    // Low ether drone / rumble tail
+    voice(32.7, "sine", t0 + 1.15, 1.3, 0.14, { attack: 0.2 });
+    voice(65.41, "sine", t0 + 1.15, 1.25, 0.08, { detune: 6, attack: 0.22 });
+    voice(65.41, "sine", t0 + 1.18, 1.2, 0.06, { detune: -8, attack: 0.22 });
+    burst(t0 + 1.14, 1.1, 0.08, 140, "lowpass");
+
+    // One faint, cold crystal glint — no bright sparkle cluster
+    voice(622.25, "sine", t0 + 1.82, 0.55, 0.028, { attack: 0.04 });
+    voice(830.61, "sine", t0 + 1.9, 0.48, 0.016, { attack: 0.05 });
+
+    const ender = ctx.createOscillator();
+    ender.frequency.value = 1;
+    const silent = ctx.createGain();
+    silent.gain.value = 0;
+    ender.connect(silent);
+    silent.connect(out);
+    ender.onended = () => {
+      nodes.forEach((n) => { try { n.disconnect(); } catch { /* */ } });
+      try { ender.disconnect(); } catch { /* */ }
+      try { silent.disconnect(); } catch { /* */ }
+    };
+    ender.start(t0);
+    ender.stop(t0 + 2.6);
   },
   startMusic() {
     if (this._playingMusic || this.muted || !this.musicOn) return;
@@ -10714,7 +10922,6 @@ const Game = {
             : `Получено очко развития. Доступно ${Talents.unspent()}.`);
         }
       }
-      if (typeof Sound !== "undefined") Sound.play("rankup");
     }
     if (levels > 0) {
       const toLevel = player.level;
@@ -10802,7 +11009,10 @@ const Game = {
       const prev = player.rank || "Искра";
       player.rank = name;
       if (typeof UI !== "undefined") UI.addLog(`Новый ранг: ${name} (было: ${prev}).`);
-      if (typeof Sound !== "undefined") Sound.play("rankup");
+      const pending = GameState.levelUpPending;
+      if (typeof Sound !== "undefined" && !(pending && pending.to > pending.from)) {
+        Sound.play("quest");
+      }
     }
     this.syncAbilities();
   },
@@ -15003,6 +15213,7 @@ const UI = {
       if (this._levelUpOpen) return;
       this._levelUpOpen = true;
       this.openModal("levelup");
+      if (typeof Sound !== "undefined") Sound.play("levelup");
     };
     if (delay > 0) this._levelUpTimer = setTimeout(run, delay);
     else run();
@@ -15064,6 +15275,7 @@ const UI = {
       clearTimeout(this._levelUpTimer);
       this._levelUpTimer = 0;
     }
+    if (typeof Sound !== "undefined") Sound._levelUpUntil = 0;
     if (typeof Game !== "undefined") Game.clearLevelUpPending();
     if (typeof UpdateNotice !== "undefined") UpdateNotice.offer({ delay: 280 });
   },
