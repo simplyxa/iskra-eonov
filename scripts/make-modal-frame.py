@@ -20,17 +20,15 @@ OUT_FRAME = ROOT / "public" / "art" / "ui_modal_frame.webp"
 OUT_CORNER = ROOT / "public" / "art" / "ui_modal_corner.webp"
 
 # Display-first geometry. At --frame-bw 20px and SLICE 160:
-#   2px metal ≈ 16 src, 1.5px cyan ≈ 12 src, crystal fills the rest.
+#   tips poke ~2px out, body ~10px with relief, inner ~6–7px fades to the panel.
 SIZE = 1280
 SLICE = 160
-OUTER = 4           # faint outer glow
-METAL_OUT = 16      # outer gold-dark rim
-CRYSTAL_H = 108     # faceted etherit inlay
-METAL_IN = 12       # inner dark-metal rim
-CYAN_W = 12         # cyan lip toward the panel
-BAR = METAL_OUT + CRYSTAL_H + METAL_IN + CYAN_W  # 148
-PANEL_TUCK = SLICE - OUTER - BAR  # 8
-assert PANEL_TUCK >= 6, PANEL_TUCK
+OUTER = 20          # room for protruding tips + drop shadow, not clipped
+BEZEL = 7           # thin dark-metal valley between tips
+CRYSTAL_H = 78      # raised crystal body
+FADE_H = 55         # soft sink into the panel; no hard inner line
+BAR = BEZEL + CRYSTAL_H + FADE_H  # 140
+assert OUTER + BAR == SLICE, (OUTER, BAR, SLICE)
 
 PANEL = np.array([0x12, 0x1C, 0x1F, 255], dtype=np.uint8)
 PAD = 96  # transparent padding around the corner asset
@@ -100,9 +98,8 @@ def metal_ramp(n: int, highlight_at=0.30) -> np.ndarray:
 def sample_crystal_band(tex: np.ndarray, width: int, height: int, x0: int = 40, y0: int = 90) -> np.ndarray:
     """Scale so one crystal nearly fills the channel height."""
     th, tw = tex.shape[:2]
-    # Crystals in the source tile are ~130-160 px tall.
     crystal_src = 145
-    scale = height / crystal_src  # dest px per src px
+    scale = height / crystal_src
     src_w = max(1, int(round(width / scale)))
     src_h = max(1, int(round(height / scale)))
     xs = (np.arange(src_w) + x0) % tw
@@ -111,64 +108,207 @@ def sample_crystal_band(tex: np.ndarray, width: int, height: int, x0: int = 40, 
     crystal = np.array(
         Image.fromarray(band).resize((width, height), Image.Resampling.LANCZOS)
     ).astype(np.float64)
-    # Subtle cyan lift so it stays luminous at small sizes
     crystal[:, :, 1] = np.minimum(255, crystal[:, :, 1] * 1.03 + 3)
     crystal[:, :, 2] = np.minimum(255, crystal[:, :, 2] * 1.04 + 5)
     return crystal
 
 
+def _blur(ch: np.ndarray, radius: float) -> np.ndarray:
+    arr = np.asarray(ch, dtype=np.float64)
+    one_d = arr.ndim == 1
+    if one_d:
+        arr = arr[None, :]
+    im = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "L")
+    out = np.array(im.filter(ImageFilter.GaussianBlur(radius=radius))).astype(np.float64)
+    return out.reshape(-1) if one_d else out
+
+
+def shade_crystals(rgb: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Facet lighting: lit top/left, shadowed bottom/right, sharp speculars.
+
+    Returns (shaded RGB, height map 0..1).
+    """
+    r, g, b = rgb[:, :, 0], rgb[:, :, 1], rgb[:, :, 2]
+    lum = (0.25 * r + 0.50 * g + 0.25 * b) / 255.0
+    height = _blur(lum * 255.0, 0.7) / 255.0
+    # Keep facet edges crisp
+    height = np.clip(height * 0.55 + lum * 0.45, 0, 1)
+    dy, dx = np.gradient(height)
+    # Exaggerate normals so relief reads at ~20px display size
+    k = 5.2
+    nx = -dx * k
+    ny = -dy * k  # negative y is toward the outer edge (top of the strip)
+    nz = np.ones_like(height)
+    inv = 1.0 / np.maximum(np.sqrt(nx * nx + ny * ny + nz * nz), 1e-6)
+    nx, ny, nz = nx * inv, ny * inv, nz * inv
+    # Light from outside (top) and slightly from the left, coming forward
+    Lx, Ly, Lz = -0.42, -0.78, 0.46
+    invl = 1.0 / math.sqrt(Lx * Lx + Ly * Ly + Lz * Lz)
+    Lx, Ly, Lz = Lx * invl, Ly * invl, Lz * invl
+    ndotl = np.clip(nx * Lx + ny * Ly + nz * Lz, 0, 1)
+    # Wrap a little so shadowed facets stay readable, not black
+    diffuse = 0.38 + 0.85 * ndotl
+    # Specular glints (view is straight on)
+    hx, hy, hz = Lx, Ly, Lz + 1.0
+    invh = 1.0 / math.sqrt(hx * hx + hy * hy + hz * hz)
+    spec = np.clip(nx * hx * invh + ny * hy * invh + nz * hz * invh, 0, 1)
+    spec = spec ** 28
+    # Tiny extra sparkles on local peaks
+    spark = np.clip((height - 0.72) / 0.28, 0, 1) ** 2 * (ndotl ** 3)
+    highlight = spec * 0.85 + spark * 0.55
+    lit = rgb * diffuse[..., None]
+    hi = np.array([210, 245, 250], dtype=np.float64)
+    lit = lit + highlight[..., None] * hi
+    # Deepen downward/inward facets
+    shadow = np.clip(0.25 - ndotl, 0, 1)
+    lit = lit * (1.0 - 0.35 * shadow)[..., None]
+    return np.clip(lit, 0, 255), height
+
+
 def build_bar_strip(tex: np.ndarray, width: int, x0: int = 40) -> np.ndarray:
-    """Horizontal bar, height=SLICE, width=width, RGBA. Panel at the bottom."""
+    """Horizontal bar with protruding crystal relief and an inner fade to the panel."""
     h = SLICE
+    y_bezel = OUTER
+    y_body = y_bezel + BEZEL
+    y_fade = y_body + CRYSTAL_H
+    assert y_fade + FADE_H == h
+
+    # Sample one continuous band: tips + body + fade, so the sink is real texture
+    tall = OUTER + 4 + CRYSTAL_H + FADE_H
+    raw = sample_crystal_band(tex, width, tall, x0=x0, y0=70)
+    shaded_tall, h_tall = shade_crystals(raw)
+    # Row 0 of raw sits a little above the bezel so tips have texture
+    # Map: src row (4) ~= y = 0?  Place so src_row = y + 4, bezel at y=OUTER uses src OUTER+4
+    def src_row(y):
+        return int(np.clip(y + 4, 0, tall - 1))
+
+    body = shaded_tall[src_row(y_body):src_row(y_body) + CRYSTAL_H]
+    h_body = h_tall[src_row(y_body):src_row(y_body) + CRYSTAL_H]
+
+    # Peak profile: how far each column's crystal pokes past the bezel
+    peak = h_tall[: max(8, OUTER // 2) + CRYSTAL_H // 4].max(axis=0)
+    peak = _blur(np.asarray(peak).reshape(-1) * 255.0, 2.2) / 255.0
+    lo, hi = np.percentile(peak, 12), np.percentile(peak, 96)
+    peak_n = np.clip((peak - lo) / max(hi - lo, 1e-6), 0, 1)
+    peak_n = np.asarray(peak_n).reshape(-1) ** 1.35
+    max_ext = OUTER - 5
+    min_ext = 3
+    ext = min_ext + peak_n * (max_ext - min_ext)
+
     strip = np.zeros((h, width, 4), dtype=np.float64)
-    y0 = OUTER
-    y_m1 = y0 + METAL_OUT
-    y_xt = y_m1 + CRYSTAL_H
-    y_m2 = y_xt + METAL_IN
-    y_cy = y_m2 + CYAN_W
-    assert y_cy == OUTER + BAR, (y_cy, OUTER + BAR)
 
-    crystal = sample_crystal_band(tex, width, CRYSTAL_H, x0=x0, y0=90)
-    strip[y_m1:y_xt, :, :3] = crystal
-    strip[y_m1:y_xt, :, 3] = 255
-    # Inset shadow under the outer rim so crystals sit in a channel
-    for i in range(5):
-        k = (5 - i) / 5 * 0.28
-        row = strip[y_m1 + i, :, :3]
-        strip[y_m1 + i, :, :3] = row * (1 - k) + METAL_DARK * k
+    # --- drop shadow (offset inward, under the protruding body) ---
+    yy = np.arange(h)[:, None]
+    sil_h = np.where(yy <= (y_bezel - ext)[None, :], 0.0, 1.0)
+    sil_h[y_fade:, :] = 0
+    sil_img = Image.fromarray((np.clip(sil_h, 0, 1) * 255).astype(np.uint8), "L")
+    shadow = np.array(sil_img.filter(ImageFilter.GaussianBlur(radius=3.2))).astype(np.float64) / 255.0
+    shadow = np.pad(shadow, ((4, 0), (1, 0)), mode="constant")[:h, :width]
+    sh_col = np.array([6, 8, 10], dtype=np.float64)
+    strip[:, :, :3] = sh_col
+    strip[:, :, 3] = shadow * 140
 
-    r1 = metal_ramp(METAL_OUT, highlight_at=0.32)
-    r2 = metal_ramp(METAL_IN, highlight_at=0.28)
-    for i in range(METAL_OUT):
-        strip[y0 + i, :, :3] = r1[i]
-        strip[y0 + i, :, 3] = 255
-    for i in range(METAL_IN):
-        strip[y_xt + i, :, :3] = r2[i]
-        strip[y_xt + i, :, 3] = 255
-    # Hairline gold on the outer lip
-    strip[y0, :, :3] = METAL_HI * 0.82 + METAL_DARK * 0.18
-    strip[y0 + 1, :, :3] = METAL_HI * 0.45 + METAL_MID * 0.55
+    # --- thin metal bezel in the valleys, under the crystals ---
+    r_bezel = metal_ramp(BEZEL + 2, highlight_at=0.34)
+    for i in range(BEZEL + 2):
+        y = y_bezel - 1 + i
+        if y_bezel <= y < y_body + 1:
+            a = 1.0
+            col = r_bezel[min(i, len(r_bezel) - 1)]
+            existing_a = strip[y, :, 3] / 255.0
+            na = a + existing_a * (1 - a)
+            rgb = col * a + strip[y, :, :3] * existing_a[:, None] * (1 - a)
+            strip[y, :, :3] = np.divide(rgb, np.maximum(na[:, None], 1e-6))
+            strip[y, :, 3] = na * 255
+    lip = y_bezel
+    if 0 <= lip < h:
+        strip[lip, :, :3] = METAL_HI * 0.70 + METAL_DARK * 0.30
+        strip[lip, :, 3] = np.maximum(strip[lip, :, 3], 220)
 
-    for i in range(CYAN_W):
-        u = i / max(1, CYAN_W - 1)
-        if i == 0:
-            col = CYAN
-        elif i <= 2:
-            col = CYAN * (1 - 0.18 * i) + CYAN_SOFT * (0.18 * i)
+    # --- crystal body (continuous into the fade region) ---
+    for y in range(y_body, h):
+        row = shaded_tall[src_row(y)]
+        strip[y, :, :3] = row
+        strip[y, :, 3] = 255
+    # Contact shadow just inside the bezel
+    for i in range(6):
+        y = y_body + i
+        k = (6 - i) / 6 * 0.32
+        strip[y, :, :3] = strip[y, :, :3] * (1 - k) + METAL_DARK * k
+
+    # --- protruding tips ---
+    for y in range(0, y_body):
+        dist = y_bezel - y
+        inside = ext - dist
+        alpha = np.clip(inside / 2.2, 0, 1)
+        alpha = alpha * alpha * (3 - 2 * alpha)
+        if float(alpha.max()) < 0.02:
+            continue
+        row = shaded_tall[src_row(y)]
+        da = strip[y, :, 3] / 255.0
+        na = alpha + da * (1 - alpha)
+        rgb = row * alpha[:, None] + strip[y, :, :3] * da[:, None] * (1 - alpha[:, None])
+        strip[y, :, :3] = np.divide(rgb, np.maximum(na[:, None], 1e-6))
+        strip[y, :, 3] = na * 255
+
+    # Soft outer glow along the tip silhouette
+    tip_a = strip[:y_body, :, 3]
+    glow = np.array(
+        Image.fromarray(tip_a.astype(np.uint8), "L").filter(ImageFilter.GaussianBlur(radius=1.6))
+    ).astype(np.float64) / 255.0
+    add = np.clip(glow * 0.55 - tip_a / 255.0, 0, 1)
+    glow_col = np.array([30, 80, 90], dtype=np.float64)
+    for c in range(3):
+        strip[:y_body, :, c] = np.clip(strip[:y_body, :, c] + glow_col[c] * add, 0, 255)
+    strip[:y_body, :, 3] = np.clip(strip[:y_body, :, 3] + add * 70, 0, 255)
+
+    # --- inner sink: continuous crystal texture fades into the panel, no hard line ---
+    recede = _blur(h_body.mean(axis=0) * 255.0, 3.0) / 255.0
+    recede = np.asarray(recede).reshape(-1)
+    overlap = 8
+    fade_start = y_fade - overlap
+    # Pre-blur lower rows progressively so facets soften as they recede
+    fade_block = strip[fade_start:, :, :3].copy()
+    for y in range(fade_start, h):
+        t = (y - fade_start) / float(h - 1 - fade_start)
+        local = np.clip(t - 0.06 * recede, 0, 1)
+        u = local * local * (3 - 2 * local)
+        # Soften: blend in a blurred copy more as we sink
+        if t > 0.15:
+            radius = 0.4 + 2.8 * t
+            blur_row = _blur(fade_block[y - fade_start], radius)  # this is 1d? no, row is (W,3)
+            # blur each channel of the remaining block at this strength? do per-row box later
+            src = fade_block[y - fade_start]
         else:
-            col = CYAN_SOFT * (1 - u) + PANEL[:3] * u
-        strip[y_m2 + i, :, :3] = col
-        strip[y_m2 + i, :, 3] = 255
+            src = fade_block[y - fade_start]
+        panel = PANEL[:3].astype(np.float64)
+        # Slightly darken the crystal as it sinks, then mix to panel
+        src = src * (1.0 - 0.25 * u)[:, None]
+        col = src * (1 - u)[:, None] + panel * u[:, None]
+        strip[y, :, :3] = col
+        strip[y, :, 3] = 255
 
-    strip[y_cy:h, :, :3] = PANEL[:3]
-    strip[y_cy:h, :, 3] = 255
+    # Progressive blur of the fade as a whole (avoids per-row streaks)
+    fade = strip[fade_start:, :, :3].copy()
+    for ch in range(3):
+        faded = fade[:, :, ch]
+        # blur more toward the panel: lerp original to blurred
+        blur1 = np.array(Image.fromarray(np.clip(faded, 0, 255).astype(np.uint8), "L").filter(ImageFilter.GaussianBlur(radius=1.2))).astype(np.float64)
+        blur2 = np.array(Image.fromarray(np.clip(faded, 0, 255).astype(np.uint8), "L").filter(ImageFilter.GaussianBlur(radius=2.6))).astype(np.float64)
+        rows = fade.shape[0]
+        wt = np.linspace(0, 1, rows)[:, None] ** 1.2
+        mix = faded * (1 - wt) + blur1 * wt * (1 - wt) + blur2 * (wt * wt)
+        fade[:, :, ch] = mix
+    # Re-apply the panel gradient on the softened field so the end is clean
+    rows = fade.shape[0]
+    wt = np.linspace(0, 1, rows)[:, None]
+    wt = wt * wt * (3 - 2 * wt)
+    panel = PANEL[:3].astype(np.float64)
+    fade = fade * (1 - wt)[..., None] + panel * wt[..., None]
+    strip[fade_start:, :, :3] = fade
+    strip[-4:, :, :3] = PANEL[:3]
+    strip[fade_start:, :, 3] = 255
 
-    for i in range(1, 4):
-        y = y0 - i
-        if y < 0:
-            break
-        strip[y, :, :3] = CYAN_SOFT * 0.35 + METAL_DARK * 0.65
-        strip[y, :, 3] = 55 * (1 - i / 4)
 
     return np.clip(strip, 0, 255).astype(np.uint8)
 
@@ -193,7 +333,9 @@ def build_frame(full_top: np.ndarray) -> np.ndarray:
     out[mid0:mid1, SIZE - SLICE:SIZE] = right[mid0:mid1, :]
 
     out[SLICE:SIZE - SLICE, SLICE:SIZE - SLICE] = PANEL
-    inner = OUTER + BAR
+    # Inner edge of each 9-slice corner is already the panel (end of the fade).
+    # Fill a small inner square so a slightly short overlay cannot leave a hole.
+    inner = SLICE - 8
     out[inner:SLICE, inner:SLICE] = PANEL
     out[inner:SLICE, SIZE - SLICE:SIZE - inner] = PANEL
     out[SIZE - SLICE:SIZE - inner, inner:SLICE] = PANEL
@@ -368,11 +510,21 @@ def build_corner(full_top: np.ndarray, cluster: np.ndarray) -> np.ndarray:
     left = rot90(top, 1)
     logical = np.zeros((SLICE, SLICE, 4), dtype=np.uint8)
     logical[:, :] = top[:, :SLICE]
-    join = OUTER + BAR
-    logical[join:SLICE, :] = left[join:SLICE, :SLICE]
-    # Finish the outer-left metal so the L has a continuous bronze lip
-    x0, x1 = OUTER, min(SLICE, OUTER + METAL_OUT)
-    logical[OUTER:join, x0:x1] = left[OUTER:join, x0:x1]
+    logical[:OUTER, :OUTER, 3] = 0
+    # Composite the left bar's outer relief (left-pointing tips + bezel) and
+    # the downward arm, without covering the horizontal crystal body.
+    left_tile = left[:SLICE, :SLICE]
+    yy = np.arange(SLICE)[:, None]
+    xx = np.arange(SLICE)[None, :]
+    downward = yy >= (OUTER + BEZEL + CRYSTAL_H)  # fade / inner downward
+    outer_left = xx < (OUTER + BEZEL + 6)
+    use_left = downward | outer_left
+    la = (left_tile[:, :, 3].astype(np.float64) / 255.0) * use_left
+    da = logical[:, :, 3].astype(np.float64) / 255.0
+    na = la + da * (1 - la)
+    rgb = left_tile[:, :, :3].astype(np.float64) * la[..., None] + logical[:, :, :3].astype(np.float64) * da[..., None] * (1 - la[..., None])
+    logical[:, :, :3] = np.divide(rgb, np.maximum(na[..., None], 1e-6)).astype(np.uint8)
+    logical[:, :, 3] = np.clip(na * 255, 0, 255).astype(np.uint8)
 
     ch, cw = cluster.shape[:2]
     # Display target ~30px tall at 20px border: source height ≈ 240, ~1.45× bar.
@@ -391,6 +543,13 @@ def build_corner(full_top: np.ndarray, cluster: np.ndarray) -> np.ndarray:
 
     canvas = np.zeros((SLICE + 2 * PAD, SLICE + 2 * PAD, 4), dtype=np.uint8)
     canvas[PAD:PAD + SLICE, PAD:PAD + SLICE] = logical
+    # Drop shadow under the jewel, toward the inner panel (down-right)
+    sh = Image.fromarray(j[:, :, 3], "L").filter(ImageFilter.GaussianBlur(radius=4.0))
+    sh_a = np.array(sh).astype(np.float64) / 255.0
+    sh_img = np.zeros((j.shape[0], j.shape[1], 4), dtype=np.uint8)
+    sh_img[:, :, :3] = (8, 10, 12)
+    sh_img[:, :, 3] = np.clip(sh_a * 160, 0, 255).astype(np.uint8)
+    paste(canvas, sh_img, PAD + jx + 7, PAD + jy + 9)
     paste(canvas, j, PAD + jx, PAD + jy)
 
     # Soft cyan-gold halo, kept inside the padding
@@ -478,23 +637,23 @@ def main():
     Image.alpha_composite(Image.new("RGBA", disp.size, (8, 10, 12, 255)), disp).save(PREV / "bar-at-display-8x.png")
 
     frame = build_frame(full)
-    save_preview(frame, "frame-v3-magenta.png", bg=(255, 0, 255, 255))
-    save_preview(frame, "frame-v3-dark.png")
+    save_preview(frame, "frame-v4-magenta.png", bg=(255, 0, 255, 255))
+    save_preview(frame, "frame-v4-dark.png")
     write_webp(frame, OUT_FRAME)
 
     cluster = extract_cluster(ART / "etherit-corner-raw.jpg")
     save_preview(cluster, "cluster-mag.png", bg=(255, 0, 255, 255), zoom=2)
     corner = build_corner(full, cluster)
-    save_preview(corner, "corner-v3-mag.png", bg=(255, 0, 255, 255), zoom=2)
-    save_preview(corner, "corner-v3-dark.png", zoom=2)
+    save_preview(corner, "corner-v4-mag.png", bg=(255, 0, 255, 255), zoom=2)
+    save_preview(corner, "corner-v4-dark.png", zoom=2)
     assert_padding(corner, border=3)
     write_webp(corner, OUT_CORNER)
     simulate_display(frame, corner, bw=20, card=360-40, name="sim-390-3x.png")
     simulate_display(frame, corner, bw=18, card=327-36, name="sim-375-3x.png")
     print(
         f"CSS --frame-slice={SLICE} --corner-src={corner.shape[0]} "
-        f"--corner-pad={PAD} --frame-bw=20 (visible bar {BAR/SLICE*20:.1f}px) "
-        f"--frame-bw=18 -> {BAR/SLICE*18:.1f}px"
+        f"--corner-pad={PAD} --frame-bw=20 (slice {20}px, fade {FADE_H/SLICE*20:.1f}px) "
+        f"--frame-bw=18 -> slice 18px"
     )
 
 
