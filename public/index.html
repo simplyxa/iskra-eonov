@@ -1081,9 +1081,11 @@ html.reduce-motion .fighter-enemy.is-telegraph .fighter-art-wrap { animation: no
 .hunt-zone-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
 .hunt-zone-body h3 { margin: 0; font-size: 0.98rem; }
 .hunt-zone-lv { font-size: 0.72rem; color: #e8d5a3; white-space: nowrap; }
-.hunt-zone-body p { margin: 6px 0; font-size: 0.8rem; color: #c5d0d2; }
-.hunt-zone-drops { font-size: 0.75rem; color: #9ec9c4; margin-bottom: 8px; }
-.hunt-zone-lock { font-size: 0.78rem; color: #b9a27a; }
+.hunt-zone-body p { margin: 6px 0; font-size: 0.8rem; color: #c5d0d2; overflow-wrap: break-word; }
+.hunt-zone-drops { font-size: 0.75rem; color: #9ec9c4; margin-bottom: 8px; overflow-wrap: break-word; }
+.hunt-zone-lock { font-size: 0.78rem; color: #b9a27a; line-height: 1.35; overflow-wrap: break-word; }
+#hunt-wave.is-elite, #hunt-bar.is-elite #hunt-wave { color: #d4c28a; }
+#hunt-bar.is-elite { box-shadow: inset 0 0 0 1px rgba(212, 194, 122, 0.35); }
 .inv-tabs { display: flex; gap: 6px; margin: 0 0 12px; }
 .inv-tab {
   flex: 1;
@@ -4709,6 +4711,8 @@ const Art = {
         if (!Hunt.unlocked || !Hunt.unlocked(z)) return;
         add(this.file("loc", z.locArt));
         (z.enemies || []).forEach((e) => add(this.file("enemy", e.id)));
+        if (z.elite) add(this.file("enemy", z.elite.id));
+        if (z.miniboss) add(this.file("enemy", z.miniboss.id));
       });
     }
     if (view === "character" && typeof GameState !== "undefined" && GameState.player) {
@@ -7026,6 +7030,306 @@ const ENEMIES = {
     ],
     experience: 350, loot: []
   },
+  slag_golem: {
+    id: "slag_golem",
+    name: "Шлаковый голем",
+    description: "Остов из остывшего эфирного шлака. В трещинах ещё течёт бирюзовый жар.",
+    health: 920, maxHealth: 1020, power: 36, accuracy: 13, will: 12, vitality: 20, speed: 7,
+    energy: 100, maxEnergy: 100,
+    abilities: [{ id: "slag_slam", name: "Удар шлака", damageMultiplier: 1.7, energyCost: 18, cooldown: 11, effect: { slow: 2 } }],
+    experience: 200, loot: []
+  },
+  foundry_automaton: {
+    id: "foundry_automaton",
+    name: "Литейщик-автоматон",
+    description: "Латунный рабочий без лица. Клещи помнят форму слитков и чужих рёбер.",
+    health: 840, maxHealth: 940, power: 35, accuracy: 16, will: 11, vitality: 16, speed: 12,
+    energy: 110, maxEnergy: 110,
+    abilities: [{ id: "tong_pinch", name: "Сжим клещей", damageMultiplier: 1.45, energyCost: 16, cooldown: 9, effect: { mark: 2 } }],
+    experience: 190, loot: []
+  },
+  ember_scribe: {
+    id: "ember_scribe",
+    name: "Пепельный чертёжник",
+    description: "Худой чертёжник из сажи и искр. Рисует руны прямо на воздухе и на коже.",
+    health: 780, maxHealth: 880, power: 34, accuracy: 17, will: 18, vitality: 12, speed: 14,
+    energy: 140, maxEnergy: 140,
+    abilities: [{ id: "ash_sigil", name: "Пепельная руна", damageMultiplier: 1.25, energyCost: 18, cooldown: 10, effect: { weaken: 2 } }],
+    experience: 185, loot: []
+  },
+  slag_spark: {
+    id: "slag_spark",
+    name: "Шлаковая искра",
+    description: "Быстрый сгусток горна. Жжёт, не давая прицелиться.",
+    health: 700, maxHealth: 800, power: 33, accuracy: 18, will: 16, vitality: 10, speed: 16,
+    energy: 130, maxEnergy: 130,
+    abilities: [{ id: "cinder_dash", name: "Уголь в лицо", damageMultiplier: 1.35, energyCost: 14, cooldown: 8, effect: { blind: 1 } }],
+    experience: 175, loot: []
+  },
+  furnace_titan: {
+    id: "furnace_titan",
+    name: "Горнильный титан",
+    description: "Редкий исполин литейной. В груди открытая топка, и шаг плавит камень.",
+    health: 1280, maxHealth: 1380, power: 42, accuracy: 15, will: 14, vitality: 22, speed: 8,
+    energy: 150, maxEnergy: 150,
+    abilities: [
+      { id: "furnace_blow", name: "Дыхание горна", damageMultiplier: 1.6, energyCost: 22, cooldown: 10 },
+      { id: "molten_hide", name: "Шлаковый панцирь", damageMultiplier: 1.05, energyCost: 16, cooldown: 12, effect: { shield: 70, slow: 1 } }
+    ],
+    experience: 280, loot: []
+  },
+  forge_overseer: {
+    id: "forge_overseer",
+    name: "Надсмотрщик Горна",
+    description: "Хозяин Литейных Бездн. Жезл-тигель капает золотом, и рабы-автоматоны слушаются гула.",
+    health: 1480, maxHealth: 1600, power: 46, accuracy: 16, will: 16, vitality: 20, speed: 10,
+    energy: 180, maxEnergy: 180,
+    abilities: [
+      { id: "crucible_smash", name: "Удар тигля", damageMultiplier: 1.8, energyCost: 24, cooldown: 11, effect: { weaken: 2 } },
+      { id: "overseer_brand", name: "Клеймо горна", damageMultiplier: 1.2, energyCost: 18, cooldown: 12, effect: { mark: 3, markDamage: 16 } }
+    ],
+    experience: 420, loot: []
+  },
+  dust_copyist: {
+    id: "dust_copyist",
+    name: "Переписчик пыли",
+    description: "Худой писец из архивной пыли. Каждое слово осыпается, но ранит.",
+    health: 980, maxHealth: 1080, power: 38, accuracy: 17, will: 18, vitality: 13, speed: 14,
+    energy: 140, maxEnergy: 140,
+    abilities: [{ id: "dust_line", name: "Пыльная строка", damageMultiplier: 1.3, energyCost: 16, cooldown: 9, effect: { slow: 2 } }],
+    experience: 220, loot: []
+  },
+  glass_archivist: {
+    id: "glass_archivist",
+    name: "Стеклянный архивариус",
+    description: "Прозрачный страж полок. Внутри него плавают чужие воспоминания.",
+    health: 1080, maxHealth: 1180, power: 39, accuracy: 16, will: 20, vitality: 16, speed: 11,
+    energy: 150, maxEnergy: 150,
+    abilities: [{ id: "glass_index", name: "Стеклянный указатель", damageMultiplier: 1.5, energyCost: 18, cooldown: 10, effect: { mark: 2 } }],
+    experience: 230, loot: []
+  },
+  ink_warden: {
+    id: "ink_warden",
+    name: "Чернильный сторож",
+    description: "Страж в рясе из живых чернил. Кляксы на полу шевелятся, как змеи.",
+    health: 1140, maxHealth: 1240, power: 41, accuracy: 15, will: 15, vitality: 18, speed: 9,
+    energy: 130, maxEnergy: 130,
+    abilities: [{ id: "ink_bind", name: "Путы чернил", damageMultiplier: 1.4, energyCost: 18, cooldown: 11, effect: { slow: 3 } }],
+    experience: 235, loot: []
+  },
+  scroll_wraith: {
+    id: "scroll_wraith",
+    name: "Свиток-призрак",
+    description: "Летящий свиток без писца. Кромка бумаги режет, как лезвие.",
+    health: 960, maxHealth: 1060, power: 40, accuracy: 18, will: 17, vitality: 12, speed: 16,
+    energy: 150, maxEnergy: 150,
+    abilities: [{ id: "page_cut", name: "Разрез страницы", damageMultiplier: 0.85, energyCost: 16, cooldown: 9, hits: 2, effect: { mark: 2 } }],
+    experience: 225, loot: []
+  },
+  canon_keeper: {
+    id: "canon_keeper",
+    name: "Хранитель Канона",
+    description: "Редкий страж запретных полок. Канон на груди светится, и голос запрещает дышать.",
+    health: 1520, maxHealth: 1640, power: 48, accuracy: 17, will: 22, vitality: 18, speed: 11,
+    energy: 170, maxEnergy: 170,
+    abilities: [
+      { id: "canon_verse", name: "Стих канона", damageMultiplier: 1.55, energyCost: 22, cooldown: 10, effect: { weaken: 2 } },
+      { id: "silence_seal", name: "Печать тишины", damageMultiplier: 1.1, energyCost: 16, cooldown: 12, effect: { blind: 2 } }
+    ],
+    experience: 330, loot: []
+  },
+  void_librarian: {
+    id: "void_librarian",
+    name: "Библиотекарь Пустоты",
+    description: "Хозяин Немых Архивов. Вместо лица — открытая книга, и каждая страница помнит смерть.",
+    health: 1760, maxHealth: 1900, power: 52, accuracy: 18, will: 24, vitality: 18, speed: 12,
+    energy: 200, maxEnergy: 200,
+    abilities: [
+      { id: "catalog_wrath", name: "Гнев каталога", damageMultiplier: 1.7, energyCost: 24, cooldown: 11 },
+      { id: "void_folio", name: "Фолиант пустоты", damageMultiplier: 1.15, energyCost: 20, cooldown: 12, effect: { shield: 80, slow: 2 } }
+    ],
+    experience: 500, loot: []
+  },
+  keel_spider: {
+    id: "keel_spider",
+    name: "Килевой паук",
+    description: "Паук из тросов и клёпок. Ползёт по днищу мира и тянет якоря за собой.",
+    health: 1240, maxHealth: 1360, power: 44, accuracy: 17, will: 12, vitality: 16, speed: 15,
+    energy: 130, maxEnergy: 130,
+    abilities: [{ id: "cable_bite", name: "Укус троса", damageMultiplier: 1.4, energyCost: 16, cooldown: 9, effect: { mark: 2, markDamage: 14 } }],
+    experience: 260, loot: []
+  },
+  sail_remnant: {
+    id: "sail_remnant",
+    name: "Обрывок паруса",
+    description: "Клочок небесного паруса, ещё полный ветра Разлома. Режет, если встать против него.",
+    health: 1160, maxHealth: 1280, power: 43, accuracy: 18, will: 16, vitality: 12, speed: 17,
+    energy: 140, maxEnergy: 140,
+    abilities: [{ id: "sail_lash", name: "Удар полотна", damageMultiplier: 1.25, energyCost: 14, cooldown: 8, effect: { blind: 1 } }],
+    experience: 250, loot: []
+  },
+  anchor_guard: {
+    id: "anchor_guard",
+    name: "Якорный страж",
+    description: "Тяжёлый страж с якорем вместо молота. Каждый удар тянет вниз, к пустоте.",
+    health: 1400, maxHealth: 1520, power: 46, accuracy: 14, will: 13, vitality: 20, speed: 8,
+    energy: 120, maxEnergy: 120,
+    abilities: [{ id: "anchor_drop", name: "Сброс якоря", damageMultiplier: 1.85, energyCost: 22, cooldown: 12, effect: { slow: 3 } }],
+    experience: 270, loot: []
+  },
+  ether_ballast: {
+    id: "ether_ballast",
+    name: "Эфирный балласт",
+    description: "Сгусток тяжёлого эфира, которым некогда уравновешивали небесные суда.",
+    health: 1320, maxHealth: 1440, power: 45, accuracy: 13, will: 15, vitality: 19, speed: 9,
+    energy: 110, maxEnergy: 110,
+    abilities: [{ id: "ballast_crush", name: "Давление балласта", damageMultiplier: 1.6, energyCost: 18, cooldown: 10, effect: { weaken: 2 } }],
+    experience: 255, loot: []
+  },
+  wreck_captain: {
+    id: "wreck_captain",
+    name: "Капитан Обломков",
+    description: "Редкий командир погибшей верфи. Шляпа из ржавых карт, и взгляд ищет экипаж среди живых.",
+    health: 1760, maxHealth: 1900, power: 54, accuracy: 17, will: 16, vitality: 18, speed: 12,
+    energy: 180, maxEnergy: 180,
+    abilities: [
+      { id: "boarding_cut", name: "Абордажный рез", damageMultiplier: 0.95, energyCost: 20, cooldown: 10, hits: 2 },
+      { id: "orders_in_void", name: "Приказ в пустоте", damageMultiplier: 1.3, energyCost: 18, cooldown: 12, effect: { weaken: 2 } }
+    ],
+    experience: 380, loot: []
+  },
+  keel_heart: {
+    id: "keel_heart",
+    name: "Сердце Киля",
+    description: "Живое ядро погибшего нефоса. Бьётся в обломках и тянет весь Киль Разлома за собой.",
+    health: 2040, maxHealth: 2200, power: 58, accuracy: 16, will: 18, vitality: 22, speed: 11,
+    energy: 210, maxEnergy: 210,
+    abilities: [
+      { id: "keel_pulse", name: "Пульс киля", damageMultiplier: 1.75, energyCost: 24, cooldown: 11, effect: { slow: 2 } },
+      { id: "void_tide", name: "Прилив пустоты", damageMultiplier: 1.25, energyCost: 20, cooldown: 12, effect: { shield: 90 } }
+    ],
+    experience: 580, loot: []
+  },
+  mirror_splinter: {
+    id: "mirror_splinter",
+    name: "Зеркальный осколок",
+    description: "Летящий осколок мыслящего стекла. В нём на миг видно чужое лицо.",
+    health: 1480, maxHealth: 1620, power: 48, accuracy: 19, will: 18, vitality: 14, speed: 16,
+    energy: 150, maxEnergy: 150,
+    abilities: [{ id: "shard_cut", name: "Режущая грань", damageMultiplier: 1.35, energyCost: 16, cooldown: 8, effect: { mark: 2 } }],
+    experience: 300, loot: []
+  },
+  reflector: {
+    id: "reflector",
+    name: "Рефлектор",
+    description: "Страж кортекса с зеркальным щитом. Он возвращает взгляд и часть удара.",
+    health: 1600, maxHealth: 1740, power: 49, accuracy: 16, will: 20, vitality: 18, speed: 11,
+    energy: 160, maxEnergy: 160,
+    abilities: [{ id: "return_gaze", name: "Возврат взгляда", damageMultiplier: 1.45, energyCost: 18, cooldown: 10, effect: { blind: 2 } }],
+    experience: 310, loot: []
+  },
+  neuron_cog: {
+    id: "neuron_cog",
+    name: "Нейрон-шестерня",
+    description: "Шестерня-мысль. Зубцы искрят, когда машина вспоминает боль.",
+    health: 1540, maxHealth: 1680, power: 50, accuracy: 17, will: 16, vitality: 16, speed: 13,
+    energy: 140, maxEnergy: 140,
+    abilities: [{ id: "thought_jolt", name: "Разряд мысли", damageMultiplier: 1.55, energyCost: 18, cooldown: 9, effect: { slow: 2 } }],
+    experience: 305, loot: []
+  },
+  glass_echo: {
+    id: "glass_echo",
+    name: "Стеклянное эхо",
+    description: "Позднее отражение того, кто уже прошёл зал. Бьёт чуть позже, но точнее.",
+    health: 1500, maxHealth: 1640, power: 47, accuracy: 18, will: 19, vitality: 14, speed: 15,
+    energy: 155, maxEnergy: 155,
+    abilities: [{ id: "late_cut", name: "Поздний разрез", damageMultiplier: 1.5, energyCost: 16, cooldown: 9, effect: { mark: 3 } }],
+    experience: 300, loot: []
+  },
+  spark_double: {
+    id: "spark_double",
+    name: "Двойник Искры",
+    description: "Редкое отражение героя, собранное кортексом. Почти вы, только холоднее.",
+    health: 2000, maxHealth: 2160, power: 60, accuracy: 19, will: 20, vitality: 18, speed: 14,
+    energy: 190, maxEnergy: 190,
+    abilities: [
+      { id: "false_spark", name: "Ложная искра", damageMultiplier: 1.6, energyCost: 22, cooldown: 10 },
+      { id: "mirror_step", name: "Шаг отражения", damageMultiplier: 1.15, energyCost: 16, cooldown: 11, effect: { blind: 2, mark: 2 } }
+    ],
+    experience: 440, loot: []
+  },
+  cortex_core: {
+    id: "cortex_core",
+    name: "Ядро Кортекса",
+    description: "Сердце мыслящей машины. Тысяча зеркал сходятся в одну золотую точку.",
+    health: 2320, maxHealth: 2500, power: 64, accuracy: 18, will: 24, vitality: 20, speed: 13,
+    energy: 220, maxEnergy: 220,
+    abilities: [
+      { id: "core_beam", name: "Луч ядра", damageMultiplier: 1.85, energyCost: 26, cooldown: 11, effect: { weaken: 2 } },
+      { id: "mirror_storm", name: "Буря граней", damageMultiplier: 0.9, energyCost: 22, cooldown: 12, hits: 2, effect: { blind: 2 } }
+    ],
+    experience: 680, loot: []
+  },
+  meridian_warden: {
+    id: "meridian_warden",
+    name: "Меридианный страж",
+    description: "Страж дальнего обода. Доспех чёрный, как ночь без искры, и только швы золотые.",
+    health: 1840, maxHealth: 2000, power: 54, accuracy: 17, will: 16, vitality: 20, speed: 11,
+    energy: 160, maxEnergy: 160,
+    abilities: [{ id: "meridian_cut", name: "Разрез меридиана", damageMultiplier: 1.65, energyCost: 20, cooldown: 10, effect: { mark: 2 } }],
+    experience: 350, loot: []
+  },
+  night_spark: {
+    id: "night_spark",
+    name: "Ночная искра",
+    description: "Искра, которая научилась не светить. Жжёт изнутри, почти без вспышки.",
+    health: 1680, maxHealth: 1840, power: 52, accuracy: 19, will: 20, vitality: 14, speed: 17,
+    energy: 180, maxEnergy: 180,
+    abilities: [{ id: "dark_burn", name: "Тёмное горение", damageMultiplier: 1.4, energyCost: 16, cooldown: 8, effect: { mark: 3, markDamage: 18 } }],
+    experience: 340, loot: []
+  },
+  orbit_shade: {
+    id: "orbit_shade",
+    name: "Тень орбиты",
+    description: "Длинная тень, что ходит по кругу края мира. Её шаг не слышен, удар — слышен.",
+    health: 1760, maxHealth: 1920, power: 53, accuracy: 18, will: 18, vitality: 16, speed: 15,
+    energy: 170, maxEnergy: 170,
+    abilities: [{ id: "orbit_pass", name: "Проход орбиты", damageMultiplier: 1.5, energyCost: 18, cooldown: 9, effect: { slow: 2 } }],
+    experience: 345, loot: []
+  },
+  void_moth: {
+    id: "void_moth",
+    name: "Моль Пустоты",
+    description: "Крылья из ночи и тонкой латуни. Пыльца слепит и крадёт тепло искры.",
+    health: 1600, maxHealth: 1760, power: 51, accuracy: 20, will: 19, vitality: 12, speed: 18,
+    energy: 175, maxEnergy: 175,
+    abilities: [{ id: "night_dust", name: "Ночная пыльца", damageMultiplier: 1.2, energyCost: 14, cooldown: 8, effect: { blind: 2 } }],
+    experience: 335, loot: []
+  },
+  eclipse_herald: {
+    id: "eclipse_herald",
+    name: "Вестник Затмения",
+    description: "Редкий посланец края. Несёт весть, что искра на меридиане должна погаснуть.",
+    health: 2300, maxHealth: 2480, power: 68, accuracy: 19, will: 22, vitality: 18, speed: 14,
+    energy: 200, maxEnergy: 200,
+    abilities: [
+      { id: "eclipse_word", name: "Слово затмения", damageMultiplier: 1.7, energyCost: 24, cooldown: 10, effect: { weaken: 2 } },
+      { id: "night_veil", name: "Завеса ночи", damageMultiplier: 1.15, energyCost: 18, cooldown: 12, effect: { blind: 3 } }
+    ],
+    experience: 520, loot: []
+  },
+  meridian_colossus: {
+    id: "meridian_colossus",
+    name: "Колосс Меридиана",
+    description: "Страж последнего обода. В нём гаснет день, и только эфирит в суставах ещё помнит свет.",
+    health: 2680, maxHealth: 2900, power: 74, accuracy: 18, will: 20, vitality: 24, speed: 10,
+    energy: 240, maxEnergy: 240,
+    abilities: [
+      { id: "colossus_fall", name: "Падение колосса", damageMultiplier: 1.95, energyCost: 28, cooldown: 12, effect: { slow: 3 } },
+      { id: "night_core_pulse", name: "Пульс ночного ядра", damageMultiplier: 1.35, energyCost: 22, cooldown: 11, effect: { shield: 110, weaken: 2 } }
+    ],
+    experience: 800, loot: []
+  },
 };
 
 const UNIQUE_ENEMIES = {
@@ -8641,6 +8945,11 @@ const HUNT_RESOURCES = {
   res_void_thread: { id: "res_void_thread", name: "Нить пустоты", description: "Тонкая нить, намотанная из края Разлома.", type: "resource", stackable: true },
   res_sky_glass: { id: "res_sky_glass", name: "Небесное стекло", description: "Осколок стекла с Небесного Бастиона, в котором держится свет.", type: "resource", stackable: true },
   res_spark_core: { id: "res_spark_core", name: "Ядро искры", description: "Плотное ядро эфира с окраин Трона Искры.", type: "resource", stackable: true },
+  res_slag_ingot: { id: "res_slag_ingot", name: "Шлаковый слиток", description: "Тяжёлый слиток из Литейных Бездн, ещё тёплый от эфирного горна.", type: "resource", stackable: true },
+  res_memory_plate: { id: "res_memory_plate", name: "Пластина памяти", description: "Стеклянная пластина из Немых Архивов, на которой молчат чужие воспоминания.", type: "resource", stackable: true },
+  res_keel_iron: { id: "res_keel_iron", name: "Килевое железо", description: "Чёрное железо с Киля Разлома, пропитанное солью пустоты.", type: "resource", stackable: true },
+  res_mirror_glass: { id: "res_mirror_glass", name: "Зеркальная грань", description: "Осколок мыслящего зеркала из Зеркального Кортекса.", type: "resource", stackable: true },
+  res_night_core: { id: "res_night_core", name: "Ночное ядро", description: "Плотное ядро тьмы с Чёрного Меридиана. Внутри едва пульсирует искра.", type: "resource", stackable: true },
   res_scrap_ether: { id: "res_scrap_ether", name: "Обломки эфира", description: "Общие обломки, которые остаются после разбора снаряжения.", type: "resource", stackable: true }
 };
 
@@ -8733,7 +9042,7 @@ const HUNT_ZONES = [
     id: "spark_crown",
     name: "Корона Искры",
     desc: "Окраины Трона Искры, где корона Пустоты ещё бросает золотую тень.",
-    levelMin: 25, levelMax: 0, itemLevel: 28,
+    levelMin: 25, levelMax: 30, itemLevel: 28,
     locArt: "hunt_spark_crown",
     resource: "res_spark_core",
     setName: "Искры",
@@ -8745,7 +9054,102 @@ const HUNT_ZONES = [
       { id: "throne_keeper" }
     ],
     miniboss: { id: "crown_echo" }
+  },
+  {
+    id: "abyss_foundries",
+    name: "Литейные Бездны",
+    desc: "Под короной остывают бездонные горны. Там эфирит плавят в тьме, и шлак светится бирюзой.",
+    levelMin: 30, levelMax: 35, itemLevel: 33,
+    locArt: "hunt_abyss_foundries",
+    resource: "res_slag_ingot",
+    setName: "Бездны",
+    xp: 198, gold: 33,
+    enemies: [
+      { id: "slag_golem" },
+      { id: "foundry_automaton" },
+      { id: "ember_scribe" },
+      { id: "slag_spark" }
+    ],
+    elite: { id: "furnace_titan" },
+    miniboss: { id: "forge_overseer" }
+  },
+  {
+    id: "mute_archives",
+    name: "Немые Архивы",
+    desc: "Стеклянные залы, где часовая память молчит. Страницы шелестят без ветра.",
+    levelMin: 35, levelMax: 40, itemLevel: 38,
+    locArt: "hunt_mute_archives",
+    resource: "res_memory_plate",
+    setName: "Архивов",
+    xp: 242, gold: 41,
+    needZone: "abyss_foundries",
+    enemies: [
+      { id: "dust_copyist" },
+      { id: "glass_archivist" },
+      { id: "ink_warden" },
+      { id: "scroll_wraith" }
+    ],
+    elite: { id: "canon_keeper" },
+    miniboss: { id: "void_librarian" }
+  },
+  {
+    id: "rift_keel",
+    name: "Киль Разлома",
+    desc: "Обломки небесных верфей висят в трещине мира. Якоря держатся за пустоту, как за дно.",
+    levelMin: 40, levelMax: 45, itemLevel: 43,
+    locArt: "hunt_rift_keel",
+    resource: "res_keel_iron",
+    setName: "Киля",
+    xp: 290, gold: 50,
+    needZone: "mute_archives",
+    enemies: [
+      { id: "keel_spider" },
+      { id: "sail_remnant" },
+      { id: "anchor_guard" },
+      { id: "ether_ballast" }
+    ],
+    elite: { id: "wreck_captain" },
+    miniboss: { id: "keel_heart" }
+  },
+  {
+    id: "mirror_cortex",
+    name: "Зеркальный Кортекс",
+    desc: "Мыслящая машина из зеркал. В каждом отражении искра ищет своё чужое лицо.",
+    levelMin: 45, levelMax: 50, itemLevel: 48,
+    locArt: "hunt_mirror_cortex",
+    resource: "res_mirror_glass",
+    setName: "Кортекса",
+    xp: 342, gold: 60,
+    needZone: "rift_keel",
+    enemies: [
+      { id: "mirror_splinter" },
+      { id: "reflector" },
+      { id: "neuron_cog" },
+      { id: "glass_echo" }
+    ],
+    elite: { id: "spark_double" },
+    miniboss: { id: "cortex_core" }
+  },
+  {
+    id: "black_meridian",
+    name: "Чёрный Меридиан",
+    desc: "Дальний обод ночи, где эфирит уже не светит, а только дышит. Город здесь кончается.",
+    levelMin: 50, levelMax: 0, itemLevel: 54,
+    locArt: "hunt_black_meridian",
+    resource: "res_night_core",
+    setName: "Меридиана",
+    xp: 400, gold: 72,
+    needZone: "mirror_cortex",
+    enemies: [
+      { id: "meridian_warden" },
+      { id: "night_spark" },
+      { id: "orbit_shade" },
+      { id: "void_moth" }
+    ],
+    elite: { id: "eclipse_herald" },
+    miniboss: { id: "meridian_colossus" }
   }
+
 ];
 
 const Hunt = {
@@ -8769,7 +9173,36 @@ const Hunt = {
 
   unlocked(zone) {
     if (!zone) return false;
-    return this.playerLevel() >= (zone.levelMin || 1);
+    if (this.playerLevel() < (zone.levelMin || 1)) return false;
+    if (zone.needZone) return this.minibossDown(zone.needZone);
+    return true;
+  },
+
+  lockReason(zone) {
+    if (!zone) return "";
+    if (this.playerLevel() < (zone.levelMin || 1)) return "Откроется на " + zone.levelMin + " уровне";
+    if (zone.needZone && !this.minibossDown(zone.needZone)) {
+      const prev = this.get(zone.needZone);
+      const boss = prev && prev.miniboss && ENEMIES[prev.miniboss.id];
+      const bossName = (boss && boss.name) || "мини-босса";
+      const zoneName = (prev && prev.name) || "предыдущей зоны";
+      return "Сначала победите «" + bossName + "» (" + zoneName + ")";
+    }
+    return "";
+  },
+
+  minibossDown(zoneId) {
+    const flags = (GameState.flags && GameState.flags.huntMinibosses) || {};
+    return !!flags[zoneId];
+  },
+
+  markMiniboss(zoneId) {
+    if (!zoneId) return;
+    GameState.flags = GameState.flags || {};
+    if (!GameState.flags.huntMinibosses || typeof GameState.flags.huntMinibosses !== "object") {
+      GameState.flags.huntMinibosses = {};
+    }
+    GameState.flags.huntMinibosses[zoneId] = true;
   },
 
   rangeLabel(zone) {
@@ -8892,6 +9325,15 @@ const Hunt = {
     return wave > 0 && wave % HUNT_BOSS_EVERY === 0;
   },
 
+  isEliteWave(session, zone) {
+    if (!session || !zone || !zone.elite) return false;
+    if (this.forceRole === "elite") return true;
+    if (this.forceRole === "mini" || this.isMiniWave(session.waves)) return false;
+    if (session.waves < 3) return false;
+    if (session.lastEliteWave && session.waves - session.lastEliteWave < 3) return false;
+    return Math.random() < 0.12;
+  },
+
   spawnWave() {
     const session = Combat.huntSession;
     const zone = session && this.get(session.zoneId);
@@ -8902,10 +9344,19 @@ const Hunt = {
       return false;
     }
     session.waves += 1;
-    const mini = this.isMiniWave(session.waves);
-    if (mini) session.minibosses += 1;
-    const tpl = mini ? zone.miniboss : zone.enemies[(session.waves - 1) % zone.enemies.length];
-    const enemy = this.makeEnemy(zone, tpl, session.waves, mini);
+    let mini = this.isMiniWave(session.waves) || this.forceRole === "mini";
+    let elite = false;
+    if (mini) {
+      session.minibosses += 1;
+      elite = false;
+    } else if (this.isEliteWave(session, zone)) {
+      elite = true;
+      session.lastEliteWave = session.waves;
+      session.elites = (session.elites || 0) + 1;
+    }
+    this.forceRole = null;
+    const tpl = mini ? zone.miniboss : (elite ? zone.elite : zone.enemies[(session.waves - 1) % zone.enemies.length]);
+    const enemy = this.makeEnemy(zone, tpl, session.waves, mini, elite);
     if (!enemy) return false;
     if (session.waves > 1 && GameState.player) {
       const p = GameState.player;
@@ -8920,24 +9371,30 @@ const Hunt = {
     return ok;
   },
 
-  makeEnemy(zone, tpl, wave, mini) {
+  makeEnemy(zone, tpl, wave, mini, elite) {
     if (!tpl) return null;
     const base = ENEMIES[tpl.id];
     if (!base) return null;
-    const waveScale = (tpl.scale || 1) * (1 + (wave - 1) * 0.035) * (mini ? 1.7 : 1);
-    const powerScale = (tpl.scale || 1) * (1 + (wave - 1) * 0.028) * (mini ? 1.32 : 1);
-    const xp = Math.max(1, Math.round((zone.xp || 20) * (mini ? 2.2 : 1) * (1 + (wave - 1) * 0.03)));
-    const gold = Math.max(1, Math.round((zone.gold || 3) * (mini ? 2.4 : 1) * (1 + (wave - 1) * 0.025)));
+    const under = Math.max(0, (zone.levelMin || 1) - this.playerLevel());
+    const threat = under > 0 ? (1 + Math.min(0.55, under * 0.08)) : 1;
+    const roleHp = mini ? 1.7 : (elite ? 1.28 : 1);
+    const rolePow = mini ? 1.32 : (elite ? 1.18 : 1);
+    const roleXp = mini ? 2.2 : (elite ? 1.7 : 1);
+    const roleGold = mini ? 2.4 : (elite ? 1.85 : 1);
+    const waveScale = (tpl.scale || 1) * (1 + (wave - 1) * 0.035) * roleHp * threat;
+    const powerScale = (tpl.scale || 1) * (1 + (wave - 1) * 0.028) * rolePow * threat;
+    const xp = Math.max(1, Math.round((zone.xp || 20) * roleXp * (1 + (wave - 1) * 0.03)));
+    const gold = Math.max(1, Math.round((zone.gold || 3) * roleGold * (1 + (wave - 1) * 0.025)));
     const maxHealth = Math.max(8, Math.round((base.maxHealth || base.health || 80) * waveScale));
     return {
       ...JSON.parse(JSON.stringify(base)),
-      id: mini ? ("boss_hunt_" + tpl.id) : ("hunt_" + tpl.id),
+      id: mini ? ("boss_hunt_" + tpl.id) : (elite ? ("elite_hunt_" + tpl.id) : ("hunt_" + tpl.id)),
       name: tpl.name || base.name,
       maxHealth,
       health: maxHealth,
       attack: Math.round((base.attack || base.power || 5) * powerScale),
       power: Math.round((base.power || 5) * powerScale),
-      accuracy: Math.round((base.accuracy || 10) * (1 + (wave - 1) * 0.01)),
+      accuracy: Math.round((base.accuracy || 10) * (1 + (wave - 1) * 0.01) * (elite ? 1.06 : 1)),
       speed: base.speed,
       energy: base.maxEnergy,
       shield: 0,
@@ -8945,6 +9402,7 @@ const Hunt = {
       attackCharge: 0,
       isHunt: true,
       isMiniBoss: !!mini,
+      isElite: !!elite,
       huntFrom: tpl.id,
       experience: xp,
       goldReward: gold,
@@ -8953,7 +9411,7 @@ const Hunt = {
     };
   },
 
-  rollRarity(mini) {
+  rollRarity(mini, elite) {
     const roll = Math.random() * 100;
     if (mini) {
       if (roll < 2) return "legendary";
@@ -8961,6 +9419,14 @@ const Hunt = {
       if (roll < 35) return "rare";
       if (roll < 60) return "uncommon";
       if (roll < 85) return "common";
+      return null;
+    }
+    if (elite) {
+      if (roll < 0.8) return "legendary";
+      if (roll < 5) return "epic";
+      if (roll < 18) return "rare";
+      if (roll < 40) return "uncommon";
+      if (roll < 70) return "common";
       return null;
     }
     if (roll < 0.08) return "legendary";
@@ -9077,15 +9543,18 @@ const Hunt = {
     const zone = session && this.get(session.zoneId);
     if (!zone || !enemy) return { items: [], resources: {} };
     const mini = !!enemy.isMiniBoss;
+    const elite = !!enemy.isElite;
+    if (mini) this.markMiniboss(zone.id);
     const got = { items: [], resources: {} };
-    const resChance = mini ? 1 : 0.5;
+    const resChance = mini ? 1 : (elite ? 0.85 : 0.5);
     if (Math.random() < resChance) {
-      const n = mini ? (2 + Math.floor(Math.random() * 3)) : (1 + (Math.random() < 0.35 ? 1 : 0));
+      const n = mini ? (2 + Math.floor(Math.random() * 3)) : (elite ? (2 + (Math.random() < 0.5 ? 1 : 0)) : (1 + (Math.random() < 0.35 ? 1 : 0)));
       this.addResource(zone.resource, n, session, got);
     }
     if (mini && Math.random() < 0.55) this.addResource("res_scrap_ether", 1 + Math.floor(Math.random() * 2), session, got);
-    else if (!mini && Math.random() < 0.18) this.addResource("res_scrap_ether", 1, session, got);
-    const rarity = this.rollRarity(mini);
+    else if (elite && Math.random() < 0.35) this.addResource("res_scrap_ether", 1, session, got);
+    else if (!mini && !elite && Math.random() < 0.18) this.addResource("res_scrap_ether", 1, session, got);
+    const rarity = this.rollRarity(mini, elite);
     if (rarity) {
       if (this.inventoryFull()) {
         const salvage = this.salvageYield(rarity, 0, zone);
@@ -9267,10 +9736,12 @@ const Hunt = {
     if (!on) return;
     const s = Combat.huntSession || {};
     const wave = document.getElementById("hunt-wave");
-    const mini = this.isMiniWave(s.waves);
+    const mini = this.isMiniWave(s.waves) || !!(typeof Combat !== "undefined" && Combat.enemy && Combat.enemy.isMiniBoss);
+    const elite = !mini && !!(typeof Combat !== "undefined" && Combat.enemy && Combat.enemy.isElite);
     if (wave) {
-      wave.textContent = (mini ? "Мини-босс · " : "") + "Волна " + (s.waves || 1);
+      wave.textContent = (mini ? "Мини-босс · " : elite ? "Элита · " : "") + "Волна " + (s.waves || 1);
       wave.classList.toggle("is-boss", !!mini);
+      wave.classList.toggle("is-elite", !!elite);
     }
     const live = document.getElementById("hunt-live");
     if (live) live.textContent = "+" + (s.exp || 0) + " опыта · +" + (s.gold || 0) + " зол.";
@@ -9279,6 +9750,7 @@ const Hunt = {
     const spd = document.getElementById("btn-hunt-speed");
     if (spd) spd.textContent = "x" + (Combat.huntSpeed || 1);
     bar.classList.toggle("is-boss", !!mini);
+    bar.classList.toggle("is-elite", !!elite);
   },
 
   renderPicker() {
@@ -9312,15 +9784,15 @@ const Hunt = {
         <div class="hunt-zone-body">
           <div class="hunt-zone-top">
             <h3>${this.esc(zone.name)}${story ? '<span class="hunt-story-tag">Сюжет</span>' : ""}</h3>
-            <span class="hunt-zone-lv">${open ? "ур. " + this.rangeLabel(zone) : "с " + zone.levelMin + " ур."}</span>
+            <span class="hunt-zone-lv">${open || this.playerLevel() >= (zone.levelMin || 1) ? "ур. " + this.rangeLabel(zone) : "с " + zone.levelMin + " ур."}</span>
           </div>
           <p>${this.esc(zone.desc)}</p>
-          <div class="hunt-zone-drops">Добыча: ${this.esc(res && res.name || "")}, снаряжение «${this.esc(zone.setName)}»</div>
+          <div class="hunt-zone-drops">Добыча: ${this.esc(res && res.name || "")}, снаряжение «${this.esc(zone.setName)}»${zone.elite && ENEMIES[zone.elite.id] ? " · элита: " + this.esc(ENEMIES[zone.elite.id].name) : ""}${zone.miniboss && ENEMIES[zone.miniboss.id] ? " · мини-босс: " + this.esc(ENEMIES[zone.miniboss.id].name) : ""}</div>
           ${open
             ? (stam < 1
               ? `<button type="button" disabled>Нет выносливости</button>`
               : `<button type="button" class="btn-primary" data-action="start-hunt" data-zone="${zone.id}">В зону</button>`)
-            : `<div class="hunt-zone-lock">Откроется на ${zone.levelMin} уровне</div>`}
+            : `<div class="hunt-zone-lock">${this.esc(this.lockReason(zone))}</div>`}
         </div>
       </article>`;
     });
@@ -10953,6 +11425,7 @@ const Game = {
     if (typeof HUNT_ZONES === "undefined") return [];
     return HUNT_ZONES
       .filter(z => (z.levelMin || 1) > 1 && from < z.levelMin && to >= z.levelMin)
+      .filter(z => typeof Hunt === "undefined" || !Hunt.unlocked || Hunt.unlocked(z))
       .map(z => ({ id: z.id, name: z.name, levelMin: z.levelMin }));
   },
 
