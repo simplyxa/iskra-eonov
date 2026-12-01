@@ -1154,16 +1154,15 @@ html.reduce-motion .fighter-enemy.is-telegraph .fighter-art-wrap { animation: no
   color: #e8d5a3;
   white-space: nowrap;
 }
-#view-forge { padding-bottom: 1.2rem; }
+#view-forge { padding: 0.8rem 0.9rem 1.4rem; box-sizing: border-box; }
 .forge-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
 .forge-head h2 { font-size: 1.05rem; margin: 0; flex: 1; min-width: 0; }
 .forge-lead { margin: 0 0 10px; font-size: 0.8rem; color: #c5d0d2; line-height: 1.4; overflow-wrap: break-word; }
-.forge-zones { display: flex; gap: 6px; overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 2px 0 8px; scrollbar-width: none; }
-.forge-zones::-webkit-scrollbar { display: none; }
-.forge-rares {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+.forge-zones, .forge-rares {
+  display: flex;
+  flex-wrap: wrap;
   gap: 6px;
+  overflow: visible;
   margin: 0 0 10px;
 }
 .forge-zone, .forge-rare, .forge-slot {
@@ -1177,15 +1176,12 @@ html.reduce-motion .fighter-enemy.is-telegraph .fighter-art-wrap { animation: no
   white-space: nowrap;
 }
 .forge-rare {
-  width: 100%;
   box-sizing: border-box;
-  padding: 6px 2px;
+  padding: 6px 10px;
   text-align: center;
-  white-space: normal;
-  line-height: 1.15;
-  font-size: 0.66rem;
-  border-radius: 10px;
-  min-width: 0;
+  white-space: nowrap;
+  line-height: 1.2;
+  font-size: 0.72rem;
 }
 .forge-zone.is-on, .forge-rare.is-on, .forge-slot.is-on, .forge-tab.is-on {
   background: rgba(90,168,255,0.16);
@@ -2684,7 +2680,7 @@ html.reduce-motion .scene-menu-card { transition: none; }
 }
 
 /* Character page */
-#view-character, #view-backpack, #view-skills, #view-skillshop, #view-talents {
+#view-character, #view-backpack, #view-skills, #view-skillshop, #view-talents, #view-forge {
   padding: 0.8rem 0.9rem 1.4rem;
 }
 .hero-stage {
