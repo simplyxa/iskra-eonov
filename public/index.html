@@ -4776,6 +4776,7 @@ html.reduce-motion .home-sheet { transition: none !important; }
         </div>
       </div>
       <p class="settings-version game-version-text" aria-label="Версия игры">__GAME_LABEL__</p>
+      <p class="settings-version" id="app-dims" style="font-size:10px;opacity:.45"></p>
       <div class="modal-actions">
         <button type="button" class="btn-quiet" id="btn-logout">На титульный экран</button>
         <button type="button" class="btn-flee" id="btn-reset-save">Сбросить сохранение</button>
@@ -19470,6 +19471,37 @@ document.addEventListener("DOMContentLoaded", () => {
     ["gesturestart", "gesturechange", "gestureend"].forEach(function (t) { document.addEventListener(t, no, { passive: false }); });
     document.addEventListener("touchmove", function (e) { if (e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, { passive: false });
   } catch (e) {}
+})();
+</script>
+<script>
+// iPhone в режиме приложения после обновления/повторного запуска иногда отдаёт окну высоту короче экрана на 62 px
+// (помогает только переустановка иконки). Заставляем iOS пересчитать окно: перезаписываем viewport и шлём resize.
+(function kickViewport() {
+  var dims = function () {
+    var e = document.getElementById("app-dims");
+    if (e) e.textContent = "inner " + window.innerHeight + " / screen " + (window.screen ? window.screen.height : 0) + " / " + (document.documentElement.clientHeight);
+  };
+  var kick = function () {
+    try {
+      var m = document.querySelector("meta[name=viewport]");
+      if (m) {
+        var c = m.getAttribute("content");
+        m.setAttribute("content", c + ", minimum-scale=1");
+        requestAnimationFrame(function () {
+          m.setAttribute("content", c);
+          window.dispatchEvent(new Event("resize"));
+          setTimeout(dims, 150);
+        });
+      }
+      window.scrollTo(0, 0);
+    } catch (e) {}
+    dims();
+  };
+  var app = window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+  if (!app) { dims(); return; }
+  window.addEventListener("pageshow", kick);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) kick(); });
+  [0, 400, 1200].forEach(function (ms) { setTimeout(kick, ms); });
 })();
 </script>
 </body>
