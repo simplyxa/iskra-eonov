@@ -1702,6 +1702,18 @@ body:has(#screen-game.active) {
 #screen-game.active {
   display: flex;
 }
+/* Как в Northfall: оболочку крепим к окну (fixed), а не к высоте html. На iPhone в режиме приложения
+   высота html бывала короче экрана на 62 px, и под меню оставалась полоса. */
+#screen-game.active {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: auto;
+  max-height: none;
+  margin: 0 auto;
+}
 @media (min-width: 900px) {
   #screen-game {
     max-width: 600px;
@@ -1979,7 +1991,7 @@ html.reduce-motion #btn-etherit-plus:active:not(:disabled) {
   gap: 0;
   background: var(--bg2);
   border-top: 1px solid var(--border);
-  padding: 0.2rem env(safe-area-inset-right, 0px) 0.15rem env(safe-area-inset-left, 0px);
+  padding: 0.2rem env(safe-area-inset-right, 0px) calc(0.15rem + env(safe-area-inset-bottom, 0px)) env(safe-area-inset-left, 0px);
   z-index: 20;
 }
 .game-version {
@@ -3440,8 +3452,8 @@ html.reduce-motion .home-sheet { transition: none !important; }
 
 @media (max-width: 600px) {
   #screen-game.active {
-    height: 100%;
-    max-height: 100%;
+    height: auto;
+    max-height: none;
     min-height: 0;
   }
   .main-area { flex: none; flex-direction: column; overflow: visible; }
