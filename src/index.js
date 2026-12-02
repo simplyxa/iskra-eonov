@@ -2,6 +2,7 @@ import http from "http";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
+import zlib from "zlib";
 import crypto, { randomUUID } from "crypto";
 import { neon } from "@neondatabase/serverless";
 import dotenv from "dotenv";
@@ -207,6 +208,36 @@ async function initDb() {
   await applyAdminLogins(sql);
   await initWorldBossTables(sql);
   console.log("DB ready");
+}
+
+// HTML игры весит ~740 КБ. Без сжатия на мобильной сети он качается секундами,
+// а заставка всё это время стоит с пустой полоской. Сжатое тело кэшируем в памяти.
+const compressedPages = new Map();
+function sendHtml(req, res, html) {
+  const headers = {
+    "Content-Type": "text/html; charset=utf-8",
+    "Cache-Control": "no-cache",
+    "X-Content-Type-Options": "nosniff",
+    Vary: "Accept-Encoding",
+  };
+  const accepted = String(req.headers["accept-encoding"] || "");
+  const enc = /\bbr\b/.test(accepted) ? "br" : /\bgzip\b/.test(accepted) ? "gzip" : null;
+  if (!enc) {
+    res.writeHead(200, headers);
+    return res.end(html);
+  }
+  const key = enc + ":" + crypto.createHash("sha1").update(html).digest("hex");
+  let body = compressedPages.get(key);
+  if (!body) {
+    const raw = Buffer.from(html, "utf8");
+    body = enc === "br"
+      ? zlib.brotliCompressSync(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } })
+      : zlib.gzipSync(raw, { level: 6 });
+    if (compressedPages.size >= 8) compressedPages.clear();
+    compressedPages.set(key, body);
+  }
+  res.writeHead(200, { ...headers, "Content-Encoding": enc, "Content-Length": body.length });
+  return res.end(body);
 }
 
 function clientIp(req) {
@@ -656,12 +687,7 @@ const server = http.createServer(async (req, res) => {
     if (method === "GET" && (reqPath === "/" || reqPath === "/play" || reqPath === "/play/" || reqPath === "/game" || reqPath === "/play/index.html")) {
       try {
         const html = injectVersions(fs.readFileSync(gameFile, "utf8"));
-        res.writeHead(200, {
-          "Content-Type": "text/html; charset=utf-8",
-          "Cache-Control": "no-cache",
-          "X-Content-Type-Options": "nosniff",
-        });
-        return res.end(html);
+        return sendHtml(req, res, html);
       } catch (e) {
         console.error(e);
         return send(req, res, 404, { error: "Not found" });
@@ -671,12 +697,7 @@ const server = http.createServer(async (req, res) => {
     if (method === "GET" && (reqPath === "/admin" || reqPath === "/admin/")) {
       try {
         const html = fs.readFileSync(path.join(publicDir, "admin.html"), "utf8");
-        res.writeHead(200, {
-          "Content-Type": "text/html; charset=utf-8",
-          "Cache-Control": "no-cache",
-          "X-Content-Type-Options": "nosniff",
-        });
-        return res.end(html);
+        return sendHtml(req, res, html);
       } catch (e) {
         console.error(e);
         return send(req, res, 404, { error: "Not found" });

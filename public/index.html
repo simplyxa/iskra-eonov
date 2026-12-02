@@ -3498,7 +3498,7 @@ html.reduce-motion .home-sheet { transition: none !important; }
 }
 .boot-bar-fill {
   height: 100%;
-  width: 0;
+  width: 6%;
   background: linear-gradient(90deg, #147e78, #3ec8c0, #d4a24a);
   transition: width 0.25s ease;
 }
@@ -4830,6 +4830,7 @@ const Account = {
 
   isLoggedIn() { return !!(this.user && this.user.login); },
 
+  ready: Promise.resolve(),
   heroes: [],
   maxHeroes: 5,
   _heroesLoading: false,
@@ -15409,7 +15410,8 @@ const HomeScene = {
     document.addEventListener("visibilitychange", () => this.sync());
     this.readHourOverride();
     this.paintTint();
-    this.loadSprites();
+    if (typeof Boot !== "undefined") Boot.defer(() => this.loadSprites());
+    else this.loadSprites();
     this.syncBoss();
     this.sync();
     this.setPlate();
@@ -16365,7 +16367,7 @@ const UI = {
     Sound.syncUI();
     Prefs.syncUI();
     Account.loadProviders();
-    Account.restore();
+    Account.ready = Account.restore();
     loadMotd();
     loadAppVersion();
     ScrollLock.bind();
@@ -16373,7 +16375,7 @@ const UI = {
     HomeScene.boot();
     this.showScreen("title");
     if (typeof UpdateNotice !== "undefined") UpdateNotice.init();
-    Art.prefetchFor("home");
+    Boot.defer(() => Art.prefetchFor("home"));
   },
 
   bindEvents() {
@@ -18908,12 +18910,16 @@ const Boot = {
   ],
   tipTimer: null,
 
+  // Нужное для первого экрана: то, что заставка и титул рисуют сами.
   criticalUrls() {
+    return [Art.named("title.webp"), Art.named("emblem.webp")];
+  },
+
+  // Всё остальное качается уже после заставки, в простое.
+  backgroundUrls() {
     const urls = [
-      Art.named("title.webp"),
-      Art.named("emblem.webp"),
-      Art.named("item_premium_currency.webp"),
       Art.named("home_plaza.webp"),
+      Art.named("item_premium_currency.webp"),
       Art.named("sprite_whale.webp"),
       Art.named("sprite_ship.webp"),
       Art.named("ui_battles.webp"),
@@ -18923,27 +18929,31 @@ const Boot = {
       Art.named("ui_world_boss.webp"),
       Art.named("ui_event.webp"),
       Art.named("ui_promo.webp"),
-      Art.named("ui_daily.webp"),
-      ...["guardian", "void_herald", "dawn_blade", "star_priest", "ether_shadow"].map((id) => Art.file("class", id))
+      Art.named("ui_daily.webp")
     ];
     try {
       const raw = localStorage.getItem(SAVE_KEY);
-      if (raw) {
-        const data = JSON.parse(raw);
-        const loc = (data && (data.currentLocation || (data.data && data.data.currentLocation))) || "start_plaza";
-        const classId = data && (data.player && data.player.classId || data.classId);
-        urls.push(Art.file("loc", loc || "start_plaza"));
-        if (classId) {
-          const g = data && data.player && data.player.gender;
-          urls.push(Art.classFile(classId, g));
-        }
-      } else {
-        urls.push(Art.file("loc", "start_plaza"));
+      const data = raw ? JSON.parse(raw) : null;
+      const loc = (data && (data.currentLocation || (data.data && data.data.currentLocation))) || "start_plaza";
+      urls.unshift(Art.file("loc", loc));
+      const classId = data && (data.player && data.player.classId || data.classId);
+      if (classId) {
+        const g = data && data.player && data.player.gender;
+        urls.unshift(Art.classFile(classId, g));
       }
     } catch {
-      urls.push(Art.file("loc", "start_plaza"));
+      urls.unshift(Art.file("loc", "start_plaza"));
     }
+    ["guardian", "void_herald", "dawn_blade", "star_priest", "ether_shadow"].forEach((id) => urls.push(Art.file("class", id)));
     return [...new Set(urls.filter(Boolean))];
+  },
+
+  revealed: false,
+  deferred: [],
+  // Тяжёлые задачи инициализации ждут, пока заставка уйдёт, чтобы не отнимать канал у первого экрана.
+  defer(fn) {
+    if (this.revealed) fn();
+    else this.deferred.push(fn);
   },
 
   rotateTip() {
@@ -18966,16 +18976,29 @@ const Boot = {
   start() {
     const bar = document.getElementById("boot-bar-fill");
     const urls = this.criticalUrls();
+    // Вход в аккаунт стартует вместе с картинками: к концу заставки титул уже знает, кто играет.
+    const account = (typeof Account !== "undefined" && Account.ready) || Promise.resolve();
+    const total = urls.length + 1;
     let done = 0;
     this.rotateTip();
     this.tipTimer = window.setInterval(() => this.rotateTip(), 2400);
     const tick = () => {
       done += 1;
-      if (bar) bar.style.width = Math.min(100, Math.round((done / Math.max(1, urls.length)) * 100)) + "%";
+      if (bar) bar.style.width = Math.min(100, Math.round((done / total) * 100)) + "%";
     };
-    const preload = Promise.all(urls.map((u) => this.loadOne(u).then(tick)));
-    const cap = new Promise((resolve) => window.setTimeout(resolve, 8000));
-    return Promise.race([preload, cap]).then(() => this.hide());
+    const preload = Promise.all([
+      ...urls.map((u) => this.loadOne(u).then(tick)),
+      Promise.resolve(account).catch(() => {}).then(tick)
+    ]);
+    const cap = new Promise((resolve) => window.setTimeout(resolve, 6000));
+    return Promise.race([preload, cap]).then(() => this.hide()).then(() => this.afterReveal());
+  },
+
+  afterReveal() {
+    this.revealed = true;
+    const queue = this.deferred.splice(0);
+    queue.forEach((fn) => { try { fn(); } catch (e) { console.error(e); } });
+    Art.idlePrefetch(this.backgroundUrls());
   },
 
   hide() {
@@ -19006,18 +19029,18 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch { /* */ }
     navigator.serviceWorker.register("/sw.js").catch(() => {});
   }
-  Boot.start().finally(() => {
+  // Игра оживает сразу, пока крутится заставка: кнопки работают, вход в аккаунт уже идёт.
+  try {
     UI.init();
-    Art.preload(Art.file("loc", "start_plaza"));
-    ["guardian", "void_herald", "dawn_blade", "star_priest", "ether_shadow"].forEach(id => {
-      Art.preload(Art.file("class", id));
-    });
-    const hasSave = localStorage.getItem(SAVE_KEY) || localStorage.getItem(PLAYER_ID_KEY);
-    if (hasSave) {
-      const btn = document.getElementById("btn-continue");
-      if (btn) btn.style.display = "inline-block";
-    }
-  });
+  } catch (e) {
+    console.error(e);
+  }
+  const hasSave = localStorage.getItem(SAVE_KEY) || localStorage.getItem(PLAYER_ID_KEY);
+  if (hasSave) {
+    const btn = document.getElementById("btn-continue");
+    if (btn) btn.style.display = "inline-block";
+  }
+  Boot.start();
 });
   </script>
 </body>
