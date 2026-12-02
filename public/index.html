@@ -41,8 +41,7 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   touch-action: manipulation;
-  height: 100%;
-  overflow: hidden;
+  min-height: 100%;
   overscroll-behavior: none;
 }
 
@@ -59,12 +58,13 @@ body {
   background: var(--bg);
   color: var(--text);
   line-height: 1.5;
-  height: 100%;
+  /* Как в Northfall: тело не fixed, высота по экрану (dvh). */
+  height: 100vh;
+  height: 100dvh;
+  min-height: 100%;
   width: 100%;
   overflow: hidden;
   overscroll-behavior: none;
-  position: fixed;
-  inset: 0;
   touch-action: manipulation;
 }
 
