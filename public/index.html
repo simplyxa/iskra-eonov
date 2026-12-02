@@ -4667,6 +4667,10 @@ html.reduce-motion .home-sheet { transition: none !important; }
         <span>Меньше анимаций</span>
         <button type="button" id="btn-reduce-motion" class="btn-quiet">Выкл.</button>
       </div>
+      <div class="setting-row" id="row-tilt" hidden>
+        <span>Наклон телефона на главной</span>
+        <button type="button" id="btn-tilt" class="btn-quiet">Выкл.</button>
+      </div>
       <div class="admin-preview-box" id="admin-boss-preview" hidden>
         <p class="account-note">Предпросмотр кнопки «В бой» (только для админа, на этом устройстве)</p>
         <div class="setting-row">
@@ -14588,8 +14592,14 @@ const PREFS_KEY = "aeonira_prefs";
 const Prefs = {
   reducedMotion: false,
   userSet: false,
+  // Параллакс от датчика. На iPhone включается только вручную: система спрашивает
+  // доступ к датчикам при каждой загрузке страницы, и навязывать этот запрос нельзя.
+  tilt: true,
+  tiltSet: false,
   load() {
     const prefers = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const needsAsk = typeof HomeScene !== "undefined" && HomeScene.asksEveryLoad();
+    this.tilt = !needsAsk;
     try {
       const d = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}");
       if (typeof d.reducedMotion === "boolean") {
@@ -14598,22 +14608,47 @@ const Prefs = {
       } else {
         this.reducedMotion = prefers;
       }
+      if (typeof d.tilt === "boolean") {
+        this.tilt = d.tilt;
+        this.tiltSet = true;
+      }
     } catch {
       this.reducedMotion = prefers;
     }
+    try { localStorage.removeItem("aeonira_home_tilt"); } catch {}
     this.syncUI();
+  },
+  save() {
+    const d = {};
+    if (this.userSet) d.reducedMotion = this.reducedMotion;
+    if (this.tiltSet) d.tilt = this.tilt;
+    try { localStorage.setItem(PREFS_KEY, JSON.stringify(d)); } catch {}
   },
   setReducedMotion(on) {
     this.reducedMotion = !!on;
     this.userSet = true;
-    try { localStorage.setItem(PREFS_KEY, JSON.stringify({ reducedMotion: this.reducedMotion })); } catch {}
+    this.save();
     this.syncUI();
     if (typeof HomeScene !== "undefined") HomeScene.onPrefs();
+  },
+  setTilt(on) {
+    this.tilt = !!on;
+    this.tiltSet = true;
+    this.save();
+    this.syncUI();
+    if (typeof HomeScene === "undefined") return;
+    // Вызов идёт прямо из нажатия кнопки: только так iOS покажет запрос доступа.
+    if (this.tilt) HomeScene.requestTilt();
+    else HomeScene.stopTilt();
   },
   syncUI() {
     const btn = document.getElementById("btn-reduce-motion");
     if (btn) btn.textContent = this.reducedMotion ? "Вкл." : "Выкл.";
     document.documentElement.classList.toggle("reduce-motion", this.reducedMotion);
+    const row = document.getElementById("row-tilt");
+    if (row) row.hidden = !(typeof HomeScene !== "undefined" && HomeScene.hasTiltSensor());
+    const tiltBtn = document.getElementById("btn-tilt");
+    if (tiltBtn) tiltBtn.textContent = this.tilt ? "Вкл." : "Выкл.";
   }
 };
 
@@ -15541,6 +15576,7 @@ const HomeScene = {
 
   bindTilt() {
     const on = (e) => {
+      if (typeof Prefs !== "undefined" && !Prefs.tilt) return;
       const g = typeof e.gamma === "number" ? e.gamma : 0;
       const b = typeof e.beta === "number" ? e.beta : 0;
       this.targetX = Math.max(-1, Math.min(1, g / 28));
@@ -15581,13 +15617,6 @@ const HomeScene = {
   bindTiltGesture() {
     if (this._tiltClickBound) return;
     this._tiltClickBound = true;
-    // v1.29 stored "denied" when requestPermission failed from pointerdown
-    // (no dialog was shown). Drop that flag so iOS can ask again.
-    try {
-      if (localStorage.getItem("aeonira_home_tilt") === "denied") {
-        localStorage.removeItem("aeonira_home_tilt");
-      }
-    } catch {}
     const onGesture = (e) => {
       if (!e || e.isTrusted === false) return;
       this.requestTilt();
@@ -15600,8 +15629,33 @@ const HomeScene = {
     this._onTiltGesture = onGesture;
   },
 
+  needsTiltPermission() {
+    const DOE = window.DeviceOrientationEvent;
+    return !!(DOE && typeof DOE.requestPermission === "function");
+  },
+
+  // iPhone и iPad спрашивают доступ к датчикам заново при каждой загрузке страницы.
+  // Chrome на Android тоже имеет requestPermission, но ничего не спрашивает.
+  asksEveryLoad() {
+    const ua = navigator.userAgent || "";
+    const ios = /iP(hone|ad|od)/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    return ios && this.needsTiltPermission();
+  },
+
+  hasTiltSensor() {
+    return !!window.DeviceOrientationEvent && (this.needsTiltPermission() || "ontouchstart" in window);
+  },
+
+  stopTilt() {
+    this.tiltOn = false;
+    this.targetX = 0;
+    this.targetY = 0;
+  },
+
   requestTilt() {
-    if (this.tiltPermission === "granted") return;
+    // Без согласия игрока систему о датчиках не спрашиваем.
+    if (typeof Prefs !== "undefined" && !Prefs.tilt) return;
+    if (this.tiltPermission === "granted" || this.tiltPermission === "denied") return;
     if (this.reduced()) return;
     const DOE = window.DeviceOrientationEvent;
     if (!DOE || typeof DOE.requestPermission !== "function") {
@@ -15622,11 +15676,15 @@ const HomeScene = {
     req.then((state) => {
       if (state === "granted") {
         this.tiltPermission = "granted";
-        try { localStorage.setItem("aeonira_home_tilt", "granted"); } catch {}
       } else if (state === "denied") {
+        // Отказ запоминаем: больше не спрашиваем, пока игрок сам не включит заново.
         this.tiltPermission = "denied";
-        // Do not persist, and do not stop later taps: a false "denied"
-        // from an invalid gesture must not block the following click.
+        if (typeof Prefs !== "undefined") {
+          Prefs.tilt = false;
+          Prefs.tiltSet = true;
+          Prefs.save();
+          Prefs.syncUI();
+        }
       }
     }).catch(() => {
       // Invalid gesture or API throw — allow the next trusted click/touchend to retry.
@@ -16693,6 +16751,11 @@ const UI = {
     document.getElementById("btn-cabinet-logout")?.addEventListener("click", () => Account.logout());
     document.getElementById("btn-reduce-motion")?.addEventListener("click", () => {
       Prefs.setReducedMotion(!Prefs.reducedMotion);
+    });
+    document.getElementById("btn-tilt")?.addEventListener("click", () => {
+      // После отказа iOS второй раз не спрашивает до перезапуска браузера.
+      if (!Prefs.tilt) HomeScene.tiltPermission = null;
+      Prefs.setTilt(!Prefs.tilt);
     });
     document.getElementById("btn-sheet-close")?.addEventListener("click", () => this.closeHomeSheet());
     document.getElementById("btn-full-log")?.addEventListener("click", () => {
