@@ -2074,6 +2074,18 @@ html.reduce-motion #btn-etherit-plus:active:not(:disabled) {
   background-position: center 42%;
   background-repeat: no-repeat;
 }
+/* Слои из отдельных картинок с прозрачностью (HOME_LAYERS). Пока файлов нет, работает старая сцена. */
+.home-layer-art {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.home-layer-art.ready { opacity: 1; }
+.home-layer-art.is-base { background-color: #081014; }
+.home-layer-art.is-front { z-index: 4; }
+.home-scene.is-layered > .home-layer:not(.home-layer-art) {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
 .home-layer-far {
   z-index: 0;
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 36%, transparent 58%);
@@ -4699,6 +4711,16 @@ html.reduce-motion .home-sheet { transition: none !important; }
             <option value="off">Выключить</option>
           </select>
         </div>
+        <div class="setting-row">
+          <label for="set-home-season">Сезон на главной</label>
+          <select id="set-home-season">
+            <option value="auto">По дате</option>
+            <option value="winter">Зима</option>
+            <option value="spring">Весна</option>
+            <option value="summer">Лето</option>
+            <option value="autumn">Осень</option>
+          </select>
+        </div>
       </div>
       <p class="settings-version game-version-text" aria-label="Версия игры">__GAME_LABEL__</p>
       <div class="modal-actions">
@@ -5081,6 +5103,8 @@ const Account = {
       HomeScene.readSnowOverride();
       snowSel.value = HomeScene.storedSnowLabel();
     }
+    const seasonSel = document.getElementById("set-home-season");
+    if (seasonSel && typeof HomeScene !== "undefined") seasonSel.value = HomeScene.storedSeasonLabel();
   },
 
   offerSave(kind) {
@@ -15131,7 +15155,24 @@ const SceneMenus = {
   }
 };
 
+// Слои главной, от дальнего к ближнему. Файлы лежат в public/art. Все слои одного размера
+// (720x1280 или кратно) и совпадают по композиции, чтобы без сдвига складываться в одну картину.
+// depth: на сколько пикселей слой уезжает при полном наклоне (дальше слой — меньше число).
+// base: нижний непрозрачный слой; без него слои не включаются и остаётся старая сцена.
+// front: слой рисуется поверх искр, тумана и летающих китов.
+// Нет файла — слой пропускается. Максимум depth около 30: дальше у краёв покажется пустота.
+const HOME_LAYERS = [
+  { id: "sky",  file: "home_layer_sky.webp",  depth: 3,  base: true },
+  { id: "far",  file: "home_layer_far.webp",  depth: 8 },
+  { id: "mid",  file: "home_layer_mid.webp",  depth: 16 },
+  { id: "fore", file: "home_layer_fore.webp", depth: 28, front: true }
+];
+
 const HomeScene = {
+  layerEls: [],
+  seasonOverride: null,
+  _layerSeason: null,
+  _layerToken: 0,
   running: false,
   raf: 0,
   canvas: null,
@@ -15297,16 +15338,54 @@ const HomeScene = {
     return undefined;
   },
 
+  // Метеорологические сезоны северного полушария: зима — декабрь, январь, февраль.
+  seasonFor(d) {
+    const m = (d || new Date()).getMonth();
+    if (m === 11 || m <= 1) return "winter";
+    if (m <= 4) return "spring";
+    if (m <= 7) return "summer";
+    return "autumn";
+  },
+
+  parseSeason(raw) {
+    const s = String(raw == null ? "" : raw).trim().toLowerCase();
+    return ["winter", "spring", "summer", "autumn"].includes(s) ? s : null;
+  },
+
+  // Сезон главной: ?season= в адресе, затем выбор админа на этом устройстве, затем дата.
+  season() {
+    try {
+      const q = this.parseSeason(new URLSearchParams(location.search).get("season"));
+      if (q) return q;
+    } catch {}
+    return this.seasonOverride || this.parseSeason(this.storedSeasonLabel()) || this.seasonFor();
+  },
+
+  storedSeasonLabel() {
+    try { return this.parseSeason(localStorage.getItem("aeonira_home_season")) || "auto"; } catch { return "auto"; }
+  },
+
+  setSeason(value) {
+    const season = this.parseSeason(value);
+    this.seasonOverride = season;
+    try {
+      if (season) localStorage.setItem("aeonira_home_season", season);
+      else localStorage.removeItem("aeonira_home_season");
+    } catch {}
+    if (!this.snow.length) this.initSnow();
+    this.loadLayers();
+    if (this.visible() && (this.reduced() || !this.running)) this.drawStatic();
+    return this.season();
+  },
+
   isSnowSeason(d) {
-    const dt = d || new Date();
-    const m = dt.getMonth();
-    return m === 11 || m === 0 || m === 1;
+    return this.seasonFor(d) === "winter";
   },
 
   snowEnabled() {
     if (this.urlSnow === true || this.urlSnow === false) return this.urlSnow;
     if (this.snowOverride === true || this.snowOverride === false) return this.snowOverride;
-    return this.isSnowSeason();
+    return this.season() === "winter";
   },
 
   readSnowOverride() {
@@ -15445,12 +15524,76 @@ const HomeScene = {
     document.addEventListener("visibilitychange", () => this.sync());
     this.readHourOverride();
     this.paintTint();
-    if (typeof Boot !== "undefined") Boot.defer(() => this.loadSprites());
-    else this.loadSprites();
+    if (typeof Boot !== "undefined") {
+      Boot.defer(() => this.loadSprites());
+      Boot.defer(() => this.loadLayers());
+    } else {
+      this.loadSprites();
+      this.loadLayers();
+    }
     this.syncBoss();
     this.sync();
     this.setPlate();
     Board.load();
+  },
+
+  // Проверяем, какие слои есть на сервере, и собираем из них сцену. Для каждого слоя сначала ищем
+  // файл сезона (home_layer_fore_winter.webp), потом общий (home_layer_fore.webp).
+  // Нет нижнего слоя — остаёмся на старой сцене.
+  loadLayers() {
+    if (typeof Art === "undefined") return;
+    const scene = document.getElementById("home-scene");
+    if (!scene) return;
+    const season = this.season();
+    if (this.layerEls.length && this._layerSeason === season) return;
+    const token = ++this._layerToken;
+    const tryLoad = (file) => new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => resolve(img.naturalWidth > 0 ? file : null);
+      img.onerror = () => resolve(null);
+      img.src = Art.named(file);
+    });
+    const probe = (spec) => Promise.all([
+      tryLoad(spec.file.replace(/\.webp$/, "_" + season + ".webp")),
+      tryLoad(spec.file)
+    ]).then(([seasonal, generic]) => {
+      const file = seasonal || generic;
+      return file ? Object.assign({}, spec, { file }) : null;
+    });
+    Promise.all(HOME_LAYERS.map(probe)).then((found) => {
+      if (token !== this._layerToken) return;
+      const ok = found.filter(Boolean);
+      this.clearLayers(scene);
+      if (ok.some((l) => l.base)) {
+        this._layerSeason = season;
+        this.buildLayers(scene, ok);
+      } else {
+        this._layerSeason = null;
+      }
+    });
+  },
+
+  clearLayers(scene) {
+    this.layerEls.forEach((l) => l.el.remove());
+    this.layerEls = [];
+    scene.classList.remove("is-layered");
+  },
+
+  buildLayers(scene, specs) {
+    const before = document.getElementById("home-tint");
+    this.layerEls = specs.map((spec, i) => {
+      const el = document.createElement("div");
+      el.className = "home-layer home-layer-art" + (spec.base ? " is-base" : "") + (spec.front ? " is-front" : "");
+      el.dataset.layer = spec.id;
+      el.setAttribute("aria-hidden", "true");
+      el.style.backgroundImage = 'url("' + Art.named(spec.file) + '")';
+      if (!spec.front) el.style.zIndex = String(Math.min(i, 2));
+      scene.insertBefore(el, before);
+      return { el, depth: Math.max(0, Math.min(30, Number(spec.depth) || 0)) };
+    });
+    scene.classList.add("is-layered");
+    this.applyParallax(this.tiltX || 0, this.tiltY || 0);
+    requestAnimationFrame(() => this.layerEls.forEach((l) => l.el.classList.add("ready")));
   },
 
   loadSprites() {
@@ -15532,9 +15675,9 @@ const HomeScene = {
   initSnow() {
     this.snow = [];
     const layers = [
-      { n: 24, z: 0.25, r0: 0.55, r1: 1.15, vy0: 0.018, vy1: 0.032, a: 0.22 },
-      { n: 20, z: 0.55, r0: 1.1, r1: 1.9, vy0: 0.032, vy1: 0.055, a: 0.34 },
-      { n: 14, z: 0.9, r0: 1.8, r1: 3.1, vy0: 0.055, vy1: 0.09, a: 0.48 }
+      { n: 38, z: 0.25, r0: 0.55, r1: 1.15, vy0: 0.018, vy1: 0.032, a: 0.22 },
+      { n: 30, z: 0.55, r0: 1.1, r1: 1.9, vy0: 0.032, vy1: 0.055, a: 0.34 },
+      { n: 18, z: 0.9, r0: 1.8, r1: 3.1, vy0: 0.055, vy1: 0.09, a: 0.48 }
     ];
     for (let i = 0; i < layers.length; i++) {
       const L = layers[i];
@@ -15872,6 +16015,10 @@ const HomeScene = {
   },
 
   applyParallax(tx, ty) {
+    if (this.layerEls.length) {
+      this.layerEls.forEach((l) => { l.el.style.transform = this.layerShift(tx, ty, l.depth); });
+      return;
+    }
     const far = document.getElementById("home-layer-far");
     const mid = document.getElementById("home-plate");
     const near = document.getElementById("home-layer-near");
@@ -16841,6 +16988,9 @@ const UI = {
     });
     document.getElementById("set-home-snow")?.addEventListener("change", (e) => {
       if (typeof HomeScene !== "undefined") HomeScene.setSnow(e.target.value);
+    });
+    document.getElementById("set-home-season")?.addEventListener("change", (e) => {
+      if (typeof HomeScene !== "undefined") HomeScene.setSeason(e.target.value);
     });
     document.getElementById("btn-open-admin")?.addEventListener("click", () => { location.href = "/admin"; });
     document.getElementById("btn-save-hero-name")?.addEventListener("click", () => {
