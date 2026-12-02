@@ -35,6 +35,9 @@
 }
 
 html {
+  /* На iPhone в режиме приложения страница бывает короче экрана на высоту строки состояния (62 px).
+     Этот хвост красится цветом html, поэтому делаем его цветом нижнего меню, а не чёрным. */
+  background: #121c1f;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   touch-action: manipulation;
@@ -57,7 +60,6 @@ body {
   color: var(--text);
   line-height: 1.5;
   height: 100%;
-  height: var(--app-h, 100%);
   width: 100%;
   overflow: hidden;
   overscroll-behavior: none;
@@ -4729,7 +4731,6 @@ html.reduce-motion .home-sheet { transition: none !important; }
         </div>
       </div>
       <p class="settings-version game-version-text" aria-label="Версия игры">__GAME_LABEL__</p>
-      <p class="settings-version" id="app-dims" style="font-size:10px;opacity:.5"></p>
       <div class="modal-actions">
         <button type="button" class="btn-quiet" id="btn-logout">На титульный экран</button>
         <button type="button" class="btn-flee" id="btn-reset-save">Сбросить сохранение</button>
@@ -4793,28 +4794,6 @@ html.reduce-motion .home-sheet { transition: none !important; }
 
 
   <script>
-// iOS в режиме приложения иногда отдаёт html высоту меньше экрана: внизу остаётся чёрная полоса под меню.
-(function () {
-  var set = function () {
-    try {
-      var h = window.innerHeight;
-      var vv = window.visualViewport ? window.visualViewport.height : 0;
-      if (vv > h) h = vv;
-      var standalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
-      var sh = window.screen ? window.screen.height : 0;
-      if (standalone && window.innerHeight > window.innerWidth && sh > h && sh - h < 200) h = sh;
-      window.__appDims = "inner " + window.innerHeight + " / vv " + Math.round(vv) + " / screen " + sh + " / app " + h;
-      document.documentElement.style.setProperty("--app-h", h + "px");
-    } catch (e) {}
-  };
-  set();
-  window.addEventListener("resize", set);
-  window.addEventListener("orientationchange", function () { setTimeout(set, 250); });
-  window.addEventListener("pageshow", set);
-  window.addEventListener("load", function () { var e = document.getElementById("app-dims"); if (e) e.textContent = window.__appDims || ""; });
-})();
-</script>
-<script>
 // Классы в стиле Skyforge
 
 // Тот же origin, что и страница: Fly и локальный node пишут в свой API.
