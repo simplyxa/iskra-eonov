@@ -16231,6 +16231,73 @@ const HomeScene = {
     ctx.restore();
   },
 
+  // Где на экране шар врат на среднем слое (в долях картинки 720x1280, она лежит как background-size: cover).
+  orbAnchor(w, h) {
+    const bw = w * 1.14, bh = h * 1.14;
+    const s = Math.max(bw / 720, bh / 1280);
+    const iw = 720 * s, ih = 1280 * s;
+    const left = -0.07 * w + (bw - iw) * 0.5;
+    const top = -0.07 * h + (bh - ih) * 0.42;
+    return { x: left + iw * 0.5, y: top + ih * 0.31, top: top + ih * 0.115, s };
+  },
+
+  // Луч от шара врат вверх, в грозовое небо. Рисуется на канвасе, поэтому дышит и сияет по времени суток.
+  drawBeam(ctx, w, h, now, frozen) {
+    if (!this.layerEls.length) return;
+    const a = this.orbAnchor(w, h);
+    const pulse = frozen ? 0.85 : 0.8 + 0.2 * Math.sin(now * 0.0019) + 0.06 * Math.sin(now * 0.007);
+    const k = Math.min(1.3, 0.55 + this.glowMul * 0.5) * pulse;
+    const bw = Math.max(5, w * 0.02);
+    const topY = -h * 0.02;
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    // мягкое свечение: несколько узких полос друг в друге, края получаются плавными
+    for (let i = 0; i < 6; i++) {
+      const half = bw * (0.35 + i * 0.32);
+      const al = 0.075 * k;
+      const lg = ctx.createLinearGradient(0, a.y, 0, topY);
+      lg.addColorStop(0, "rgba(90,235,235," + al + ")");
+      lg.addColorStop(0.6, "rgba(120,225,225," + (al * 0.7) + ")");
+      lg.addColorStop(0.9, "rgba(255,206,120," + al + ")");
+      lg.addColorStop(1, "rgba(255,206,120," + (al * 0.3) + ")");
+      ctx.fillStyle = lg;
+      ctx.fillRect(a.x - half, topY, half * 2, a.y - topY);
+    }
+    let g;
+    // яркая жила
+    g = ctx.createLinearGradient(0, a.y, 0, topY);
+    g.addColorStop(0, "rgba(235,255,255," + (0.95 * k) + ")");
+    g.addColorStop(0.5, "rgba(170,245,245," + (0.70 * k) + ")");
+    g.addColorStop(0.88, "rgba(255,226,150," + (0.80 * k) + ")");
+    g.addColorStop(1, "rgba(255,226,150," + (0.40 * k) + ")");
+    ctx.fillStyle = g;
+    ctx.fillRect(a.x - bw * 0.14, topY, bw * 0.28, a.y - topY);
+    // сияние вокруг шара и в точке, где луч входит в молнии
+    const halo = (x, y, r, c, al) => {
+      const rg = ctx.createRadialGradient(x, y, 0, x, y, r);
+      rg.addColorStop(0, "rgba(" + c + "," + al + ")");
+      rg.addColorStop(1, "rgba(" + c + ",0)");
+      ctx.fillStyle = rg;
+      ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    };
+    halo(a.x, a.y, w * 0.2, "110,240,240", 0.42 * k);
+    halo(a.x, a.top, w * 0.16, "255,206,120", 0.30 * k);
+    // искры, поднимающиеся по лучу
+    if (!frozen) {
+      for (let i = 0; i < 9; i++) {
+        const t = ((now * 0.00028 * (0.7 + (i % 3) * 0.25) + i * 0.173) % 1);
+        const y = a.y - (a.y - topY) * t;
+        const x = a.x + Math.sin(now * 0.002 + i * 2.1) * bw * 0.9;
+        const al = Math.sin(t * Math.PI) * 0.8 * k;
+        ctx.fillStyle = "rgba(230,255,250," + al + ")";
+        ctx.beginPath();
+        ctx.arc(x, y, 1.1 + (i % 3) * 0.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  },
+
   drawNightGlow(ctx, w, h, amount) {
     if (amount < 0.05) return;
     ctx.save();
@@ -16303,6 +16370,15 @@ const HomeScene = {
     ctx.translate(midX, midY);
     this.drawSunsetGlints(ctx, w, h, this.mixPhase(weights, "glint"));
     this.drawNightGlow(ctx, w, h, this.mixPhase(weights, "stars"));
+    if (this.layerEls.length) {
+      // канвас здесь сдвинут на 10 px глубины, а средний слой на свою глубину
+      const mid = this.layerEls.find((l) => l.el.dataset.layer === "mid");
+      const extra = mid ? mid.depth - 10 : 0;
+      ctx.save();
+      ctx.translate(frozen ? 0 : tx * extra, frozen ? 0 : ty * extra * 0.85);
+      this.drawBeam(ctx, w, h, now, !!frozen);
+      ctx.restore();
+    }
 
     const mistCol = this.mixColor(weights, "mist");
     const mistBoost = 0.65 + this.mixPhase(weights, "mistA") * 2.4;
