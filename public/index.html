@@ -86,7 +86,7 @@ body {
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: calc(2rem + env(safe-area-inset-top, 0px)) calc(2rem + env(safe-area-inset-right, 0px)) calc(2rem + env(safe-area-inset-bottom, 0px)) calc(2rem + env(safe-area-inset-left, 0px));
+  padding: calc(2rem + var(--sa-top, env(safe-area-inset-top, 0px))) calc(2rem + var(--sa-right, env(safe-area-inset-right, 0px))) calc(2rem + var(--sa-bottom, env(safe-area-inset-bottom, 0px))) calc(2rem + var(--sa-left, env(safe-area-inset-left, 0px)));
   background-color: #0b1214;
   background-image:
     linear-gradient(to bottom, rgba(8, 14, 16, 0.35) 0%, rgba(8, 14, 16, 0.78) 55%, rgba(8, 14, 16, 0.92) 100%),
@@ -184,7 +184,7 @@ body.logged-in #btn-title-auth { display: none !important; }
 
 /* ===== Создание персонажа ===== */
 #screen-create {
-  padding: calc(1.5rem + env(safe-area-inset-top, 0px)) calc(1.5rem + env(safe-area-inset-right, 0px)) calc(1.5rem + env(safe-area-inset-bottom, 0px)) calc(1.5rem + env(safe-area-inset-left, 0px));
+  padding: calc(1.5rem + var(--sa-top, env(safe-area-inset-top, 0px))) calc(1.5rem + var(--sa-right, env(safe-area-inset-right, 0px))) calc(1.5rem + var(--sa-bottom, env(safe-area-inset-bottom, 0px))) calc(1.5rem + var(--sa-left, env(safe-area-inset-left, 0px)));
   max-width: 900px;
   margin: 0 auto;
 }
@@ -1725,9 +1725,9 @@ body:has(#screen-game.active) {
   z-index: 20;
   background: var(--bg2);
   border-bottom: 1px solid var(--border);
-  padding-top: env(safe-area-inset-top, 0px);
-  padding-left: env(safe-area-inset-left, 0px);
-  padding-right: env(safe-area-inset-right, 0px);
+  padding-top: var(--sa-top, env(safe-area-inset-top, 0px));
+  padding-left: var(--sa-left, env(safe-area-inset-left, 0px));
+  padding-right: var(--sa-right, env(safe-area-inset-right, 0px));
 }
 .xp-track {
   position: relative;
@@ -1749,8 +1749,8 @@ html.reduce-motion .xp-bar { transition: none; }
   justify-content: space-between;
   gap: 0.6rem;
   padding: 0.5rem 0.7rem 0.55rem;
-  padding-left: max(0.7rem, env(safe-area-inset-left, 0px));
-  padding-right: max(0.7rem, env(safe-area-inset-right, 0px));
+  padding-left: max(0.7rem, var(--sa-left, env(safe-area-inset-left, 0px)));
+  padding-right: max(0.7rem, var(--sa-right, env(safe-area-inset-right, 0px)));
 }
 .etherit-block {
   position: relative;
@@ -1991,7 +1991,7 @@ html.reduce-motion #btn-etherit-plus:active:not(:disabled) {
   gap: 0;
   background: var(--bg2);
   border-top: 1px solid var(--border);
-  padding: 0.2rem env(safe-area-inset-right, 0px) 0.15rem env(safe-area-inset-left, 0px);
+  padding: 0.2rem var(--sa-right, env(safe-area-inset-right, 0px)) 0.15rem var(--sa-left, env(safe-area-inset-left, 0px));
   z-index: 20;
 }
 .game-version {
@@ -2003,7 +2003,7 @@ html.reduce-motion #btn-etherit-plus:active:not(:disabled) {
   color: var(--text-muted);
   opacity: 0.75;
   background: var(--bg2);
-  padding: 1px 8px calc(4px + env(safe-area-inset-bottom, 0px));
+  padding: 1px 8px calc(4px + var(--sa-bottom, env(safe-area-inset-bottom, 0px)));
   user-select: none;
 }
 #screen-title .game-version-text,
@@ -3238,7 +3238,7 @@ html.reduce-motion .scene-menu-card { transition: none; }
   background: var(--bg2);
   border: 1px solid var(--border);
   border-radius: 16px 16px 0 0;
-  padding: 1.1rem 1.1rem calc(1.1rem + env(safe-area-inset-bottom, 0px));
+  padding: 1.1rem 1.1rem calc(1.1rem + var(--sa-bottom, env(safe-area-inset-bottom, 0px)));
   width: 100%;
   max-width: 560px;
   max-height: 86dvh;
@@ -3262,10 +3262,10 @@ html.reduce-motion .home-sheet { transition: none !important; }
   justify-content: center;
   overflow: visible;
   padding:
-    max(22px, env(safe-area-inset-top, 0px))
-    max(20px, env(safe-area-inset-right, 0px))
-    max(22px, env(safe-area-inset-bottom, 0px))
-    max(20px, env(safe-area-inset-left, 0px));
+    max(22px, var(--sa-top, env(safe-area-inset-top, 0px)))
+    max(20px, var(--sa-right, env(safe-area-inset-right, 0px)))
+    max(22px, var(--sa-bottom, env(safe-area-inset-bottom, 0px)))
+    max(20px, var(--sa-left, env(safe-area-inset-left, 0px)));
   background: rgba(0, 0, 0, 0.74);
 }
 .modal-card.modal-framed {
@@ -3286,7 +3286,7 @@ html.reduce-motion .home-sheet { transition: none !important; }
   border-image-slice: 160;
   border-image-repeat: stretch;
   padding: 0.7rem 0.85rem 0.9rem;
-  max-height: min(78dvh, calc(100dvh - 56px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
+  max-height: min(78dvh, calc(100dvh - 56px - var(--sa-top, env(safe-area-inset-top, 0px)) - var(--sa-bottom, env(safe-area-inset-bottom, 0px))));
   overflow: visible;
   background: var(--frame-glow), #121c1f;
   background-clip: padding-box;
@@ -3495,7 +3495,7 @@ html.reduce-motion .home-sheet { transition: none !important; }
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: calc(2rem + env(safe-area-inset-top, 0px)) 1.5rem calc(2rem + env(safe-area-inset-bottom, 0px));
+  padding: calc(2rem + var(--sa-top, env(safe-area-inset-top, 0px))) 1.5rem calc(2rem + var(--sa-bottom, env(safe-area-inset-bottom, 0px)));
   background-color: #0b1214;
   background-image:
     linear-gradient(to bottom, rgba(8, 14, 16, 0.45) 0%, rgba(8, 14, 16, 0.82) 55%, rgba(8, 14, 16, 0.94) 100%),
@@ -4776,7 +4776,6 @@ html.reduce-motion .home-sheet { transition: none !important; }
         </div>
       </div>
       <p class="settings-version game-version-text" aria-label="Версия игры">__GAME_LABEL__</p>
-      <p class="settings-version" id="app-dims" style="font-size:10px;opacity:.45"></p>
       <div class="modal-actions">
         <button type="button" class="btn-quiet" id="btn-logout">На титульный экран</button>
         <button type="button" class="btn-flee" id="btn-reset-save">Сбросить сохранение</button>
@@ -5357,7 +5356,7 @@ const Account = {
         this.open("login", body.error || "Не удалось начать вход");
         return;
       }
-      location.href = body.url;
+      goTo(body.url);
     } catch {
       this.open("login", "Нет связи с сервером");
     }
@@ -14766,7 +14765,7 @@ const UpdateNotice = {
     window.addEventListener("focus", () => this.checkNow());
     if (!("serviceWorker" in navigator)) return;
     navigator.serviceWorker.addEventListener("controllerchange", () => {
-      if (sessionStorage.getItem("aeonira_updating") === "1" && !this._reloading && !isStandaloneApp()) {
+      if (sessionStorage.getItem("aeonira_updating") === "1" && !this._reloading) {
         this._reloading = true;
         hardReload();
       }
@@ -14922,7 +14921,7 @@ const UpdateNotice = {
         }
       }
     } catch { /* */ }
-    if (isStandaloneApp()) {
+    if (isStandaloneApp() && !EMBEDDED) {
       // На iPhone перезагрузка страницы внутри приложения оставляет окно короче экрана на 62 px,
       // поэтому в режиме приложения не перезагружаем, а просим закрыть и открыть игру.
       this.applying = false;
@@ -14949,6 +14948,30 @@ const UpdateNotice = {
 
 // Перезагрузка как в Northfall: новая навигация на адрес с меткой, а не location.reload().
 // На iPhone в режиме приложения после location.reload() окно оставалось короче экрана на 62 px.
+// Игра работает внутри оболочки (страница "/"): обновление перезагружает только iframe, а окно приложения
+// не трогается. Иначе iPhone после перезагрузки страницы оставляет окно короче экрана на 62 px.
+const EMBEDDED = (() => { try { return window.parent !== window; } catch (e) { return true; } })();
+function toShell(msg) {
+  try { window.parent.postMessage(msg, location.origin); return true; } catch (e) { return false; }
+}
+function goTo(url) {
+  if (EMBEDDED && toShell({ type: "aeonira-nav", url: String(url) })) return;
+  location.href = url;
+}
+if (EMBEDDED) {
+  window.addEventListener("message", (e) => {
+    if (e.origin !== location.origin || e.source !== window.parent) return;
+    const d = e.data;
+    if (!d || d.type !== "aeonira-insets") return;
+    const root = document.documentElement.style;
+    ["top", "right", "bottom", "left"].forEach((side) => {
+      const v = Number(d[side]);
+      if (Number.isFinite(v) && v >= 0) root.setProperty("--sa-" + side, v + "px");
+    });
+  });
+  toShell({ type: "aeonira-ready" });
+}
+
 function isStandaloneApp() {
   try {
     return window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
@@ -14956,6 +14979,7 @@ function isStandaloneApp() {
 }
 
 function hardReload() {
+  if (EMBEDDED && toShell({ type: "aeonira-reload" })) return;
   try {
     const u = new URL(location.href);
     u.searchParams.set("_r", Date.now().toString(36));
@@ -17226,7 +17250,7 @@ const UI = {
     document.getElementById("set-home-season")?.addEventListener("change", (e) => {
       if (typeof HomeScene !== "undefined") HomeScene.setSeason(e.target.value);
     });
-    document.getElementById("btn-open-admin")?.addEventListener("click", () => { location.href = "/admin"; });
+    document.getElementById("btn-open-admin")?.addEventListener("click", () => { goTo("/admin"); });
     document.getElementById("btn-save-hero-name")?.addEventListener("click", () => {
       const err = document.getElementById("hero-name-error");
       const show = (msg) => { if (err) { err.hidden = !msg; err.textContent = msg || ""; } };
@@ -19518,37 +19542,6 @@ document.addEventListener("DOMContentLoaded", () => {
     ["gesturestart", "gesturechange", "gestureend"].forEach(function (t) { document.addEventListener(t, no, { passive: false }); });
     document.addEventListener("touchmove", function (e) { if (e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, { passive: false });
   } catch (e) {}
-})();
-</script>
-<script>
-// iPhone в режиме приложения после обновления/повторного запуска иногда отдаёт окну высоту короче экрана на 62 px
-// (помогает только переустановка иконки). Заставляем iOS пересчитать окно: перезаписываем viewport и шлём resize.
-(function kickViewport() {
-  var dims = function () {
-    var e = document.getElementById("app-dims");
-    if (e) e.textContent = "inner " + window.innerHeight + " / screen " + (window.screen ? window.screen.height : 0) + " / " + (document.documentElement.clientHeight);
-  };
-  var kick = function () {
-    try {
-      var m = document.querySelector("meta[name=viewport]");
-      if (m) {
-        var c = m.getAttribute("content");
-        m.setAttribute("content", c + ", minimum-scale=1");
-        requestAnimationFrame(function () {
-          m.setAttribute("content", c);
-          window.dispatchEvent(new Event("resize"));
-          setTimeout(dims, 150);
-        });
-      }
-      window.scrollTo(0, 0);
-    } catch (e) {}
-    dims();
-  };
-  var app = window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
-  if (!app) { dims(); return; }
-  window.addEventListener("pageshow", kick);
-  document.addEventListener("visibilitychange", function () { if (!document.hidden) kick(); });
-  [0, 400, 1200].forEach(function (ms) { setTimeout(kick, ms); });
 })();
 </script>
 </body>

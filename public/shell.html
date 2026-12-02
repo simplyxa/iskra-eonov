@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1214" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="apple-mobile-web-app-title" content="Aeonira" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+  <title>Aeonira — Текстовая RPG</title>
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; background: #0b1214; overflow: hidden; overscroll-behavior: none; }
+    #g { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #0b1214; display: block; }
+    #probe { position: fixed; left: 0; top: 0; width: 0; height: 0; visibility: hidden; pointer-events: none;
+      padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+  </style>
+</head>
+<body>
+  <div id="probe" aria-hidden="true"></div>
+  <iframe id="g" title="Aeonira" allow="autoplay; accelerometer; gyroscope; fullscreen; clipboard-write" referrerpolicy="same-origin"></iframe>
+  <script>
+    // Оболочка: окно приложения остаётся неизменным, обновления игры перезагружают только iframe.
+    (function () {
+      var frame = document.getElementById("g");
+      var probe = document.getElementById("probe");
+
+      function gameSrc(reload) {
+        var p = new URLSearchParams(location.search);
+        p.set("embed", "1");
+        if (reload) p.set("_r", Date.now().toString(36));
+        return "/game?" + p.toString();
+      }
+
+      function insets() {
+        var c = getComputedStyle(probe);
+        return {
+          top: parseFloat(c.paddingTop) || 0,
+          right: parseFloat(c.paddingRight) || 0,
+          bottom: parseFloat(c.paddingBottom) || 0,
+          left: parseFloat(c.paddingLeft) || 0
+        };
+      }
+
+      function sendInsets() {
+        try {
+          var d = insets();
+          d.type = "aeonira-insets";
+          frame.contentWindow.postMessage(d, location.origin);
+        } catch (e) {}
+      }
+
+      window.addEventListener("message", function (e) {
+        if (e.origin !== location.origin || e.source !== frame.contentWindow) return;
+        var d = e.data;
+        if (!d || typeof d !== "object") return;
+        if (d.type === "aeonira-ready") sendInsets();
+        else if (d.type === "aeonira-reload") frame.src = gameSrc(true);
+        else if (d.type === "aeonira-nav") {
+          var url = String(d.url || "");
+          if (/^(https?:)?\/\//i.test(url) || url.charAt(0) === "/") location.href = url;
+        }
+      });
+      window.addEventListener("resize", sendInsets);
+      window.addEventListener("orientationchange", function () { setTimeout(sendInsets, 300); });
+
+      // Запрет зума, как раньше в самой игре (только в режиме приложения).
+      try {
+        var app = window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+        if (app) {
+          var m = document.querySelector("meta[name=viewport]");
+          if (m) m.setAttribute("content", "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover");
+          var no = function (e) { e.preventDefault(); };
+          ["gesturestart", "gesturechange", "gestureend"].forEach(function (t) { document.addEventListener(t, no, { passive: false }); });
+        }
+      } catch (e) {}
+
+      frame.src = gameSrc(false);
+    })();
+  </script>
+</body>
+</html>
