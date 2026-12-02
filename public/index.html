@@ -3746,6 +3746,33 @@ html.reduce-motion .home-sheet { transition: none !important; }
 }
 .nav-badge[hidden] { display: none !important; }
 
+/* Уровень персонажа: золотое кольцо у значка в нижнем меню */
+.nav-level {
+  position: absolute;
+  top: 3px;
+  left: calc(50% - 30px);
+  min-width: 19px;
+  height: 19px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  border-radius: 99px;
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(#10181b, #10181b) padding-box,
+    linear-gradient(145deg, #f3d98a, #b98a2e 55%, #f0cf7a) border-box;
+  color: #f3d98a;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 16px;
+  text-align: center;
+  letter-spacing: 0;
+  text-shadow: 0 0 6px rgba(243, 217, 138, 0.55);
+  box-shadow: 0 0 0 2px var(--bg), 0 0 8px rgba(243, 217, 138, 0.35);
+  pointer-events: none;
+}
+.nav-level[hidden] { display: none !important; }
+.nav-btn.active .nav-level { box-shadow: 0 0 0 2px var(--bg), 0 0 10px rgba(243, 217, 138, 0.55); }
+
 .talent-entry {
   display: flex;
   align-items: center;
@@ -4458,6 +4485,7 @@ html.reduce-motion .home-sheet { transition: none !important; }
       <button type="button" class="nav-btn" data-view="character">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-3.3 0-10 1.7-10 5v2h20v-2c0-3.3-6.7-5-10-5z"/></svg>
         Персонаж
+        <span class="nav-level" id="nav-level" aria-label="Уровень персонажа" hidden></span>
         <span class="nav-badge" id="talent-nav-badge" hidden></span>
       </button>
       <button type="button" class="nav-btn" data-view="backpack">
@@ -17628,6 +17656,7 @@ const UI = {
   },
 
   renderPlayerPanel() {
+    this.updateNavLevel();
 
     const p = GameState.player;
     if (!p) return;
@@ -18813,7 +18842,18 @@ const UI = {
   },
 
 
+  updateNavLevel() {
+    const el = document.getElementById("nav-level");
+    if (!el) return;
+    const lv = Math.floor(Number(GameState.player && GameState.player.level) || 0);
+    if (lv < 1) { el.hidden = true; return; }
+    el.hidden = false;
+    el.textContent = String(lv);
+    el.setAttribute("aria-label", "Уровень персонажа: " + lv);
+  },
+
   updateTalentBadge() {
+    this.updateNavLevel();
     const badge = document.getElementById("talent-nav-badge");
     if (!badge) return;
     const n = (typeof Talents !== "undefined" && GameState.player) ? Talents.unspent() : 0;
