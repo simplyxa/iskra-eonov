@@ -77,12 +77,30 @@ def key_to_alpha(rgb: np.ndarray, key: np.ndarray, tol: float) -> np.ndarray:
     return np.dstack([clean, alpha * 255.0]).astype(np.uint8)
 
 
+def feather_top(rgba: np.ndarray, px: int) -> np.ndarray:
+    """Размывает верхний срез слоя: прозрачность растёт от нуля до единицы на px строк ниже края.
+    Нужно для площади, которую нейросеть обрезает ровной линией у горизонта."""
+    if px <= 0:
+        return rgba
+    alpha = rgba[..., 3].astype(np.float32) / 255.0
+    opaque = alpha > 0.5
+    has = opaque.any(axis=0)
+    top = np.where(has, opaque.argmax(axis=0), 0)
+    rows = np.arange(alpha.shape[0])[:, None]
+    ramp = np.clip((rows - top[None, :]) / float(px), 0.0, 1.0)
+    ramp = ramp * ramp * (3 - 2 * ramp)  # smoothstep
+    out = rgba.copy()
+    out[..., 3] = (alpha * np.where(has[None, :], ramp, 1.0) * 255.0).astype(np.uint8)
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("folder", type=Path)
     ap.add_argument("--season", choices=SEASONS, help="сезон набора; без него слои общие для всех сезонов")
     ap.add_argument("--key", default="FF00FF", help="цвет фона в hex")
     ap.add_argument("--tol", type=float, default=70.0)
+    ap.add_argument("--feather-fore", type=int, default=56, help="на сколько px размыть верхний срез слоя fore")
     ap.add_argument("--out", type=Path, default=Path(__file__).resolve().parent.parent / "public" / "art")
     args = ap.parse_args()
 
@@ -103,7 +121,10 @@ def main() -> int:
         if name == "sky":
             out_img = Image.fromarray(rgb, "RGB")
         else:
-            out_img = Image.fromarray(key_to_alpha(rgb, key, args.tol), "RGBA")
+            rgba = key_to_alpha(rgb, key, args.tol)
+            if name == "fore":
+                rgba = feather_top(rgba, args.feather_fore)
+            out_img = Image.fromarray(rgba, "RGBA")
         suffix = f"_{args.season}" if args.season else ""
         dst = args.out / f"home_layer_{name}{suffix}.webp"
         dst.parent.mkdir(parents=True, exist_ok=True)

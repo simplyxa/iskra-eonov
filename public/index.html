@@ -2076,6 +2076,10 @@ html.reduce-motion #btn-etherit-plus:active:not(:disabled) {
 }
 /* Слои из отдельных картинок с прозрачностью (HOME_LAYERS). Пока файлов нет, работает старая сцена. */
 .home-layer-art {
+  /* Запас по краям только под сдвиг слоёв (до 30 px), чтобы показывать больше картинки. */
+  inset: -7%;
+  width: 114%;
+  height: 114%;
   opacity: 0;
   transition: opacity 0.6s ease;
 }
