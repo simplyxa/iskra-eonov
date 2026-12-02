@@ -2084,6 +2084,7 @@ html.reduce-motion #btn-etherit-plus:active:not(:disabled) {
   transition: opacity 0.6s ease;
 }
 .home-layer-art.ready { opacity: 1; }
+.home-layer-art.is-var { transition: none; }
 .home-layer-art.is-base { background-color: #081014; }
 .home-layer-art.is-front { z-index: 4; }
 .home-scene.is-layered > .home-layer:not(.home-layer-art) {
@@ -15564,13 +15565,17 @@ const HomeScene = {
       const file = seasonal || generic;
       return file ? Object.assign({}, spec, { file }) : null;
     });
-    Promise.all(HOME_LAYERS.map(probe)).then((found) => {
+    // Необязательные варианты неба под время суток: home_layer_sky_<сезон>_<фаза>.webp
+    const phases = ["dawn", "day", "sunset", "night"];
+    const probeVar = (ph) => tryLoad("home_layer_sky_" + season + "_" + ph + ".webp")
+      .then((file) => (file ? { phase: ph, file } : null));
+    Promise.all([Promise.all(HOME_LAYERS.map(probe)), Promise.all(phases.map(probeVar))]).then(([found, vars]) => {
       if (token !== this._layerToken) return;
       const ok = found.filter(Boolean);
       this.clearLayers(scene);
       if (ok.some((l) => l.base)) {
         this._layerSeason = season;
-        this.buildLayers(scene, ok);
+        this.buildLayers(scene, ok, vars.filter(Boolean));
       } else {
         this._layerSeason = null;
       }
@@ -15580,11 +15585,14 @@ const HomeScene = {
   clearLayers(scene) {
     this.layerEls.forEach((l) => l.el.remove());
     this.layerEls = [];
+    this.skyVarEls = [];
     scene.classList.remove("is-layered");
   },
 
-  buildLayers(scene, specs) {
+  buildLayers(scene, specs, skyVars) {
     const before = document.getElementById("home-tint");
+    this.skyVarEls = [];
+    this._gradeKey = "";
     this.layerEls = specs.map((spec, i) => {
       const el = document.createElement("div");
       el.className = "home-layer home-layer-art" + (spec.base ? " is-base" : "") + (spec.front ? " is-front" : "");
@@ -15595,9 +15603,58 @@ const HomeScene = {
       scene.insertBefore(el, before);
       return { el, depth: Math.max(0, Math.min(30, Number(spec.depth) || 0)) };
     });
+    const skySpec = specs.find((sp) => sp.base);
+    const skyIdx = specs.indexOf(skySpec);
+    (skyVars || []).forEach((v) => {
+      const el = document.createElement("div");
+      el.className = "home-layer home-layer-art is-var";
+      el.dataset.layer = "sky-" + v.phase;
+      el.setAttribute("aria-hidden", "true");
+      el.style.backgroundImage = 'url("' + Art.named(v.file) + '")';
+      el.style.zIndex = "0";
+      el.style.opacity = "0";
+      scene.insertBefore(el, this.layerEls[skyIdx + 1] ? this.layerEls[skyIdx + 1].el : before);
+      this.skyVarEls.push({ el, phase: v.phase });
+      this.layerEls.push({ el, depth: Math.max(0, Math.min(30, Number(skySpec.depth) || 0)), isVar: true });
+    });
     scene.classList.add("is-layered");
     this.applyParallax(this.tiltX || 0, this.tiltY || 0);
-    requestAnimationFrame(() => this.layerEls.forEach((l) => l.el.classList.add("ready")));
+    this.gradeLayers(this.phaseWeights(this.hourOfDay()), true);
+    requestAnimationFrame(() => this.layerEls.forEach((l) => { if (!l.isVar) l.el.classList.add("ready"); }));
+  },
+
+  // Цветокоррекция слоёв под время суток. Канвас с небом лежит под передним планом,
+  // поэтому передний слой и скалы без этого ночью оставались бы дневными.
+  GRADE: {
+    sky:  { dawn: [1.00, 1.08, -4], day: [1.00, 1.00, 0], sunset: [0.96, 1.18, -10], night: [0.58, 0.85, 10] },
+    far:  { dawn: [1.00, 1.06, -3], day: [1.00, 1.00, 0], sunset: [0.90, 1.14, -8],  night: [0.50, 0.80, 10] },
+    mid:  { dawn: [0.98, 1.05, -3], day: [1.00, 1.00, 0], sunset: [0.86, 1.12, -8],  night: [0.48, 0.78, 10] },
+    fore: { dawn: [0.94, 1.04, -3], day: [1.00, 1.00, 0], sunset: [0.78, 1.10, -6],  night: [0.40, 0.72, 10] }
+  },
+
+  gradeLayers(weights, force) {
+    if (!this.layerEls.length) return;
+    const key = ["dawn", "day", "sunset", "night"].map((k) => Math.round(weights[k] * 50)).join(",");
+    if (!force && key === this._gradeKey) return;
+    this._gradeKey = key;
+    const ids = ["dawn", "day", "sunset", "night"];
+    this.layerEls.forEach((l) => {
+      if (l.isVar) return;
+      const g = this.GRADE[l.el.dataset.layer];
+      if (!g) return;
+      let b = 0, sat = 0, hue = 0;
+      ids.forEach((id) => { b += g[id][0] * weights[id]; sat += g[id][1] * weights[id]; hue += g[id][2] * weights[id]; });
+      const same = Math.abs(b - 1) < 0.01 && Math.abs(sat - 1) < 0.01 && Math.abs(hue) < 0.3;
+      l.el.style.filter = same ? "" : "brightness(" + b.toFixed(3) + ") saturate(" + sat.toFixed(3) + ") hue-rotate(" + hue.toFixed(1) + "deg)";
+    });
+    // Небо со своими картинками на каждую фазу: плавно переливаем по весам.
+    if (this.skyVarEls && this.skyVarEls.length) {
+      const have = this.skyVarEls.map((v) => weights[v.phase]);
+      const sum = have.reduce((a, c) => a + c, 0);
+      this.skyVarEls.forEach((v) => {
+        v.el.style.opacity = sum > 0.001 ? String(Math.min(1, weights[v.phase] / Math.max(sum, 0.001) * Math.min(1, sum))) : "0";
+      });
+    }
   },
 
   loadSprites() {
@@ -16227,6 +16284,7 @@ const HomeScene = {
     ctx.clearRect(-ox, -oy, w + 2 * ox, h + 2 * oy);
     const weights = this.phaseWeights(this.hourOfDay());
     this.glowMul = this.mixPhase(weights, "glow");
+    this.gradeLayers(weights);
     if (frozen) this.applyParallax(0, 0);
     const { tx, ty } = frozen ? { tx: 0, ty: 0 } : this.parallax();
     if (!frozen) this.applyParallax(tx, ty);
