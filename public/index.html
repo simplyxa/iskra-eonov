@@ -4811,16 +4811,6 @@ html.reduce-motion .home-sheet { transition: none !important; }
 
 
   <script>
-// Запрет зума включаем уже после загрузки, как в Northfall: статичный user-scalable=no в режиме приложения
-// на iPhone, возможно, занижает высоту окна на 62 px.
-document.addEventListener("DOMContentLoaded", function () {
-  try {
-    var m = document.querySelector("meta[name=viewport]");
-    if (m) m.setAttribute("content", "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover");
-  } catch (e) {}
-});
-</script>
-<script>
 // Классы в стиле Skyforge
 
 // Тот же origin, что и страница: Fly и локальный node пишут в свой API.
@@ -19424,5 +19414,22 @@ document.addEventListener("DOMContentLoaded", () => {
   Boot.start();
 });
   </script>
+<script>
+// Как в Northfall: в режиме приложения запрет зума ставим скриптом в конце страницы, а не статичным метатегом.
+(function noZoom() {
+  try {
+    var app = window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+    if (!app) return;
+    var m = document.querySelector("meta[name=viewport]");
+    if (m) m.setAttribute("content", "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover");
+    var st = document.createElement("style");
+    st.textContent = "html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,.nav-btn,[role=button]{touch-action:manipulation}";
+    document.head.appendChild(st);
+    var no = function (e) { e.preventDefault(); };
+    ["gesturestart", "gesturechange", "gestureend"].forEach(function (t) { document.addEventListener(t, no, { passive: false }); });
+    document.addEventListener("touchmove", function (e) { if (e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, { passive: false });
+  } catch (e) {}
+})();
+</script>
 </body>
 </html>
