@@ -684,7 +684,18 @@ const server = http.createServer(async (req, res) => {
       return send(req, res, 404, { error: "Not found" });
     }
 
-    if (method === "GET" && (reqPath === "/" || reqPath === "/play" || reqPath === "/play/" || reqPath === "/game" || reqPath === "/play/index.html")) {
+    // "/" отдаёт тонкую оболочку с iframe: на iPhone обновление игры перезагружает только iframe,
+    // а окно приложения не трогается (иначе внизу остаётся полоса 62 px).
+    if (method === "GET" && reqPath === "/") {
+      try {
+        return sendHtml(req, res, fs.readFileSync(path.join(publicDir, "shell.html"), "utf8"));
+      } catch (e) {
+        console.error(e);
+        return send(req, res, 404, { error: "Not found" });
+      }
+    }
+
+    if (method === "GET" && (reqPath === "/play" || reqPath === "/play/" || reqPath === "/game" || reqPath === "/play/index.html")) {
       try {
         const html = injectVersions(fs.readFileSync(gameFile, "utf8"));
         return sendHtml(req, res, html);
