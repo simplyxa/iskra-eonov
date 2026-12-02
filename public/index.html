@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0b1214" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -1707,7 +1707,7 @@ body:has(#screen-game.active) {
 #screen-game.active {
   position: fixed;
   top: 0;
-  bottom: calc(-1 * var(--gap-b, 0px));
+  bottom: 0;
   left: 0;
   right: 0;
   height: auto;
@@ -4811,22 +4811,14 @@ html.reduce-motion .home-sheet { transition: none !important; }
 
 
   <script>
-// iPhone в режиме приложения отдаёт странице высоту меньше экрана (на 62 px). Опускаем игровой экран на эту разницу.
-(function () {
-  var set = function () {
-    var gap = 0;
-    try {
-      var standalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
-      var d = (window.screen ? window.screen.height : 0) - window.innerHeight;
-      if (standalone && window.innerHeight > window.innerWidth && d > 0 && d <= 100) gap = d;
-    } catch (e) {}
-    document.documentElement.style.setProperty("--gap-b", gap + "px");
-  };
-  set();
-  window.addEventListener("resize", set);
-  window.addEventListener("orientationchange", function () { setTimeout(set, 300); });
-  window.addEventListener("pageshow", set);
-})();
+// Запрет зума включаем уже после загрузки, как в Northfall: статичный user-scalable=no в режиме приложения
+// на iPhone, возможно, занижает высоту окна на 62 px.
+document.addEventListener("DOMContentLoaded", function () {
+  try {
+    var m = document.querySelector("meta[name=viewport]");
+    if (m) m.setAttribute("content", "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover");
+  } catch (e) {}
+});
 </script>
 <script>
 // Классы в стиле Skyforge
