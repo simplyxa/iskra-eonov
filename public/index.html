@@ -14730,7 +14730,13 @@ const Prefs = {
 };
 
 function applyAppVersion(label) {
-  const text = label || clientLabel();
+  let text = label || clientLabel();
+  try {
+    const sa = getComputedStyle(document.documentElement).getPropertyValue("--sa-top").trim() || "env";
+    let pt = "?";
+    try { pt = String(window.parent.innerHeight); } catch (e) { /* */ }
+    text += " · " + window.innerWidth + "x" + window.innerHeight + " top:" + pt + " scr:" + screen.height + " sa:" + sa + " sb:" + (navigator.standalone ? "s" : "b");
+  } catch (e) { /* */ }
   document.querySelectorAll(".game-version-text").forEach((el) => { el.textContent = text; });
 }
 
@@ -14968,6 +14974,7 @@ if (EMBEDDED) {
       const v = Number(d[side]);
       if (Number.isFinite(v) && v >= 0) root.setProperty("--sa-" + side, v + "px");
     });
+    try { applyAppVersion(); } catch (e) { /* */ }
   });
   toShell({ type: "aeonira-ready" });
 }
