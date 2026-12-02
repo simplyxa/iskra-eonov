@@ -14768,7 +14768,7 @@ const UpdateNotice = {
     navigator.serviceWorker.addEventListener("controllerchange", () => {
       if (sessionStorage.getItem("aeonira_updating") === "1" && !this._reloading) {
         this._reloading = true;
-        location.reload();
+        hardReload();
       }
     });
     this.watchWorker();
@@ -14923,9 +14923,29 @@ const UpdateNotice = {
       }
     } catch { /* */ }
     this._reloading = true;
-    location.reload();
+    hardReload();
   }
 };
+
+// Перезагрузка как в Northfall: новая навигация на адрес с меткой, а не location.reload().
+// На iPhone в режиме приложения после location.reload() окно оставалось короче экрана на 62 px.
+function hardReload() {
+  try {
+    const u = new URL(location.href);
+    u.searchParams.set("_r", Date.now().toString(36));
+    location.replace(u.toString());
+  } catch (e) {
+    location.reload();
+  }
+}
+// Метку _r убираем из адреса сразу после загрузки.
+try {
+  const u0 = new URL(location.href);
+  if (u0.searchParams.has("_r")) {
+    u0.searchParams.delete("_r");
+    history.replaceState(null, "", u0.pathname + (u0.search || "") + u0.hash);
+  }
+} catch (e) { /* */ }
 
 function localDayKey() {
   const d = new Date();
