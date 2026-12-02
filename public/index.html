@@ -14766,7 +14766,7 @@ const UpdateNotice = {
     window.addEventListener("focus", () => this.checkNow());
     if (!("serviceWorker" in navigator)) return;
     navigator.serviceWorker.addEventListener("controllerchange", () => {
-      if (sessionStorage.getItem("aeonira_updating") === "1" && !this._reloading) {
+      if (sessionStorage.getItem("aeonira_updating") === "1" && !this._reloading && !isStandaloneApp()) {
         this._reloading = true;
         hardReload();
       }
@@ -14861,7 +14861,7 @@ const UpdateNotice = {
     }
     const run = () => {
       this._offerTimer = 0;
-      if (!this.hasUpdate() || this.applying) return;
+      if (!this.hasUpdate() || this.applying || this.restartPending) return;
       if (this.snoozeUntil && Date.now() < this.snoozeUntil && !this.snoozedOnScreen) return;
       if (this.blocked()) return;
       this.show();
@@ -14922,13 +14922,39 @@ const UpdateNotice = {
         }
       }
     } catch { /* */ }
+    if (isStandaloneApp()) {
+      // На iPhone перезагрузка страницы внутри приложения оставляет окно короче экрана на 62 px,
+      // поэтому в режиме приложения не перезагружаем, а просим закрыть и открыть игру.
+      this.applying = false;
+      this.showRestart();
+      return;
+    }
     this._reloading = true;
     hardReload();
+  },
+
+  showRestart() {
+    const kicker = document.getElementById("update-title");
+    const lead = document.getElementById("update-lead");
+    const later = document.getElementById("btn-update-later");
+    const now = document.getElementById("btn-update-now");
+    if (kicker) kicker.textContent = "Обновление готово";
+    if (lead) lead.textContent = "Закройте игру (смахните её вверх в переключателе приложений) и откройте заново.";
+    if (later) later.hidden = true;
+    if (now) { now.textContent = "Понятно"; now.dataset.restart = "1"; }
+    this.restartPending = true;
+    if (typeof UI !== "undefined") UI.openModal("update");
   }
 };
 
 // Перезагрузка как в Northfall: новая навигация на адрес с меткой, а не location.reload().
 // На iPhone в режиме приложения после location.reload() окно оставалось короче экрана на 62 px.
+function isStandaloneApp() {
+  try {
+    return window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+  } catch (e) { return false; }
+}
+
 function hardReload() {
   try {
     const u = new URL(location.href);
@@ -17242,6 +17268,7 @@ const UI = {
     });
     document.getElementById("btn-levelup-ok")?.addEventListener("click", () => this.closeModal("levelup"));
     document.getElementById("btn-update-now")?.addEventListener("click", () => {
+      if (typeof UpdateNotice !== "undefined" && UpdateNotice.restartPending) { UpdateNotice.hide(); return; }
       if (typeof UpdateNotice !== "undefined") UpdateNotice.apply();
     });
     document.getElementById("btn-update-later")?.addEventListener("click", () => {
