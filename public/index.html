@@ -158,6 +158,27 @@ body {
   max-width: 280px;
 }
 
+/* ===== Кабинет героев (титульный экран залогиненного) ===== */
+body.logged-in #btn-continue,
+body.logged-in #btn-new-game,
+body.logged-in #btn-title-auth { display: none !important; }
+.hero-cabinet { width: 100%; max-width: 420px; margin: 0.4rem 0 1rem; text-align: left; }
+.cabinet-title { font-size: 1rem; font-weight: 600; color: var(--gold); text-align: center; margin-bottom: 0.6rem; }
+.cab-slot {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
+  padding: 0.6rem 0.75rem; margin-bottom: 0.5rem;
+  background: rgba(18, 28, 31, 0.88); border: 1px solid var(--border); border-radius: 8px;
+}
+.cab-slot.empty { border-style: dashed; }
+.cab-slot.guest { border-color: var(--gold); }
+.cab-info { display: flex; flex-direction: column; min-width: 0; }
+.cab-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.cab-meta, .cab-empty, .cabinet-note { color: var(--text-muted); font-size: 0.85rem; }
+.cabinet-note { text-align: center; margin-bottom: 0.5rem; }
+.cab-actions { display: flex; gap: 0.4rem; flex-shrink: 0; }
+.cab-actions button, .cab-slot > button, #btn-cabinet-logout { width: auto; padding: 0.4rem 0.7rem; font-size: 0.9rem; }
+#btn-cabinet-logout { display: block; margin: 0.4rem auto 0; }
+
 /* ===== Создание персонажа ===== */
 #screen-create {
   padding: calc(1.5rem + env(safe-area-inset-top, 0px)) calc(1.5rem + env(safe-area-inset-right, 0px)) calc(1.5rem + env(safe-area-inset-bottom, 0px)) calc(1.5rem + env(safe-area-inset-left, 0px));
@@ -4068,6 +4089,12 @@ html.reduce-motion .home-sheet { transition: none !important; }
     <div class="title-sub">Текстовая RPG в мире бессмертных</div>
     <p class="title-lead">Ходите по локациям, говорите с людьми и сражайтесь.</p>
     <p class="title-note">Прогресс сохраняется сам.</p>
+    <section id="hero-cabinet" class="hero-cabinet" hidden>
+      <h2 class="cabinet-title">Герои · <span id="cabinet-login"></span></h2>
+      <div id="cabinet-slots"></div>
+      <p class="cabinet-note" id="cabinet-note" hidden></p>
+      <button type="button" id="btn-cabinet-logout" class="btn-quiet">Выйти из аккаунта</button>
+    </section>
     <div class="title-buttons">
       <button id="btn-continue" class="btn-primary" style="display: none;">Продолжить</button>
       <button id="btn-new-game" class="btn-primary">Новая игра</button>
@@ -4803,6 +4830,197 @@ const Account = {
 
   isLoggedIn() { return !!(this.user && this.user.login); },
 
+  heroes: [],
+  maxHeroes: 5,
+  _heroesLoading: false,
+
+  setHeroes(list, max) {
+    this.heroes = Array.isArray(list) ? list : [];
+    if (Number.isFinite(max) && max > 0) this.maxHeroes = max;
+    this.renderCabinet();
+  },
+
+  // Герой, лежащий в localStorage этого устройства.
+  localHero() {
+    let save = null;
+    try { save = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); } catch { save = null; }
+    if (!save || !save.player) return null;
+    return {
+      playerId: save.playerId || localStorage.getItem(PLAYER_ID_KEY) || null,
+      name: save.player.name || "Герой",
+      className: save.player.className || "",
+      level: save.player.level || 1
+    };
+  },
+
+  // Герой на устройстве, которого нет среди героев аккаунта.
+  guestHero() {
+    if (!this.isLoggedIn()) return null;
+    const local = this.localHero();
+    if (!local) return null;
+    if (local.playerId && this.heroes.some(h => h.playerId === local.playerId)) return null;
+    return local;
+  },
+
+  async refreshHeroes() {
+    if (!this.isLoggedIn() || !API_BASE) return;
+    this._heroesLoading = true;
+    this.renderCabinet();
+    try {
+      const res = await fetch(API_BASE + "/api/auth/me", { headers: cloudHeaders(false) });
+      if (res.ok) {
+        const body = await res.json();
+        this.heroes = Array.isArray(body.heroes) ? body.heroes : [];
+        if (Number.isFinite(body.maxHeroes)) this.maxHeroes = body.maxHeroes;
+      }
+    } catch { /* офлайн — показываем, что есть */ }
+    this._heroesLoading = false;
+    this.renderCabinet();
+  },
+
+  renderCabinet() {
+    const box = document.getElementById("hero-cabinet");
+    const logged = this.isLoggedIn();
+    document.body.classList.toggle("logged-in", logged);
+    if (!box) return;
+    box.hidden = !logged;
+    if (!logged) return;
+    const mk = (tag, cls, text) => {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text !== undefined) e.textContent = text;
+      return e;
+    };
+    const btn = (cls, text, onClick) => {
+      const b = mk("button", cls, text);
+      b.type = "button";
+      b.addEventListener("click", () => onClick(b));
+      return b;
+    };
+    document.getElementById("cabinet-login").textContent = this.user.login;
+    const note = document.getElementById("cabinet-note");
+    const list = document.getElementById("cabinet-slots");
+    list.textContent = "";
+    if (this._heroesLoading && !this.heroes.length) {
+      note.hidden = false;
+      note.textContent = "Загружаем героев…";
+      return;
+    }
+    note.hidden = true;
+    for (let i = 0; i < this.maxHeroes; i++) {
+      const h = this.heroes[i];
+      const slot = mk("div", "cab-slot" + (h ? "" : " empty"));
+      if (h) {
+        const cls = h.className || (typeof CLASSES !== "undefined" && CLASSES[h.classId] && CLASSES[h.classId].name) || "";
+        const info = mk("div", "cab-info");
+        info.append(mk("strong", "cab-name", h.name), mk("span", "cab-meta", [cls, "ур. " + h.level].filter(Boolean).join(" · ")));
+        const actions = mk("div", "cab-actions");
+        actions.append(
+          btn("btn-primary", "Играть", (b) => this.playHero(h.playerId, b)),
+          btn("btn-quiet", "Удалить", () => this.deleteHero(h))
+        );
+        slot.append(info, actions);
+      } else {
+        slot.append(mk("span", "cab-empty", "Свободный слот"), btn("btn-quiet", "Создать героя", () => this.createHero()));
+      }
+      list.append(slot);
+    }
+    const guest = this._heroesLoading ? null : this.guestHero();
+    if (guest) {
+      const slot = mk("div", "cab-slot guest");
+      const info = mk("div", "cab-info");
+      info.append(
+        mk("strong", "cab-name", guest.name),
+        mk("span", "cab-meta", "Только на этом устройстве, в аккаунте его нет")
+      );
+      const actions = mk("div", "cab-actions");
+      actions.append(btn("btn-primary", "Играть", (b) => this.playLocal(b)));
+      if (guest.playerId && localStorage.getItem(TOKEN_KEY) && this.heroes.length < this.maxHeroes) {
+        actions.append(btn("btn-quiet", "В аккаунт", () => this.attachLocal(false)));
+      }
+      slot.append(info, actions);
+      list.append(slot);
+    }
+  },
+
+  enterGame(logText) {
+    UI.showScreen("game");
+    UI.renderAll();
+    UI.addLog(logText);
+  },
+
+  async playHero(id, button) {
+    if (button) button.disabled = true;
+    const ok = await Game.enterHero(id);
+    if (button) button.disabled = false;
+    if (!ok) { showNotice("Не удалось загрузить героя. Проверьте связь и попробуйте ещё раз."); return; }
+    this.enterGame("Игра загружена.");
+  },
+
+  async playLocal(button) {
+    if (button) button.disabled = true;
+    const ok = Game.load();
+    if (button) button.disabled = false;
+    if (!ok) { showNotice("Не удалось загрузить героя с этого устройства."); return; }
+    this.enterGame("Игра загружена.");
+  },
+
+  async createHero() {
+    if (this.heroes.length >= this.maxHeroes) {
+      showNotice("Максимум героев на аккаунте: " + this.maxHeroes);
+      return;
+    }
+    const guest = this.guestHero();
+    if (guest) {
+      if (!confirm("Герой «" + guest.name + "» сохранён только на этом устройстве, в аккаунте его нет. Если начать нового, он будет удалён. Продолжить?")) return;
+    } else if (GameState.player && GameState.playerId) {
+      await Game.flushNow();
+    }
+    Game.deleteSave();
+    UI.openCreate();
+  },
+
+  async deleteHero(h) {
+    if (!confirm("Удалить героя «" + h.name + "» (ур. " + h.level + ")? Это нельзя отменить.")) return;
+    try {
+      const res = await fetch(API_BASE + "/api/auth/heroes/delete", {
+        method: "POST",
+        headers: cloudHeaders(true),
+        body: JSON.stringify({ playerId: h.playerId })
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) { showNotice(body.message || body.error || "Не удалось удалить героя"); return; }
+      if (localStorage.getItem(PLAYER_ID_KEY) === h.playerId) Game.deleteSave();
+      this.setHeroes(body.heroes, body.maxHeroes);
+    } catch {
+      showNotice("Нет связи с сервером");
+    }
+  },
+
+  async attachLocal(silent) {
+    const local = this.localHero();
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (!API_BASE || !local || !local.playerId || !token) return false;
+    try {
+      const res = await fetch(API_BASE + "/api/auth/heroes/attach", {
+        method: "POST",
+        headers: cloudHeaders(true),
+        body: JSON.stringify({ playerId: local.playerId, playerToken: token })
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (!silent) showNotice(body.message || "Не удалось добавить героя в аккаунт");
+        return false;
+      }
+      this.setHeroes(body.heroes, body.maxHeroes);
+      if (typeof UI !== "undefined") UI.addLog("Герой «" + local.name + "» добавлен в аккаунт.");
+      return true;
+    } catch {
+      if (!silent) showNotice("Нет связи с сервером");
+      return false;
+    }
+  },
+
   consumeRedirect() {
     const hash = String(location.hash || "");
     const m = /(?:^#|&)?session=([^&]+)/.exec(hash);
@@ -4825,6 +5043,7 @@ const Account = {
 
   syncUI() {
     const logged = this.isLoggedIn();
+    this.renderCabinet();
     document.getElementById("account-anon")?.toggleAttribute("hidden", logged);
     document.getElementById("account-user")?.toggleAttribute("hidden", !logged);
     const name = document.getElementById("account-login");
@@ -4969,15 +5188,20 @@ const Account = {
     if (!body || !body.login) return false;
     if (body.session) localStorage.setItem(SESSION_KEY, body.session);
     this.user = { login: body.login, userId: body.userId, playerId: body.playerId || null, role: body.role === "admin" ? "admin" : "player" };
+    this.heroes = Array.isArray(body.heroes) ? body.heroes : [];
+    if (Number.isFinite(body.maxHeroes)) this.maxHeroes = body.maxHeroes;
     this.syncUI();
-    if (body.playerId && body.data) {
-      await Game.acceptAccountSave(body);
-    }
     if (!opts || !opts.silent) {
       if (typeof UI !== "undefined") UI.addLog(`Вы вошли как ${body.login}.`);
+      // Героя с этого устройства, которого нет в аккаунте, при входе через форму забираем в аккаунт.
+      if (this.guestHero()) await this.attachLocal(true);
     }
-    document.getElementById("btn-continue").style.display =
-      (localStorage.getItem(SAVE_KEY) || localStorage.getItem(PLAYER_ID_KEY) || body.playerId) ? "inline-block" : document.getElementById("btn-continue").style.display;
+    // Герой, который уже играет на этом устройстве и есть в аккаунте: берём облачную копию, если она новее.
+    const local = this.localHero();
+    if (local && local.playerId && this.heroes.some(h => h.playerId === local.playerId)) {
+      const updated = await Game.loadFromCloud();
+      if (updated && typeof UI !== "undefined" && GameState.gameStarted) UI.renderAll();
+    }
     return true;
   },
 
@@ -5085,6 +5309,7 @@ const Account = {
     } catch { /* offline */ }
     localStorage.removeItem(SESSION_KEY);
     this.user = null;
+    this.heroes = [];
     this.syncUI();
     if (typeof UI !== "undefined") UI.addLog("Вы вышли из аккаунта. Прогресс на этом устройстве сохранён.");
   }
@@ -14223,6 +14448,10 @@ const Game = {
       showNotice(body.message || "Аккаунт заблокирован");
       return;
     }
+    if (res.status === 409 && body && body.error === "hero_limit") {
+      showNotice(body.message || "Достигнут лимит героев на аккаунте");
+      return;
+    }
     if (body && body.token) localStorage.setItem(TOKEN_KEY, body.token);
     if (res.status === 409 && body && body.data) {
       const remoteTs = Date.parse(body.updatedAt || body.data.updatedAt || 0);
@@ -14312,7 +14541,35 @@ const Game = {
     return true;
   },
 
+  // Переключение на героя аккаунта. Локальную копию трогаем только после успешной загрузки из облака.
+  async enterHero(id) {
+    if (!API_BASE || !id) return false;
+    const sameLocal = localStorage.getItem(PLAYER_ID_KEY) === id && !!localStorage.getItem(SAVE_KEY);
+    if (sameLocal) {
+      const ok = this.load();
+      if (ok) await this.loadFromCloud();
+      return ok;
+    }
+    let remote;
+    try {
+      const res = await fetch(API_BASE + "/api/load/" + id, { headers: cloudHeaders(false) });
+      if (!res.ok) return false;
+      remote = await res.json();
+    } catch {
+      return false;
+    }
+    if (!remote || !remote.data || !remote.data.player) return false;
+    if (GameState.player && GameState.playerId && GameState.playerId !== id) await this.flushNow();
+    this.applySaveData(remote.data, remote.playerId || id, remote.updatedAt || remote.data.updatedAt);
+    return true;
+  },
+
   deleteSave() {
+    if (this._flushTimer) {
+      clearTimeout(this._flushTimer);
+      this._flushTimer = 0;
+    }
+    this._dirty = false;
     localStorage.removeItem(SAVE_KEY);
     localStorage.removeItem(PLAYER_ID_KEY);
     localStorage.removeItem(TOKEN_KEY);
@@ -16173,23 +16430,12 @@ const UI = {
     });
 
     document.getElementById("btn-new-game").addEventListener("click", () => {
-      let localHero = null;
-      try { localHero = (JSON.parse(localStorage.getItem(SAVE_KEY) || "null") || {}).player || null; } catch { localHero = null; }
-      const accountHero = Account.isLoggedIn() && Account.user.playerId;
-      if (localHero || accountHero) {
-        const heroName = (localHero && localHero.name) || (GameState.player && GameState.player.name) || "текущий герой";
-        const msg = Account.isLoggedIn()
-          ? `Начать новую игру? Герой «${heroName}» на аккаунте ${Account.user.login} будет удалён безвозвратно, а на его место встанет новый.`
-          : `Начать новую игру? Герой «${heroName}» и весь его прогресс на этом устройстве будут удалены безвозвратно.`;
-        if (!confirm(msg)) return;
+      const localHero = Account.localHero();
+      if (localHero) {
+        if (!confirm(`Начать новую игру? Герой «${localHero.name}» и весь его прогресс на этом устройстве будут удалены безвозвратно.`)) return;
       }
       Game.deleteSave();
-      document.getElementById("selected-class").value = "";
-      document.querySelectorAll(".class-card").forEach(c => c.classList.remove("selected"));
-      const hint = document.getElementById("class-hint");
-      hint.classList.remove("error");
-      hint.textContent = "Выберите карточку";
-      this.showScreen("create");
+      this.openCreate();
     });
 
     document.getElementById("slot-hint")?.addEventListener("click", (e) => {
@@ -16442,6 +16688,7 @@ const UI = {
     document.getElementById("btn-title-auth")?.addEventListener("click", openAuth);
     document.getElementById("auth-prompt")?.addEventListener("click", openAuth);
     document.getElementById("btn-account-logout")?.addEventListener("click", () => Account.logout());
+    document.getElementById("btn-cabinet-logout")?.addEventListener("click", () => Account.logout());
     document.getElementById("btn-reduce-motion")?.addEventListener("click", () => {
       Prefs.setReducedMotion(!Prefs.reducedMotion);
     });
@@ -16560,7 +16807,11 @@ const UI = {
     document.getElementById("btn-auth-vk")?.addEventListener("click", () => Account.startSocial("vk"));
     document.getElementById("btn-auth-discord")?.addEventListener("click", () => Account.startSocial("discord"));
     document.getElementById("btn-reset-save")?.addEventListener("click", () => {
-      if (!confirm("Сбросить сохранение? Весь прогресс будет удалён.")) return;
+      const local = Account.localHero();
+      const inAccount = !!(local && local.playerId && Account.isLoggedIn() && Account.heroes.some(h => h.playerId === local.playerId));
+      if (!confirm(inAccount
+        ? "Убрать героя с этого устройства? В аккаунте он останется."
+        : "Сбросить сохранение? Весь прогресс будет удалён.")) return;
       Game.deleteSave();
       this.closeModal();
       document.getElementById("btn-continue").style.display = "none";
@@ -16733,9 +16984,19 @@ const UI = {
     if (typeof RewardPopup !== "undefined") RewardPopup.bind();
   },
 
+  openCreate() {
+    document.getElementById("selected-class").value = "";
+    document.querySelectorAll(".class-card").forEach(c => c.classList.remove("selected"));
+    const hint = document.getElementById("class-hint");
+    hint.classList.remove("error");
+    hint.textContent = "Выберите карточку";
+    this.showScreen("create");
+  },
+
   showScreen(screenId) {
     document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
     document.getElementById(`screen-${screenId}`).classList.add("active");
+    if (screenId === "title" && typeof Account !== "undefined" && Account.isLoggedIn()) Account.refreshHeroes();
     if (screenId === "game") this.startPlayClock();
     if (typeof HomeScene !== "undefined") HomeScene.sync();
     if (screenId === "game") this.offerLevelUp({ delay: 80 });
