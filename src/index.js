@@ -13,8 +13,10 @@ import {
   authorizePlayerAccess,
   playerIdForUser,
   attachPlayer,
+  heroCount,
   applyAdminLogins,
   BAN_MESSAGE,
+  MAX_HEROES,
 } from "./auth.js";
 import {
   handleAdmin,
@@ -184,20 +186,23 @@ async function initDb() {
       updated_at TIMESTAMPTZ DEFAULT NOW()
     )
   `;
-  // Старые гонки сохранений плодили несколько UUID на одно имя и класс.
-  // Оставляем самую свежую строку. Уникальный ключ сейва — id игрока.
+  await sql`ALTER TABLE players ADD COLUMN IF NOT EXISTS token_hash TEXT`;
+  await initAuthTables(sql);
+  // Старые гонки сохранений плодили несколько UUID на одно имя и класс у гостей.
+  // Оставляем самую свежую строку. Героев аккаунтов не трогаем: у них могут
+  // быть одинаковые имя и класс.
   await sql`
     DELETE FROM players AS older
     USING players AS newer
-    WHERE older.name = newer.name
+    WHERE older.user_id IS NULL
+      AND newer.user_id IS NULL
+      AND older.name = newer.name
       AND older.class_id = newer.class_id
       AND (
         older.updated_at < newer.updated_at
         OR (older.updated_at = newer.updated_at AND older.id::text < newer.id::text)
       )
   `;
-  await sql`ALTER TABLE players ADD COLUMN IF NOT EXISTS token_hash TEXT`;
-  await initAuthTables(sql);
   await initAdminTables(sql);
   await applyAdminLogins(sql);
   await initWorldBossTables(sql);
@@ -528,8 +533,7 @@ const server = http.createServer(async (req, res) => {
       }
       const presented = bearerToken(req);
       const session = await getSessionUser(sql, presented);
-      const linkedId = session ? await playerIdForUser(sql, session.userId) : null;
-      const id = linkedId || body.playerId || randomUUID();
+      const id = body.playerId || randomUUID();
       const clientStamp = body.updatedAt || data.updatedAt;
       const parsed = clientStamp ? new Date(clientStamp) : new Date();
       const updatedAt = (Number.isNaN(parsed.getTime()) ? new Date() : parsed).toISOString();
@@ -545,13 +549,15 @@ const server = http.createServer(async (req, res) => {
       `;
       if (!existing.length) {
         const token = newToken();
-        const userId = session && !linkedId ? session.userId : null;
+        if (session && (await heroCount(sql, session.userId)) >= MAX_HEROES) {
+          return send(req, res, 409, { error: "hero_limit", message: `На аккаунте уже ${MAX_HEROES} героев` });
+        }
+        const userId = session ? session.userId : null;
         await sql`
           INSERT INTO players (id, name, class_id, data, updated_at, token_hash, user_id)
           VALUES (${id}, ${name}, ${classId}, ${data}, ${updatedAt}, ${hashToken(token)}, ${userId})
           ON CONFLICT (id) DO NOTHING
         `;
-        if (session && !linkedId) await attachPlayer(sql, session.userId, id);
         return send(req, res, 200, { success: true, playerId: id, updatedAt, token });
       }
       const row = existing[0];
