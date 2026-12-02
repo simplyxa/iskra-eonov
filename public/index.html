@@ -1682,6 +1682,10 @@ button.btn-flee {
 body {
   background: #070c0e;
 }
+/* Хвост ниже игрового экрана на iPhone красим цветом нижнего меню. */
+body:has(#screen-game.active) {
+  background: #121c1f;
+}
 #screen-game {
   display: none;
   flex-direction: column;
