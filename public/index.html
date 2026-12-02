@@ -16173,6 +16173,16 @@ const UI = {
     });
 
     document.getElementById("btn-new-game").addEventListener("click", () => {
+      let localHero = null;
+      try { localHero = (JSON.parse(localStorage.getItem(SAVE_KEY) || "null") || {}).player || null; } catch { localHero = null; }
+      const accountHero = Account.isLoggedIn() && Account.user.playerId;
+      if (localHero || accountHero) {
+        const heroName = (localHero && localHero.name) || (GameState.player && GameState.player.name) || "текущий герой";
+        const msg = Account.isLoggedIn()
+          ? `Начать новую игру? Герой «${heroName}» на аккаунте ${Account.user.login} будет удалён безвозвратно, а на его место встанет новый.`
+          : `Начать новую игру? Герой «${heroName}» и весь его прогресс на этом устройстве будут удалены безвозвратно.`;
+        if (!confirm(msg)) return;
+      }
       Game.deleteSave();
       document.getElementById("selected-class").value = "";
       document.querySelectorAll(".class-card").forEach(c => c.classList.remove("selected"));
