@@ -1707,7 +1707,7 @@ body:has(#screen-game.active) {
 #screen-game.active {
   position: fixed;
   top: 0;
-  bottom: calc(-1 * var(--gap-b, 0px));
+  bottom: 0;
   left: 0;
   right: 0;
   height: auto;
@@ -4811,24 +4811,6 @@ html.reduce-motion .home-sheet { transition: none !important; }
 
 
   <script>
-// iPhone в режиме приложения отдаёт странице высоту меньше экрана (на 62 px). Опускаем игровой экран на эту разницу.
-(function () {
-  var set = function () {
-    var gap = 0;
-    try {
-      var standalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
-      var d = (window.screen ? window.screen.height : 0) - window.innerHeight;
-      if (standalone && window.innerHeight > window.innerWidth && d > 0 && d <= 100) gap = d;
-    } catch (e) {}
-    document.documentElement.style.setProperty("--gap-b", gap + "px");
-  };
-  set();
-  window.addEventListener("resize", set);
-  window.addEventListener("orientationchange", function () { setTimeout(set, 300); });
-  window.addEventListener("pageshow", set);
-})();
-</script>
-<script>
 // Классы в стиле Skyforge
 
 // Тот же origin, что и страница: Fly и локальный node пишут в свой API.
