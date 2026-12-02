@@ -57,6 +57,7 @@ body {
   color: var(--text);
   line-height: 1.5;
   height: 100%;
+  height: var(--app-h, 100%);
   width: 100%;
   overflow: hidden;
   overscroll-behavior: none;
@@ -4791,6 +4792,23 @@ html.reduce-motion .home-sheet { transition: none !important; }
 
 
   <script>
+// iOS в режиме приложения иногда отдаёт html высоту меньше экрана: внизу остаётся чёрная полоса под меню.
+(function () {
+  var set = function () {
+    try {
+      var h = window.innerHeight;
+      var standalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+      if (standalone && window.innerHeight > window.innerWidth && window.screen && window.screen.height > h && window.screen.height - h < 120) h = window.screen.height;
+      document.documentElement.style.setProperty("--app-h", h + "px");
+    } catch (e) {}
+  };
+  set();
+  window.addEventListener("resize", set);
+  window.addEventListener("orientationchange", function () { setTimeout(set, 250); });
+  window.addEventListener("pageshow", set);
+})();
+</script>
+<script>
 // Классы в стиле Skyforge
 
 // Тот же origin, что и страница: Fly и локальный node пишут в свой API.
