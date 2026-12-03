@@ -1,3 +1,4 @@
+import { handlePantheon, initPantheonTables, createSqlStore as createPantheonStore, damageBonusPct } from "./pantheon.js";
 import http from "http";
 import fs from "fs";
 import path from "path";
@@ -189,6 +190,7 @@ async function initDb() {
   `;
   await sql`ALTER TABLE players ADD COLUMN IF NOT EXISTS token_hash TEXT`;
   await initAuthTables(sql);
+  await initPantheonTables(sql);
   // Старые гонки сохранений плодили несколько UUID на одно имя и класс у гостей.
   // Оставляем самую свежую строку. Героев аккаунтов не трогаем: у них могут
   // быть одинаковые имя и класс.
@@ -516,6 +518,14 @@ const server = http.createServer(async (req, res) => {
       return handleWorldBoss(req, res, {
         method, reqPath, url, sql, send, readBody, bearerToken, clientIp, isUuid,
         getSessionUser, playerIdForUser, allowWrite, store: createSqlStore(sql),
+        damageBonus: (pid) => damageBonusPct(createPantheonStore(sql), pid),
+      });
+    }
+
+    if (reqPath === "/api/pantheon" || reqPath.startsWith("/api/pantheon/")) {
+      return handlePantheon(req, res, {
+        method, reqPath, url, sql, send, readBody, bearerToken, clientIp, isUuid,
+        getSessionUser, playerIdForUser, allowWrite,
       });
     }
 
