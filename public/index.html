@@ -10104,7 +10104,8 @@ const HeroDoll = (() => {
     gloves:"114,235 154,228 164,248 146,276 121,297 110,320 106,334 95,344 79,344 66,335 58,307 68,293 83,292 96,285 100,260|308,221 337,217 352,274 348,337 337,370 320,368 304,332 302,271",
     legs:"164,297 191,307 216,307 233,313 254,307 275,306 304,300 321,330 344,405 341,449 335,478 349,519 348,589 331,613 298,618 280,592 272,545 271,519 247,469 241,422 223,412 208,461 200,502 202,545 178,617 148,618 133,584 132,532 144,487 143,447 136,406 139,359",
     boots:"146,601 175,607 189,615 191,652 184,699 108,705 110,674 124,650 132,620|295,604 318,609 337,597 349,620 349,646 365,668 371,702 290,702 282,674 284,630",
-    mainhand:"82,249 105,253 109,270 98,287 96,297 73,297 72,283 71,262|29,330 69,333 70,343 94,346 105,334 134,340 142,360 129,392 112,449 93,511 82,559 63,627 33,698 13,700 13,578 29,485",
+    mainhandPommel:"82,249 105,253 109,270 98,287 96,297 73,297 72,283 71,262",
+    mainhandBlade:"29,334 69,337 70,343 94,346 105,337 134,340 142,360 129,392 112,449 93,511 82,559 63,627 33,698 13,700 13,578 29,485",
     offhand:"368,150 416,148 452,183 473.33,228 473.33,303 450,366 431,424 408,477 386,471 366,448 343,401 328,351 324,312 311,266 314,231 329,210 331,188"
   };
   function paintedGuardian(player, itemDef) {
@@ -10129,19 +10130,24 @@ const HeroDoll = (() => {
       spark:"saturate(1.3)", cog:"sepia(.26)", choir:"hue-rotate(94deg)", wraith:"hue-rotate(173deg)"
     };
     const filter = slot => tints[items[slot].zoneId || staticStyle[items[slot].icon || ids[slot]]] || "";
+    // Keep the whole sword on one projected axis through the fist. The blade, pommel,
+    // and grip move independently of the body artwork; the fist remains above the grip.
+    const gripAngle = "rotate(11 88 315)";
+    const paintedLayer = (part, transform = "") =>
+      `<g transform="${transform}" clip-path="url(#meridian-${part})"><image href="${layerArt}" width="473.33" height="710" preserveAspectRatio="none"/></g>`;
     const slices = layerOrder.filter(slot=>items[slot]).map(slot=>
-      `<g data-doll-layer="${slot}" clip-path="url(#meridian-${slot})">
-        <image href="${layerArt}" width="473.33" height="710" x="0" y="0" preserveAspectRatio="none" style="filter:${filter(slot)||"none"}"/>
+      `<g data-doll-layer="${slot}" style="filter:${filter(slot)||"none"}">
+        ${slot === "mainhand" ? paintedLayer("mainhandPommel", gripAngle) + paintedLayer("mainhandBlade", "translate(-11 0)") : paintedLayer(slot)}
       </g>`).join("");
     const label = names.length ? "Надето: " + names.join(", ") : "Манекен без экипировки";
     return `<svg class="hero-mannequin hero-mannequin-painted" data-hero-doll data-doll-rig="painted-guardian" viewBox="-7 -5 490 728" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="hero-doll-title">
       <title id="hero-doll-title">${UI.escapeHtml(label)}</title>
       <defs>
         <radialGradient id="doll-pedestal"><stop stop-color="#0a0e10" stop-opacity=".85"/><stop offset="1" stop-color="#0a0e10" stop-opacity="0"/></radialGradient>
-        ${layerOrder.map(slot=>`<clipPath id="meridian-${slot}">${pattern(slot)}</clipPath>`).join("")}
+        ${Object.keys(meridianClips).map(slot=>`<clipPath id="meridian-${slot}">${pattern(slot)}</clipPath>`).join("")}
       </defs>
       <ellipse cx="236" cy="695" rx="203" ry="22" fill="url(#doll-pedestal)"/>
-      ${items.mainhand ? `<g aria-hidden="true" style="filter:${filter("mainhand") || "none"}">
+      ${items.mainhand ? `<g data-doll-grip aria-hidden="true" transform="${gripAngle}" style="filter:${filter("mainhand") || "none"}">
         <!-- The grip is drawn behind the base fist and the optional gauntlet. -->
         <path d="M83 273h11l2 79H83z" fill="#382e23" stroke="#171916" stroke-width="2"/>
         <path d="M85 283l8 2m-8 6 8 2m-8 39 9 3m-9 4 9 3m-9 4 9 2" fill="none" stroke="#927952" stroke-width="1.4"/>
