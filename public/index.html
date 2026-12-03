@@ -4422,7 +4422,8 @@ html.reduce-motion .home-sheet { transition: none !important; }
   background: conic-gradient(from 0deg, #5fe3f0 var(--ready, 0%), rgba(255,255,255,0.3) 0);
   filter: drop-shadow(0 0 4px rgba(95,227,240,0.6));
 }
-.combat-page .combat-act-abilities .ability-btn:disabled:not(.is-empty) { opacity: 1; }
+.combat-page .combat-act-abilities .ability-btn:disabled:not(.is-empty) { opacity: 0.55; }
+.combat-page .combat-act-abilities .ability-btn.is-cd:disabled { opacity: 1; }
 .combat-page .combat-act-abilities .ability-btn.is-cd .ability-icon,
 .combat-page .combat-act-abilities .ability-btn.is-cd .ab-name { opacity: 0.55; }
 .combat-page .combat-act-abilities .ability-btn { border-color: transparent; }
