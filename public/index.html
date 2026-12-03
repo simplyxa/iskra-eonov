@@ -12246,6 +12246,7 @@ const Combat = {
     const enemyName = enemy.name;
     const pnMult = (typeof Pantheon !== "undefined" && Pantheon.xpMult) ? Pantheon.xpMult() : 1;
     const exp = Math.round((enemy.experience || 0) * pnMult);
+    if (playerWon && typeof Pantheon !== "undefined" && Pantheon.queueXp) Pantheon.queueXp(exp);
     const gold = playerWon ? Math.round(goldFor(enemy) * pnMult) : 0;
     const items = [];
     this.displayEnemy = { ...enemy, health: Math.max(0, enemy.health) };
@@ -15738,6 +15739,33 @@ const Pantheon = {
   esc(t) { return UI.escapeHtml(String(t == null ? "" : t)); },
   err(code) { return this.errors[code] || "Не получилось: " + code; },
   fmt(n) { return Math.round(Number(n) || 0).toLocaleString("ru-RU"); },
+  queueXp(n) {
+    const amount = Math.floor(Number(n) || 0);
+    if (amount < 1 || !this.me()) return;
+    let cur = 0;
+    try { cur = Number(localStorage.getItem("aeonira_pantheon_xp")) || 0; } catch {}
+    cur += amount;
+    try { localStorage.setItem("aeonira_pantheon_xp", String(cur)); } catch {}
+    if (cur >= 3000) this.flushXp();
+  },
+
+  async flushXp() {
+    if (this._flushing || !this.me() || !this.pid()) return;
+    let cur = 0;
+    try { cur = Number(localStorage.getItem("aeonira_pantheon_xp")) || 0; } catch {}
+    if (cur < 1) return;
+    this._flushing = true;
+    try {
+      const send = Math.min(cur, 50000);
+      const res = await this.api("/xp", { amount: send });
+      if (res && res.ok) {
+        let now = 0;
+        try { now = Number(localStorage.getItem("aeonira_pantheon_xp")) || 0; } catch {}
+        try { localStorage.setItem("aeonira_pantheon_xp", String(Math.max(0, res.capped ? 0 : now - send))); } catch {}
+      }
+    } finally { this._flushing = false; }
+  },
+
   xpMult() { const m = this.me(); return 1 + (m && m.bonuses ? (m.bonuses.xpGoldPct || 0) / 100 : 0); },
 
   async api(path, body) {
@@ -15761,6 +15789,7 @@ const Pantheon = {
   async open() {
     this.msg = "";
     this.render();
+    await this.flushXp();
     await this.refresh(true);
     if (!this.me() && !this.list) await this.loadList("");
     this.render();
@@ -15840,7 +15869,7 @@ const Pantheon = {
           act += ' <button class="pn-btn alt sm" data-manage="transfer" data-mid="' + x.mid + '">Передать</button>';
         }
       }
-      return '<div class="pn-card"><div class="pn-row"><div class="pn-grow"><div class="pn-name">' + this.esc(x.name) + (x.me ? " (вы)" : "") + ' <span class="pn-role ' + x.role + '">' + this.roles[x.role] + '</span></div><div class="pn-meta">Ур. ' + x.level + " · вклад " + this.fmt(x.contributed) + "</div></div></div>" + (act ? '<div style="margin-top:6px">' + act + "</div>" : "") + "</div>";
+      return '<div class="pn-card"><div class="pn-row"><div class="pn-grow"><div class="pn-name">' + this.esc(x.name) + (x.me ? " (вы)" : "") + ' <span class="pn-role ' + x.role + '">' + this.roles[x.role] + '</span></div><div class="pn-meta">Ур. ' + x.level + " · опыта: " + this.fmt(x.xpGiven) + " · золота: " + this.fmt(x.contributed) + "</div></div></div>" + (act ? '<div style="margin-top:6px">' + act + "</div>" : "") + "</div>";
     }).join("");
     if (canManage) {
       h += '<div class="pn-card"><label>Описание</label><textarea id="pn-desc" maxlength="' + this.cfg().descMax + '">' + this.esc(m.description) + '</textarea><label><input type="checkbox" id="pn-open"' + (m.open ? " checked" : "") + '> Свободное вступление</label><div style="margin-top:8px"><button class="pn-btn sm" data-act="settings">Сохранить</button></div></div>';
@@ -15863,7 +15892,7 @@ const Pantheon = {
 
   renderTreasury(m) {
     const st = this.state;
-    let h = '<div class="pn-card"><div class="pn-name">Казна: ' + this.fmt(m.treasury) + ' золота</div><div class="pn-meta">Вклад повышает уровень Пантеона и идёт на постройки. Сегодня вы внесли ' + this.fmt(st.contributedToday || 0) + " из " + this.fmt(this.cfg().contributeDayMax) + '.</div>';
+    let h = '<div class="pn-card"><div class="pn-name">Казна: ' + this.fmt(m.treasury) + ' золота</div><div class="pn-meta">Золото идёт на постройки. Опыт Пантеона растёт от опыта, который герои получают в боях. Сегодня вы внесли ' + this.fmt(st.contributedToday || 0) + " из " + this.fmt(this.cfg().contributeDayMax) + '.</div>';
     h += '<input type="number" id="pn-amount" min="' + this.cfg().contributeMin + '" step="100" placeholder="Сумма" inputmode="numeric"><button class="pn-btn" data-act="contribute">Внести</button></div>';
     h += '<div class="pn-card"><div class="pn-name">Дар Пантеона</div><div class="pn-meta">Раз в день каждый участник получает ' + m.bonuses.giftGold + ' золота. Размер растёт с уровнем Казны.</div><div style="margin-top:8px"><button class="pn-btn" data-act="gift"' + (st.giftClaimed ? " disabled" : "") + ">" + (st.giftClaimed ? "Получено сегодня" : "Забрать дар") + "</button></div></div>";
     h += '<div class="pn-card"><div class="pn-name">Мировой босс</div><div class="pn-meta">Урон Пантеона в текущем цикле: ' + this.fmt(m.bossDamage) + ". Бастион даёт +" + m.bonuses.bossDamagePct + "% к каждому вашему удару.</div></div>";
@@ -18258,7 +18287,7 @@ const UI = {
     SceneMenus.syncBadge();
     setInterval(() => SceneMenus.syncBadge(), 4000);
     setTimeout(() => { if (typeof Pantheon !== "undefined" && GameState.player) Pantheon.refresh(true); }, 4000);
-    setInterval(() => { if (typeof Pantheon !== "undefined" && GameState.player && !document.hidden) Pantheon.refresh(true); }, 60000);
+    setInterval(() => { if (typeof Pantheon !== "undefined" && GameState.player && !document.hidden) { Pantheon.flushXp().then(() => Pantheon.refresh(true)); } }, 60000);
     sceneClick("btn-scene-market", () => SceneMenus.open("market"));
     document.getElementById("story-panel-body")?.addEventListener("click", (e) => {
       const btn = e.target.closest("#btn-story-continue");
