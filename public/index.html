@@ -15611,20 +15611,8 @@ const Board = {
       action: "daily",
       ready: !!(Game.dailyReady && Game.dailyReady())
     }].concat(this.promotions || []);
-    if (typeof Dailies !== "undefined" && GameState.player) {
-      const ready = Dailies.claimableCount();
-      const open = Dailies.openCount();
-      promos.splice(1, 0, {
-        id: "contracts",
-        kind: "promo",
-        title: ready ? "Награды поручений" : "Ежедневные поручения",
-        body: ready ? "Есть выполненные поручения. Заберите награды." : (open ? "Сегодняшние контракты ждут в таверне." : "Все поручения на сегодня закрыты."),
-        icon: "ui_contracts",
-        action: "contracts",
-        ready: ready > 0
-      });
-    }
     this.fill("promos-list", promos, "Акций пока нет");
+    if (typeof SceneMenus !== "undefined") SceneMenus.syncBadge();
   },
   fill(id, items, emptyText) {
     const box = document.getElementById(id);
@@ -15694,7 +15682,7 @@ const SceneMenus = {
         { id: "elara", icon: "npc_mentor_elara", name: "Наставница Элара", desc: "Сюжет и то, что уже было." },
         { id: "rest", icon: "ui_rest", name: "Отдых", desc: "Передышка у эфирного очага.", soon: true },
         { id: "rumors", icon: "ui_rumors", name: "Слухи", desc: "Вести площади и контракты.", soon: true },
-        { id: "contracts", icon: "ui_contracts", name: "Контракты", desc: "Ежедневные поручения и серия дней." }
+        { id: "contracts", icon: "ui_contracts", name: "Ежедневные поручения", desc: "Контракты дня и серия наград." }
       ]
     },
     market: {
@@ -15706,6 +15694,24 @@ const SceneMenus = {
         { id: "forge", icon: "ui_forge", name: "Кузня", desc: "Крафт, усиление и разбор снаряжения." }
       ]
     }
+  },
+  syncBadge() {
+    const btn = document.getElementById("btn-scene-tavern");
+    if (!btn) return;
+    let n = 0;
+    try { n = (typeof Dailies !== "undefined" && GameState.player) ? Dailies.claimableCount() : 0; } catch { n = 0; }
+    let badge = btn.querySelector(".scene-badge");
+    if (!n) {
+      if (badge) badge.remove();
+      return;
+    }
+    if (!badge) {
+      badge = document.createElement("span");
+      badge.className = "scene-badge";
+      btn.style.position = "relative";
+      btn.append(badge);
+    }
+    badge.textContent = String(n);
   },
   open(id) {
     const menu = this.menus[id];
@@ -15725,6 +15731,13 @@ const SceneMenus = {
       btn.querySelector("img").src = Art.named(item.icon + ".webp");
       btn.querySelector(".name").textContent = item.name;
       btn.querySelector(".desc").textContent = item.desc;
+      if (item.id === "contracts" && typeof Dailies !== "undefined" && GameState.player) {
+        const ready = Dailies.claimableCount();
+        const left = Dailies.openCount();
+        if (ready > 0) btn.querySelector(".desc").textContent = "Готовы награды: " + ready;
+        else if (left > 0) btn.querySelector(".desc").textContent = "Осталось поручений: " + left;
+        else btn.querySelector(".desc").textContent = "На сегодня всё выполнено";
+      }
       if (item.soon) {
         const tag = document.createElement("span");
         tag.className = "tag-soon";
@@ -17776,6 +17789,8 @@ const UI = {
     sceneClick("btn-scene-battles", () => SceneMenus.open("battles"));
     sceneClick("btn-scene-social", () => SceneMenus.open("social"));
     sceneClick("btn-scene-tavern", () => SceneMenus.open("tavern"));
+    SceneMenus.syncBadge();
+    setInterval(() => SceneMenus.syncBadge(), 4000);
     sceneClick("btn-scene-market", () => SceneMenus.open("market"));
     document.getElementById("story-panel-body")?.addEventListener("click", (e) => {
       const btn = e.target.closest("#btn-story-continue");
