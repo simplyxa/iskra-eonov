@@ -4562,15 +4562,34 @@ html.reduce-motion .auto-btn.is-on svg { animation: none; }
 .pn-role.elder { border-color: rgba(95,227,240,.5); color: #5fe3f0; }
 .pn-role.member { display: none; }
 .pn-msg { font-size: .82rem; margin: 6px 0; min-height: 1.2em; color: #ffcf8a; }
-.pn-chat { height: 46vh; overflow-y: auto; border: 1px solid rgba(255,255,255,.12); border-radius: 12px; padding: 8px; background: rgba(5,9,11,.7); margin-bottom: 8px; }
-.pn-chat .m { margin: 0 0 8px; font-size: .86rem; word-break: break-word; }
-.pn-chat .m b { color: #f0c56a; font-weight: 600; }
-.pn-chat .m.mine b { color: #5fe3f0; }
-.pn-chat .m button { margin: 0 0 0 6px; padding: 0 6px; border: 0; background: none; color: rgba(255,255,255,.35); font-size: .7rem; }
-.pn-chat-form { display: flex; gap: 8px; }
-.pn-chat-form input { margin: 0 !important; }
 .pn-bonus { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: .78rem; margin-top: 8px; }
 .pn-bonus span { padding: 6px 8px; border-radius: 10px; background: rgba(240,197,106,.08); border: 1px solid rgba(240,197,106,.2); }
+
+/* ===== Чат: выезжающая панель ===== */
+#chat-sheet { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+#chat-sheet .cs-back { position: absolute; inset: 0; background: rgba(0,0,0,.45); opacity: 0; transition: opacity .2s; }
+#chat-sheet .cs-panel { position: absolute; left: 0; right: 0; bottom: 0; height: min(72vh, 640px); display: flex; flex-direction: column; background: linear-gradient(180deg, #121c1f, #0a1012); border-top: 1px solid rgba(240,197,106,.55); border-radius: 20px 20px 0 0; transform: translateY(104%); transition: transform .24s ease; padding-bottom: env(safe-area-inset-bottom, 0); box-shadow: 0 -10px 30px rgba(0,0,0,.55); }
+#chat-sheet.open { pointer-events: auto; }
+#chat-sheet.open .cs-back { opacity: 1; }
+#chat-sheet.open .cs-panel { transform: none; }
+html.reduce-motion #chat-sheet .cs-back, html.reduce-motion #chat-sheet .cs-panel { transition: none; }
+.cs-head { display: flex; align-items: center; gap: 6px; padding: 10px 12px 6px; }
+.cs-head::before { content: ""; position: absolute; top: 6px; left: 50%; width: 38px; height: 4px; margin-left: -19px; border-radius: 4px; background: rgba(255,255,255,.25); }
+.cs-tabs { display: flex; gap: 6px; flex: 1; margin-top: 8px; }
+.cs-tabs button { margin: 0; padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.16); background: rgba(10,16,19,.8); color: #cfd8db; font-size: .84rem; position: relative; }
+.cs-tabs button.on { border-color: #f0c56a; color: #ffe9b0; background: rgba(240,197,106,.12); }
+.cs-tabs .cs-dot { position: absolute; top: -3px; right: -1px; width: 10px; height: 10px; border-radius: 50%; background: #d23a36; }
+.cs-close { margin: 8px 0 0; width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 1px solid rgba(255,255,255,.2); background: rgba(10,16,19,.8); color: #cfd8db; font-size: 1.1rem; line-height: 1; }
+.cs-list { flex: 1; overflow-y: auto; padding: 6px 14px; overscroll-behavior: contain; }
+.cs-list .m { margin: 0 0 8px; font-size: .88rem; word-break: break-word; color: #e8eef0; }
+.cs-list .m b { color: #f0c56a; font-weight: 600; }
+.cs-list .m.mine b { color: #5fe3f0; }
+.cs-list .m button { margin: 0 0 0 6px; padding: 0 6px; border: 0; background: none; color: rgba(255,255,255,.35); font-size: .72rem; }
+.cs-empty { padding: 24px 6px; text-align: center; color: var(--text-muted); font-size: .86rem; }
+.cs-form { display: flex; gap: 8px; padding: 8px 12px 12px; }
+.cs-form input { flex: 1; min-width: 0; margin: 0; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.2); background: rgba(5,9,11,.9); color: #e8eef0; font: inherit; font-size: .92rem; }
+.cs-form button { margin: 0; padding: 0 16px; border-radius: 12px; border: 1px solid #f0c56a; background: rgba(240,197,106,.14); color: #ffe9b0; font-size: .86rem; }
+.cs-msg { min-height: 1.1em; padding: 0 14px; font-size: .76rem; color: #ffcf8a; }
   </style>
 </head>
 <body>
@@ -15699,9 +15718,6 @@ const Pantheon = {
   emblem: "flame",
   busy: false,
   msg: "",
-  chat: [],
-  chatSince: 0,
-  _timer: 0,
   glyphs: { flame: "✹", tower: "♜", wing: "✧", eye: "◉", blade: "⚔", star: "★", wave: "≈", crown: "♛" },
   roles: { leader: "Основатель", elder: "Старейшина", member: "" },
   errors: {
@@ -15748,16 +15764,6 @@ const Pantheon = {
     await this.refresh(true);
     if (!this.me() && !this.list) await this.loadList("");
     this.render();
-    this.startPoll();
-  },
-
-  startPoll() {
-    clearInterval(this._timer);
-    this._timer = setInterval(async () => {
-      const view = document.getElementById("view-pantheon");
-      if (!view || !view.classList.contains("active")) { clearInterval(this._timer); return; }
-      if (this.me() && this.tab === "chat") await this.pullChat(); 
-    }, 5000);
   },
 
   async loadList(q) {
@@ -15774,7 +15780,6 @@ const Pantheon = {
     if (!this.pid()) { root.innerHTML = '<div class="pn"><h2>Пантеон</h2><p class="pn-sub">Чтобы войти в Пантеон, герой должен быть сохранён в облаке. Откройте настройки и войдите в аккаунт.</p></div>'; return; }
     root.innerHTML = this.me() ? this.renderMine() : this.renderLobby();
     this.bind(root);
-    if (this.me() && this.tab === "chat") this.drawChat();
   },
 
   emblemHtml(e) { return '<div class="pn-emblem">' + (this.glyphs[e] || "✹") + "</div>"; },
@@ -15811,7 +15816,7 @@ const Pantheon = {
   renderMine() {
     const m = this.me();
     const canManage = m.myRole === "leader" || m.myRole === "elder";
-    const tabs = [["members", "Состав"], ["buildings", "Постройки"], ["treasury", "Казна"], ["chat", "Чат"]];
+    const tabs = [["members", "Состав"], ["buildings", "Постройки"], ["treasury", "Казна"]];
     if (canManage) tabs.push(["requests", "Заявки"]);
     let h = '<div class="pn"><div class="pn-row">' + this.emblemHtml(m.emblem) + '<div class="pn-grow"><h2 style="margin:0">' + this.esc(m.name) + '</h2><div class="pn-meta">Ур. ' + m.level + " · место #" + m.rank + " · " + m.count + "/" + m.seats + " участников</div></div></div>";
     if (m.description) h += '<p class="pn-sub" style="margin-top:8px">' + this.esc(m.description) + "</p>";
@@ -15820,7 +15825,6 @@ const Pantheon = {
     h += '<div class="pn-tabs">' + tabs.map(([id, label]) => '<button data-tab="' + id + '" class="' + (this.tab === id ? "on" : "") + '">' + label + (id === "requests" && m.requests.length ? '<span class="pn-dot">' + m.requests.length + "</span>" : "") + "</button>").join("") + "</div>";
     if (this.tab === "buildings") h += this.renderBuildings(m, canManage);
     else if (this.tab === "treasury") h += this.renderTreasury(m);
-    else if (this.tab === "chat") h += this.renderChat();
     else if (this.tab === "requests" && canManage) h += this.renderRequests(m);
     else h += this.renderMembers(m, canManage);
     return h + '<div class="pn-msg" id="pn-msg">' + this.esc(this.msg) + "</div></div>";
@@ -15871,33 +15875,6 @@ const Pantheon = {
     return m.requests.map((r) => '<div class="pn-card"><div class="pn-row"><div class="pn-grow"><div class="pn-name">' + this.esc(r.name) + '</div><div class="pn-meta">Ур. ' + r.level + '</div></div><button class="pn-btn sm" data-req="' + r.rid + '" data-accept="1">Принять</button><button class="pn-btn alt sm" data-req="' + r.rid + '" data-accept="0">Отклонить</button></div></div>').join("");
   },
 
-  renderChat() {
-    return '<div class="pn-chat" id="pn-chat"></div><div class="pn-chat-form"><input type="text" id="pn-text" maxlength="' + this.cfg().chatMax + '" placeholder="Сообщение"><button class="pn-btn" data-act="say">Отправить</button></div>';
-  },
-
-  drawChat() {
-    const box = document.getElementById("pn-chat");
-    if (!box) return;
-    const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
-    box.innerHTML = this.chat.length ? this.chat.map((c) => '<div class="m' + (c.mine ? " mine" : "") + '"><b>' + this.esc(c.name) + ":</b> " + this.esc(c.text) + (c.mine ? "" : '<button data-report="' + c.id + '" title="Пожаловаться">⚑</button>') + "</div>").join("") : '<div class="pn-meta">Пока тихо. Напишите первым.</div>';
-    if (atEnd) box.scrollTop = box.scrollHeight;
-  },
-
-  async pullChat(reset) {
-    if (reset) { this.chat = []; this.chatSince = 0; }
-    const data = await this.api("/chat?playerId=" + encodeURIComponent(this.pid() || "") + "&since=" + this.chatSince);
-    if (data && data.ok && data.messages) {
-      if (reset || !this.chat.length) this.chat = data.messages;
-      else {
-        const known = new Set(this.chat.map((c) => c.id));
-        data.messages.forEach((c) => { if (!known.has(c.id)) this.chat.push(c); });
-        this.chat = this.chat.slice(-100);
-      }
-      this.chatSince = this.chat.length ? this.chat[this.chat.length - 1].id : 0;
-      this.drawChat();
-    }
-  },
-
   async act(fn) {
     if (this.busy) return;
     this.busy = true;
@@ -15921,8 +15898,7 @@ const Pantheon = {
     root.querySelectorAll("[data-emblem]").forEach((b) => b.addEventListener("click", () => { this.emblem = b.dataset.emblem; root.querySelectorAll("[data-emblem]").forEach((x) => x.classList.toggle("on", x === b)); }));
     root.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", async () => {
       this.tab = b.dataset.tab; this.msg = ""; this.render();
-      if (this.tab === "chat") await this.pullChat(true);
-      else await this.refresh();
+      await this.refresh();
     }));
     const search = root.querySelector("#pn-search");
     if (search) {
@@ -15946,16 +15922,6 @@ const Pantheon = {
     root.querySelectorAll("[data-req]").forEach((b) => b.addEventListener("click", () => this.act(async () => {
       await this.applyState(await this.api("/request", { rid: Number(b.dataset.req), accept: b.dataset.accept === "1" }), "Готово.");
     })));
-    root.querySelectorAll("#pn-chat").forEach((box) => box.addEventListener("click", (e) => {
-      const r = e.target.closest("[data-report]");
-      if (!r) return;
-      this.act(async () => {
-        const res = await this.api("/report", { kind: "chat", target: Number(r.dataset.report) });
-        this.setMsg(res.ok ? "Жалоба отправлена." : this.err(res.error));
-      });
-    }));
-    const text = root.querySelector("#pn-text");
-    if (text) text.addEventListener("keydown", (e) => { if (e.key === "Enter") this.onAct("say", root); });
   },
 
   async onAct(name, root) {
@@ -15990,14 +15956,149 @@ const Pantheon = {
         const res = await this.api("/gift", {});
         if (res.ok) { GameState.gold = (GameState.gold || 0) + res.gold; if (typeof Game !== "undefined") Game.save(); if (UI.renderPlayerPanel) UI.renderPlayerPanel(); }
         await this.applyState(res, res.ok ? "Получено золота: " + res.gold : "");
-      } else if (name === "say") {
-        const input = root.querySelector("#pn-text");
-        const text = input.value.trim();
-        if (!text) return;
-        const res = await this.api("/chat", { text });
-        if (res.ok) { input.value = ""; await this.pullChat(); } else this.setMsg(this.err(res.error));
       }
     });
+  },
+};
+
+
+const ChatSheet = {
+  tab: "world",
+  open_: false,
+  data: { world: { msgs: [], since: 0 }, pantheon: { msgs: [], since: 0 } },
+  _timer: 0,
+  _busy: false,
+  errors: { too_fast: "Не так быстро.", empty: "Пустое сообщение.", need_player: "Сохраните героя в облаке, чтобы писать в чат.", unknown_player: "Героя ещё нет на сервере. Подождите сохранения.", not_member: "Вы не состоите в Пантеоне.", network: "Нет связи с сервером." },
+
+  esc(t) { return UI.escapeHtml(String(t == null ? "" : t)); },
+  pid() { return (typeof WorldBoss !== "undefined" && WorldBoss.playerId()) || null; },
+  inPantheon() { return !!(typeof Pantheon !== "undefined" && Pantheon.me && Pantheon.me()); },
+
+  ensureDom() {
+    let el = document.getElementById("chat-sheet");
+    if (el) return el;
+    el = document.createElement("div");
+    el.id = "chat-sheet";
+    el.innerHTML = '<div class="cs-back" data-cs="close"></div><div class="cs-panel" role="dialog" aria-label="Чат"><div class="cs-head"><div class="cs-tabs"><button type="button" data-tab="world">Общий</button><button type="button" data-tab="pantheon">Пантеон</button></div><button type="button" class="cs-close" data-cs="close" aria-label="Закрыть">✕</button></div><div class="cs-list" id="cs-list"></div><div class="cs-msg" id="cs-msg"></div><div class="cs-form"><input type="text" id="cs-text" maxlength="200" placeholder="Сообщение" autocomplete="off"><button type="button" data-cs="send">Отправить</button></div></div>';
+    document.body.appendChild(el);
+    el.addEventListener("click", (e) => {
+      const t = e.target.closest("[data-cs],[data-tab],[data-report]");
+      if (!t) return;
+      if (t.dataset.cs === "close") this.close();
+      else if (t.dataset.cs === "send") this.send();
+      else if (t.dataset.tab) this.setTab(t.dataset.tab);
+      else if (t.dataset.report) this.report(Number(t.dataset.report));
+    });
+    el.querySelector("#cs-text").addEventListener("keydown", (e) => { if (e.key === "Enter") this.send(); });
+    return el;
+  },
+
+  isOpen() { return this.open_; },
+  toggle() { this.open_ ? this.close() : this.open(); },
+
+  open() {
+    const el = this.ensureDom();
+    this.open_ = true;
+    if (typeof SceneMenus !== "undefined") SceneMenus.close();
+    if (typeof Pantheon !== "undefined" && !Pantheon.state) Pantheon.refresh(true).then(() => this.paint());
+    el.classList.add("open");
+    document.querySelectorAll("#bottom-nav .nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === "chat"));
+    this.paint();
+    this.pull(true);
+    clearInterval(this._timer);
+    this._timer = setInterval(() => this.pull(false), 4000);
+  },
+
+  close() {
+    this.open_ = false;
+    clearInterval(this._timer);
+    const el = document.getElementById("chat-sheet");
+    if (el) el.classList.remove("open");
+    const view = document.querySelector(".game-view.active");
+    const name = view ? view.id.replace("view-", "") : "home";
+    document.querySelectorAll("#bottom-nav .nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === name));
+    const input = document.getElementById("cs-text");
+    if (input) input.blur();
+  },
+
+  setTab(tab) {
+    this.tab = tab === "pantheon" ? "pantheon" : "world";
+    this.setMsg("");
+    this.paint();
+    this.pull(true);
+  },
+
+  setMsg(t) { const el = document.getElementById("cs-msg"); if (el) el.textContent = t || ""; },
+
+  paint() {
+    const el = document.getElementById("chat-sheet");
+    if (!el) return;
+    el.querySelectorAll("[data-tab]").forEach((b) => b.classList.toggle("on", b.dataset.tab === this.tab));
+    const box = document.getElementById("cs-list");
+    const d = this.data[this.tab];
+    const form = el.querySelector(".cs-form");
+    if (this.tab === "pantheon" && !this.inPantheon()) {
+      box.innerHTML = '<div class="cs-empty">Вы не состоите в Пантеоне. Вступите в гильдию, и здесь появится её чат.</div>';
+      form.style.display = "none";
+      return;
+    }
+    form.style.display = "";
+    const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 50 || !box.childElementCount;
+    box.innerHTML = d.msgs.length
+      ? d.msgs.map((c) => '<div class="m' + (c.mine ? " mine" : "") + '"><b>' + this.esc(c.name) + ":</b> " + this.esc(c.text) + (c.mine ? "" : '<button type="button" data-report="' + c.id + '" title="Пожаловаться">⚑</button>') + "</div>").join("")
+      : '<div class="cs-empty">Пока тихо. Напишите первым.</div>';
+    if (atEnd) box.scrollTop = box.scrollHeight;
+  },
+
+  async api(path, body) {
+    try {
+      const headers = typeof cloudHeaders === "function" ? cloudHeaders(!!body) : { Accept: "application/json" };
+      const res = await fetch(path, body ? { method: "POST", headers, body: JSON.stringify({ playerId: this.pid(), ...body }) } : { cache: "no-store", headers });
+      return (await res.json().catch(() => null)) || { ok: false, error: "network" };
+    } catch (e) { return { ok: false, error: "network" }; }
+  },
+
+  base() { return this.tab === "pantheon" ? "/api/pantheon/chat" : "/api/chat"; },
+
+  async pull(reset) {
+    const tab = this.tab;
+    if (tab === "pantheon" && !this.inPantheon()) return;
+    const d = this.data[tab];
+    if (reset) { d.msgs = []; d.since = 0; }
+    const id = this.pid();
+    const data = await this.api(this.base() + "?playerId=" + encodeURIComponent(id || "") + "&since=" + d.since);
+    if (tab !== this.tab) return;
+    if (data && data.ok && data.messages) {
+      if (reset || !d.msgs.length) d.msgs = data.messages;
+      else {
+        const known = new Set(d.msgs.map((c) => c.id));
+        data.messages.forEach((c) => { if (!known.has(c.id)) d.msgs.push(c); });
+        d.msgs = d.msgs.slice(-100);
+      }
+      d.since = d.msgs.length ? d.msgs[d.msgs.length - 1].id : 0;
+      this.paint();
+    }
+  },
+
+  async send() {
+    if (this._busy) return;
+    const input = document.getElementById("cs-text");
+    const text = input.value.trim();
+    if (!text) return;
+    if (!this.pid()) { this.setMsg(this.errors.need_player); return; }
+    this._busy = true;
+    try {
+      const res = await this.api(this.base(), { text });
+      if (res.ok) { input.value = ""; this.setMsg(""); await this.pull(false); const box = document.getElementById("cs-list"); if (box) box.scrollTop = box.scrollHeight; }
+      else this.setMsg(this.errors[res.error] || "Не получилось отправить.");
+    } finally { this._busy = false; }
+  },
+
+  async report(id) {
+    const res = this.tab === "pantheon"
+      ? await this.api("/api/pantheon/report", { kind: "chat", target: id })
+      : await this.api("/api/chat/report", { target: id });
+    this.setMsg(res.ok ? "Жалоба отправлена." : "Не получилось отправить жалобу.");
   },
 };
 
@@ -16020,7 +16121,7 @@ const SceneMenus = {
     social: {
       title: "Общение",
       items: [
-        { id: "chat", icon: "ui_chat", name: "Чат", desc: "Общий канал бессмертных." },
+        { id: "chat", icon: "ui_chat", name: "Чат", desc: "Общий чат мира и чат Пантеона." },
         { id: "pantheon", icon: "ui_pantheon", name: "Пантеон", desc: "Гильдия бессмертных: казна, постройки, бонусы." }
       ]
     },
@@ -16154,7 +16255,11 @@ const SceneMenus = {
       if (typeof UI !== "undefined") UI.switchView("worldboss");
       return;
     }
-    if (item.id === "chat" || item.id === "pantheon") {
+    if (item.id === "chat") {
+      ChatSheet.open();
+      return;
+    }
+    if (item.id === "pantheon") {
       if (typeof UI !== "undefined") UI.switchView(item.id);
       return;
     }
@@ -18029,6 +18134,8 @@ const UI = {
       const btn = e.target.closest("[data-view]");
       if (!btn) return;
       flashPress(btn);
+      if (btn.dataset.view === "chat") { ChatSheet.toggle(); return; }
+      if (ChatSheet.isOpen()) ChatSheet.close();
       this.switchView(btn.dataset.view);
     });
     document.getElementById("btn-music")?.addEventListener("click", () => {
