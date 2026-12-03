@@ -10131,7 +10131,18 @@ const Forge = {
 // Иконки наборного снаряжения: по комплекту (зоне) и, для оружия, по классу героя.
 // Имя файла: item_hunt_<зона>_<слот>.webp (броня) и item_hunt_<зона>_<слот>_<класс>.webp (оружие).
 // Если файла нет в списке, берётся общая иконка слота item_hunt_<слот>.webp.
-const HUNT_ICON_FILES = new Set([]);
+const HUNT_ICON_FILES = new Set([
+  "hunt_abyss_foundries_mainhand_dawn_blade",
+  "hunt_abyss_foundries_mainhand_ether_shadow",
+  "hunt_abyss_foundries_mainhand_guardian",
+  "hunt_abyss_foundries_mainhand_star_priest",
+  "hunt_abyss_foundries_mainhand_void_herald",
+  "hunt_abyss_foundries_offhand_dawn_blade",
+  "hunt_abyss_foundries_offhand_ether_shadow",
+  "hunt_abyss_foundries_offhand_guardian",
+  "hunt_abyss_foundries_offhand_star_priest",
+  "hunt_abyss_foundries_offhand_void_herald"
+]);
 const HUNT_WEAPON_NAMES = {
   guardian: { mainhand: "Клинок", offhand: "Щит" },
   void_herald: { mainhand: "Посох", offhand: "Сфера" },
