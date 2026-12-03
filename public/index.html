@@ -4409,16 +4409,22 @@ html.reduce-motion .home-sheet { transition: none !important; }
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  padding: 3px;
+  padding: 4px;
   pointer-events: none;
-  z-index: 3;
-  background: conic-gradient(from 0deg, #f6d27a var(--ready, 100%), rgba(255,255,255,0.12) 0);
+  z-index: 5;
+  background: conic-gradient(from 0deg, #f6d27a var(--ready, 100%), rgba(255,255,255,0.3) 0);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
 .ability-btn.is-cd .cd-ring,
-.potion-slot.is-cd .cd-ring { filter: drop-shadow(0 0 4px rgba(246,210,122,0.5)); }
+.potion-slot.is-cd .cd-ring {
+  background: conic-gradient(from 0deg, #5fe3f0 var(--ready, 0%), rgba(255,255,255,0.3) 0);
+  filter: drop-shadow(0 0 4px rgba(95,227,240,0.6));
+}
+.combat-page .combat-act-abilities .ability-btn:disabled:not(.is-empty) { opacity: 1; }
+.combat-page .combat-act-abilities .ability-btn.is-cd .ability-icon,
+.combat-page .combat-act-abilities .ability-btn.is-cd .ab-name { opacity: 0.55; }
 .combat-page .combat-act-abilities .ability-btn { border-color: transparent; }
 .combat-page .combat-act-items { display: flex; gap: 8px; flex-wrap: nowrap; align-items: center; }
 .potion-slot {
