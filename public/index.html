@@ -4276,22 +4276,9 @@ html.reduce-motion .home-sheet { transition: none !important; }
   align-items: center;
 }
 .combat-page .combat-act-items { grid-area: items; flex-wrap: wrap; gap: 6px; }
-.combat-page .combat-act-items button {
-  flex: 0 1 auto;
-  min-width: 0;
-  height: 32px;
-  padding: 3px 10px 3px 6px;
-  border-radius: 999px;
-  font-size: 0.7rem;
-  gap: 5px;
-  background: rgba(10, 16, 19, 0.82);
-  border: 1px solid rgba(110, 255, 176, 0.35);
-  color: #d8f5e6;
-  white-space: nowrap;
-}
-.combat-page .combat-item-btn img { width: 22px; height: 22px; border-radius: 50%; }
+
 .combat-page .combat-act-tools { grid-area: tools; gap: 6px; justify-self: end; }
-.combat-page .combat-act-tools button {
+.combat-page .combat-act-tools button:not(.auto-btn) {
   flex: none;
   height: 32px;
   padding: 3px 11px;
@@ -4300,7 +4287,7 @@ html.reduce-motion .home-sheet { transition: none !important; }
   background: rgba(10, 16, 19, 0.82);
   border: 1px solid rgba(255,255,255,0.18);
 }
-.combat-page .combat-act-tools button.is-on {
+.combat-page .combat-act-tools button.is-on:not(.auto-btn) {
   border-color: #f0c56a;
   color: #ffe9b0;
   box-shadow: 0 0 10px rgba(240,197,106,0.4);
@@ -4404,6 +4391,134 @@ html.reduce-motion .home-sheet { transition: none !important; }
   .combat-page .combat-act-main .btn-attack,
   .combat-page .combat-act-main .btn-flee { height: 50px; }
   .combat-page .fighters { padding-top: 52px; }
+}
+
+/* ===== Боевая сцена v2.1: кольца перезарядки, слоты зелий, автобой ===== */
+.combat-page .fighter-hero { margin-top: 0; }
+.combat-page .status-row {
+  position: absolute;
+  top: 6px; left: 6px; right: 6px;
+  margin: 0;
+  min-height: 0;
+  z-index: 7;
+  justify-content: flex-start;
+  pointer-events: none;
+}
+.combat-page .telegraph-warn { top: 34px; }
+.cd-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 3px;
+  pointer-events: none;
+  z-index: 3;
+  background: conic-gradient(from 0deg, #f6d27a var(--ready, 100%), rgba(255,255,255,0.12) 0);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.ability-btn.is-cd .cd-ring,
+.potion-slot.is-cd .cd-ring { filter: drop-shadow(0 0 4px rgba(246,210,122,0.5)); }
+.combat-page .combat-act-abilities .ability-btn { border-color: transparent; }
+.combat-page .combat-act-items { display: flex; gap: 8px; flex-wrap: nowrap; align-items: center; }
+.potion-slot {
+  position: relative;
+  width: 56px; height: 56px;
+  flex: none;
+  padding: 0;
+  margin: 0;
+  border-radius: 16px;
+  border: 1px solid transparent;
+  background: radial-gradient(circle at 50% 30%, rgba(110,255,176,0.16), transparent 65%), rgba(10, 16, 19, 0.88);
+  color: #e8eef0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+}
+.combat-page .combat-act-items .potion-slot { flex: none; width: 56px; height: 56px; padding: 0; border-radius: 16px; }
+.potion-slot img { width: 36px; height: 36px; border-radius: 10px; object-fit: cover; }
+.potion-slot .ps-count {
+  position: absolute;
+  right: 5px; bottom: 3px;
+  font-size: 0.64rem;
+  font-weight: 800;
+  color: #e9fff2;
+  text-shadow: 0 1px 3px #000, 0 0 4px #000;
+  z-index: 4;
+}
+.potion-slot .cd-num {
+  position: absolute;
+  left: 0; right: 0; top: 50%;
+  transform: translateY(-50%);
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #fff1c8;
+  text-shadow: 0 1px 4px #000;
+  z-index: 4;
+  pointer-events: none;
+}
+.potion-slot.is-blocked { opacity: 0.6; }
+.potion-slot.is-cd img { filter: brightness(0.55); }
+.potion-slot.is-empty {
+  border: 1px dashed rgba(255,255,255,0.28);
+  background: rgba(10, 16, 19, 0.5);
+  color: rgba(255,255,255,0.55);
+  opacity: 1;
+}
+.potion-slot .ps-plus { font-size: 1.5rem; line-height: 1; font-weight: 300; }
+.combat-page .combat-act-tools { grid-area: tools; justify-self: end; }
+.auto-btn {
+  position: relative;
+  width: 56px; height: 56px;
+  margin: 0; padding: 0;
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,0.18);
+  background: rgba(10, 16, 19, 0.88);
+  color: rgba(232,238,240,0.8);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+}
+.auto-btn svg { width: 26px; height: 26px; fill: currentColor; }
+.auto-btn .auto-label { font-size: 0.52rem; font-weight: 800; letter-spacing: 0.08em; }
+.auto-btn.is-on {
+  color: #ffe9b0;
+  border-color: #f0c56a;
+  background: radial-gradient(circle at 50% 35%, rgba(240,197,106,0.28), transparent 70%), rgba(10, 16, 19, 0.92);
+  box-shadow: 0 0 14px rgba(240,197,106,0.45);
+}
+.auto-btn.is-on svg { animation: auto-spin 3.2s linear infinite; }
+@keyframes auto-spin { to { transform: rotate(360deg); } }
+html.reduce-motion .auto-btn.is-on svg { animation: none; }
+.potions-hint { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.7rem; }
+.potions-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 0.8rem; }
+.potions-list button {
+  display: flex; align-items: center; gap: 10px;
+  text-align: left;
+  width: 100%;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(10, 16, 19, 0.85);
+  color: #e8eef0;
+}
+.potions-list button.is-current { border-color: #f0c56a; }
+.potions-list img { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; flex: none; }
+.potions-list .pl-name { font-weight: 600; font-size: 0.9rem; }
+.potions-list .pl-desc { font-size: 0.74rem; color: var(--text-muted); }
+.pack-potions { display: flex; gap: 8px; align-items: center; margin: 0 0 12px; }
+.pack-potions-title { font-size: 0.8rem; color: var(--gold); margin: 4px 0 6px; }
+@media (max-height: 780px) {
+  .potion-slot, .auto-btn, .combat-page .combat-act-items .potion-slot { width: 48px; height: 48px; }
+  .potion-slot img { width: 30px; height: 30px; }
+  .auto-btn svg { width: 22px; height: 22px; }
 }
   </style>
 </head>
@@ -4772,6 +4887,17 @@ html.reduce-motion .home-sheet { transition: none !important; }
       </button>
     </nav>
     <div class="game-version" aria-label="Версия игры"><span class="game-version-text">__GAME_LABEL__</span></div>
+  </div>
+
+  <div id="modal-potions" class="modal-overlay" hidden>
+    <div class="modal-card" role="dialog" aria-labelledby="potions-title">
+      <h2 id="potions-title">Зелья в бой</h2>
+      <p class="potions-hint">В бой берутся три вида зелий. Выберите зелье для этого слота.</p>
+      <div id="potions-list" class="potions-list"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-quiet" data-close-modal="potions">Закрыть</button>
+      </div>
+    </div>
   </div>
 
   <div id="modal-daily" class="modal-overlay" hidden>
@@ -11942,6 +12068,21 @@ const Combat = {
     return this.autoAttack;
   },
 
+  loadHuntSpeed() {
+    try {
+      this.huntSpeed = localStorage.getItem("skyforge_text_rpg_hunt_speed") === "2" ? 2 : 1;
+    } catch {
+      this.huntSpeed = this.huntSpeed || 1;
+    }
+    return this.huntSpeed;
+  },
+
+  setHuntSpeed(v) {
+    this.huntSpeed = v === 2 ? 2 : 1;
+    try { localStorage.setItem("skyforge_text_rpg_hunt_speed", String(this.huntSpeed)); } catch {}
+    return this.huntSpeed;
+  },
+
   loadAutoSkills() {
     try {
       this.autoSkills = localStorage.getItem("skyforge_text_rpg_auto_skills") === "1";
@@ -17196,7 +17337,7 @@ const UI = {
   init() {
     Sound.load();
     Prefs.load();
-    if (typeof Combat !== "undefined") { Combat.loadAutoAttack(); Combat.loadAutoSkills(); }
+    if (typeof Combat !== "undefined") { Combat.loadAutoAttack(); Combat.loadAutoSkills(); Combat.loadHuntSpeed(); }
     this.bindEvents();
     Sound.syncUI();
     Prefs.syncUI();
@@ -17302,6 +17443,7 @@ const UI = {
     document.getElementById("inventory-list").addEventListener("click", (e) => {
       const btn = e.target.closest("button");
       if (!btn) return;
+      if (btn.dataset.action === "potion-slot") { this.openPotionPicker(btn.dataset.slot); return; }
       if (btn.dataset.action === "use-item" || btn.dataset.action === "equip") this.handleUseItem(btn.dataset.target);
       if (btn.dataset.action === "unequip") {
         const result = Game.unequipItem(btn.dataset.target);
@@ -17420,12 +17562,23 @@ const UI = {
     });
 
     // Делегирование кликов по действиям
+    let potionLongPress = false;
+    let potionTimer = null;
     const onCombatAction = (e) => {
       const btn = e.target.closest("button");
       if (!btn) return;
       const action = btn.dataset.action;
       const target = btn.dataset.target;
-      if (action === "ability") this.handleCombatAbility(target);
+      if (potionLongPress && btn.classList.contains("potion-slot")) { potionLongPress = false; return; }
+      if (action === "use-item" && btn.classList.contains("is-blocked")) return;
+      if (action === "potion-slot") this.openPotionPicker(btn.dataset.slot);
+      else if (action === "auto-battle") {
+        const on = !(Combat.autoAttack && Combat.autoSkills);
+        Combat.setAutoAttack(on);
+        Combat.setAutoSkills(on);
+        this.updateCombatLive();
+      }
+      else if (action === "ability") this.handleCombatAbility(target);
       else if (action === "attack") this.handleCombatAttack();
       else if (action === "flee") this.handleFlee();
       else if (action === "use-item") this.handleUseItem(target);
@@ -17437,7 +17590,16 @@ const UI = {
         this.updateCombatLive();
       }
     };
-    document.getElementById("combat-actions")?.addEventListener("click", onCombatAction);
+    const combatActionsEl = document.getElementById("combat-actions");
+    combatActionsEl?.addEventListener("click", onCombatAction);
+    combatActionsEl?.addEventListener("pointerdown", (e) => {
+      const b = e.target.closest(".potion-slot[data-target]");
+      if (!b) return;
+      potionLongPress = false;
+      clearTimeout(potionTimer);
+      potionTimer = setTimeout(() => { potionLongPress = true; this.openPotionPicker(b.dataset.slot); }, 550);
+    });
+    ["pointerup", "pointercancel", "pointerleave"].forEach((t) => combatActionsEl?.addEventListener(t, () => clearTimeout(potionTimer)));
 
     document.getElementById("actions-panel").addEventListener("click", (e) => {
       const btn = e.target.closest("button");
@@ -17546,7 +17708,7 @@ const UI = {
       }
     });
     document.getElementById("btn-hunt-speed")?.addEventListener("click", () => {
-      Combat.huntSpeed = Combat.huntSpeed === 2 ? 1 : 2;
+      Combat.setHuntSpeed(Combat.huntSpeed === 2 ? 1 : 2);
       if (typeof BattleFX !== "undefined") BattleFX.speed = Combat.huntSpeed;
       const spd = document.getElementById("btn-hunt-speed");
       if (spd) spd.textContent = "x" + Combat.huntSpeed;
@@ -17668,6 +17830,10 @@ const UI = {
     });
     document.getElementById("btn-update-later")?.addEventListener("click", () => {
       if (typeof UpdateNotice !== "undefined") UpdateNotice.later();
+    });
+    document.getElementById("potions-list")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-pick-potion]");
+      if (btn) this.pickPotion(btn.dataset.pickPotion);
     });
     document.querySelectorAll("[data-close-modal]").forEach(btn => {
       btn.addEventListener("click", () => this.closeModal(btn.dataset.closeModal));
@@ -18321,28 +18487,122 @@ const UI = {
     if (typeof UpdateNotice !== "undefined") UpdateNotice.offer({ delay: 700 });
   },
 
-  combatItemButtons(player, locked) {
+  potionIds() {
     const inv = GameState.inventory || {};
-    const ids = Object.keys(inv).filter((id) => {
+    return Object.keys(inv).filter((id) => {
       const item = ITEMS[id];
       return item && item.effect && (item.effect.heal || item.effect.energy) && inv[id] > 0;
     });
-    if (!ids.length) return "";
-    const potionCd = Combat.isActive ? (Combat.potionCd || 0) : 0;
+  },
+
+  potionSlots() {
+    const p = GameState.player;
+    if (!p) return [null, null, null];
+    if (!Array.isArray(p.potionSlots)) {
+      const ids = this.potionIds();
+      p.potionSlots = [ids[0] || null, ids[1] || null, ids[2] || null];
+    }
+    const slots = p.potionSlots.slice(0, 3);
+    while (slots.length < 3) slots.push(null);
+    p.potionSlots = slots.map((id) => (typeof id === "string" && ITEMS[id] ? id : null));
+    return p.potionSlots;
+  },
+
+  potionSlotHtml(i, locked, withState) {
+    const id = this.potionSlots()[i];
+    if (!id) {
+      return `<button type="button" class="potion-slot is-empty" data-action="potion-slot" data-slot="${i}" aria-label="Выбрать зелье"><span class="ps-plus">+</span></button>`;
+    }
+    const item = ITEMS[id];
+    const n = Number((GameState.inventory || {})[id]) || 0;
+    return `<button type="button" class="potion-slot${n <= 0 ? " is-blocked" : ""}" data-action="use-item" data-target="${id}" data-slot="${i}" aria-label="${this.escapeHtml(item.name)}">
+      <img class="art" alt="" src="${Art.file("item", id)}" onerror="this.classList.add('art-failed')">
+      <span class="ps-count">×${n}</span>
+      <span class="cd-ring"></span>
+      <span class="cd-num" hidden></span>
+    </button>`;
+  },
+
+  combatItemButtons(player, locked) {
     let html = `<div class="combat-act-items">`;
-    ids.forEach((id) => {
-      const item = ITEMS[id];
-      const n = inv[id];
-      const blocked = locked || potionCd > 0;
-      const cdTxt = potionCd > 0 ? ` (${Math.ceil(potionCd)}с)` : "";
-      const baseName = `${this.escapeHtml(item.name)} ×${n}`;
-      html += `<button type="button" class="combat-item-btn${potionCd > 0 ? " is-cd" : ""}" data-action="use-item" data-target="${id}" ${blocked ? "disabled" : ""}>
-        <img class="art" alt="" src="${Art.file("item", id)}" onerror="this.classList.add('art-failed')">
-        <span data-base-name="${baseName}">${baseName}${cdTxt}</span>
-      </button>`;
-    });
+    for (let i = 0; i < 3; i++) html += this.potionSlotHtml(i, locked);
     html += `</div>`;
     return html;
+  },
+
+  potionLoadoutHtml() {
+    let html = `<p class="pack-potions-title">Зелья в бой</p><div class="pack-potions">`;
+    for (let i = 0; i < 3; i++) {
+      const id = this.potionSlots()[i];
+      if (!id) {
+        html += `<button type="button" class="potion-slot is-empty" data-action="potion-slot" data-slot="${i}" aria-label="Выбрать зелье"><span class="ps-plus">+</span></button>`;
+      } else {
+        const item = ITEMS[id];
+        const n = Number((GameState.inventory || {})[id]) || 0;
+        html += `<button type="button" class="potion-slot${n <= 0 ? " is-blocked" : ""}" data-action="potion-slot" data-slot="${i}" aria-label="${this.escapeHtml(item.name)}"><img class="art" alt="" src="${Art.file("item", id)}" onerror="this.classList.add('art-failed')"><span class="ps-count">×${n}</span></button>`;
+      }
+    }
+    return html + `</div>`;
+  },
+
+  openPotionPicker(slot) {
+    const i = Number(slot);
+    if (!(i >= 0 && i < 3)) return;
+    this._potionPickSlot = i;
+    if (typeof Combat !== "undefined" && Combat.isActive && !Combat.showingResult && !Combat.paused) {
+      Combat.paused = true;
+      this._potionPickerPaused = true;
+    }
+    this.renderPotionPicker();
+    this.openModal("potions");
+  },
+
+  renderPotionPicker() {
+    const box = document.getElementById("potions-list");
+    if (!box) return;
+    const slots = this.potionSlots();
+    const cur = slots[this._potionPickSlot];
+    const ids = this.potionIds();
+    if (cur && ids.indexOf(cur) < 0) ids.push(cur);
+    let html = "";
+    ids.forEach((id) => {
+      const item = ITEMS[id];
+      if (!item || !/^[a-z0-9_]+$/.test(id)) return;
+      const n = Number((GameState.inventory || {})[id]) || 0;
+      html += `<button type="button" data-pick-potion="${id}" class="${cur === id ? "is-current" : ""}">
+        <img class="art" alt="" src="${Art.file("item", id)}" onerror="this.classList.add('art-failed')">
+        <span><span class="pl-name">${this.escapeHtml(item.name)} ×${n}</span><br><span class="pl-desc">${this.escapeHtml(item.description || "")}</span></span>
+      </button>`;
+    });
+    if (!ids.length) html += `<p class="empty">В сумке нет зелий</p>`;
+    if (cur) html += `<button type="button" data-pick-potion="">Освободить слот</button>`;
+    box.innerHTML = html;
+  },
+
+  pickPotion(id) {
+    const p = GameState.player;
+    if (!p) return;
+    const slots = this.potionSlots();
+    const i = this._potionPickSlot;
+    if (!(i >= 0 && i < 3)) return;
+    const next = id || null;
+    if (next) {
+      const other = slots.indexOf(next);
+      if (other >= 0 && other !== i) slots[other] = slots[i] || null;
+    }
+    slots[i] = next;
+    p.potionSlots = slots;
+    Game.save();
+    this.closeModal("potions");
+    this.renderInventory();
+    if (Combat.isActive || Combat.showingResult) this.renderCombat({ forceActions: true });
+  },
+
+  onPotionPickerClosed() {
+    if (this._potionPickerPaused) {
+      this._potionPickerPaused = false;
+      if (typeof Combat !== "undefined") Combat.paused = false;
+    }
   },
 
   formatFightTime(sec) {
@@ -18359,7 +18619,8 @@ const UI = {
       const item = ITEMS[id];
       return item && item.effect && (item.effect.heal || item.effect.energy) && inv[id] > 0;
     }).join(",");
-    return [!!Combat.isActive, !!Combat.hunt, !!Combat.showingResult, abs, items].join("|");
+    const slots = this.potionSlots().map(id => id ? id + ":" + (Number(inv[id]) || 0) : "-").join(",");
+    return [!!Combat.isActive, !!Combat.hunt, !!Combat.showingResult, abs, items, slots].join("|");
   },
 
   renderCombat(opts) {
@@ -18415,8 +18676,7 @@ const UI = {
       html += `<button type="button" class="btn-primary btn-attack" id="btn-combat-attack" data-action="attack" ${locked ? "disabled" : ""}><span class="charge-fill"></span><span class="btn-attack-label">Атака</span></button>`;
       html += `<button type="button" class="btn-flee" data-action="flee" ${locked ? "disabled" : ""}>Сбежать</button>`;
       html += `</div><div class="combat-act-tools">`;
-      html += `<button type="button" id="btn-auto-attack" data-action="auto-attack" class="${Combat.autoAttack ? "is-on" : ""}">Автоудар</button>`;
-      html += `<button type="button" id="btn-auto-skills" data-action="auto-skills" class="${Combat.autoSkills ? "is-on" : ""}">Автоумения</button>`;
+      html += `<button type="button" id="btn-auto-battle" class="auto-btn${Combat.autoAttack && Combat.autoSkills ? " is-on" : ""}" data-action="auto-battle" aria-label="Автобой" aria-pressed="${Combat.autoAttack && Combat.autoSkills ? "true" : "false"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v3l4-4-4-4v3c-4.42 0-8 3.58-8 8 0 1.57.46 3.03 1.24 4.26L6.7 14.8A5.87 5.87 0 0 1 6 12c0-3.31 2.69-6 6-6zm6.76 1.74L17.3 9.2c.44.84.7 1.79.7 2.8 0 3.31-2.69 6-6 6v-3l-4 4 4 4v-3c4.42 0 8-3.58 8-8 0-1.57-.46-3.03-1.24-4.26z"/></svg><span class="auto-label">АВТО</span></button>`;
       html += `</div><div class="combat-act-abilities">`;
       const equipped = (typeof Talents !== "undefined" && Talents.state)
         ? (Talents.state().equipped || [null, null, null, null]).slice(0, 4)
@@ -18434,6 +18694,7 @@ const UI = {
           <span class="ab-name">${this.escapeHtml(ab.name)}</span>
           <span class="ab-cost">${Number(ab.energyCost) || 0}</span>
           <span class="cd-sweep"></span>
+          <span class="cd-ring"></span>
           <span class="cd-num" hidden></span>
         </button>`;
       });
@@ -18465,17 +18726,11 @@ const UI = {
       pauseBtn.disabled = !Combat.isActive || !!Combat.showingResult;
     }
 
-    const autoBtn = document.getElementById("btn-auto-attack");
-    if (autoBtn) {
-      const on = !!Combat.autoAttack;
-      autoBtn.classList.toggle("is-on", on);
-      autoBtn.textContent = on ? "Автоудар вкл." : "Автоудар";
-    }
-    const skillBtn = document.getElementById("btn-auto-skills");
-    if (skillBtn) {
-      const on = !!Combat.autoSkills;
-      skillBtn.classList.toggle("is-on", on);
-      skillBtn.textContent = on ? "Автоумения вкл." : "Автоумения";
+    const autoBattle = document.getElementById("btn-auto-battle");
+    if (autoBattle) {
+      const on = !!(Combat.autoAttack && Combat.autoSkills);
+      autoBattle.classList.toggle("is-on", on);
+      autoBattle.setAttribute("aria-pressed", on ? "true" : "false");
     }
 
     if (p) {
@@ -18513,6 +18768,7 @@ const UI = {
       const maxCd = Combat.abilityCooldown(ab) || 10;
       const pct = cd > 0 ? Math.min(100, (cd / maxCd) * 100) : 0;
       if (sweep) sweep.style.setProperty("--cd", pct.toFixed(1) + "%");
+      btn.style.setProperty("--ready", (100 - pct).toFixed(1) + "%");
       const num = btn.querySelector(".cd-num");
       if (num) {
         num.hidden = cd <= 0.05;
@@ -18549,13 +18805,17 @@ const UI = {
     if (typeof BattleFX !== "undefined") BattleFX.syncBars();
 
     const potionCd = Combat.potionCd || 0;
-    document.querySelectorAll("#combat-actions .combat-item-btn").forEach(btn => {
-      const blocked = !Combat.isActive || Combat.showingResult || Combat.paused || Combat._visPaused || potionCd > 0;
-      btn.disabled = blocked;
+    const potionMax = Combat.POTION_CD || 10;
+    document.querySelectorAll("#combat-actions .potion-slot[data-target]").forEach(btn => {
+      const have = Number((GameState.inventory || {})[btn.dataset.target]) || 0;
+      const blocked = !Combat.isActive || Combat.showingResult || Combat.paused || Combat._visPaused || potionCd > 0 || have <= 0;
+      btn.classList.toggle("is-blocked", blocked);
       btn.classList.toggle("is-cd", potionCd > 0);
-      const span = btn.querySelector("span");
-      if (span && span.dataset.baseName) {
-        span.textContent = span.dataset.baseName + (potionCd > 0 ? ` (${Math.ceil(potionCd)}с)` : "");
+      btn.style.setProperty("--ready", potionCd > 0 ? (100 - Math.min(100, (potionCd / potionMax) * 100)).toFixed(1) + "%" : "100%");
+      const num = btn.querySelector(".cd-num");
+      if (num) {
+        num.hidden = potionCd <= 0;
+        if (potionCd > 0) num.textContent = Math.ceil(potionCd);
       }
     });
   },
@@ -18899,6 +19159,7 @@ const UI = {
         const def = Game.itemDef(id);
         return def && !def.slot && def.type !== "resource";
       });
+      html += this.potionLoadoutHtml();
       if (!pack.length) html += "<p class='empty'>В сумке нет расходуемых предметов</p>";
       pack.forEach(([id, count]) => {
         const item = Game.itemDef(id);
@@ -19022,6 +19283,7 @@ const UI = {
     if (closingLevelup) this.acknowledgeLevelUp();
     const closedStory = nodes.some(node => node.id === "modal-story");
     if (closedStory && !closingLevelup) this.offerLevelUp({ delay: 280 });
+    if (nodes.some(node => node.id === "modal-potions")) this.onPotionPickerClosed();
     if (closingReward && typeof RewardPopup !== "undefined") RewardPopup.onClosed();
     if ((closingLevelup || closedStory || closingUpdate) && typeof RewardPopup !== "undefined") RewardPopup.flush({ delay: 280 });
     if (closingUpdate && typeof UpdateNotice !== "undefined" && !UpdateNotice.applying) {
