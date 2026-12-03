@@ -1,5 +1,5 @@
 import {
-  createMemoryStore, createPantheon, joinPantheon, leavePantheon, handleRequest, manageMember, updateSettings,
+  createMemoryStore, addHeroXp, createPantheon, joinPantheon, leavePantheon, handleRequest, manageMember, updateSettings,
   contribute, upgradeBuilding, claimGift, getChat, postChat, report, getState, listPantheons, damageBonusPct,
   levelFromXp, seatsFor, upgradeCost, cleanPantheonName, hasBadWords, PANTHEON,
 } from "../src/pantheon.js";
@@ -16,7 +16,7 @@ for (let i = 1; i <= 60; i++) players.push({ id: id(i), name: "Герой" + i, 
 const store = createMemoryStore({ players });
 const t0 = new Date("2026-12-03T10:00:00Z");
 
-ok(levelFromXp(0) === 1 && levelFromXp(1999) === 1 && levelFromXp(2000) === 2 && levelFromXp(8000) === 3, "level thresholds");
+ok(levelFromXp(0) === 1 && levelFromXp(99999) === 1 && levelFromXp(100000) === 2 && levelFromXp(400000) === 3, "level thresholds");
 ok(levelFromXp(10 ** 9) === PANTHEON.maxLevel, "level capped");
 ok(seatsFor(1, 0) === 10 && seatsFor(3, 2) === 16 && seatsFor(10, 10) === 39 && seatsFor(10, 99) === PANTHEON.maxSeats, "seats grow with level and council");
 ok(upgradeCost(0) === 1000 && upgradeCost(1) === 4000, "upgrade cost");
@@ -52,7 +52,21 @@ ok(!r.ok && r.error === "forbidden", "plain member cannot change settings");
 r = await contribute(store, { playerId: id(2), amount: 50, now: t0 });
 ok(!r.ok && r.error === "amount_too_small", "tiny contribution rejected");
 r = await contribute(store, { playerId: id(2), amount: 2500, now: t0 });
-ok(r.ok && r.state.me.level === 2 && r.state.me.treasury === 2500, "contribution levels pantheon up");
+ok(r.ok && r.state.me.level === 1 && r.state.me.treasury === 2500 && r.state.me.xp === 0, "gold contribution fills treasury, not pantheon xp");
+r = await addHeroXp(store, { playerId: id(2), amount: 50000, now: t0 });
+ok(r.ok && r.added === 50000, "hero xp adds pantheon xp");
+r = await addHeroXp(store, { playerId: id(3), amount: 999999, now: t0 });
+ok(r.ok && r.added === PANTHEON.xpPerRequestMax && r.capped, "xp per request capped");
+await addHeroXp(store, { playerId: id(3), amount: 50000, now: t0 });
+await addHeroXp(store, { playerId: id(3), amount: 50000, now: t0 });
+r = await addHeroXp(store, { playerId: id(3), amount: 50000, now: t0 });
+ok(r.ok && r.added === 50000 && !r.capped, "last xp chunk before daily cap");
+r = await addHeroXp(store, { playerId: id(3), amount: 50000, now: t0 });
+ok(r.ok && r.added === 0 && r.capped, "xp daily cap reached");
+r = await addHeroXp(store, { playerId: id(60), amount: 100, now: t0 });
+ok(!r.ok && r.error === "not_member", "outsider cannot add xp");
+const stx = await getState(store, { playerId: id(1), now: t0 });
+ok(stx.me.level === 2, "pantheon levels up from hero xp (" + stx.me.xp + ")");
 r = await upgradeBuilding(store, { playerId: id(2), building: "council", now: t0 });
 ok(!r.ok && r.error === "forbidden", "member cannot upgrade");
 r = await upgradeBuilding(store, { playerId: id(1), building: "council", now: t0 });

@@ -15,6 +15,9 @@ export const PANTHEON = {
   contributeMin: 100,
   contributeMax: 100000,
   contributeDayMax: 200000,
+  xpLevelBase: 100000,
+  xpPerRequestMax: 50000,
+  xpDayMax: 200000,
   giftBaseGold: 100,
   maxLevel: 10,
   maxBuildingLevel: 10,
@@ -63,12 +66,12 @@ export function cleanText(raw, max) {
 export function levelFromXp(xp) {
   const v = Math.max(0, Number(xp) || 0);
   let level = 1;
-  while (level < PANTHEON.maxLevel && v >= 2000 * level * level) level += 1;
+  while (level < PANTHEON.maxLevel && v >= PANTHEON.xpLevelBase * level * level) level += 1;
   return level;
 }
 
 export function xpForNextLevel(level) {
-  return level >= PANTHEON.maxLevel ? null : 2000 * level * level;
+  return level >= PANTHEON.maxLevel ? null : PANTHEON.xpLevelBase * level * level;
 }
 
 export function seatsFor(level, councilLevel) {
@@ -108,6 +111,7 @@ export function createMemoryStore(seed) {
     cooldowns: new Map(),
     gifts: new Map(),
     contribs: new Map(),
+    xpDay: new Map(),
     chatLast: new Map(),
     players: new Map(),
     bossDamage: new Map(),
@@ -141,7 +145,7 @@ export function createMemoryStore(seed) {
     async members(pantheonId) { return [...d.members.values()].filter((m) => m.pantheonId === Number(pantheonId)).map((m) => ({ ...m })).sort((a, b) => (ROLE_RANK[b.role] - ROLE_RANK[a.role]) || (b.contributed - a.contributed) || a.mid - b.mid); },
     async memberCount(pantheonId) { return [...d.members.values()].filter((m) => m.pantheonId === Number(pantheonId)).length; },
     async memberByMid(pantheonId, mid) { for (const m of d.members.values()) if (m.pantheonId === Number(pantheonId) && m.mid === Number(mid)) return { ...m }; return null; },
-    async addMember(row) { d.seq.member += 1; const m = { mid: d.seq.member, contributed: 0, joinedAt: new Date(), ...row, pantheonId: Number(row.pantheonId) }; d.members.set(m.playerId, m); return { ...m }; },
+    async addMember(row) { d.seq.member += 1; const m = { mid: d.seq.member, contributed: 0, xpGiven: 0, joinedAt: new Date(), ...row, pantheonId: Number(row.pantheonId) }; d.members.set(m.playerId, m); return { ...m }; },
     async updateMember(playerId, patch) { const m = d.members.get(playerId); if (m) Object.assign(m, patch); return m ? { ...m } : null; },
     async removeMember(playerId) { d.members.delete(playerId); },
     async buildingLevels(pantheonId) { const out = {}; for (const b of Object.keys(BUILDINGS)) out[b] = d.buildings.get(pantheonId + ":" + b) || 0; return out; },
@@ -176,6 +180,8 @@ export function createMemoryStore(seed) {
     async setGift(playerId, day) { d.gifts.set(day + ":" + playerId, true); },
     async contributedToday(playerId, day) { return d.contribs.get(day + ":" + playerId) || 0; },
     async addContribution(playerId, day, amount) { const k = day + ":" + playerId; d.contribs.set(k, (d.contribs.get(k) || 0) + amount); },
+    async xpToday(playerId, day) { return d.xpDay.get(day + ":" + playerId) || 0; },
+    async addXpToday(playerId, day, amount) { const k = day + ":" + playerId; d.xpDay.set(k, (d.xpDay.get(k) || 0) + amount); },
     async bossDamage(pantheonId) { return d.bossDamage.get(Number(pantheonId)) || 0; },
     setBossDamage(pantheonId, v) { d.bossDamage.set(Number(pantheonId), v); },
   };
@@ -256,6 +262,7 @@ export async function initPantheonTables(sql) {
       cooldown_until BIGINT NOT NULL DEFAULT 0
     )
   `;
+  await sql`ALTER TABLE pantheon_members ADD COLUMN IF NOT EXISTS xp_given BIGINT NOT NULL DEFAULT 0`;
   await sql`
     CREATE TABLE IF NOT EXISTS pantheon_day (
       day TEXT NOT NULL,
@@ -265,6 +272,7 @@ export async function initPantheonTables(sql) {
       PRIMARY KEY (day, player_id)
     )
   `;
+  await sql`ALTER TABLE pantheon_day ADD COLUMN IF NOT EXISTS xp BIGINT NOT NULL DEFAULT 0`;
 }
 
 export function createSqlStore(sql) {
@@ -274,7 +282,7 @@ export function createSqlStore(sql) {
   });
   const mem2 = (r) => r && ({
     mid: r.mid, playerId: r.player_id, pantheonId: r.pantheon_id, name: r.player_name, classId: r.class_id,
-    level: r.level, role: r.role, contributed: Number(r.contributed), joinedAt: r.joined_at,
+    level: r.level, role: r.role, contributed: Number(r.contributed), xpGiven: Number(r.xp_given || 0), joinedAt: r.joined_at,
   });
   return {
     kind: "sql",
@@ -334,7 +342,7 @@ export function createSqlStore(sql) {
       if (!cur) return null;
       const n = { ...cur, ...patch };
       const r = await sql`
-        UPDATE pantheon_members SET role = ${n.role}, contributed = ${n.contributed}, level = ${n.level}, player_name = ${n.name}
+        UPDATE pantheon_members SET role = ${n.role}, contributed = ${n.contributed}, xp_given = ${n.xpGiven || 0}, level = ${n.level}, player_name = ${n.name}
         WHERE player_id = ${playerId} RETURNING *`;
       return mem2(r[0]);
     },
@@ -409,6 +417,11 @@ export function createSqlStore(sql) {
       await sql`INSERT INTO pantheon_day (day, player_id, contributed) VALUES (${day}, ${playerId}, ${amount})
         ON CONFLICT (day, player_id) DO UPDATE SET contributed = pantheon_day.contributed + ${amount}`;
     },
+    async xpToday(playerId, day) { const r = await sql`SELECT xp FROM pantheon_day WHERE day = ${day} AND player_id = ${playerId}`; return r[0] ? Number(r[0].xp) : 0; },
+    async addXpToday(playerId, day, amount) {
+      await sql`INSERT INTO pantheon_day (day, player_id, xp) VALUES (${day}, ${playerId}, ${amount})
+        ON CONFLICT (day, player_id) DO UPDATE SET xp = pantheon_day.xp + ${amount}`;
+    },
     async bossDamage(pantheonId) {
       const r = await sql`
         SELECT COALESCE(SUM(h.damage), 0)::bigint AS dmg
@@ -446,7 +459,7 @@ async function viewPantheon(store, p, meMember) {
     level, xp: p.xp, nextXp: xpForNextLevel(level), treasury: p.treasury, rank,
     seats, count, bonuses: bonusesFor(levels), buildings, bossDamage: boss,
     members: members.map((m) => ({
-      mid: m.mid, name: m.name, classId: m.classId, level: m.level, role: m.role, contributed: m.contributed,
+      mid: m.mid, name: m.name, classId: m.classId, level: m.level, role: m.role, contributed: m.contributed, xpGiven: m.xpGiven || 0,
       me: !!mine && m.playerId === mine.playerId,
     })),
     requests,
@@ -501,6 +514,7 @@ export function configPayload() {
     contributeMin: PANTHEON.contributeMin,
     contributeMax: PANTHEON.contributeMax,
     contributeDayMax: PANTHEON.contributeDayMax,
+    xpDayMax: PANTHEON.xpDayMax,
     emblems: PANTHEON.emblems,
     buildings: BUILDINGS,
   };
@@ -674,9 +688,28 @@ export async function contribute(store, { playerId, amount, now }) {
   const today = await store.contributedToday(playerId, day);
   if (today + gold > PANTHEON.contributeDayMax) return fail(429, "day_limit", { left: Math.max(0, PANTHEON.contributeDayMax - today) });
   await store.addContribution(playerId, day, gold);
-  await store.updatePantheon(p.id, { xp: p.xp + gold, treasury: p.treasury + gold });
+  await store.updatePantheon(p.id, { treasury: p.treasury + gold });
   await store.updateMember(playerId, { contributed: me.contributed + gold });
   return { ok: true, gold, state: await getState(store, { playerId, now: t }) };
+}
+
+export async function addHeroXp(store, { playerId, amount, now }) {
+  const t = now || new Date();
+  const { me, p, err } = await actingMember(store, playerId, "member");
+  if (err) return err;
+  const requested = Math.floor(Number(amount));
+  if (!Number.isFinite(requested) || requested < 1) return fail(400, "bad_amount");
+  const xp = Math.min(requested, PANTHEON.xpPerRequestMax);
+  const day = jerusalemDay(t);
+  const today = await store.xpToday(playerId, day);
+  const left = Math.max(0, PANTHEON.xpDayMax - today);
+  const add = Math.min(xp, left);
+  if (add < 1) return { ok: true, added: 0, capped: true };
+  await store.addXpToday(playerId, day, add);
+  const fresh = (await store.getPantheon(p.id)) || p;
+  await store.updatePantheon(p.id, { xp: fresh.xp + add });
+  await store.updateMember(playerId, { xpGiven: (me.xpGiven || 0) + add });
+  return { ok: true, added: add, capped: add < requested };
 }
 
 export async function upgradeBuilding(store, { playerId, building, now }) {
@@ -801,6 +834,7 @@ export async function handlePantheon(req, res, ctx) {
     case "/api/pantheon/manage": return reply(await manageMember(store, { playerId, action: body.action, mid: body.mid, now }));
     case "/api/pantheon/settings": return reply(await updateSettings(store, { playerId, description: body.description, open: body.open, emblem: body.emblem, now }));
     case "/api/pantheon/contribute": return reply(await contribute(store, { playerId, amount: body.amount, now }));
+    case "/api/pantheon/xp": return reply(await addHeroXp(store, { playerId, amount: body.amount, now }));
     case "/api/pantheon/upgrade": return reply(await upgradeBuilding(store, { playerId, building: body.building, now }));
     case "/api/pantheon/gift": return reply(await claimGift(store, { playerId, now }));
     case "/api/pantheon/chat": return reply(await postChat(store, { playerId, text: body.text, now }));
