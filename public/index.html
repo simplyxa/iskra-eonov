@@ -10095,90 +10095,8 @@ const HeroDoll = (() => {
       plate(parry ? "M-17 1l9 9H8L17 1l3 7-8 12H-12l-8-12Z" : "M-18 2L0 6 18 2 15 11 0 16-15 11Z")+
       emblem(0,9,m,4));
   }
-  // Independently painted, transparent wardrobe pieces. The manifest records only
-  // transparent-margin bounds and fitting, never rectangular cuts from a dressed figure.
-  const meridianSprites = {
-    "amulet": [
-      660,
-      440,
-      37,
-      26,
-      586,
-      387
-    ],
-    "belt": [
-      660,
-      220,
-      11,
-      33,
-      638,
-      166
-    ],
-    "boots": [
-      660,
-      722,
-      186,
-      128,
-      294,
-      526
-    ],
-    "chest": [
-      650,
-      780,
-      92,
-      26,
-      467,
-      729
-    ],
-    "gloves": [
-      520,
-      780,
-      130,
-      33,
-      259,
-      666
-    ],
-    "helm": [
-      660,
-      660,
-      117,
-      10,
-      423,
-      628
-    ],
-    "legs": [
-      260,
-      780,
-      45,
-      20,
-      167,
-      722
-    ],
-    "mainhand": [
-      390,
-      780,
-      95,
-      4,
-      201,
-      771
-    ],
-    "offhand": [
-      520,
-      780,
-      62,
-      12,
-      394,
-      753
-    ],
-    "shoulders": [
-      660,
-      722,
-      129,
-      34,
-      433,
-      614
-    ]
-  };
+  // Each transparent layer was painted on the same chroma mannequin, keyed out,
+  // then registered to the original frame. They share the base's exact canvas.
   const meridianTints = {
     lower_streets: "sepia(.24) saturate(.65)", rust_gears:"sepia(.23) saturate(1.18)", echo_piers:"hue-rotate(63deg)",
     void_fringe:"hue-rotate(236deg)", sky_bastion:"hue-rotate(143deg)", spark_crown:"sepia(.2) saturate(1.25)",
@@ -10196,49 +10114,23 @@ const HeroDoll = (() => {
       return [[slot, def]];
     }));
     const art = (filename) => UI.escapeHtml(Art.named(filename));
-    const place = (slot, x, y, w, h, transform = "") => {
-      const [sw, sh, bx, by, bw, bh] = meridianSprites[slot];
-      return `<g transform="${transform}"><svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${bx} ${by} ${bw} ${bh}" preserveAspectRatio="none" overflow="hidden" aria-hidden="true">
-        <image href="${art("doll_meridian_" + slot + ".webp")}" width="${sw}" height="${sh}" preserveAspectRatio="none"/>
-      </svg></g>`;
-    };
-    const layer = (slot, draw) => {
+    const layer = slot => {
       const item = items[slot];
       if (!item) return "";
       const key = item.zoneId || staticStyle[item.icon || equipped[slot]];
       const tint = Object.hasOwn(meridianTints, key) ? meridianTints[key] : "none";
-      return `<g data-doll-layer="${slot}" style="filter:${tint}">${draw()}</g>`;
+      return `<g data-doll-layer="${slot}" style="filter:${tint}">
+        <image href="${art("doll_meridian_fitted_" + slot + ".webp")}" width="473.33" height="710" preserveAspectRatio="none"/>
+      </g>`;
     };
-    // Joint locations on the base mannequin. Fit each side to its own
-    // coordinates rather than reflecting the fitted right limb onto the left.
-    const along = (slot, x0, y0, x1, y1, w, flip = false) => {
-      const dx = x1-x0, dy = y1-y0;
-      const deg = Math.atan2(-dx, dy)*180/Math.PI;
-      return place(slot, -w/2, 0, w, Math.hypot(dx, dy),
-        `translate(${x0} ${y0}) rotate(${deg.toFixed(2)})${flip ? " scale(-1 1)" : ""}`);
-    };
-    const reflected = (slot, x, y, w, h, angle = 0) =>
-      place(slot,-w/2,0,w,h,`translate(${x+w/2} ${y}) rotate(${angle}) scale(-1 1)`);
     const label = names.length ? "Надето: " + names.join(", ") : "Манекен без экипировки";
     return `<svg class="hero-mannequin hero-mannequin-painted" data-hero-doll data-doll-rig="painted-guardian" viewBox="-7 -5 490 728" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="hero-doll-title">
       <title id="hero-doll-title">${UI.escapeHtml(label)}</title>
       <defs><radialGradient id="doll-pedestal"><stop stop-color="#0a0e10" stop-opacity=".85"/><stop offset="1" stop-color="#0a0e10" stop-opacity="0"/></radialGradient></defs>
       <ellipse cx="236" cy="695" rx="203" ry="22" fill="url(#doll-pedestal)"/>
-      ${layer("mainhand",()=>place("mainhand", 50, 265, 80, 414, "rotate(10.5 89 316)"))}
+      ${layer("mainhand")}
       <image href="${art("doll_guardian_base.webp")}" width="473.33" height="710" preserveAspectRatio="none"/>
-      ${layer("legs",()=>along("legs", 201, 304, 158, 621, 74)+
-        along("legs", 274, 306, 312, 622, 74, true))}
-      ${layer("boots",()=>place("boots", 113, 588, 69, 104)+
-        reflected("boots", 295, 589, 67, 103))}
-      ${layer("chest",()=>place("chest", 162, 121, 157, 173))}
-      ${layer("belt",()=>place("belt", 178, 275, 121, 37))}
-      ${layer("shoulders",()=>place("shoulders", 144, 122, 74, 70, "rotate(8 185 143)")+
-        reflected("shoulders", 270, 124, 71, 68, -8))}
-      ${layer("helm",()=>place("helm", 197, 15, 95, 112))}
-      ${layer("amulet",()=>place("amulet", 216, 123, 52, 46))}
-      ${layer("gloves",()=>along("gloves", 158, 235, 86, 333, 50)+
-        along("gloves", 319, 242, 352, 387, 39, true))}
-      ${layer("offhand",()=>place("offhand", 313, 191, 144, 280, "rotate(-7 354 320)"))}
+      ${["legs","boots","chest","belt","shoulders","helm","amulet","gloves","offhand"].map(layer).join("")}
     </svg>`;
   }
 
