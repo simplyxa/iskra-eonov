@@ -10094,71 +10094,141 @@ const HeroDoll = (() => {
       plate(parry ? "M-17 1l9 9H8L17 1l3 7-8 12H-12l-8-12Z" : "M-18 2L0 6 18 2 15 11 0 16-15 11Z")+
       emblem(0,9,m,4));
   }
-  // Painted Guardian rig. All coordinates refer to the same camera and normalized 473.33×710
-  // art board. These clip regions select the actual painted shapes, not inventory thumbnails.
-  const meridianClips = {
-    helm:"179,0 312,0 316,99 285,109 277,127 251,147 230,145 205,124 195,107",
-    shoulders:"111,119 182,98 205,106 210,121 192,148 181,171 156,181 126,207 112,196|268,142 281,120 276,111 305,95 379,118 385,157 360,165 335,177 312,164 292,162",
-    chest:"197,107 225,137 251,143 278,120 282,153 305,161 312,175 307,204 316,231 307,255 289,281 264,285 238,291 208,285 182,277 165,253 165,227 153,214 162,185 180,172 192,151",
-    belt:"172,277 196,271 212,281 236,282 258,279 287,273 302,291 298,313 278,316 253,315 234,319 217,316 192,311 168,309",
-    gloves:"114,235 154,228 164,248 146,276 121,297 110,320 106,334 95,344 79,344 66,335 58,307 68,293 83,292 96,285 100,260|308,221 337,217 352,274 348,337 337,370 320,368 304,332 302,271",
-    legs:"164,297 191,307 216,307 233,313 254,307 275,306 304,300 321,330 344,405 341,449 335,478 349,519 348,589 331,613 298,618 280,592 272,545 271,519 247,469 241,422 223,412 208,461 200,502 202,545 178,617 148,618 133,584 132,532 144,487 143,447 136,406 139,359",
-    boots:"146,601 175,607 189,615 191,652 184,699 108,705 110,674 124,650 132,620|295,604 318,609 337,597 349,620 349,646 365,668 371,702 290,702 282,674 284,630",
-    mainhandPommel:"82,249 105,253 109,270 98,287 96,297 73,297 72,283 71,262",
-    mainhandBlade:"29,334 69,337 70,343 94,346 105,337 134,340 142,360 129,392 112,449 93,511 82,559 63,627 33,698 13,700 13,578 29,485",
-    offhand:"368,150 416,148 452,183 473.33,228 473.33,303 450,366 431,424 408,477 386,471 366,448 343,401 328,351 324,312 311,266 314,231 329,210 331,188"
+  // Independently painted, transparent wardrobe pieces. The manifest records only
+  // transparent-margin bounds and fitting, never rectangular cuts from a dressed figure.
+  const meridianSprites = {
+    "amulet": [
+      660,
+      440,
+      37,
+      26,
+      586,
+      387
+    ],
+    "belt": [
+      660,
+      220,
+      11,
+      33,
+      638,
+      166
+    ],
+    "boots": [
+      520,
+      780,
+      70,
+      35,
+      344,
+      676
+    ],
+    "chest": [
+      650,
+      780,
+      92,
+      26,
+      467,
+      729
+    ],
+    "gloves": [
+      520,
+      780,
+      130,
+      33,
+      259,
+      666
+    ],
+    "helm": [
+      660,
+      660,
+      117,
+      10,
+      423,
+      628
+    ],
+    "legs": [
+      520,
+      780,
+      162,
+      26,
+      192,
+      731
+    ],
+    "mainhand": [
+      390,
+      780,
+      95,
+      4,
+      201,
+      771
+    ],
+    "offhand": [
+      520,
+      780,
+      62,
+      12,
+      394,
+      753
+    ],
+    "shoulders": [
+      660,
+      603,
+      113,
+      27,
+      408,
+      548
+    ]
+  };
+  const meridianTints = {
+    lower_streets: "sepia(.24) saturate(.65)", rust_gears:"sepia(.23) saturate(1.18)", echo_piers:"hue-rotate(63deg)",
+    void_fringe:"hue-rotate(236deg)", sky_bastion:"hue-rotate(143deg)", spark_crown:"sepia(.2) saturate(1.25)",
+    abyss_foundries:"hue-rotate(-24deg) saturate(1.65)", mute_archives:"hue-rotate(222deg) brightness(1.28)",
+    rift_keel:"hue-rotate(91deg) saturate(1.23)", mirror_cortex:"hue-rotate(150deg) brightness(1.48)",
+    spark:"saturate(1.3)", cog:"sepia(.26)", choir:"hue-rotate(94deg)", wraith:"hue-rotate(173deg)"
   };
   function paintedGuardian(player, itemDef) {
-    const ids = player.equipment || {};
+    const equipped = player.equipment || {};
     const names = [];
     const items = Object.fromEntries(EQUIP_SLOTS.flatMap(slot => {
-      const id = ids[slot], def = id && itemDef(id);
+      const id = equipped[slot], def = id && itemDef(id);
       if (!def || def.slot !== slot) return [];
       names.push(def.name);
       return [[slot, def]];
     }));
-    const pattern = (slot) => meridianClips[slot].split("|").map(points=>`<polygon points="${points}"/>`).join("");
-    const layerOrder = ["legs","boots","chest","belt","shoulders","helm","mainhand","gloves","offhand"];
-    const layerArt = UI.escapeHtml(Art.named("doll_guardian_meridian.webp"));
-    const baseArt = UI.escapeHtml(Art.named("doll_guardian_base.webp"));
-    const pendantArt = UI.escapeHtml(Art.named("doll_guardian_pendant.webp"));
-    const tints = {
-      lower_streets: "sepia(.24) saturate(.65)", rust_gears:"sepia(.23) saturate(1.18)", echo_piers:"hue-rotate(63deg)",
-      void_fringe:"hue-rotate(236deg)", sky_bastion:"hue-rotate(143deg)", spark_crown:"sepia(.2) saturate(1.25)",
-      abyss_foundries:"hue-rotate(-24deg) saturate(1.65)", mute_archives:"hue-rotate(222deg) brightness(1.28)",
-      rift_keel:"hue-rotate(91deg) saturate(1.23)", mirror_cortex:"hue-rotate(150deg) brightness(1.48)",
-      spark:"saturate(1.3)", cog:"sepia(.26)", choir:"hue-rotate(94deg)", wraith:"hue-rotate(173deg)"
+    const art = (filename) => UI.escapeHtml(Art.named(filename));
+    const place = (slot, x, y, w, h, transform = "") => {
+      const [sw, sh, bx, by, bw, bh] = meridianSprites[slot];
+      return `<g transform="${transform}"><svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${bx} ${by} ${bw} ${bh}" preserveAspectRatio="none" overflow="hidden" aria-hidden="true">
+        <image href="${art("doll_meridian_" + slot + ".webp")}" width="${sw}" height="${sh}" preserveAspectRatio="none"/>
+      </svg></g>`;
     };
-    const filter = slot => tints[items[slot].zoneId || staticStyle[items[slot].icon || ids[slot]]] || "";
-    // Keep the whole sword on one projected axis through the fist. The blade, pommel,
-    // and grip move independently of the body artwork; the fist remains above the grip.
-    const gripAngle = "rotate(11 88 315)";
-    const paintedLayer = (part, transform = "") =>
-      `<g transform="${transform}" clip-path="url(#meridian-${part})"><image href="${layerArt}" width="473.33" height="710" preserveAspectRatio="none"/></g>`;
-    const slices = layerOrder.filter(slot=>items[slot]).map(slot=>
-      `<g data-doll-layer="${slot}" style="filter:${filter(slot)||"none"}">
-        ${slot === "mainhand" ? paintedLayer("mainhandPommel", gripAngle) + paintedLayer("mainhandBlade", "translate(-11 0)") : paintedLayer(slot)}
-      </g>`).join("");
+    const layer = (slot, draw) => {
+      const item = items[slot];
+      if (!item) return "";
+      const key = item.zoneId || staticStyle[item.icon || equipped[slot]];
+      const tint = Object.hasOwn(meridianTints, key) ? meridianTints[key] : "none";
+      return `<g data-doll-layer="${slot}" style="filter:${tint}">${draw()}</g>`;
+    };
+    const mirror = (x, content) => `<g transform="translate(${2*x} 0) scale(-1 1)">${content}</g>`;
     const label = names.length ? "Надето: " + names.join(", ") : "Манекен без экипировки";
     return `<svg class="hero-mannequin hero-mannequin-painted" data-hero-doll data-doll-rig="painted-guardian" viewBox="-7 -5 490 728" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="hero-doll-title">
       <title id="hero-doll-title">${UI.escapeHtml(label)}</title>
-      <defs>
-        <radialGradient id="doll-pedestal"><stop stop-color="#0a0e10" stop-opacity=".85"/><stop offset="1" stop-color="#0a0e10" stop-opacity="0"/></radialGradient>
-        ${Object.keys(meridianClips).map(slot=>`<clipPath id="meridian-${slot}">${pattern(slot)}</clipPath>`).join("")}
-      </defs>
+      <defs><radialGradient id="doll-pedestal"><stop stop-color="#0a0e10" stop-opacity=".85"/><stop offset="1" stop-color="#0a0e10" stop-opacity="0"/></radialGradient></defs>
       <ellipse cx="236" cy="695" rx="203" ry="22" fill="url(#doll-pedestal)"/>
-      ${items.mainhand ? `<g data-doll-grip aria-hidden="true" transform="${gripAngle}" style="filter:${filter("mainhand") || "none"}">
-        <!-- The grip is drawn behind the base fist and the optional gauntlet. -->
-        <path d="M83 273h11l2 79H83z" fill="#382e23" stroke="#171916" stroke-width="2"/>
-        <path d="M85 283l8 2m-8 6 8 2m-8 39 9 3m-9 4 9 3m-9 4 9 2" fill="none" stroke="#927952" stroke-width="1.4"/>
-      </g>` : ""}
-      <image href="${baseArt}" width="473.33" height="710" preserveAspectRatio="none"/>
-      ${slices}
-      ${items.amulet ? `<g data-doll-layer="amulet" style="filter:${filter("amulet")||"none"}">
-        <path d="M204 131 Q213 156 234 174 Q256 156 267 132" fill="none" stroke="#121416" stroke-width="4.5"/>
-        <path d="M204 131 Q213 156 234 174 Q256 156 267 132" fill="none" stroke="#b19566" stroke-width="2" stroke-dasharray="3 1"/>
-        <image href="${pendantArt}" x="211" y="165" width="46" height="52"/>
-      </g>` : ""}
+      ${layer("mainhand",()=>place("mainhand", 50, 265, 80, 414, "rotate(10.5 89 316)"))}
+      <image href="${art("doll_guardian_base.webp")}" width="473.33" height="710" preserveAspectRatio="none"/>
+      ${layer("legs",()=>place("legs", 161, 289, 72, 338, "rotate(9 197 303)")+
+        mirror(278, place("legs", 242, 291, 72, 338, "rotate(9 278 306)")))}
+      ${layer("boots",()=>place("boots", 110, 563, 68, 133, "rotate(4 147 620)")+
+        mirror(326, place("boots", 292, 563, 68, 133, "rotate(4 329 620)")))}
+      ${layer("chest",()=>place("chest", 156, 117, 168, 180))}
+      ${layer("belt",()=>place("belt", 174, 272, 130, 44))}
+      ${layer("shoulders",()=>place("shoulders", 137, 119, 75, 78, "rotate(12 179 147)")+
+        mirror(296, place("shoulders", 258, 119, 76, 78, "rotate(12 297 147)")))}
+      ${layer("helm",()=>place("helm", 194, 12, 99, 115))}
+      ${layer("amulet",()=>place("amulet", 203, 119, 72, 78))}
+      ${layer("gloves",()=>place("gloves", 124, 224, 48, 123, "rotate(40 145 238)")+
+        mirror(320, place("gloves", 296, 240, 48, 142, "rotate(16 318 254)")))}
+      ${layer("offhand",()=>place("offhand", 303, 184, 153, 290, "rotate(-7 356 320)"))}
     </svg>`;
   }
 
