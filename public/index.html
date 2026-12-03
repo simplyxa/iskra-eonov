@@ -7292,8 +7292,11 @@ const Talents = {
     const have = player.abilities || [];
     return (player.talents.equipped || []).map(id => {
       if (!id) return null;
-      const def = have.find(a => a.id === id) || this.skillDef(id);
-      return def ? this.scaledSkill(def) : null;
+      const live = have.find(a => a.id === id);
+      const def = live || this.skillDef(id);
+      const copy = def ? this.scaledSkill(def) : null;
+      if (copy) copy.cdLeft = live ? (live.cdLeft || 0) : 0;
+      return copy;
     }).filter(Boolean);
   },
 
@@ -12037,6 +12040,14 @@ const Combat = {
       if (player.energy < (ability.energyCost || 0)) return { error: "Недостаточно энергии" };
       player.energy -= ability.energyCost || 0;
       ability.cdLeft = this.abilityCooldown(ability);
+      // combatAbilities() отдаёт копии: перезарядку храним в живом списке player.abilities
+      player.abilities = player.abilities || [];
+      let live = player.abilities.find(a => a.id === ability.id);
+      if (!live) {
+        live = JSON.parse(JSON.stringify(ability));
+        player.abilities.push(live);
+      }
+      live.cdLeft = ability.cdLeft;
       this.abilityGcd = 2.2;
     } else {
       const period = this.attackPeriod(player, false);
