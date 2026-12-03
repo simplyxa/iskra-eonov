@@ -4424,6 +4424,9 @@ html.reduce-motion .home-sheet { transition: none !important; }
 }
 .combat-page .combat-act-abilities .ability-btn:disabled:not(.is-empty) { opacity: 0.55; }
 .combat-page .combat-act-abilities .ability-btn.is-cd:disabled { opacity: 1; }
+.combat-page .combat-act-abilities .ability-btn.no-energy { opacity: 0.5; filter: grayscale(1); }
+.combat-page .combat-act-abilities .ability-btn.no-energy .ab-cost { color: #ff8a8a; border-color: #ff8a8a; }
+.combat-page .combat-act-abilities .ability-btn.no-energy .cd-ring { background: rgba(255,255,255,0.18); }
 .combat-page .combat-act-abilities .ability-btn.is-cd .ability-icon,
 .combat-page .combat-act-abilities .ability-btn.is-cd .ab-name { opacity: 0.55; }
 .combat-page .combat-act-abilities .ability-btn { border-color: transparent; }
@@ -18771,6 +18774,7 @@ const UI = {
       const can = Combat.isActive && !Combat.showingResult && !Combat.paused && !Combat._visPaused && cd <= 0.05 && gcd <= 0.05 && (p.energy || 0) >= cost;
       btn.disabled = !Combat.isActive || Combat.showingResult || cd > 0.05 || gcd > 0.05 || (p.energy || 0) < cost;
       btn.classList.toggle("is-cd", cd > 0.05);
+      btn.classList.toggle("no-energy", cd <= 0.05 && (p.energy || 0) < cost);
       const sweep = btn.querySelector(".cd-sweep");
       const maxCd = Combat.abilityCooldown(ab) || 10;
       const pct = cd > 0 ? Math.min(100, (cd / maxCd) * 100) : 0;
