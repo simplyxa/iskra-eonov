@@ -10104,12 +10104,21 @@ const HeroDoll = (() => {
     rift_keel:"hue-rotate(91deg) saturate(1.23)", mirror_cortex:"hue-rotate(150deg) brightness(1.48)",
     spark:"saturate(1.3)", cog:"sepia(.26)", choir:"hue-rotate(94deg)", wraith:"hue-rotate(173deg)"
   };
-  // A fitted sprite is specific to both the class's weapons and this body pose.
+  // Armor is shared by class but fitted separately to each body. Weapons use the class and slot.
+  const fittedHands = {
+    guardian: ["sword", "shield"],
+    void_herald: ["staff", "orb"],
+    dawn_blade: ["sabre", "parry"],
+    star_priest: ["scepter", "lantern"],
+    ether_shadow: ["dagger_main", "dagger_off"]
+  };
+  // Assets built for both shared poses. Keep fallback rendering if a profile is not ready.
+  const fittedBodies = new Set(["male","female"]);
   const profiles = Object.fromEntries(Object.entries(classes).flatMap(([classId, [energy, main, off]]) =>
     ["male", "female"].map(gender => {
       const id = classId + ":" + gender;
-      return [id, { id, energy, main, off, slim: gender === "female",
-        art: id === "guardian:male" ? paintedGuardian : null }];
+      return [id, { id, classId, gender, energy, main, off, slim: gender === "female",
+        art: fittedBodies.has(gender) || id === "guardian:male" ? paintedGuardian : null }];
     })
   ));
   function paintedGuardian(player, itemDef, profile) {
@@ -10125,18 +10134,32 @@ const HeroDoll = (() => {
     const styleKey = (slot) => items[slot]?.zoneId || staticStyle[items[slot]?.icon || equipped[slot]];
     // The matching sword and gauntlet overlap plate replaces only the close-contact area.
     // Its knockout is disabled as soon as either item is removed or replaced.
-    const grasp = !!items.mainhand && !!items.gloves && styleKey("mainhand") === "black_meridian" && styleKey("gloves") === "black_meridian";
+    const grasp = profile.classId === "guardian" && !!items.mainhand && !!items.gloves &&
+      styleKey("mainhand") === "black_meridian" && styleKey("gloves") === "black_meridian";
+    const resolveWeapon = (slot) => {
+      const id = items[slot]?.icon || equipped[slot];
+      if (id === "cog_blade") return "sword";
+      if (id === "cog_guard") return "shield";
+      return fittedHands[profile.classId][slot === "mainhand" ? 0 : 1];
+    };
+    const fittedFile = (slot, weapon) => {
+      if ((!weapon && profile.gender === "male") || weapon === "sword" || weapon === "shield") {
+        return "doll_meridian_fitted_" + slot + ".webp";
+      }
+      return "doll_exp_" + (weapon ? "male_" + weapon : profile.gender + "_" + slot) + ".webp";
+    };
     const layer = slot => {
       const item = items[slot];
       if (!item) return "";
       const key = styleKey(slot);
       const tint = Object.hasOwn(meridianTints, key) ? meridianTints[key] : "none";
       // Enlarge the original shield about its forearm anchor without stretching its art.
-      const shieldScale = slot === "offhand" && key === "black_meridian"
+      const weapon = slot === "mainhand" || slot === "offhand" ? resolveWeapon(slot) : "";
+      const shieldScale = weapon === "shield" && key === "black_meridian"
         ? 'transform="translate(340.7 237.9) scale(1.82) translate(-340.7 -237.9)"'
         : "";
-      return `<g data-doll-layer="${slot}" style="filter:${tint}" ${shieldScale}>
-        <image href="${art("doll_meridian_fitted_" + slot + ".webp")}" width="473.33" height="710" preserveAspectRatio="none"/>
+      return `<g data-doll-layer="${slot}" data-doll-weapon="${weapon}" style="filter:${tint}" ${shieldScale}>
+        <image href="${art(fittedFile(slot, weapon))}" width="473.33" height="710" preserveAspectRatio="none"/>
       </g>`;
     };
     const label = names.length ? "Надето: " + names.join(", ") : "Манекен без экипировки";
@@ -10149,7 +10172,7 @@ const HeroDoll = (() => {
       </mask></defs>` : ""}
       <g ${grasp ? 'mask="url(#guardian-meridian-grasp)"' : ''}>
       ${layer("mainhand")}
-      <image href="${art("doll_guardian_base.webp")}" width="473.33" height="710" preserveAspectRatio="none"/>
+      <image href="${art(profile.gender === "female" ? "doll_exp_female_base.webp" : "doll_guardian_base.webp")}" width="473.33" height="710" preserveAspectRatio="none"/>
       ${["legs","boots","chest","belt","shoulders","helm","amulet","gloves","offhand"].map(layer).join("")}
       </g>
       ${grasp ? `<image data-doll-grasp href="${art("doll_meridian_axial_grasp.webp")}" width="473.33" height="710" preserveAspectRatio="none"/>` : ""}
