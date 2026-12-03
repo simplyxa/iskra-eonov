@@ -2983,7 +2983,7 @@ html.reduce-motion .scene-menu-card { transition: none; }
 .hero-stage {
   display: grid;
   grid-template-columns: 80px 1fr 80px;
-  grid-template-rows: repeat(5, auto);
+  grid-template-rows: repeat(5, minmax(64px, 1fr));
   gap: 0.3rem 0.35rem;
   align-items: center;
   margin-bottom: 0.4rem;
@@ -3021,7 +3021,8 @@ html.reduce-motion .scene-menu-card { transition: none; }
   padding: 0.28rem 0.2rem;
   width: 100%;
   min-width: 0;
-  min-height: 58px;
+  min-height: 64px;
+  height: 100%;
   overflow: hidden;
   font-size: 0.58rem;
   color: var(--text-muted);
@@ -10114,12 +10115,12 @@ const HeroDoll = (() => {
       166
     ],
     "boots": [
-      520,
-      780,
-      70,
-      35,
-      344,
-      676
+      660,
+      722,
+      186,
+      128,
+      294,
+      526
     ],
     "chest": [
       650,
@@ -10146,12 +10147,12 @@ const HeroDoll = (() => {
       628
     ],
     "legs": [
-      520,
+      260,
       780,
-      162,
-      26,
-      192,
-      731
+      45,
+      20,
+      167,
+      722
     ],
     "mainhand": [
       390,
@@ -10171,11 +10172,11 @@ const HeroDoll = (() => {
     ],
     "shoulders": [
       660,
-      603,
-      113,
-      27,
-      408,
-      548
+      722,
+      129,
+      34,
+      433,
+      614
     ]
   };
   const meridianTints = {
@@ -10208,7 +10209,16 @@ const HeroDoll = (() => {
       const tint = Object.hasOwn(meridianTints, key) ? meridianTints[key] : "none";
       return `<g data-doll-layer="${slot}" style="filter:${tint}">${draw()}</g>`;
     };
-    const mirror = (x, content) => `<g transform="translate(${2*x} 0) scale(-1 1)">${content}</g>`;
+    // Joint locations on the base mannequin. Fit each side to its own
+    // coordinates rather than reflecting the fitted right limb onto the left.
+    const along = (slot, x0, y0, x1, y1, w, flip = false) => {
+      const dx = x1-x0, dy = y1-y0;
+      const deg = Math.atan2(-dx, dy)*180/Math.PI;
+      return place(slot, -w/2, 0, w, Math.hypot(dx, dy),
+        `translate(${x0} ${y0}) rotate(${deg.toFixed(2)})${flip ? " scale(-1 1)" : ""}`);
+    };
+    const reflected = (slot, x, y, w, h, angle = 0) =>
+      place(slot,-w/2,0,w,h,`translate(${x+w/2} ${y}) rotate(${angle}) scale(-1 1)`);
     const label = names.length ? "Надето: " + names.join(", ") : "Манекен без экипировки";
     return `<svg class="hero-mannequin hero-mannequin-painted" data-hero-doll data-doll-rig="painted-guardian" viewBox="-7 -5 490 728" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="hero-doll-title">
       <title id="hero-doll-title">${UI.escapeHtml(label)}</title>
@@ -10216,19 +10226,19 @@ const HeroDoll = (() => {
       <ellipse cx="236" cy="695" rx="203" ry="22" fill="url(#doll-pedestal)"/>
       ${layer("mainhand",()=>place("mainhand", 50, 265, 80, 414, "rotate(10.5 89 316)"))}
       <image href="${art("doll_guardian_base.webp")}" width="473.33" height="710" preserveAspectRatio="none"/>
-      ${layer("legs",()=>place("legs", 161, 289, 72, 338, "rotate(9 197 303)")+
-        mirror(278, place("legs", 242, 291, 72, 338, "rotate(9 278 306)")))}
-      ${layer("boots",()=>place("boots", 110, 563, 68, 133, "rotate(4 147 620)")+
-        mirror(326, place("boots", 292, 563, 68, 133, "rotate(4 329 620)")))}
-      ${layer("chest",()=>place("chest", 156, 117, 168, 180))}
-      ${layer("belt",()=>place("belt", 174, 272, 130, 44))}
-      ${layer("shoulders",()=>place("shoulders", 137, 119, 75, 78, "rotate(12 179 147)")+
-        mirror(296, place("shoulders", 258, 119, 76, 78, "rotate(12 297 147)")))}
-      ${layer("helm",()=>place("helm", 194, 12, 99, 115))}
-      ${layer("amulet",()=>place("amulet", 203, 119, 72, 78))}
-      ${layer("gloves",()=>place("gloves", 124, 224, 48, 123, "rotate(40 145 238)")+
-        mirror(320, place("gloves", 296, 240, 48, 142, "rotate(16 318 254)")))}
-      ${layer("offhand",()=>place("offhand", 303, 184, 153, 290, "rotate(-7 356 320)"))}
+      ${layer("legs",()=>along("legs", 201, 304, 158, 621, 74)+
+        along("legs", 274, 306, 312, 622, 74, true))}
+      ${layer("boots",()=>place("boots", 113, 588, 69, 104)+
+        reflected("boots", 295, 589, 67, 103))}
+      ${layer("chest",()=>place("chest", 162, 121, 157, 173))}
+      ${layer("belt",()=>place("belt", 178, 275, 121, 37))}
+      ${layer("shoulders",()=>place("shoulders", 144, 122, 74, 70, "rotate(8 185 143)")+
+        reflected("shoulders", 270, 124, 71, 68, -8))}
+      ${layer("helm",()=>place("helm", 197, 15, 95, 112))}
+      ${layer("amulet",()=>place("amulet", 216, 123, 52, 46))}
+      ${layer("gloves",()=>along("gloves", 158, 235, 86, 333, 50)+
+        along("gloves", 319, 242, 352, 387, 39, true))}
+      ${layer("offhand",()=>place("offhand", 313, 191, 144, 280, "rotate(-7 354 320)"))}
     </svg>`;
   }
 
