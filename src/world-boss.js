@@ -395,7 +395,7 @@ export async function getWorldBoss(store, { playerId, now } = {}) {
   return publicView(state, hits, me, t);
 }
 
-export async function recordHit(store, { playerId, name, damage, level, now } = {}) {
+export async function recordHit(store, { playerId, name, damage, level, now, bonusPct } = {}) {
   const t = now || new Date();
   if (!playerId || typeof playerId !== "string") return { ok: false, status: 400, error: "need_player" };
   const hero = typeof name === "string" ? name.trim().slice(0, 20) : "";
@@ -416,7 +416,9 @@ export async function recordHit(store, { playerId, name, damage, level, now } = 
   if (usedToday >= WORLD_BOSS.attemptsPerDay) {
     return { ok: false, status: 409, error: "no_attempts", view: await getWorldBoss(store, { playerId, now: t }) };
   }
-  const dealt = Math.min(capped.damage, state.hp);
+  const bonus = Math.max(0, Math.min(50, Number(bonusPct) || 0));
+  const boosted = Math.round(capped.damage * (1 + bonus / 100));
+  const dealt = Math.min(boosted, state.hp);
   if (dealt < 1) return { ok: false, status: 409, error: "boss_unavailable" };
   const row = {
     cycle: state.cycle,
@@ -483,8 +485,10 @@ export async function handleWorldBoss(req, res, ctx) {
       if (session) playerId = await playerIdForUser(sql, session.userId);
     }
     if (reqPath.endsWith("/hit")) {
+      const bonusPct = ctx.damageBonus && playerId ? await ctx.damageBonus(playerId).catch(() => 0) : 0;
       const result = await recordHit(store, {
         playerId,
+        bonusPct,
         name: body && body.name,
         damage: body && body.damage,
         level: body && body.level,
