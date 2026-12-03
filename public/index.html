@@ -2994,21 +2994,21 @@ html.reduce-motion .scene-menu-card { transition: none; }
     gap: 0.3rem 0.28rem;
   }
 }
-.hero-avatar-wrap {
+/* Keep the mannequin and slot controls in the same portrait grid on phones. */
+.hero-stage { grid-template-columns: clamp(62px, 20vw, 85px) minmax(0, 1fr) clamp(62px, 20vw, 85px); }
+.hero-doll-wrap {
   grid-column: 2;
   grid-row: 1 / span 5;
-  text-align: center;
-}
-.hero-avatar {
-  width: 100%;
-  max-width: 210px;
-  aspect-ratio: 3 / 4;
-  object-fit: cover;
+  align-self: stretch;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid #565644;
   border-radius: 14px;
-  border: 1px solid var(--border);
-  background: #081014;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 48%, #1e322f, #0b151a 78%);
 }
-.hero-avatar.art-failed { display: none; }
+.hero-mannequin { width: 100%; max-width: 294px; height: auto; display: block; }
 .eq-slot {
   display: flex;
   flex-direction: column;
@@ -9945,6 +9945,213 @@ const SLOT_MIGRATE = {
   main_hand: "mainhand",
   "main-hand": "mainhand"
 };
+/* Character equipment preview. Each slot is drawn independently on a shared rig;
+   an inventory thumbnail is never used as a wearable layer. */
+const HeroDoll = (() => {
+  // Highlight, midtone, alloy, ornament, energy, family pattern.
+  const styles = {
+    lower_streets: ["#c49b73","#705544","#362821","#c29260","#d9aa75","rivet"],
+    rust_gears: ["#deb487","#85604a","#443027","#e3aa63","#ffd092","rivet"],
+    echo_piers: ["#afd8d0","#577c77","#223d40","#c0b67a","#97f8e7","echo"],
+    void_fringe: ["#b7b8e6","#5f587f","#282740","#a99dcf","#c8a0ff","sigil"],
+    sky_bastion: ["#c0d2e0","#5c7589","#293642","#dfc989","#b6edff","echo"],
+    spark_crown: ["#edce97","#846846","#3d2b24","#e4c280","#ffedb2","sigil"],
+    abyss_foundries: ["#af8b75","#66524d","#322827","#df9e56","#ff9b42","rivet"],
+    mute_archives: ["#e2e6f1","#858b9d","#404657","#c8ad7a","#ca92ff","eye"],
+    rift_keel: ["#a5bdcb","#4c7084","#263d4a","#c28e61","#80f5c7","rivet"],
+    mirror_cortex: ["#f4fcff","#9da5ce","#434466","#e3c690","#7ffaff","prism"],
+    black_meridian: ["#b3a99c","#545158","#23222c","#e7c071","#fff3c5","orbit"],
+    spark: ["#bfab88","#5c5860","#282f37","#d6a559","#ffbb68","sigil"],
+    cog: ["#d1ae7e","#756353","#392f2b","#e5b56b","#ffd399","rivet"],
+    choir: ["#abcbbf","#5b8275","#2b4241","#b3b782","#9cf1d6","echo"],
+    wraith: ["#afb9d3","#5c6988","#252e48","#a5a2bf","#bdb2ff","sigil"]
+  };
+  const classes = {
+    guardian: ["#82dfd6", "sword", "shield"],
+    void_herald: ["#cab3fb", "staff", "orb"],
+    dawn_blade: ["#f3bc7f", "sabre", "parry"],
+    star_priest: ["#e6db9e", "scepter", "lantern"],
+    ether_shadow: ["#92cefa", "dagger", "dagger"]
+  };
+  const P = (d, fill, stroke = "#080d11", width = 1.45) => `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${width}"/>`;
+  const C = (x,y,r,fill,stroke="none",width=1) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${width}"/>`;
+  const G = (transform, inner) => `<g transform="${transform}">${inner}</g>`;
+  const pair = inner => inner + G("translate(264 0) scale(-1 1)", inner);
+  const diamond = (x,y,r,f,stroke="#171717") => P(`M${x} ${y-r}l${r*.67} ${r}l${-r*.67} ${r}l${-r*.67} ${-r}z`,f,stroke,1);
+  const joint = (x,y,r) => C(x,y,r,"url(#doll-joint)","#0b1114",1.6)+C(x,y,r*.58,"#2d2b2a","#ac926d",.85)+C(x,y,r*.22,"#be9f74");
+  const staticStyle = {
+    spark_helm:"spark", spark_lens:"spark", cog_blade:"cog", cog_guard:"cog", gear_gloves:"cog", brass_shoulders:"cog",
+    choir_mail:"choir", choir_belt:"choir", echo_boots:"choir", wraith_greaves:"wraith"
+  };
+  function emblem(x,y,mat,r=9) {
+    const a=mat.accent, e=mat.energy;
+    const rays = {
+      echo: `M${x-r} ${y}h${r*.4}l${r*.28} ${-r*.5}l${r*.31} ${r}l${r*.31} ${-r*.5}h${r*.7}`,
+      eye: `M${x-r} ${y-r*.23}Q${x} ${y+r*.82} ${x+r} ${y-r*.23}m${-r} ${r*.49}v${r*.28}`,
+      orbit: `M${x-r} ${y+r*.55}Q${x} ${y-r*.76} ${x+r} ${y-r*.55}`,
+      rivet: `M${x-r} ${y}h${r*2}m${-r} ${-r}v${r*2}`,
+      prism: `M${x-r} ${y+r*.52}l${r} ${-r*1.5}l${r} ${r*1.5}z`,
+      sigil: `M${x-r*.65} ${y+r*.73}l${r*1.3} ${-r*1.46}m${-r*1.3} 0l${r*1.3} ${r*1.46}`
+    };
+    return C(x,y,r,"#141b21",a,1)+P(rays[mat.pattern],"none",a,.85)+diamond(x,y,r*.43,e,"#f4f2d0");
+  }
+  function base(slim, energy) {
+    const side = P("M87 108Q64 113 62 139L65 184 88 194 99 159 101 118Z","url(#doll-body)")+
+      P("M69 185L82 183 84 211 76 241 56 244 52 226 57 204Z","url(#doll-body)")+
+      P("M54 239L73 241 72 259 66 269 54 267 49 254Z","url(#doll-body)")+
+      P("M100 228L128 239 125 267 113 305 92 306 84 281 88 248Z","url(#doll-body)")+
+      P("M94 306L111 309 109 334 102 373 83 374 80 354Z","url(#doll-body)")+
+      P("M83 369L102 370 102 392 94 400 66 400 65 394 78 380Z","url(#doll-body)")+
+      P("M64 145l7 28m-8 31l-6 24m39 23l-4 24m1 50l-6 34","none","#d3b18a",1.1)+
+      joint(66,186,8)+joint(100,306,10)+joint(60,238,6)+joint(92,370,6);
+    return G(slim ? "translate(12 0) scale(.91 1)" : "",pair(side)+
+      P("M112 69L152 69 155 104 179 115 181 140 169 167 157 193 160 218 171 241 153 258 132 248 111 258 93 241 104 218 107 193 95 167 83 140 85 115 109 104Z","url(#doll-body)")+
+      P("M130 106L112 113 104 137 112 155 132 167 152 155 160 137 152 113 134 106","url(#doll-joint)","#81644c",1.2)+
+      P("M109 164l23 12 23-12m-44 13 21 11 21-11m-20 11v22m-26 15 24 10 24-10","none","#9a7959",1)+
+      P("M112 64L113 87 121 93H143L151 87 152 64Z","url(#doll-joint)")+
+      P("M132 27Q153 28 157 46L155 67 144 86 132 90 120 86 109 67 107 46Q111 28 132 27Z","url(#doll-body)")+
+      P("M110 54L120 48 132 55 144 48 154 54 153 62 139 65 132 60 125 65 111 62Z","#202628","#735e4e",.9)+
+      P("M117 57l9 3m12 0 9-3m-15 63v27","none",energy,1.2)+
+      C(132,135,3,energy,"#a4cfc4",.8));
+  }
+  function armor(slot,m) {
+    const a=m.accent,e=m.energy,f=m.fill,k=m.edge;
+    const plate=d=>P(d,f,k,1.65);
+    const trim=d=>P(d,"none",a,1.02);
+    const light=d=>P(d,"none",e,1.42);
+    const riv=(x,y)=>C(x,y,1.45,"#d7bc89","#463328",.7);
+    const sig=(x,y,r)=>emblem(x,y,m,r);
+    switch(slot) {
+      case "helm": {
+        const crown = m.pattern==="orbit" ? "M101 57l6-22 17-9 8-11 8 11 17 9 6 22" :
+          m.pattern==="prism" ? "M101 57l12-26 19-14 19 14 12 26" :
+          m.pattern==="eye" ? "M101 57l9-25 22-8 22 8 9 25" : "M101 57l4-22 20-8 7-12 7 12 20 8 4 22";
+        return plate(crown+"l-4 23-14 14-13 5-13-5-14-14Z")+
+          P("M104 58l28 9 28-9-4 13-24 6-24-6Z","#10181d","#151419",1.3)+light("M109 63l23 7 23-7")+
+          trim("M110 43l15-9 7-8 7 8 15 9m-44 33 10 10 12 6 12-6 10-10m-22 1v11")+
+          sig(132,44,6);
+      }
+      case "shoulders": return pair(plate(
+        m.pattern==="eye" ? "M93 110Q74 94 55 111L47 123 50 147 68 153 91 139 99 122Z" :
+        m.pattern==="rivet" ? "M91 109L67 100 47 112 43 134 49 153 71 149 90 140 99 122Z" :
+        "M91 109L70 98 50 108 39 129 47 155 59 145 76 148 92 137 99 121Z")+
+        trim("M48 130L70 109 91 117m-40 24 18-12 19 1m-34 16 14-9 11 2")+
+        light("M54 126l15-10 15 3")+riv(51,134)+riv(88,120));
+      case "chest": return plate("M91 118L113 103 132 113 151 103 173 118 178 143 162 172 155 195 132 207 109 195 102 172 86 143Z")+
+        pair(plate("M93 122L111 111 129 122 129 146 114 161 99 151 90 139Z")+
+        trim("M98 123l14-6 15 9m-29 14 16 12 13-9m-20 25 10 14 13 5")+light("M102 128l10 2 9 8")+
+        riv(94,136)+riv(112,169)+riv(115,184))+
+        plate("M110 160L132 172 154 160 151 181 132 195 113 181Z")+
+        trim("M116 170l16 10 16-10m-31 12 15 9 15-9")+sig(132,140,12);
+      case "amulet": return P("M112 101l7 16 13 11 13-11 7-16","none","#14191a",4)+
+        trim("M112 101l7 16 13 11 13-11 7-16")+diamond(132,132,10,k,a)+sig(132,132,5);
+      case "gloves": return pair(plate("M58 201L80 205 78 224 72 237 75 250 68 269 54 270 47 257 50 235 49 218Z")+
+        plate("M49 244l13-6 12 8-5 17-14 5-8-10Z")+trim("M54 220l19 6m-22 23 18-5m-18 12 17-5")+
+        light("M60 210l11 5-6 14")+riv(54,240));
+      case "belt": return plate("M101 206Q132 214 163 206L166 223Q132 237 98 223Z")+
+        trim("M104 214q28 13 56 0")+riv(109,216)+riv(155,216)+sig(132,220,9);
+      case "legs": return pair(plate("M93 235L120 239 130 253 118 282 113 314 110 342 100 365 81 359 83 331 86 307 79 279 83 250Z")+
+        plate("M87 293l14-8 17 11-3 18-15 12-14-9Z")+
+        trim("M89 249l23 4 6 10-10 22m-14 43-5 24 9 4 8-23")+light("M103 255l7 10-6 17m-8 52-4 13")+
+        sig(101,305,6));
+      case "boots": return pair(plate("M80 354L103 358 107 376 105 395 95 404 64 404 60 394 74 380Z")+
+        plate("M64 390l13-9 26 4 1 9-11 9H65Z")+trim("M65 396h25l9-5m-18-31 18 3m-20 7 22 4")+
+        light("M84 366l10 2")+riv(81,381));
+    }
+    return "";
+  }
+  function hand(shape,m,off) {
+    const a=m.accent,e=m.energy,f=m.fill,k=m.edge;
+    const plate=d=>P(d,f,k,1.5), trim=d=>P(d,"none",a,1), light=d=>P(d,"none",e,1.7);
+    if(shape==="shield") {
+      const circle=m.style==="cog" || m.pattern==="orbit";
+      return G("translate(205 239)",(circle ? C(0,0,36,f,k,2)+C(0,0,29,"none",a,1.6) :
+        plate("M0-48L30-36 32 8 19 29 0 43-19 29-32 8-30-36Z")+
+        trim("M0-40l24 9 2 37-11 18-15 11-15-11-11-18 2-37Z"))+
+        trim("M0-31v17m0 28v17m-23-30h10m26 0h10")+emblem(0,0,m,13));
+    }
+    if(shape==="orb" || shape==="lantern") {
+      return G("translate(205 238)",plate("M-25-16L-28 12-14 34H14L28 12 25-16 19 6 11 20H-11L-19 6Z")+
+        (shape==="lantern" ? plate("M0-36l21 12-5 43H-16l-5-43Z")+P("M-16-20h32l-4 31h-24Z","#12242a",a,1.1) : C(0,-5,19,"#193039",a,1.2))+
+        emblem(0,-5,m,shape==="lantern"?11:15)+trim("M-22 15l10 12h24l10-12"));
+    }
+    if(shape==="staff" || shape==="scepter") {
+      const short=shape==="scepter", y=short ? -69 : -121;
+      return G("translate(59 239) rotate(-10)",plate(`M-4 ${y+12}H4V${short?65:142}L0 ${short?75:154}-4 ${short?65:142}Z`)+
+        trim(`M0 ${y+22}v${short?104:230}m-5-28h10`)+
+        (short ? G(`translate(0 ${y})`,plate("M0-24l5 16 18 8-18 6-5 17-5-17-18-6 18-8Z")+emblem(0,0,m,8)) :
+          G(`translate(0 ${y})`,C(0,0,23,"#15242b",a,1.55)+P("M-27 8Q-5-24 25-11Q18 13-21 13Z","none",e,1.2)+emblem(0,0,m,10))));
+    }
+    const dagger=shape==="dagger", parry=shape==="parry", sabre=shape==="sabre";
+    const blade = dagger ? "M-10 10Q-19 40-5 68Q17 84 19 99Q29 57 3 30L10 10Z" :
+      parry ? "M-7 10L-10 48 1 85 13 24 8 10Z" :
+      sabre ? "M-8 10Q-11 87 0 136L13 110 7 10Z" :
+      "M-13 10L-16 102 0 144 16 102 13 10Z";
+    const seam = dagger ? "M-5 17q-6 34 20 62" : parry ? "M0 16l1 58" : sabre ? "M0 17q0 65 3 102" : "M0 15v111";
+    return G(off ? "translate(204 237) rotate(-15) scale(-1 1)" : "translate(60 237) rotate(15)",
+      plate(blade)+trim(dagger ? "M-7 21q-12 35 16 51" : "M-8 18v26m16-26v26")+light(seam)+
+      plate("M-4-25H4L6 7H-6Z")+trim("M-3-17l6 4m-6 1 6 4m-6 1 6 4")+
+      plate(parry ? "M-17 1l9 9H8L17 1l3 7-8 12H-12l-8-12Z" : "M-18 2L0 6 18 2 15 11 0 16-15 11Z")+
+      emblem(0,9,m,4));
+  }
+  function render(player, itemDef) {
+    const [energy,main,off]=classes[player.classId] || classes.guardian;
+    const slim=player.gender==="female";
+    const gear=player.equipment || {};
+    const names=[];
+    const visible = Object.fromEntries(EQUIP_SLOTS.flatMap(slot=>{
+      const id=gear[slot], item=id && itemDef(id);
+      if(!item || item.slot!==slot) return [];
+      names.push(item.name);
+      const style=Object.hasOwn(styles, item.zoneId) ? item.zoneId : staticStyle[item.icon || id] || "lower_streets";
+      const [hi,mid,edge,accent,glow,pattern]=styles[style];
+      return [[slot,{style,id,accent,energy:item.plus>=5 ? "#fcf3d0" : glow,pattern,hi,mid,edge,fill:`url(#doll-${slot})`}]];
+    }));
+    const defs = Object.entries(visible).map(([slot,m])=>
+      `<linearGradient id="doll-${slot}" x2="92%" y2="78%">
+        <stop stop-color="${m.edge}"/><stop offset=".2" stop-color="${m.hi}"/>
+        <stop offset=".29" stop-color="${m.mid}"/><stop offset=".54" stop-color="${m.edge}"/>
+        <stop offset=".65" stop-color="${m.mid}"/><stop offset=".9" stop-color="${m.edge}"/><stop offset="1" stop-color="#13171b"/>
+      </linearGradient>`).join("");
+    const armorSlots=["legs","boots","chest","belt","shoulders","gloves","helm","amulet"];
+    const bodyArmor=armorSlots.map(slot=>visible[slot] ? `<g data-doll-layer="${slot}">${armor(slot,visible[slot])}</g>` : "").join("");
+    const sideGear=["mainhand","offhand"].map(slot=>{
+      const m=visible[slot]; if(!m) return "";
+      const skin=gear[slot];
+      const original=itemDef(skin)?.icon || skin;
+      const shape=original==="cog_blade" ? "sword" : original==="cog_guard" ? "shield" : slot==="mainhand" ? main : off;
+      return `<g data-doll-layer="${slot}">${hand(shape,m,slot==="offhand")}</g>`;
+    }).join("");
+    const label=names.length ? "Надето: "+names.join(", ") : "Манекен без экипировки";
+    return `<svg class="hero-mannequin" data-hero-doll viewBox="0 0 264 430" role="img" aria-labelledby="hero-doll-title" xmlns="http://www.w3.org/2000/svg">
+      <title id="hero-doll-title">${UI.escapeHtml(label)}</title>
+      <defs>
+        ${defs}
+        <linearGradient id="doll-body" x2="100%" y2="70%">
+          <stop stop-color="#272420"/><stop offset=".23" stop-color="#a68968"/><stop offset=".35" stop-color="#5f4e41"/><stop offset=".54" stop-color="#332e2c"/><stop offset=".77" stop-color="#726254"/><stop offset="1" stop-color="#23282d"/>
+        </linearGradient>
+        <radialGradient id="doll-joint" cx="36%" cy="36%" r="64%"><stop stop-color="#b49772"/><stop offset=".53" stop-color="#685442"/><stop offset="1" stop-color="#252828"/></radialGradient>
+        <radialGradient id="doll-haze"><stop stop-color="#35564e" stop-opacity=".75"/><stop offset="1" stop-color="#122329" stop-opacity="0"/></radialGradient>
+        <linearGradient id="doll-dais" x2="0" y2="100%"><stop stop-color="#4f5a55"/><stop offset=".24" stop-color="#273437"/><stop offset="1" stop-color="#11191d"/></linearGradient>
+      </defs>
+      <ellipse cx="132" cy="210" rx="132" ry="208" fill="url(#doll-haze)"/>
+      <g fill="none" stroke="#ae9669">
+        <circle cx="132" cy="158" r="106" opacity=".23"/>
+        <circle cx="132" cy="158" r="97" stroke-dasharray="2 4" opacity=".23"/>
+        <path d="M132 10V31m0 236v75M6 158h14m224 0h14M40 65l9 9m166 0 9-9" opacity=".27"/>
+        <path d="M15 45V19h30m174 0h30v26M15 361v29h25m183 0h26v-29" opacity=".47"/>
+      </g>
+      <ellipse cx="132" cy="409" rx="110" ry="14" fill="#060c11"/>
+      <path d="M32 398q0 15 100 16t100-16v8q0 15-100 15t-100-15Z" fill="url(#doll-dais)" stroke="#746344" stroke-width="1.2"/>
+      <ellipse cx="132" cy="398" rx="100" ry="12" fill="url(#doll-dais)" stroke="#ac915a" stroke-width="1.1"/>
+      <ellipse cx="132" cy="398" rx="85" ry="8" fill="none" stroke="${energy}" stroke-opacity=".47" stroke-dasharray="9 5"/>
+      ${base(slim,energy)}
+      ${G(slim ? "translate(12 0) scale(.91 1)" : "",bodyArmor+sideGear)}
+    </svg>`;
+  }
+  return { render };
+})();
+
 const PAPER_LEFT = ["helm", "shoulders", "chest", "gloves", "legs"];
 const PAPER_RIGHT = ["amulet", "mainhand", "offhand", "belt", "boots"];
 const SLOT_GLYPH = {
@@ -19789,13 +19996,10 @@ const UI = {
         <span class="pts${fightN ? "" : " is-zero"}">${fightN}/4</span>
       </button>`;
     root.innerHTML = `
-      ${savePlaque}
-      ${talentBtn}
-      ${skillsBtn}
       <div class="hero-stage">
         ${PAPER_LEFT.map(slotButton).join("")}
-        <div class="hero-avatar-wrap">
-          <img id="hero-avatar" class="hero-avatar art" alt="">
+        <div class="hero-doll-wrap">
+          ${HeroDoll.render(p, (id) => Game.itemDef(id))}
         </div>
         ${PAPER_RIGHT.map(slotButton).join("")}
       </div>
@@ -19808,6 +20012,9 @@ const UI = {
           <div class="rank-track"><div class="rank-bar" style="width:${rankPct}%"></div></div>
         </div>
       </div>
+      ${savePlaque}
+      ${talentBtn}
+      ${skillsBtn}
       <div class="stat-grid">
         ${statRow("power", "Сила", p.power)}
         ${statRow("accuracy", "Точность", p.accuracy)}
@@ -19838,7 +20045,6 @@ const UI = {
         <div class="ach-list">${ach.map(a => `<span class="ach-chip${a.on ? " on" : ""}">${this.escapeHtml(a.title)}</span>`).join("")}</div>
       </div>
     `;
-    Art.setImg(document.getElementById("hero-avatar"), Art.classFile(p.classId, p.gender));
     this.updateTalentBadge();
   },
 
