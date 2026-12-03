@@ -10123,8 +10123,11 @@ const HeroDoll = (() => {
       if (!item) return "";
       const key = styleKey(slot);
       const tint = Object.hasOwn(meridianTints, key) ? meridianTints[key] : "none";
+      const filename = key === "black_meridian" && slot === "mainhand" ? "doll_meridian_guardian_sword.webp"
+        : key === "black_meridian" && slot === "offhand" ? "doll_meridian_guardian_shield.webp"
+        : "doll_meridian_fitted_" + slot + ".webp";
       return `<g data-doll-layer="${slot}" style="filter:${tint}">
-        <image href="${art("doll_meridian_fitted_" + slot + ".webp")}" width="473.33" height="710" preserveAspectRatio="none"/>
+        <image href="${art(filename)}" width="473.33" height="710" preserveAspectRatio="none"/>
       </g>`;
     };
     const label = names.length ? "Надето: " + names.join(", ") : "Манекен без экипировки";
