@@ -10114,10 +10114,14 @@ const HeroDoll = (() => {
       return [[slot, def]];
     }));
     const art = (filename) => UI.escapeHtml(Art.named(filename));
+    const styleKey = (slot) => items[slot]?.zoneId || staticStyle[items[slot]?.icon || equipped[slot]];
+    // The matching sword and gauntlet overlap plate replaces only the close-contact area.
+    // Its knockout is disabled as soon as either item is removed or replaced.
+    const grasp = !!items.mainhand && !!items.gloves && styleKey("mainhand") === "black_meridian" && styleKey("gloves") === "black_meridian";
     const layer = slot => {
       const item = items[slot];
       if (!item) return "";
-      const key = item.zoneId || staticStyle[item.icon || equipped[slot]];
+      const key = styleKey(slot);
       const tint = Object.hasOwn(meridianTints, key) ? meridianTints[key] : "none";
       return `<g data-doll-layer="${slot}" style="filter:${tint}">
         <image href="${art("doll_meridian_fitted_" + slot + ".webp")}" width="473.33" height="710" preserveAspectRatio="none"/>
@@ -10128,9 +10132,15 @@ const HeroDoll = (() => {
       <title id="hero-doll-title">${UI.escapeHtml(label)}</title>
       <defs><radialGradient id="doll-pedestal"><stop stop-color="#0a0e10" stop-opacity=".85"/><stop offset="1" stop-color="#0a0e10" stop-opacity="0"/></radialGradient></defs>
       <ellipse cx="236" cy="695" rx="203" ry="22" fill="url(#doll-pedestal)"/>
+      ${grasp ? `<defs><mask id="guardian-meridian-grasp" maskUnits="userSpaceOnUse" x="0" y="0" width="473.33" height="710" style="mask-type:luminance">
+        <image href="${art("doll_meridian_grasp_mask.webp")}" width="473.33" height="710" preserveAspectRatio="none"/>
+      </mask></defs>` : ""}
+      <g ${grasp ? 'mask="url(#guardian-meridian-grasp)"' : ''}>
       ${layer("mainhand")}
       <image href="${art("doll_guardian_base.webp")}" width="473.33" height="710" preserveAspectRatio="none"/>
       ${["legs","boots","chest","belt","shoulders","helm","amulet","gloves","offhand"].map(layer).join("")}
+      </g>
+      ${grasp ? `<image data-doll-grasp href="${art("doll_meridian_grasp.webp")}" width="473.33" height="710" preserveAspectRatio="none"/>` : ""}
     </svg>`;
   }
 
