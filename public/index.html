@@ -4130,6 +4130,46 @@ html.reduce-motion .home-sheet { transition: none !important; }
   border-radius: 12px;
   padding: 0.55rem;
 }
+/* Merchant: a separate market view, not the location sheet. */
+#view-merchant {
+  padding: .85rem clamp(.7rem, 3vw, 1.4rem) 1.6rem;
+  color: #edf2eb;
+  background: radial-gradient(ellipse at 50% 0%, #182d2c, transparent 30rem), #0b1214;
+}
+#merchant-root { max-width: 48rem; margin-inline: auto; }
+.merchant-controls { position: sticky; z-index: 1; top: 0; background: #111e1e; border-radius: .65rem; }
+.merchant-toolbar { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .75rem; }
+.merchant-toolbar button, .merchant-card button { min-height: 44px; }
+.merchant-balance { display: flex; align-items: center; gap: .45rem; border: 1px solid #7e6643; border-radius: .6rem; padding: .4rem .65rem; background: #181d1b; color: #ffdfa0; font-size: .83rem; }
+.merchant-balance img { width: 1.5rem; height: 1.5rem; border-radius: .25rem; }
+.merchant-hero {
+  min-height: 9rem; display: flex; align-items: center; gap: clamp(.65rem, 3vw, 1.25rem);
+  padding: clamp(.75rem, 3vw, 1.2rem); border: 1px solid #857044; border-radius: .85rem;
+  background: linear-gradient(88deg, #101918f2 24%, #101918df 64%, #1019187a), center 44% / cover url("/art/loc_market_square.webp?v=__ART_VERSION__"), #121e1d;
+  box-shadow: inset 0 0 1.1rem #0b0f10, 0 .6rem 1.4rem #060c0c80;
+}
+.merchant-portrait { width: clamp(4rem, 20vw, 6.5rem); aspect-ratio: 1; flex: none; object-fit: cover; border: 1px solid #b39155; border-radius: 45% 45% .55rem .55rem; background: #121918; }
+.merchant-hero h2 { margin: .18rem 0 .3rem; color: #ffe2a3; font-size: clamp(1.35rem, 6vw, 2rem); }
+.merchant-kicker { margin: 0; color: #e1c38a; font-size: .69rem; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; }
+.merchant-quote { margin: 0; color: #e0ece7; font-size: .83rem; line-height: 1.35; }
+.merchant-section { margin-top: .85rem; }
+.merchant-section h3 { margin: .15rem 0 .55rem; font-size: .9rem; color: #ead3a2; }
+.merchant-grid { display: grid; grid-template-columns: 1fr; gap: .55rem; }
+@media (min-width: 665px) { .merchant-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.merchant-card {
+  min-width: 0; display: grid; grid-template-columns: 3.1rem minmax(0, 1fr); gap: .65rem;
+  align-items: start; padding: .62rem; background: linear-gradient(130deg, #1b2625, #111917 78%);
+  border: 1px solid #61543b; border-radius: .7rem;
+}
+.merchant-card > img { width: 100%; aspect-ratio: 1; object-fit: cover; border: 1px solid #736044; border-radius: .42rem; background: #0c1415; }
+.merchant-card h4 { margin: 0; color: #f5dc9f; font-size: .96rem; overflow-wrap: anywhere; }
+.merchant-card p { margin: .21rem 0 0; color: #c9d9d4; font-size: .77rem; line-height: 1.35; }
+.merchant-card p.merchant-bonus { color: #9dd9c8; font-weight: 700; }
+.merchant-card .merchant-card-actions { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: .35rem; }
+.merchant-price { color: #edce8d; font-size: .78rem; }
+.merchant-card button { padding: .35rem .65rem; }
+.merchant-note { margin: 0 0 .75rem; padding: 0 .6rem .55rem; font-size: .79rem; color: #f0d7a1; }
+.merchant-note:empty { position: absolute; padding: 0; margin: 0; }
 .shop-row img { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; }
 .shop-row .name { font-weight: 700; color: var(--gold); }
 .shop-row .desc { font-size: 0.76rem; color: var(--text-muted); margin-top: 0.15rem; }
@@ -4657,6 +4697,10 @@ html.reduce-motion .home-sheet { transition: none !important; }
 
       <section id="view-skillshop" class="game-view scroll-view">
         <div id="skillshop-root"></div>
+      </section>
+
+      <section id="view-merchant" class="game-view scroll-view" aria-labelledby="merchant-title">
+        <div id="merchant-root"></div>
       </section>
 
       <section id="view-hunt" class="game-view scroll-view">
@@ -7601,9 +7645,7 @@ const LOCATIONS = {
       east: "lower_district"
     },
     actions: [
-      { id: "talk_merchant", name: "Поговорить с торговцем" },
-      { id: "buy_potion", name: "Купить зелье (если есть осколок)" },
-      { id: "buy_gear", name: "Купить снаряжение акта (осколок)" }
+      { id: "open_merchant", name: "Открыть лавку торговца" }
     ],
     enemies: [],
     npcs: ["merchant"]
@@ -14180,11 +14222,37 @@ const Game = {
   },
 
   merchantStock() {
-    const list = ["health_potion", "minor_divine_shard", "spark_helm"];
+    const list = ["health_potion", "spark_helm"];
     if (GameState.flags && GameState.flags.act1Done) list.push("gear_gloves", "cog_guard", "cog_blade");
     if (GameState.flags && GameState.flags.act2Done) list.push("choir_belt", "echo_boots", "choir_mail");
     if (GameState.flags && GameState.flags.act3Done) list.push("wraith_greaves", "spark_lens");
     return list;
+  },
+
+  merchantOffer(itemId) {
+    if (!this.merchantStock().includes(itemId)) return null;
+    const item = ITEMS[itemId];
+    if (!item || (itemId !== "health_potion" && !item.slot)) return null;
+    const owned = !!item.slot && Object.values(GameState.player?.equipment || {}).includes(itemId);
+    return { item, price: 1, owned };
+  },
+
+  buyMerchantItem(itemId) {
+    const offer = this.merchantOffer(itemId);
+    if (!GameState.player || GameState.currentLocation !== "market_square" ||
+        Combat.isActive || Combat.showingResult || !offer) {
+      return { success: false, message: "Этот товар сейчас недоступен." };
+    }
+    if (offer.owned) return { success: false, message: "Этот предмет уже надет." };
+    const currency = "minor_divine_shard";
+    if (!(GameState.inventory[currency] >= offer.price)) {
+      return { success: false, message: "Не хватает Малых Божественных Осколков." };
+    }
+    if (!this.addItem(itemId, 1)) return { success: false, message: "Не удалось добавить предмет." };
+    GameState.inventory[currency] -= offer.price;
+    if (GameState.inventory[currency] <= 0) delete GameState.inventory[currency];
+    this.save();
+    return { success: true, message: `Куплено: «${offer.item.name}».` };
   },
 
   isDefeated(enemyId) {
@@ -14450,30 +14518,6 @@ const Game = {
         }
         return { text: "Здесь больше нечего собирать." };
 
-      case "talk_merchant":
-        return {
-          npc: "merchant",
-          items: ["health_potion", "minor_divine_shard"],
-          text: "Торговец ухмыляется:\n\n«Зелья, осколки, слухи — всё имеет цену. Принеси Малый Божественный Осколок — обменяю на зелье жизни.»"
-        };
-
-      case "buy_potion":
-        if (GameState.inventory.minor_divine_shard && GameState.inventory.minor_divine_shard > 0) {
-          GameState.inventory.minor_divine_shard--;
-          if (GameState.inventory.minor_divine_shard <= 0) delete GameState.inventory.minor_divine_shard;
-          Game.addItem("health_potion", 1);
-          return {
-            npc: "merchant",
-            items: ["minor_divine_shard", "health_potion"],
-            text: "Торговец забирает осколок и протягивает зелье. «Удачной охоты.»"
-          };
-        }
-        return {
-          npc: "merchant",
-          items: ["minor_divine_shard"],
-          text: "Торговец качает головой: «Нужен Малый Божественный Осколок.»"
-        };
-
       case "enter_rift":
         if (this.isDefeated("story_void_wisp")) {
           return { text: "Разлом тих. Огонёк Пустоты уже рассеян." };
@@ -14621,21 +14665,6 @@ const Game = {
       }
       if (!matches) return { text: "Трон пуст." };
       return { text: "Корона Пустоты опускается на тень. Зал становится ночью.", startCombat: "boss_void_crown" };
-    }
-    if (actionId === "buy_gear") {
-      const gear = this.merchantStock().filter(id => ITEMS[id] && ITEMS[id].slot);
-      const itemId = gear[gear.length - 1];
-      if (!itemId) return { npc: "merchant", text: "Торговец разводит руками: «Снаряжение ещё не привезли. Неси осколки позже.»" };
-      if (GameState.player.equipment && Object.values(GameState.player.equipment).includes(itemId)) {
-        return { npc: "merchant", text: "Торговец хмыкает: «Это у тебя уже надето.»" };
-      }
-      if (!GameState.inventory.minor_divine_shard) {
-        return { npc: "merchant", items: [itemId], text: `Торговец стучит по прилавку: «За «${ITEMS[itemId].name}» нужен Малый Божественный Осколок.»` };
-      }
-      GameState.inventory.minor_divine_shard -= 1;
-      if (GameState.inventory.minor_divine_shard <= 0) delete GameState.inventory.minor_divine_shard;
-      this.addItem(itemId, 1);
-      return { npc: "merchant", items: [itemId], text: `Торговец отдаёт «${ITEMS[itemId].name}». «Не сломай до следующего акта.»` };
     }
     return null;
   },
@@ -15596,8 +15625,7 @@ const SceneMenus = {
       return;
     }
     if (item.id === "merchant") {
-      if (typeof Game !== "undefined") Game.goTo("market_square");
-      if (typeof UI !== "undefined") UI.openHomeSheet();
+      if (typeof UI !== "undefined") UI.openMerchant("market");
       return;
     }
     if (item.id === "skill_shop") {
@@ -17738,6 +17766,22 @@ const UI = {
         return;
       }
     });
+    document.getElementById("merchant-root")?.addEventListener("click", (e) => {
+      if (e.target.closest("[data-merchant-back]")) {
+        this.closeMerchant();
+        return;
+      }
+      const button = e.target.closest("[data-merchant-buy]");
+      if (!button || button.disabled) return;
+      const result = Game.buyMerchantItem(button.dataset.merchantBuy);
+      if (result.success) {
+        this.addLog(result.message, "merchant", [button.dataset.merchantBuy]);
+        this.renderPlayerPanel();
+        this.renderInventory();
+      }
+      this.refreshMerchant(result.message);
+      if (button.disabled) document.getElementById("merchant-note")?.focus({ preventScroll: true });
+    });
     document.getElementById("skillshop-root")?.addEventListener("click", (e) => {
       if (e.target.closest("[data-shop-back]")) {
         this.switchView(this._shopBackView || "home");
@@ -18173,6 +18217,10 @@ const UI = {
   },
 
   handleLocationAction(actionId) {
+    if (actionId === "open_merchant") {
+      this.openMerchant("location");
+      return;
+    }
     const result = Game.handleAction(actionId);
 
     if (result.startCombat === true || typeof result.startCombat === "string") {
@@ -18229,14 +18277,14 @@ const UI = {
     if (!combatView) return;
     const first = !this._combatPageOpen;
     if (first) {
-      const views = ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "hunt", "forge", "dailies", "dungeons", "worldboss"];
+      const views = ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "merchant", "hunt", "forge", "dailies", "dungeons", "worldboss"];
       this._returnView = views.find(id => document.getElementById("view-" + id)?.classList.contains("active")) || "home";
       const sheet = document.getElementById("home-sheet");
       this._returnSheet = !!(sheet && !sheet.hidden && sheet.classList.contains("open"));
     }
     this._combatPageOpen = true;
     this.closeHomeSheet();
-    ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "hunt", "forge", "dailies", "dungeons", "worldboss"].forEach(id => {
+    ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "merchant", "hunt", "forge", "dailies", "dungeons", "worldboss"].forEach(id => {
       document.getElementById("view-" + id)?.classList.remove("active");
     });
     combatView.classList.add("active");
@@ -18888,12 +18936,12 @@ const UI = {
       this.showCombatPage();
       return;
     }
-    const views = ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "hunt", "forge", "dailies", "dungeons", "worldboss"];
+    const views = ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "merchant", "hunt", "forge", "dailies", "dungeons", "worldboss"];
     if (!views.includes(name)) name = "home";
     views.forEach(id => {
       document.getElementById(`view-${id}`)?.classList.toggle("active", id === name);
     });
-    const navName = (name === "talents" || name === "skills" || name === "skillshop") ? "character" : (name === "forge" ? (this._forgeBackView === "backpack" ? "backpack" : "home") : name);
+    const navName = name === "merchant" ? "home" : (name === "talents" || name === "skills" || name === "skillshop") ? "character" : (name === "forge" ? (this._forgeBackView === "backpack" ? "backpack" : "home") : name);
     document.querySelectorAll("#bottom-nav .nav-btn").forEach(btn => {
       btn.classList.toggle("active", btn.dataset.view === navName);
     });
@@ -18901,6 +18949,7 @@ const UI = {
     if (name === "talents") this.renderTalents();
     if (name === "skills") this.renderSkills();
     if (name === "skillshop") this.renderSkillShop();
+    if (name === "merchant") this.renderMerchant();
     if (name === "backpack") this.renderInventory();
     if (name === "hunt" && typeof Hunt !== "undefined") Hunt.renderPicker();
     if (name === "forge" && typeof UI !== "undefined") this.renderForge();
@@ -19423,6 +19472,92 @@ const UI = {
       ${body}
       ${shopBtn("foot")}
     `;
+  },
+
+  openMerchant(source) {
+    if (!GameState.player || Combat.isActive || Combat.showingResult) return;
+    if (GameState.currentLocation !== "market_square" && !Game.goTo("market_square")) return;
+    this._merchantBack = source;
+    this.switchView("merchant");
+    document.getElementById("view-merchant").scrollTop = 0;
+    document.getElementById("merchant-title")?.focus({ preventScroll: true });
+  },
+
+  closeMerchant() {
+    const source = this._merchantBack;
+    this._merchantBack = null;
+    this.switchView("home");
+    if (source === "market") {
+      SceneMenus.open("market");
+      document.querySelector("#scene-menu-list button")?.focus({ preventScroll: true });
+    } else if (source === "location") {
+      this.openHomeSheet();
+      document.querySelector("#home-sheet [data-target='open_merchant']")?.focus({ preventScroll: true });
+    }
+  },
+
+  refreshMerchant(message = "") {
+    const root = document.getElementById("merchant-root");
+    if (!root) return;
+    const balance = Math.max(0, Number(GameState.inventory?.minor_divine_shard) || 0);
+    root.querySelector("[data-merchant-balance]").textContent = balance;
+    root.querySelector("#merchant-note").textContent = message ||
+      (balance < 1 ? "Для покупки нужен Малый Божественный Осколок." : "");
+    root.querySelectorAll("[data-merchant-buy]").forEach(button => {
+      const offer = Game.merchantOffer(button.dataset.merchantBuy);
+      button.disabled = !offer || offer.owned || balance < offer.price;
+      button.textContent = offer?.owned ? "Надето" : "Купить";
+      if (offer) button.setAttribute("aria-label", button.textContent + ": " + offer.item.name);
+    });
+  },
+
+  renderMerchant() {
+    const root = document.getElementById("merchant-root");
+    if (!root) return;
+    const esc = (value) => this.escapeHtml(value);
+    const card = (id) => {
+      const { item, price } = Game.merchantOffer(id);
+      const bits = item.effect?.heal ? [`Восстанавливает ${item.effect.heal} здоровья`]
+        : Hunt.bonusBits(item.bonus || {});
+      return `<article class="merchant-card">
+        <img src="${Art.file("item", id)}" alt="">
+        <div><h4>${esc(item.name)}</h4>
+          <p>${esc(item.description)}</p>
+          ${bits.length ? `<p class="merchant-bonus">${esc(bits.join(" · "))}</p>` : ""}
+        </div>
+        <div class="merchant-card-actions">
+          <span class="merchant-price">${price} малый осколок</span>
+          <button type="button" class="btn-primary" data-merchant-buy="${esc(id)}"
+            aria-describedby="merchant-note" aria-label="Купить: ${esc(item.name)}">Купить</button>
+        </div>
+      </article>`;
+    };
+    const stock = Game.merchantStock().filter(id => Game.merchantOffer(id));
+    const potions = stock.filter(id => !ITEMS[id].slot);
+    const gear = stock.filter(id => !!ITEMS[id].slot);
+    root.innerHTML = `
+      <div class="merchant-controls">
+        <div class="merchant-toolbar">
+          <button type="button" class="btn-back-view" data-merchant-back>Назад</button>
+          <span class="merchant-balance">
+            <img src="${Art.file("item", "minor_divine_shard")}" alt="">
+            Малые осколки: <strong data-merchant-balance></strong>
+          </span>
+        </div>
+        <p class="merchant-note" id="merchant-note" role="status" tabindex="-1"></p>
+      </div>
+      <header class="merchant-hero">
+        <img class="merchant-portrait" src="${Art.file("npc", "merchant")}" alt="">
+        <div>
+          <p class="merchant-kicker">Рыночная площадь</p>
+          <h2 id="merchant-title" tabindex="-1">Торговец</h2>
+          <p class="merchant-quote">«Зелья, осколки, слухи. Всё имеет цену.»</p>
+        </div>
+      </header>
+      <section class="merchant-section"><h3>Расходники</h3><div class="merchant-grid">${potions.map(card).join("")}</div></section>
+      <section class="merchant-section"><h3>Снаряжение</h3><div class="merchant-grid">${gear.map(card).join("")}</div></section>
+    `;
+    this.refreshMerchant();
   },
 
   renderSkillShop() {
