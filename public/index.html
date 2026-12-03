@@ -18841,11 +18841,34 @@ const UI = {
     if (result) this.afterRealtimeAction("hero");
   },
 
+  combatToast(msg) {
+    const host = document.querySelector(".combat-page") || document.body;
+    let el = document.getElementById("combat-toast");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "combat-toast";
+      el.style.cssText = "position:absolute;left:50%;bottom:36%;transform:translateX(-50%);z-index:30;padding:8px 14px;border-radius:12px;background:rgba(10,16,19,.92);border:1px solid rgba(240,197,106,.6);color:#ffe9b0;font-size:.85rem;pointer-events:none;white-space:nowrap";
+      host.appendChild(el);
+    }
+    el.textContent = msg;
+    el.style.opacity = "1";
+    clearTimeout(this._toastT);
+    this._toastT = setTimeout(() => { el.style.opacity = "0"; }, 1400);
+  },
+
   handleCombatAbility(abilityId) {
-    if (!Combat.isActive || Combat.paused || Combat._visPaused || Combat.showingResult) return;
+    if (!Combat.isActive || Combat.paused || Combat._visPaused || Combat.showingResult) {
+      this.combatToast(Combat.paused ? "Бой на паузе" : "Бой не активен");
+      return;
+    }
     const result = Combat.playerAttack(abilityId);
+    if (!result) {
+      this.combatToast("Подождите…");
+      return;
+    }
     if (result && result.error) {
       this.addLog(result.error);
+      this.combatToast(result.error);
       return;
     }
     if (result) this.afterRealtimeAction("hero");
