@@ -10128,6 +10128,30 @@ const Forge = {
   }
 };
 
+// Иконки наборного снаряжения: по комплекту (зоне) и, для оружия, по классу героя.
+// Имя файла: item_hunt_<зона>_<слот>.webp (броня) и item_hunt_<зона>_<слот>_<класс>.webp (оружие).
+// Если файла нет в списке, берётся общая иконка слота item_hunt_<слот>.webp.
+const HUNT_ICON_FILES = new Set([]);
+const HUNT_WEAPON_NAMES = {
+  guardian: { mainhand: "Клинок", offhand: "Щит" },
+  void_herald: { mainhand: "Посох", offhand: "Сфера" },
+  dawn_blade: { mainhand: "Меч", offhand: "Парный клинок" },
+  star_priest: { mainhand: "Скипетр", offhand: "Реликварий" },
+  ether_shadow: { mainhand: "Кинжал", offhand: "Парный кинжал" }
+};
+function huntSlotLabel(slot, classId) {
+  const byClass = HUNT_WEAPON_NAMES[classId] || HUNT_WEAPON_NAMES.guardian;
+  return byClass[slot] || null;
+}
+function huntIconId(zoneId, slot, classId) {
+  const weapon = slot === "mainhand" || slot === "offhand";
+  const id = "hunt_" + zoneId + "_" + slot + (weapon ? "_" + (classId || "guardian") : "");
+  return HUNT_ICON_FILES.has(id) ? id : "hunt_" + slot;
+}
+function currentClassId() {
+  try { return (GameState && GameState.player && GameState.player.classId) || "guardian"; } catch (e) { return "guardian"; }
+}
+
 const Hunt = {
   zones: HUNT_ZONES,
 
@@ -10490,8 +10514,7 @@ const Hunt = {
     const zone = this.get(rec.z);
     const bonus = this.applyPlus(rec.b || {}, plus);
     const setName = (zone && zone.setName) || "охоты";
-    const huntSlots = { mainhand: "Клинок", offhand: "Щит" };
-    const slotName = huntSlots[slot] || (typeof SLOT_NAMES !== "undefined" && SLOT_NAMES[slot]) || slot;
+    const slotName = huntSlotLabel(slot, currentClassId()) || (typeof SLOT_NAMES !== "undefined" && SLOT_NAMES[slot]) || slot;
     const name = slotName + " «" + setName + "»" + (plus ? (" +" + plus) : "");
     const type = slot === "mainhand" ? "weapon" : (slot === "amulet" ? "trinket" : "armor");
     return {
@@ -10505,7 +10528,7 @@ const Hunt = {
       plus,
       level: rec.l || 1,
       zoneId: rec.z,
-      icon: "hunt_" + slot,
+      icon: huntIconId(rec.z, slot, currentClassId()),
       stackable: false,
       hunt: true
     };
@@ -18349,7 +18372,7 @@ const UI = {
       const open = z && Hunt.unlocked(z);
       return `<button type="button" class="forge-zone${zoneId === id ? " is-on" : ""}${open ? "" : " is-lock"}" data-craft-zone="${id}">${this.escapeHtml(set.name)}</button>`;
     }).join("");
-    const shortSlot = { helm: "Шлем", amulet: "Амулет", shoulders: "Наплечи", chest: "Броня", gloves: "Перчатки", belt: "Пояс", legs: "Поножи", boots: "Сапоги", mainhand: "Клинок", offhand: "Щит" };
+    const shortSlot = { helm: "Шлем", amulet: "Амулет", shoulders: "Наплечи", chest: "Броня", gloves: "Перчатки", belt: "Пояс", legs: "Поножи", boots: "Сапоги", mainhand: huntSlotLabel("mainhand", currentClassId()), offhand: huntSlotLabel("offhand", currentClassId()) };
     const slots = EQUIP_SLOTS.map((s) => {
       return `<button type="button" class="forge-slot${slot === s ? " is-on" : ""}" data-craft-slot="${s}">${this.escapeHtml(shortSlot[s] || SLOT_NAMES[s] || s)}</button>`;
     }).join("");
@@ -18364,9 +18387,9 @@ const UI = {
     const rname = cost.resId ? ((Game.itemDef(cost.resId) || {}).name || cost.resId) : "—";
     const previewBonus = (z && Hunt.bonusFor(slot, rarity, cost.level)) || {};
     const bits = Hunt.bonusBits(previewBonus).join(", ");
-    const slotName = (slot === "mainhand" ? "Клинок" : (slot === "offhand" ? "Щит" : (SLOT_NAMES[slot] || slot)));
+    const slotName = huntSlotLabel(slot, currentClassId()) || SLOT_NAMES[slot] || slot;
     const previewName = slotName + " «" + ((z && z.setName) || "набора") + "»";
-    const artId = "hunt_" + slot;
+    const artId = huntIconId(zoneId, slot, currentClassId());
     Art.preload(Art.file("item", artId));
     const costHtml = `<div><span class="k">Золото</span><span class="v"><strong>${cost.gold}</strong> / ${GameState.gold || 0}</span></div>
       <div><span class="k">Эфирит</span><span class="v">${cost.etherit ? `<strong>${cost.etherit}</strong> / ${GameState.etherit || 0}` : "не нужен"}</span></div>
