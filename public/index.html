@@ -313,26 +313,57 @@ body.logged-in #btn-title-auth { display: none !important; }
   cursor: grab;
 }
 .carousel-viewport.is-dragging { cursor: grabbing; touch-action: none; }
-.carousel-viewport::after {
-  content: "";
+.carousel-pedestal {
   position: absolute;
-  left: 16%;
-  right: 16%;
-  bottom: 1%;
-  height: 22px;
-  background: radial-gradient(ellipse at center, rgba(90, 210, 220, 0.28) 0%, rgba(0, 0, 0, 0.35) 42%, transparent 72%);
-  pointer-events: none;
+  left: 50%;
+  bottom: 0;
   z-index: 0;
+  width: min(68%, 268px);
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+.carousel-pedestal-glow {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: -4%;
+  height: 38%;
+  z-index: 0;
+  background: radial-gradient(ellipse at center, rgba(70, 200, 210, 0.30) 0%, rgba(0, 0, 0, 0.28) 48%, transparent 74%);
+  pointer-events: none;
+}
+.carousel-pedestal-art {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.5));
+}
+.carousel-pedestal-art.art-failed { visibility: hidden; }
+.carousel-pedestal-shadow {
+  position: absolute;
+  left: 50%;
+  top: 55%;
+  z-index: 2;
+  width: 32%;
+  height: 14px;
+  transform: translate(-50%, -40%);
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.22) 42%, transparent 74%);
+  pointer-events: none;
 }
 .carousel-figure {
   position: absolute;
   left: 50%;
-  bottom: 0;
+  bottom: calc(var(--pedestal-deck, 0px) - var(--foot-pad, 0px));
   z-index: 1;
   max-width: none;
   max-height: 100%;
   width: auto;
-  height: 100%;
+  height: calc(100% - var(--pedestal-deck, 0px));
   object-fit: contain;
   object-position: center bottom;
   pointer-events: none;
@@ -340,14 +371,14 @@ body.logged-in #btn-title-auth { display: none !important; }
   -webkit-user-drag: none;
   background: transparent;
   filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.55));
-  transform: translateX(calc(-50% + var(--dx, 0px)));
+  transform: translateX(calc(-50% + var(--foot-x, 0px) + var(--dx, 0px)));
   opacity: var(--fig-op, 1);
 }
 .carousel-figure[data-slot="prev"] {
-  transform: translateX(calc(-50% - var(--step, 100%) + var(--dx, 0px)));
+  transform: translateX(calc(-50% + var(--foot-x, 0px) - var(--step, 100%) + var(--dx, 0px)));
 }
 .carousel-figure[data-slot="next"] {
-  transform: translateX(calc(-50% + var(--step, 100%) + var(--dx, 0px)));
+  transform: translateX(calc(-50% + var(--foot-x, 0px) + var(--step, 100%) + var(--dx, 0px)));
 }
 .carousel-figure.is-animating {
   transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
@@ -572,6 +603,7 @@ img.art {
   transition: opacity 0.28s ease;
 }
 img.art.carousel-figure,
+img.art.carousel-pedestal-art,
 img.art.hero-avatar {
   background: transparent;
 }
@@ -4858,6 +4890,11 @@ html.reduce-motion #chat-sheet .cs-back, html.reduce-motion #chat-sheet .cs-pane
 
     <div class="class-carousel" id="class-carousel">
       <button type="button" class="carousel-arrow is-prev" id="btn-class-prev" aria-label="Предыдущий класс">‹</button>
+      <div class="carousel-pedestal" id="carousel-pedestal" aria-hidden="true">
+        <div class="carousel-pedestal-glow"></div>
+        <img class="carousel-pedestal-art art" id="carousel-pedestal-art" alt="" onerror="this.classList.add('art-failed')" />
+        <div class="carousel-pedestal-shadow"></div>
+      </div>
       <div class="carousel-viewport" id="carousel-viewport">
         <img data-slot="prev" class="carousel-figure art" alt="" onerror="this.classList.add('art-failed')" />
         <img data-slot="current" class="carousel-figure art" alt="" onerror="this.classList.add('art-failed')" />
@@ -14559,6 +14596,14 @@ const ClassCarousel = {
   metaTimer: 0,
   genderTimer: 0,
   RUNE: 0.66,
+  DECK: 0.55,
+  FOOT: {
+    guardian: { male: [0.9629, 0.465], female: [0.9723, 0.478] },
+    void_herald: { male: [0.9449, 0.467], female: [0.9754, 0.483] },
+    dawn_blade: { male: [0.9480, 0.506], female: [0.9520, 0.508] },
+    star_priest: { male: [0.9621, 0.486], female: [0.9496, 0.494] },
+    ether_shadow: { male: [0.9660, 0.493], female: [0.9691, 0.506] }
+  },
 
   currentId() {
     return this.order[this.index] || this.order[0];
@@ -14632,15 +14677,48 @@ const ClassCarousel = {
   clearAnimClass() {
     this.slots().forEach((img) => img.classList.remove("is-animating"));
   },
+  footOf(id, g) {
+    const rec = this.FOOT[id];
+    const pair = rec && rec[g === "female" ? "female" : "male"];
+    return pair || [0.96, 0.5];
+  },
   alignFloor() {
+    this.alignPedestal();
     const screen = document.getElementById("screen-create");
     const fig = this.slot("current");
     if (!screen || !fig) return;
-    const feet = fig.getBoundingClientRect().bottom;
+    const [frac] = this.footOf(this.currentId(), this.gender());
+    const box = fig.getBoundingClientRect();
+    if (box.height < 8) return;
+    const feet = box.bottom - (1 - frac) * box.height;
     if (feet < 8) return;
     const vh = window.innerHeight || 1;
     const imgH = vh * 1.5;
     screen.style.setProperty("--sanctum-y", (feet - this.RUNE * imgH) + "px");
+  },
+  alignPedestal() {
+    const ped = document.getElementById("carousel-pedestal-art");
+    const carousel = document.getElementById("class-carousel");
+    if (!carousel || !ped || !ped.naturalWidth) return;
+    const pr = ped.getBoundingClientRect();
+    if (pr.height < 8) return;
+    const deck = pr.height * (1 - this.DECK);
+    carousel.style.setProperty("--pedestal-deck", deck.toFixed(2) + "px");
+    const g = this.gender();
+    const ids = {
+      prev: this.order[this.wrap(this.index - 1)],
+      current: this.order[this.index],
+      next: this.order[this.wrap(this.index + 1)]
+    };
+    this.slots().forEach((img) => {
+      const id = ids[img.dataset.slot];
+      if (!id) return;
+      const [frac, cx] = this.footOf(id, g);
+      const box = img.getBoundingClientRect();
+      const pad = (1 - frac) * (box.height || 0);
+      img.style.setProperty("--foot-pad", pad.toFixed(2) + "px");
+      img.style.setProperty("--foot-x", ((0.5 - cx) * (box.width || 0)).toFixed(2) + "px");
+    });
   },
   renderMeta(at) {
     const id = this.order[this.wrap(at == null ? this.index : at)];
@@ -14877,6 +14955,12 @@ const ClassCarousel = {
     screen?.addEventListener("scroll", () => this.alignFloor(), { passive: true });
     window.addEventListener("resize", () => this.alignFloor());
     Art.preload(Art.named("create_sanctum.webp"));
+    Art.preload(Art.named("create_pedestal.webp"));
+    const ped = document.getElementById("carousel-pedestal-art");
+    if (ped) {
+      ped.addEventListener("load", () => this.alignFloor());
+      Art.setImg(ped, Art.named("create_pedestal.webp"));
+    }
     this.setIndex(0);
     this.prefetchGender(this.gender());
     this.prefetchGender(this.gender() === "female" ? "male" : "female");
@@ -19408,6 +19492,7 @@ const UI = {
     const hint = document.getElementById("class-hint");
     hint.classList.remove("error");
     Art.preload(Art.named("create_sanctum.webp"));
+    Art.preload(Art.named("create_pedestal.webp"));
     this.showScreen("create");
     ClassCarousel.setIndex(0);
     requestAnimationFrame(() => ClassCarousel.alignFloor());
@@ -21575,7 +21660,8 @@ const Boot = {
       Art.named("ui_event.webp"),
       Art.named("ui_promo.webp"),
       Art.named("ui_daily.webp"),
-      Art.named("create_sanctum.webp")
+      Art.named("create_sanctum.webp"),
+      Art.named("create_pedestal.webp")
     ];
     try {
       const raw = localStorage.getItem(SAVE_KEY);
