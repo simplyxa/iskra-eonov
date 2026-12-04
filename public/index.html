@@ -3250,8 +3250,8 @@ html.reduce-motion .scene-menu-card { transition: none; }
   flex: none;
 }
 .eq-sil-wrap {
-  width: 32px;
-  height: 32px;
+  width: 40px;
+  height: 40px;
   flex: none;
   display: flex;
   align-items: center;
@@ -3259,13 +3259,20 @@ html.reduce-motion .scene-menu-card { transition: none; }
   overflow: visible;
   pointer-events: none;
 }
+.eq-slot img.eq-sil,
+.eq-slot img.eq-sil.art-ready,
+html.reduce-motion .eq-slot img.eq-sil,
 .eq-slot .eq-sil {
-  width: 32px;
-  height: 32px;
+  width: 40px;
+  height: 40px;
   display: block;
   overflow: visible;
-  opacity: 0.68;
+  opacity: 0.60;
+  filter: saturate(0.88);
+  border-radius: 0;
+  object-fit: contain;
   flex: none;
+  background: transparent;
 }
 .eq-slot .eq-name,
 .eq-slot .eq-label {
@@ -10372,49 +10379,15 @@ const SLOT_MIGRATE = {
 };
 const PAPER_LEFT = ["helm", "shoulders", "chest", "gloves", "legs"];
 const PAPER_RIGHT = ["amulet", "mainhand", "offhand", "belt", "boots"];
-function silGlyph(id, inner) {
-  return `<svg class="eq-sil" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><defs><filter id="${id}" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="0.75" result="blur"/><feFlood flood-color="#3fb8b0" flood-opacity="0.42" result="color"/><feComposite in="color" in2="blur" operator="in" result="glow"/><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g filter="url(#${id})">${inner}</g></svg>`;
-}
-const SLOT_GLYPH = {
-  helm: silGlyph('eqg-helm', `<path fill="#163c42" stroke="#3fb8b0" stroke-width=".95" d="M8.6 15.2c0-5.6 3.3-8.6 7.4-8.6s7.4 3 7.4 8.6v3.6c0 2.4-2.4 4.6-7.4 5.4-5-.8-7.4-3-7.4-5.4z"/> <path fill="#163c42" stroke="#3fb8b0" stroke-width=".85" d="M15.1 6.8 16 2.2l.9 4.6"/> <circle cx="16" cy="7.1" r=".7" fill="#b08a3e" stroke="#c9a85a" stroke-width=".4"/> <path fill="#163c42" stroke="#3fb8b0" stroke-width=".85" d="M8.7 16.2 8.2 22.4c1.8 2 4.2 3.1 6.2 3.4v-3.4c-2-.5-4-2-5.7-6.2z"/> <path fill="#163c42" stroke="#3fb8b0" stroke-width=".85" d="M23.3 16.2 23.8 22.4c-1.8 2-4.2 3.1-6.2 3.4v-3.4c2-.5 4-2 5.7-6.2z"/> <path stroke="#3fb8b0" stroke-width=".7" d="M10.2 13h11.6"/> <path stroke="#b08a3e" stroke-width="1.05" d="M10.4 14.6h11.2M16 14.6v5"/> <path stroke="#3fb8b0" stroke-width=".7" d="M11 26.4c1.6.5 3.2.8 5 .8s3.4-.3 5-.8"/> <path fill="none" stroke="#7ed9d2" stroke-width=".65" d="M10.6 9.4c1.3-2.3 3.2-3.4 5.4-3.4"/> <path stroke="#5aa8a4" stroke-width=".45" d="M14.4 11.5h3.2"/>`),
-  shoulders: silGlyph('eqg-shoulders', `<path fill="#163c42" stroke="#3fb8b0" stroke-width=".95" d="M3.4 7.4c.6-2.6 3.6-3.6 7.2-2.2L14.2 8.8v3.4c-3.6 1.6-7.8 1.2-10.4-.6z"/> <path fill="#163c42" stroke="#3fb8b0" stroke-width=".85" d="M4.2 11.8 3.6 16.6c3.2 1.4 7 1.2 10.2-.8v-3.2"/> <path fill="#163c42" stroke="#3fb8b0" stroke-width=".8" d="M4.4 16.4 4.8 20.8c2.6 1.1 6 .8 8.4-1.2V15.8"/> <path fill="#163c42" stroke="#3fb8b0" stroke-width=".95" d="M28.6 7.4c-.6-2.6-3.6-3.6-7.2-2.2L17.8 8.8v3.4c3.6 1.6 7.8 1.2 10.4-.6z"/> <path fill="#163c42" stroke="#3fb8b0" stroke-width=".85" d="M27.8 11.8 28.4 16.6c-3.2 1.4-7 1.2-10.2-.8v-3.2"/> <path fill="#163c42" stroke="#3fb8b0" stroke-width=".8" d="M27.6 16.4 27.2 20.8c-2.6 1.1-6 .8-8.4-1.2V15.8"/> <circle cx="6.4" cy="8.2" r=".7" fill="#b08a3e" stroke="#c9a85a" stroke-width=".4"/> <circle cx="25.6" cy="8.2" r=".7" fill="#b08a3e" stroke="#c9a85a" stroke-width=".4"/> <path fill="none" stroke="#7ed9d2" stroke-width=".65" d="M4.6 7.2c1.6-1.8 4.4-2.2 7.2-.6"/> <path stroke="#5aa8a4" stroke-width=".45" d="M5.4 13.8h4.2M22.4 13.8h4.2"/>`),
-  chest: silGlyph('eqg-chest', `<path fill="#163c42" stroke="#3fb8b0" stroke-width=".95" d="M11.8 5.6c1.4 1.7 2.8 2.6 4.2 2.6s2.8-.9 4.2-2.6l2.8 2.6 2.4 3.2.4 15.2H6.8l.4-15.2 2.4-3.2z"/> <path stroke="#b08a3e" stroke-width=".75" d="M11.8 5.6c1.4 1.7 2.8 2.6 4.2 2.6s2.8-.9 4.2-2.6"/> <path stroke="#3fb8b0" stroke-width=".75" d="M16 8.4v17.2"/> <path fill="#b08a3e" stroke="#c9a85a" stroke-width=".45" d="M16 11.2 17.55 12.9 16 14.8 14.45 12.9z"/> <path stroke="#3fb8b0" stroke-width=".65" stroke-opacity=".85" d="M8.2 16.8h3.4M20.4 16.8h3.4M8.6 21.2h2.8M20.6 21.2h2.8"/> <path fill="none" stroke="#7ed9d2" stroke-width=".65" d="M9.6 8.8 7.8 11.8 8.1 22.4"/> <path stroke="#5aa8a4" stroke-width=".45" d="M13.2 19.2h5.6"/>`),
-  gloves: silGlyph('eqg-gloves', `<path fill="#163c42" stroke="#3fb8b0" stroke-width=".95" d="M9.8 21.2h12.4l1.8 6H8z"/> <path stroke="#b08a3e" stroke-width=".9" d="M9.6 22.6h12.8"/> <path fill="#163c42" stroke="#3fb8b0" stroke-width=".9" d="M10.6 21.2V15h10.8v6.2"/> <path fill="#163c42" stroke="#3fb8b0" stroke-width=".75" d="M10.7 15.1V8.2a1.05 1.05 0 0 1 2.1 0v6.9"/> <path fill="#163c42" stroke="#3fb8b0" stroke-width=".75" d="M13.2 15V6.6a1.15 1.15 0 0 1 2.3 0V15"/> <path fill="#163c42" stroke="#3fb8b0" stroke-width=".75" d="M15.8 15.1V7.3a1.1 1.1 0 0 1 2.2 0v7.8"/> <path fill="#163c42" stroke="#3fb8b0" stroke-width=".75" d="M18.4 15.1V8.5a1.05 1.05 0 0 1 2.1 0v6.6"/> <path stroke="#3fb8b0" stroke-width=".5" d="M10.7 10.7h2.1M13.2 10.3h2.3M15.8 10.6h2.2M18.4 11h2.1"/> <path fill="#163c42" stroke="#3fb8b0" stroke-width=".85" d="M10.5 16.4c-2.6-.2-4.4 1.2-4.5 3.4-.1 1.6 1 2.7 2.7 2.9l2-1.8"/> <path stroke="#3fb8b0" stroke-width=".5" d="M6.8 18.8 10.2 19.4"/> <path fill="none" stroke="#7ed9d2" stroke-width=".6" d="M13.5 7.1v5.8M10.2 21.7h12"/>`),
-  legs: silGlyph('eqg-legs', `<path fill="#163c42" stroke="#3fb8b0" stroke-width=".95" d="M5.6 5.2h6.8l-.7 6.2-1 15.2H7.1L6 11.4z"/> <path fill="#163c42" stroke="#3fb8b0" stroke-width=".95" d="M19.6 5.2h6.8l-.5 6.2-1 15.2h-3.6l-1.1-15.2z"/> <ellipse cx="9" cy="12.1" rx="3.2" ry="2.55" fill="#163c42" stroke="#3fb8b0" stroke-width=".85"/> <ellipse cx="23" cy="12.1" rx="3.2" ry="2.55" fill="#163c42" stroke="#3fb8b0" stroke-width=".85"/> <circle cx="9" cy="12.1" r=".75" fill="#b08a3e" stroke="#c9a85a" stroke-width=".4"/> <circle cx="23" cy="12.1" r=".75" fill="#b08a3e" stroke="#c9a85a" stroke-width=".4"/> <path stroke="#3fb8b0" stroke-width=".6" d="M9 14.8v9.4M23 14.8v9.4"/> <path fill="none" stroke="#7ed9d2" stroke-width=".6" d="M6.6 6.2v5M20.6 6.2v5"/> <path stroke="#5aa8a4" stroke-width=".45" d="M7.6 18.8h2.6M21.6 18.8h2.6"/>`),
-  amulet: silGlyph('eqg-amulet', `<path stroke="#3fb8b0" stroke-width=".85" d="M6.8 3.5C11.2 8.8 13.8 12.2 16 13.5"/> <path stroke="#3fb8b0" stroke-width=".85" d="M25.2 3.5C20.8 8.8 18.2 12.2 16 13.5"/> <path stroke="#3fb8b0" stroke-width=".55" stroke-opacity=".7" d="M8.6 5.6C12.2 9.6 14.2 12 16 13.1M23.4 5.6C19.8 9.6 17.8 12 16 13.1"/> <path fill="#163c42" stroke="#3fb8b0" stroke-width=".95" d="M16 13.7 21.4 18.6 16 27.6 10.6 18.6z"/> <path fill="none" stroke="#b08a3e" stroke-width=".7" d="M16 15.5 19.6 18.7 16 24.6 12.4 18.7z"/> <path fill="#b08a3e" fill-opacity=".9" stroke="#c9a85a" stroke-width=".45" d="M16 16.6 18.35 18.8 16 22.6 13.65 18.8z"/> <path stroke="#e0c780" stroke-width=".4" d="M16 16.6v6M13.65 18.8h4.7"/> <path stroke="#b08a3e" stroke-width=".7" d="M15.2 13.3h1.6"/> <path fill="none" stroke="#7ed9d2" stroke-width=".55" d="M13.2 16.6 16 14.4"/>`),
-  belt: silGlyph('eqg-belt', `<path fill="#163c42" stroke="#3fb8b0" stroke-width=".85" d="M2.2 13.4h3.6v5.4H2.2z"/> <path fill="#163c42" stroke="#3fb8b0" stroke-width=".85" d="M5.6 13.2h3.8v5.8H5.6z"/> <path fill="#163c42" stroke="#3fb8b0" stroke-width=".85" d="M26.2 13.4h3.6v5.4h-3.6z"/> <path fill="#163c42" stroke="#3fb8b0" stroke-width=".85" d="M22.6 13.2h3.8v5.8h-3.8z"/> <path fill="#163c42" stroke="#3fb8b0" stroke-width="1" d="M9.6 11h12.8v10H9.6z"/> <path fill="none" stroke="#b08a3e" stroke-width=".9" d="M11.6 13h8.8v6h-8.8z"/> <path stroke="#b08a3e" stroke-width=".85" d="M16 13v6"/> <path stroke="#c9a85a" stroke-width=".65" d="M11.6 16h8.8"/> <path fill="none" stroke="#7ed9d2" stroke-width=".6" d="M10.2 12h11.6"/> <path stroke="#5aa8a4" stroke-width=".45" d="M3.4 16.1h2M26.6 16.1h2"/>`),
-  boots: silGlyph('eqg-boots', `<path fill="#163c42" stroke="#3fb8b0" stroke-width=".95" d="M11 4.4c2.6-.2 6.2-.2 8.4.4l.4 5.4 3.6 4 2.8 3.2-1.4 5-11 1.2-3.8-2.2.4-6.4.6-5.6z"/> <path stroke="#b08a3e" stroke-width=".85" d="M11.1 7.5h8.3"/> <path stroke="#3fb8b0" stroke-width=".7" d="M10.8 13.6 22 12.8M11.2 17.4 23.6 16.2"/> <path fill="none" stroke="#3fb8b0" stroke-width=".85" d="M22 16.4c1.8.7 2.8 1.8 2.3 4.4"/> <path stroke="#3fb8b0" stroke-width="1.05" d="M7.6 23.2 24.8 21.4"/> <path fill="none" stroke="#7ed9d2" stroke-width=".65" d="M12 5.2h6.4M11.4 10.2 20.4 13.8"/> <path stroke="#5aa8a4" stroke-width=".45" d="M12.4 9v3.2"/>`),
-  mainhand: silGlyph('eqg-mainhand', `<path fill="#163c42" stroke="#3fb8b0" stroke-width=".95" d="M16 2.3 18.55 5.4v13L16 19.9l-2.55-1.5V5.4z"/> <path stroke="#7ed9d2" stroke-width=".55" d="M16 5.6v11.8"/> <path fill="#163c42" stroke="#b08a3e" stroke-width=".85" d="M6.4 19.2c0-1.4 1.4-1.8 3.2-1.5h12.8c1.8-.3 3.2.1 3.2 1.5s-1.4 1.8-3.2 1.5H9.6c-1.8.3-3.2-.1-3.2-1.5z"/> <path stroke="#3fb8b0" stroke-width="1.25" d="M16 20.7v5.2"/> <path stroke="#5aa8a4" stroke-width=".45" d="M15.15 21.5h1.7M15.15 23.1h1.7M15.15 24.7h1.7"/> <circle cx="16" cy="27.3" r="1.55" fill="#163c42" stroke="#b08a3e" stroke-width=".8"/> <circle cx="16" cy="27.3" r=".45" fill="#b08a3e"/>`),
-  offhand: silGlyph('eqg-offhand', `<path fill="#163c42" stroke="#3fb8b0" stroke-width="1" d="M16 3 25.6 7.2v8c0 6.2-5 11-9.6 13.2C11.4 26.2 6.4 21.4 6.4 15.2v-8z"/> <path fill="none" stroke="#3fb8b0" stroke-width=".55" stroke-opacity=".75" d="M16 5.2 23.4 8.1v6.9c0 5-4 9.2-7.4 11.1-3.4-1.9-7.4-6.1-7.4-11.1V8.1z"/> <circle cx="16" cy="13.6" r="2.2" fill="none" stroke="#b08a3e" stroke-width=".8"/> <path stroke="#c9a85a" stroke-width=".7" d="M16 10.6v6M13 13.6h6"/> <path fill="none" stroke="#7ed9d2" stroke-width=".65" d="M9 8.4v7c.3 4.8 3.2 8.8 7 10.8"/>`),
-};
-const SLOT_WEAPON_GLYPH = {
-  guardian: {
-    mainhand: silGlyph('eqg-ma-guardian', `<path fill="#163c42" stroke="#3fb8b0" stroke-width=".95" d="M16 2.3 18.55 5.4v13L16 19.9l-2.55-1.5V5.4z"/> <path stroke="#7ed9d2" stroke-width=".55" d="M16 5.6v11.8"/> <path fill="#163c42" stroke="#b08a3e" stroke-width=".85" d="M6.4 19.2c0-1.4 1.4-1.8 3.2-1.5h12.8c1.8-.3 3.2.1 3.2 1.5s-1.4 1.8-3.2 1.5H9.6c-1.8.3-3.2-.1-3.2-1.5z"/> <path stroke="#3fb8b0" stroke-width="1.25" d="M16 20.7v5.2"/> <path stroke="#5aa8a4" stroke-width=".45" d="M15.15 21.5h1.7M15.15 23.1h1.7M15.15 24.7h1.7"/> <circle cx="16" cy="27.3" r="1.55" fill="#163c42" stroke="#b08a3e" stroke-width=".8"/> <circle cx="16" cy="27.3" r=".45" fill="#b08a3e"/>`),
-    offhand: silGlyph('eqg-of-guardian', `<path fill="#163c42" stroke="#3fb8b0" stroke-width="1" d="M16 3 25.6 7.2v8c0 6.2-5 11-9.6 13.2C11.4 26.2 6.4 21.4 6.4 15.2v-8z"/> <path fill="none" stroke="#3fb8b0" stroke-width=".55" stroke-opacity=".75" d="M16 5.2 23.4 8.1v6.9c0 5-4 9.2-7.4 11.1-3.4-1.9-7.4-6.1-7.4-11.1V8.1z"/> <circle cx="16" cy="13.6" r="2.2" fill="none" stroke="#b08a3e" stroke-width=".8"/> <path stroke="#c9a85a" stroke-width=".7" d="M16 10.6v6M13 13.6h6"/> <path fill="none" stroke="#7ed9d2" stroke-width=".65" d="M9 8.4v7c.3 4.8 3.2 8.8 7 10.8"/>`),
-  },
-  void_herald: {
-    mainhand: silGlyph('eqg-ma-void_herald', `<path stroke="#3fb8b0" stroke-width="1.15" d="M16 13v15.8"/> <path stroke="#b08a3e" stroke-width=".8" d="M13.8 13.6h4.4M13.8 16.2h4.4"/> <path fill="#163c42" stroke="#3fb8b0" stroke-width=".95" d="M8.2 4.2c.2 6.4 3.6 9.2 7.8 9.2s7.6-2.8 7.8-9.2c-2.4 3.4-5.2 4.2-7.8 4.2S10.6 7.6 8.2 4.2z"/> <circle cx="16" cy="5.6" r="2.15" fill="#163c42" stroke="#3fb8b0" stroke-width=".85"/> <circle cx="16" cy="5.6" r=".8" fill="#b08a3e" stroke="#c9a85a" stroke-width=".4"/> <path fill="none" stroke="#7ed9d2" stroke-width=".6" d="M14.4 4.2c.5-.5 1.1-.7 1.6-.7"/>`),
-    offhand: silGlyph('eqg-of-void_herald', `<circle cx="16" cy="16" r="8.3" fill="#163c42" stroke="#3fb8b0" stroke-width=".95"/> <ellipse cx="16" cy="16" rx="8.3" ry="3.15" stroke="#3fb8b0" stroke-width=".7"/> <ellipse cx="16" cy="16" rx="5.4" ry="8.3" stroke="#3fb8b0" stroke-width=".65" stroke-opacity=".85"/> <path stroke="#3fb8b0" stroke-width=".65" d="M16 7.7v16.6"/> <circle cx="16" cy="16" r="1.65" fill="#b08a3e" stroke="#c9a85a" stroke-width=".5"/> <path fill="none" stroke="#7ed9d2" stroke-width=".65" d="M11.4 10.2c1.5-1.7 3.2-2.3 4.6-2.3"/>`),
-  },
-  dawn_blade: {
-    mainhand: silGlyph('eqg-ma-dawn_blade', `<path fill="#163c42" stroke="#3fb8b0" stroke-width=".95" d="M14.6 3.2c4.2 1.8 5.8 6.6 5.4 12.4-.3 2.6-1.6 4.2-3.5 5.1-1-5.2-2.6-11.4-1.9-17.5z"/> <path fill="none" stroke="#7ed9d2" stroke-width=".55" d="M15.7 5.2c2.6 2.2 3.6 6.2 3.3 11.2"/> <path stroke="#b08a3e" stroke-width=".85" d="M14.2 3.8 16.4 2.4 17.2 4.6"/> <path fill="#163c42" stroke="#b08a3e" stroke-width=".85" d="M8.4 19.2h14.2l.8 1.2-1.2 1.4H8.8L7.6 20.4z"/> <path stroke="#c9a85a" stroke-width=".55" d="M9.6 19.2 8.4 17.6M12 19.2 11.2 17.4M20 19.2 20.8 17.4M22.4 19.2 23.6 17.6"/> <path stroke="#3fb8b0" stroke-width="1.2" d="M16 21.6v4.8"/> <circle cx="16" cy="27.4" r="1.45" fill="#163c42" stroke="#b08a3e" stroke-width=".75"/> <circle cx="16" cy="27.4" r=".4" fill="#b08a3e"/>`),
-    offhand: silGlyph('eqg-of-dawn_blade', `<path fill="#163c42" stroke="#3fb8b0" stroke-width=".85" d="M8.4 4.6c2.8 1.2 3.8 4.4 3.4 8.4-.2 1.7-1.1 2.8-2.3 3.4-.7-3.6-1.7-7.8-1.1-11.8z"/> <path fill="#163c42" stroke="#b08a3e" stroke-width=".7" d="M5.6 15.8h7.2v1.6H5.6z"/> <path stroke="#3fb8b0" stroke-width="1" d="M9.2 17.4v4.2"/> <circle cx="9.2" cy="22.4" r="1.05" fill="#163c42" stroke="#b08a3e" stroke-width=".65"/> <path fill="#163c42" stroke="#3fb8b0" stroke-width=".85" d="M22.4 6.2c2.8 1.2 3.8 4.4 3.4 8.4-.2 1.7-1.1 2.8-2.3 3.4-.7-3.6-1.7-7.8-1.1-11.8z"/> <path fill="#163c42" stroke="#b08a3e" stroke-width=".7" d="M19.6 17.4h7.2v1.6h-7.2z"/> <path stroke="#3fb8b0" stroke-width="1" d="M23.2 19v4.2"/> <circle cx="23.2" cy="24" r="1.05" fill="#163c42" stroke="#b08a3e" stroke-width=".65"/> <path fill="none" stroke="#7ed9d2" stroke-width=".5" d="M9.2 5.8c1.6 1.2 2.2 3.4 2 6.4M23.2 7.4c1.6 1.2 2.2 3.4 2 6.4"/>`),
-  },
-  star_priest: {
-    mainhand: silGlyph('eqg-ma-star_priest', `<path stroke="#3fb8b0" stroke-width="1.15" d="M16 15.6v13.2"/> <path fill="#163c42" stroke="#b08a3e" stroke-width=".8" d="M13 14.8h6v2.2h-6z"/> <path fill="#163c42" stroke="#3fb8b0" stroke-width=".9" d="M16 2.6 18.3 8.2 24 9.7 18.3 11.8 16 17.4 13.7 11.8 8 9.7 13.7 8.2z"/> <path fill="#b08a3e" stroke="#c9a85a" stroke-width=".4" d="M16 7 17.25 9.5 16 11.2 14.75 9.5z"/> <path fill="none" stroke="#7ed9d2" stroke-width=".55" d="M16 3.6 14.6 8"/>`),
-    offhand: silGlyph('eqg-of-star_priest', `<circle cx="16" cy="11.2" r="6.6" fill="none" stroke="#b08a3e" stroke-width=".7" stroke-opacity=".85"/> <path fill="#163c42" stroke="#3fb8b0" stroke-width=".95" d="M8.2 13.6 16 5 23.8 13.6v12.4L16 28.4 8.2 26z"/> <path stroke="#b08a3e" stroke-width=".8" d="M8.2 13.6 16 5 23.8 13.6"/> <path fill="#0e2a2e" stroke="#b08a3e" stroke-width=".7" d="M12.8 15.4h6.4v8.4h-6.4z"/> <path stroke="#b08a3e" stroke-width=".65" d="M12.8 15.4 16 12.6 19.2 15.4"/> <circle cx="16" cy="19.6" r="1.2" fill="#b08a3e" stroke="#c9a85a" stroke-width=".4"/> <path stroke="#3fb8b0" stroke-width=".75" d="M7.2 26.4h17.6"/> <path fill="none" stroke="#7ed9d2" stroke-width=".6" d="M10.4 13.2 16 6.6"/>`),
-  },
-  ether_shadow: {
-    mainhand: silGlyph('eqg-ma-ether_shadow', `<path fill="#163c42" stroke="#3fb8b0" stroke-width=".9" d="M18.2 3.4c2.8 3.4 2.2 8.6-.6 15.4-2.2-5.6-2.6-10.6.6-15.4z"/> <path fill="none" stroke="#7ed9d2" stroke-width=".5" d="M18.4 5.2c1.6 2.4 1.4 6.2-.2 10.6"/> <path fill="none" stroke="#b08a3e" stroke-width=".95" d="M9.6 17.4q3-3.2 7.2 1.4 3.6 1.4 5.4 4.2"/> <path stroke="#3fb8b0" stroke-width="1.1" d="M16.2 19.2v5.2"/> <circle cx="16.2" cy="25.5" r="1.2" fill="#163c42" stroke="#b08a3e" stroke-width=".7"/> <circle cx="16.2" cy="25.5" r=".35" fill="#b08a3e"/>`),
-    offhand: silGlyph('eqg-of-ether_shadow', `<path fill="#163c42" stroke="#3fb8b0" stroke-width=".85" d="M9.6 4.2c-2.4 3.2-2 8 .2 13.6 1.8-5 2.2-9.4-.2-13.6z"/> <path fill="none" stroke="#b08a3e" stroke-width=".8" d="M6.2 16.6q2.2-2.2 4.8.6 1.6.8 2.4 2.4"/> <path stroke="#3fb8b0" stroke-width="1" d="M10.4 18.4v4.6"/> <circle cx="10.4" cy="24" r=".95" fill="#163c42" stroke="#b08a3e" stroke-width=".6"/> <path fill="#163c42" stroke="#3fb8b0" stroke-width=".85" d="M22.4 4.2c2.4 3.2 2 8-.2 13.6-1.8-5-2.2-9.4.2-13.6z"/> <path fill="none" stroke="#b08a3e" stroke-width=".8" d="M25.8 16.6q-2.2-2.2-4.8.6-1.6.8-2.4 2.4"/> <path stroke="#3fb8b0" stroke-width="1" d="M21.6 18.4v4.6"/> <circle cx="21.6" cy="24" r=".95" fill="#163c42" stroke="#b08a3e" stroke-width=".6"/> <path fill="none" stroke="#7ed9d2" stroke-width=".5" d="M8.8 5.8c-1.2 2.4-1.2 6 .2 9.6M23.2 5.8c1.2 2.4 1.2 6-.2 9.6"/>`),
-  },
-};
 function slotGlyph(slot, classId) {
+  let id = "empty_" + slot;
   if (slot === "mainhand" || slot === "offhand") {
-    const pack = SLOT_WEAPON_GLYPH[classId] || SLOT_WEAPON_GLYPH.guardian;
-    return pack[slot] || SLOT_GLYPH[slot] || "";
+    const known = { guardian: 1, void_herald: 1, dawn_blade: 1, star_priest: 1, ether_shadow: 1 };
+    const cid = known[classId] ? classId : "guardian";
+    id = "empty_" + slot + "_" + cid;
   }
-  return SLOT_GLYPH[slot] || "";
+  const src = (typeof Art !== "undefined") ? Art.file("slot", id) : "/art/slot_" + id + ".webp";
+  return `<img class="eq-sil" src="${src}" alt="" aria-hidden="true" onerror="this.style.visibility='hidden'">`;
 }
 
 // Боевая система
