@@ -160,23 +160,30 @@ body {
 
 /* ===== Создание персонажа ===== */
 #screen-create {
-  padding: calc(1.5rem + env(safe-area-inset-top, 0px)) calc(1.5rem + env(safe-area-inset-right, 0px)) calc(1.5rem + env(safe-area-inset-bottom, 0px)) calc(1.5rem + env(safe-area-inset-left, 0px));
+  padding: calc(0.9rem + env(safe-area-inset-top, 0px)) calc(0.9rem + env(safe-area-inset-right, 0px)) calc(0.9rem + env(safe-area-inset-bottom, 0px)) calc(0.9rem + env(safe-area-inset-left, 0px));
   max-width: 900px;
   margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
 }
 #screen-create.active {
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
+  height: 100%;
+  max-height: 100%;
 }
 #screen-create h1 {
   text-align: center;
-  margin-bottom: 1.5rem;
+  margin-bottom: 0.7rem;
   color: var(--accent);
+  font-size: 1.25rem;
 }
 
 .create-form {
-  margin-bottom: 2rem;
+  margin-bottom: 0.55rem;
+  flex: none;
 }
 .create-form label {
   display: block;
@@ -193,49 +200,108 @@ body {
   font-size: 16px;
 }
 
-.class-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 1rem;
-  margin-bottom: 2rem;
+.class-carousel {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 250px;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  margin: 0.15rem 0 0.2rem;
 }
-
-.class-card {
-  background: var(--bg2);
-  border: 2px solid var(--border);
-  border-radius: 12px;
-  padding: 1.2rem;
-  cursor: pointer;
-  transition: all 0.2s;
+.carousel-viewport {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  touch-action: pan-y;
+  overflow: hidden;
+  cursor: grab;
 }
-.class-card:hover {
-  border-color: var(--accent);
+.carousel-viewport.is-dragging { cursor: grabbing; }
+.carousel-figure {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.55));
+  transition: opacity 0.2s ease, transform 0.2s ease;
 }
-.class-card.selected {
-  border-color: var(--gold);
-  background: #152226;
-  box-shadow: 0 0 0 1px var(--gold);
+.carousel-figure.art-failed { visibility: hidden; }
+.carousel-figure.is-out-left { opacity: 0; transform: translateX(-24%); }
+.carousel-figure.is-out-right { opacity: 0; transform: translateX(24%); }
+html.reduce-motion .carousel-figure { transition: none; }
+.carousel-arrow {
+  position: absolute;
+  top: 44%;
+  transform: translateY(-50%);
+  z-index: 2;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: rgba(12, 18, 22, 0.82);
+  color: var(--gold);
+  font-size: 1.55rem;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0 3px;
 }
-.class-portrait {
-  display: block;
-  width: 100%;
-  height: 168px;
-  object-fit: cover;
-  object-position: center top;
-  border-radius: 8px;
-  margin-bottom: 0.75rem;
-  background: var(--bg3);
-}
-.class-portrait.art-failed {
-  display: none;
-}
-.class-card h3 {
-  color: var(--accent);
-  margin-bottom: 0.5rem;
-}
-.class-card p {
-  font-size: 0.9rem;
+.carousel-arrow.is-prev { left: 0; }
+.carousel-arrow.is-next { right: 0; }
+.carousel-index {
+  text-align: center;
   color: var(--text-muted);
+  font-size: 0.8rem;
+  margin: 0.1rem 0 0.15rem;
+  flex: none;
+}
+.carousel-dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.38rem;
+  margin-bottom: 0.35rem;
+  flex: none;
+}
+.carousel-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--border);
+  border: 0;
+  padding: 0;
+}
+.carousel-dot.active { background: var(--gold); }
+.carousel-info {
+  text-align: center;
+  padding: 0 0.35rem;
+  flex: none;
+}
+.carousel-info h3 {
+  color: var(--accent);
+  margin: 0 0 0.22rem;
+  font-size: 1.05rem;
+}
+.carousel-info .class-stats { margin-bottom: 0.22rem; }
+.carousel-info p {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  margin: 0;
+  line-height: 1.35;
+}
+.create-actions {
+  text-align: center;
+  margin-top: 0.75rem;
+  flex: none;
 }
 
 /* ===== Игровой экран ===== */
@@ -2940,15 +3006,37 @@ html.reduce-motion .scene-menu-card { transition: none; }
   grid-column: 2;
   grid-row: 1 / span 5;
   text-align: center;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 0;
+}
+.hero-avatar-wrap::after {
+  content: "";
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  bottom: 1%;
+  height: 22px;
+  background: radial-gradient(ellipse at center, rgba(90, 210, 220, 0.28) 0%, rgba(0, 0, 0, 0.42) 42%, transparent 72%);
+  pointer-events: none;
+  z-index: 0;
 }
 .hero-avatar {
-  width: 100%;
-  max-width: 210px;
-  aspect-ratio: 3 / 4;
-  object-fit: cover;
-  border-radius: 14px;
-  border: 1px solid var(--border);
-  background: #081014;
+  position: relative;
+  z-index: 1;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 280px;
+  aspect-ratio: 9 / 16;
+  object-fit: contain;
+  object-position: center bottom;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.5));
 }
 .hero-avatar.art-failed { display: none; }
 .eq-slot {
@@ -3403,7 +3491,8 @@ html.reduce-motion .home-sheet { transition: none !important; }
   .location-content { flex: none; overflow: visible; }
   .title-logo { font-size: 2rem; }
   .location-header { min-height: 160px; height: 160px; }
-  .class-portrait { height: 140px; }
+  .carousel-arrow { width: 34px; height: 34px; font-size: 1.35rem; }
+  #screen-create h1 { font-size: 1.15rem; }
   .npc-portrait,
   .log-portrait { width: 64px; height: 84px; }
   #view-home #game-log { max-height: 140px; }
@@ -4083,7 +4172,7 @@ html.reduce-motion .home-sheet { transition: none !important; }
     <div class="create-form">
       <label for="char-name">Имя</label>
       <input type="text" id="char-name" placeholder="Введите имя..." maxlength="20" />
-      <input type="hidden" id="selected-class" value="" />
+      <input type="hidden" id="selected-class" value="guardian" />
       <input type="hidden" id="selected-gender" value="male" />
       <div class="gender-pick" role="group" aria-label="Пол персонажа">
         <span class="gender-label">Пол</span>
@@ -4092,42 +4181,24 @@ html.reduce-motion .home-sheet { transition: none !important; }
       </div>
     </div>
 
-    <div class="class-grid">
-      <div class="class-card" data-class="guardian">
-        <img class="class-portrait art" src="/art/class_guardian.webp?v=__ART_VERSION__" alt="" loading="lazy" onerror="this.classList.add('art-failed')" />
-        <h3>Страж Эона</h3>
-        <p class="class-stats">HP 140 · Энергия 80 · Роль: защита</p>
-        <p>Тяжёлый защитник, чья сила питается самим временем. Высокая живучесть и контроль боя.</p>
+    <div class="class-carousel" id="class-carousel">
+      <button type="button" class="carousel-arrow is-prev" id="btn-class-prev" aria-label="Предыдущий класс">‹</button>
+      <div class="carousel-viewport" id="carousel-viewport">
+        <img id="carousel-figure" class="carousel-figure art" alt="" onerror="this.classList.add('art-failed')" />
       </div>
-      <div class="class-card" data-class="void_herald">
-        <img class="class-portrait art" src="/art/class_void_herald.webp?v=__ART_VERSION__" alt="" loading="lazy" onerror="this.classList.add('art-failed')" />
-        <h3>Вестник Пустоты</h3>
-        <p class="class-stats">HP 90 · Энергия 130 · Роль: магия</p>
-        <p>Маг, черпающий силу из пустоты между мирами. Высокий магический урон и контроль.</p>
-      </div>
-      <div class="class-card" data-class="dawn_blade">
-        <img class="class-portrait art" src="/art/class_dawn_blade.webp?v=__ART_VERSION__" alt="" loading="lazy" onerror="this.classList.add('art-failed')" />
-        <h3>Клинок Рассвета</h3>
-        <p class="class-stats">HP 110 · Энергия 100 · Роль: скорость</p>
-        <p>Быстрый и точный воин света. Высокая скорость и критические удары.</p>
-      </div>
-      <div class="class-card" data-class="star_priest">
-        <img class="class-portrait art" src="/art/class_star_priest.webp?v=__ART_VERSION__" alt="" loading="lazy" onerror="this.classList.add('art-failed')" />
-        <h3>Жрец Звёзд</h3>
-        <p class="class-stats">HP 105 · Энергия 120 · Роль: поддержка</p>
-        <p>Поддержка через божественную энергию. Лечение, усиления и ослабления.</p>
-      </div>
-      <div class="class-card" data-class="ether_shadow">
-        <img class="class-portrait art" src="/art/class_ether_shadow.webp?v=__ART_VERSION__" alt="" loading="lazy" onerror="this.classList.add('art-failed')" />
-        <h3>Тень Эфира</h3>
-        <p class="class-stats">HP 95 · Энергия 110 · Роль: скрытность</p>
-        <p>Скрытный убийца из-за грани реальности. Высокий разовый урон.</p>
-      </div>
+      <button type="button" class="carousel-arrow is-next" id="btn-class-next" aria-label="Следующий класс">›</button>
+    </div>
+    <div class="carousel-index" id="carousel-index" aria-live="polite">1 / 5</div>
+    <div class="carousel-dots" id="carousel-dots" role="tablist" aria-label="Классы"></div>
+    <div class="carousel-info">
+      <h3 id="carousel-name">Страж Эона</h3>
+      <p class="class-stats" id="carousel-stats">HP 140 · Энергия 80 · Роль: защита</p>
+      <p id="carousel-desc">Тяжёлый защитник, чья сила питается самим временем. Высокая живучесть и контроль боя.</p>
     </div>
 
-    <p id="class-hint" class="class-hint">Выберите карточку</p>
+    <p id="class-hint" class="class-hint">Выбрано: Страж Эона</p>
 
-    <div style="text-align: center; margin-top: 1.5rem;">
+    <div class="create-actions">
       <button id="btn-create" class="btn-primary">Начать путь</button>
     </div>
     <p class="game-version-text" aria-label="Версия игры">__GAME_LABEL__</p>
@@ -5134,6 +5205,11 @@ const Art = {
     if (g === "female") return this.file("class", classId + "_f");
     return this.file("class", classId);
   },
+  classFull(classId, gender) {
+    const g = gender || (typeof GameState !== "undefined" && GameState.player && GameState.player.gender) || "male";
+    if (g === "female") return this.file("class", classId + "_full_f");
+    return this.file("class", classId + "_full");
+  },
   preload(url) {
     if (!url || this.seen.has(url)) return;
     this.seen.add(url);
@@ -5173,7 +5249,7 @@ const Art = {
       });
     }
     if (view === "character" && typeof GameState !== "undefined" && GameState.player) {
-      add(this.classFile(GameState.player.classId, GameState.player.gender));
+      add(this.classFull(GameState.player.classId, GameState.player.gender));
     }
     if (view === "dailies") {
       add(this.named("ui_contracts.webp"));
@@ -13109,6 +13185,143 @@ function slotHintHtml(slot) {
   return "<h3>" + label + "</h3>" + items.map(it => "<p><strong>" + it.name + ".</strong> " + it.found + "</p>").join("");
 }
 
+const ClassCarousel = {
+  order: ["guardian", "void_herald", "dawn_blade", "star_priest", "ether_shadow"],
+  roles: {
+    guardian: "защита",
+    void_herald: "магия",
+    dawn_blade: "скорость",
+    star_priest: "поддержка",
+    ether_shadow: "скрытность"
+  },
+  index: 0,
+  swiping: false,
+  startX: 0,
+  startY: 0,
+  bound: false,
+  animTimer: 0,
+
+  currentId() {
+    return this.order[this.index] || this.order[0];
+  },
+  gender() {
+    return document.getElementById("selected-gender")?.value === "female" ? "female" : "male";
+  },
+  setIndex(i, dir) {
+    const n = this.order.length;
+    this.index = ((i % n) + n) % n;
+    const hidden = document.getElementById("selected-class");
+    if (hidden) hidden.value = this.currentId();
+    this.render(dir);
+  },
+  prev() { this.setIndex(this.index - 1, "left"); },
+  next() { this.setIndex(this.index + 1, "right"); },
+  render(dir) {
+    const id = this.currentId();
+    const g = this.gender();
+    const data = CLASSES[id];
+    const fig = document.getElementById("carousel-figure");
+    const nameEl = document.getElementById("carousel-name");
+    const stats = document.getElementById("carousel-stats");
+    const desc = document.getElementById("carousel-desc");
+    const idx = document.getElementById("carousel-index");
+    const dots = document.getElementById("carousel-dots");
+    const hint = document.getElementById("class-hint");
+    const apply = () => {
+      if (!fig) return;
+      fig.classList.remove("is-out-left", "is-out-right", "art-failed");
+      fig.style.transition = "";
+      Art.setImg(fig, Art.classFull(id, g));
+      fig.alt = classDisplayName(id, g);
+    };
+    const reduce = document.documentElement.classList.contains("reduce-motion");
+    if (fig && dir && !reduce) {
+      clearTimeout(this.animTimer);
+      fig.classList.add(dir === "right" ? "is-out-left" : "is-out-right");
+      this.animTimer = setTimeout(() => {
+        fig.style.transition = "none";
+        fig.classList.remove("is-out-left", "is-out-right");
+        fig.classList.add(dir === "right" ? "is-out-right" : "is-out-left");
+        apply();
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            fig.style.transition = "";
+            fig.classList.remove("is-out-left", "is-out-right");
+          });
+        });
+      }, 160);
+    } else {
+      apply();
+    }
+    if (nameEl) nameEl.textContent = classDisplayName(id, g);
+    if (stats && data) {
+      stats.textContent = "HP " + data.baseStats.health + " · Энергия " + data.baseStats.energy + " · Роль: " + (this.roles[id] || "");
+    }
+    if (desc && data) desc.textContent = data.description;
+    if (idx) idx.textContent = (this.index + 1) + " / " + this.order.length;
+    if (dots) {
+      if (!dots.childElementCount) {
+        this.order.forEach((_, i) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "carousel-dot";
+          b.setAttribute("aria-label", "Класс " + (i + 1));
+          b.addEventListener("click", () => this.setIndex(i, i > this.index ? "right" : "left"));
+          dots.appendChild(b);
+        });
+      }
+      Array.from(dots.children).forEach((b, i) => b.classList.toggle("active", i === this.index));
+    }
+    if (hint) {
+      hint.classList.remove("error");
+      hint.textContent = "Выбрано: " + classDisplayName(id, g);
+    }
+    const n = this.order.length;
+    Art.preload(Art.classFull(id, g));
+    [this.index - 1, this.index + 1].forEach((i) => {
+      Art.preload(Art.classFull(this.order[((i % n) + n) % n], g));
+    });
+  },
+  prefetchGender(g) {
+    this.order.forEach((id) => Art.preload(Art.classFull(id, g)));
+  },
+  bind() {
+    if (this.bound) return;
+    this.bound = true;
+    document.getElementById("btn-class-prev")?.addEventListener("click", () => this.prev());
+    document.getElementById("btn-class-next")?.addEventListener("click", () => this.next());
+    const vp = document.getElementById("carousel-viewport");
+    if (vp) {
+      vp.addEventListener("touchstart", (e) => {
+        const t = e.changedTouches[0];
+        this.swiping = true;
+        this.startX = t.clientX;
+        this.startY = t.clientY;
+      }, { passive: true });
+      vp.addEventListener("touchend", (e) => {
+        if (!this.swiping) return;
+        this.swiping = false;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - this.startX;
+        const dy = t.clientY - this.startY;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+          if (dx < 0) this.next();
+          else this.prev();
+        }
+      }, { passive: true });
+    }
+    document.addEventListener("keydown", (e) => {
+      if (!document.getElementById("screen-create")?.classList.contains("active")) return;
+      const tag = (e.target && e.target.tagName) || "";
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
+      if (e.key === "ArrowLeft") { e.preventDefault(); this.prev(); }
+      if (e.key === "ArrowRight") { e.preventDefault(); this.next(); }
+    });
+    this.setIndex(0);
+    this.prefetchGender(this.gender());
+  }
+};
+
 const Game = {
   // Создание персонажа
   createCharacter(name, classId, gender) {
@@ -16120,17 +16333,8 @@ const UI = {
   },
 
   bindEvents() {
-    // Кнопки создания персонажа
-    document.querySelectorAll(".class-card").forEach(card => {
-      card.addEventListener("click", () => {
-        document.querySelectorAll(".class-card").forEach(c => c.classList.remove("selected"));
-        card.classList.add("selected");
-        document.getElementById("selected-class").value = card.dataset.class;
-        const hint = document.getElementById("class-hint");
-        hint.classList.remove("error");
-        hint.textContent = "Выбрано: " + card.querySelector("h3").textContent;
-      });
-    });
+    // Карусель классов
+    ClassCarousel.bind();
 
     document.getElementById("btn-create").addEventListener("click", () => {
       const name = document.getElementById("char-name").value;
@@ -16138,12 +16342,12 @@ const UI = {
       if (!classId) {
         const hint = document.getElementById("class-hint");
         hint.classList.add("error");
-        hint.textContent = "Сначала выберите класс (нажмите на карточку)";
+        hint.textContent = "Сначала выберите класс стрелками или свайпом";
         return;
       }
       const hint = document.getElementById("class-hint");
       hint.classList.remove("error");
-      hint.textContent = "Выберите карточку";
+      hint.textContent = "Выбрано: " + (classDisplayName(classId) || "");
       const gender = document.getElementById("selected-gender")?.value === "female" ? "female" : "male";
       if (Game.createCharacter(name, classId, gender)) {
         this.showScreen("game");
@@ -16174,11 +16378,11 @@ const UI = {
 
     document.getElementById("btn-new-game").addEventListener("click", () => {
       Game.deleteSave();
-      document.getElementById("selected-class").value = "";
-      document.querySelectorAll(".class-card").forEach(c => c.classList.remove("selected"));
+      document.getElementById("selected-gender").value = "male";
+      document.querySelectorAll("[data-gender]").forEach(b => b.classList.toggle("active", b.dataset.gender === "male"));
       const hint = document.getElementById("class-hint");
       hint.classList.remove("error");
-      hint.textContent = "Выберите карточку";
+      ClassCarousel.setIndex(0);
       this.showScreen("create");
     });
 
@@ -16403,7 +16607,8 @@ const UI = {
         const hidden = document.getElementById("selected-gender");
         if (hidden) hidden.value = g;
         document.querySelectorAll("[data-gender]").forEach(b => b.classList.toggle("active", b.dataset.gender === g));
-        this.refreshClassCards();
+        ClassCarousel.render();
+        ClassCarousel.prefetchGender(g);
       });
     });
     document.querySelectorAll("[data-set-gender]").forEach(btn => {
@@ -18071,14 +18276,7 @@ const UI = {
   },
 
   refreshClassCards() {
-    const g = document.getElementById("selected-gender")?.value === "female" ? "female" : "male";
-    document.querySelectorAll(".class-card").forEach(card => {
-      const id = card.dataset.class;
-      const img = card.querySelector("img.class-portrait, img");
-      if (id && img) Art.setImg(img, Art.classFile(id, g));
-      const title = card.querySelector("h3");
-      if (id && title) title.textContent = classDisplayName(id, g);
-    });
+    if (typeof ClassCarousel !== "undefined") ClassCarousel.render();
   },
 
   syncGenderSettings() {
@@ -18603,7 +18801,7 @@ const UI = {
         <div class="ach-list">${ach.map(a => `<span class="ach-chip${a.on ? " on" : ""}">${this.escapeHtml(a.title)}</span>`).join("")}</div>
       </div>
     `;
-    Art.setImg(document.getElementById("hero-avatar"), Art.classFile(p.classId, p.gender));
+    Art.setImg(document.getElementById("hero-avatar"), Art.classFull(p.classId, p.gender));
     this.updateTalentBadge();
   },
 
@@ -18653,7 +18851,6 @@ const Boot = {
       Art.named("ui_event.webp"),
       Art.named("ui_promo.webp"),
       Art.named("ui_daily.webp"),
-      ...["guardian", "void_herald", "dawn_blade", "star_priest", "ether_shadow"].map((id) => Art.file("class", id))
     ];
     try {
       const raw = localStorage.getItem(SAVE_KEY);
@@ -18665,6 +18862,7 @@ const Boot = {
         if (classId) {
           const g = data && data.player && data.player.gender;
           urls.push(Art.classFile(classId, g));
+          urls.push(Art.classFull(classId, g));
         }
       } else {
         urls.push(Art.file("loc", "start_plaza"));
