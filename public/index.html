@@ -15315,13 +15315,7 @@ const Prefs = {
 };
 
 function applyAppVersion(label) {
-  let text = label || clientLabel();
-  try {
-    const sa = getComputedStyle(document.documentElement).getPropertyValue("--sa-top").trim() || "env";
-    let pt = "?";
-    try { pt = String(window.parent.innerHeight); } catch (e) { /* */ }
-    text += " · " + window.innerWidth + "x" + window.innerHeight + " top:" + pt + " scr:" + screen.height + " sa:" + sa + " sb:" + (navigator.standalone ? "s" : "b");
-  } catch (e) { /* */ }
+  const text = label || clientLabel();
   document.querySelectorAll(".game-version-text").forEach((el) => { el.textContent = text; });
 }
 
