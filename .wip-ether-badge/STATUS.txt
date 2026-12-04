@@ -1,0 +1,4 @@
+WIP paused 2026-11-30 to fix parallax iOS permission (v1.29).
+Branch: ether-badge from origin/main at the time (may need rebase onto latest main after parallax-ios-fix).
+index.html not edited yet. First-pass 9-slice frame art is in this folder (too flat vs ui_modal_frame; next: composite real modal gem, richer engraved caps, stretch-safe mid).
+Resume: improve art, then HTML/CSS on etherit-block (remove «ЭФИРИТ» label, ornate frame including plus, 7-digit amount, ≥40px plus target).
