@@ -231,6 +231,7 @@ body {
   pointer-events: none;
   user-select: none;
   -webkit-user-drag: none;
+  background: transparent;
   filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.55));
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
@@ -438,6 +439,10 @@ html.reduce-motion .carousel-figure { transition: none; }
 img.art {
   background: #081014;
   transition: opacity 0.28s ease;
+}
+img.art.carousel-figure,
+img.art.hero-avatar {
+  background: transparent;
 }
 img.art:not(.art-ready):not(.art-failed) { opacity: 0; }
 img.art.art-ready { opacity: 1; }
