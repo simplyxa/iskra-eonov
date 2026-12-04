@@ -3207,6 +3207,8 @@ html.reduce-motion .scene-menu-card { transition: none; }
 }
 
 .hero-stage {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: 80px 1fr 80px;
   grid-template-rows: repeat(5, auto);
@@ -3219,6 +3221,29 @@ html.reduce-motion .scene-menu-card { transition: none; }
     grid-template-columns: 76px 1fr 76px;
     gap: 0.3rem 0.28rem;
   }
+}
+/* Wardrobe backdrop: a dim painted armory behind the figure and slots,
+   feathered into the page so it has no hard edges. */
+.hero-stage::before {
+  content: "";
+  position: absolute;
+  inset: -14px -10px -10px;
+  z-index: -1;
+  pointer-events: none;
+  background-color: #070b0e;
+  background-image: url("/art/hero_wardrobe.webp?v=__ART_VERSION__");
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center 62%;
+  opacity: 0.9;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0, #000 14%, #000 86%, transparent 100%),
+    linear-gradient(to bottom, transparent 0, #000 16%, #000 70%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0, #000 14%, #000 86%, transparent 100%),
+    linear-gradient(to bottom, transparent 0, #000 16%, #000 70%, transparent 100%);
+  mask-composite: intersect;
 }
 .hero-avatar-wrap {
   grid-column: 2;
@@ -21692,7 +21717,8 @@ const Boot = {
       Art.named("ui_promo.webp"),
       Art.named("ui_daily.webp"),
       Art.named("create_sanctum.webp"),
-      Art.named("create_pedestal.webp")
+      Art.named("create_pedestal.webp"),
+      Art.named("hero_wardrobe.webp")
     ];
     try {
       const raw = localStorage.getItem(SAVE_KEY);

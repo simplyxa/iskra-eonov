@@ -21,7 +21,8 @@ const PRECACHE_ART = [
   "/art/ui_etherit_plus.webp?v=" + ART_VERSION,
   "/art/home_plaza.webp?v=" + ART_VERSION,
   "/art/create_sanctum.webp?v=" + ART_VERSION,
-  "/art/create_pedestal.webp?v=" + ART_VERSION
+  "/art/create_pedestal.webp?v=" + ART_VERSION,
+  "/art/hero_wardrobe.webp?v=" + ART_VERSION
 ];
 
 self.addEventListener("install", (event) => {
