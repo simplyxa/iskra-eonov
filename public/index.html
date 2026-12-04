@@ -17020,7 +17020,8 @@ const SceneMenus = {
       title: "Общение",
       items: [
         { id: "chat", icon: "ui_chat", name: "Чат", desc: "Общий чат мира и чат Пантеона." },
-        { id: "pantheon", icon: "ui_pantheon", name: "Пантеон", desc: "Гильдия бессмертных: казна, постройки, бонусы." }
+        { id: "pantheon", icon: "ui_pantheon", name: "Пантеон", desc: "Гильдия бессмертных: казна, постройки, бонусы." },
+        { id: "forum", icon: "ui_chat", name: "Форум", desc: "Темы, гайды и поиск Пантеона. Откроется в новой вкладке." }
       ]
     },
     tavern: {
@@ -17155,6 +17156,10 @@ const SceneMenus = {
     }
     if (item.id === "chat") {
       ChatSheet.open();
+      return;
+    }
+    if (item.id === "forum") {
+      window.open("/forum", "_blank", "noopener");
       return;
     }
     if (item.id === "pantheon") {
