@@ -148,7 +148,10 @@ body {
   text-align: center;
   color: var(--text-muted);
   margin: 0.75rem 0 0;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
+  transition: opacity 0.18s ease;
 }
+.class-hint.is-swap { opacity: 0; }
 .class-hint.error {
   color: var(--red);
 }
@@ -189,6 +192,8 @@ body.logged-in #btn-title-auth { display: none !important; }
   margin: 0 auto;
   flex-direction: column;
   box-sizing: border-box;
+  position: relative;
+  background-color: #070b0e;
 }
 #screen-create.active {
   display: flex;
@@ -198,11 +203,64 @@ body.logged-in #btn-title-auth { display: none !important; }
   height: 100%;
   max-height: 100%;
 }
+.create-sanctum {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: #070b0e;
+  background-image: url("/art/create_sanctum.webp?v=__ART_VERSION__");
+  background-repeat: no-repeat;
+  background-size: auto 150%;
+  background-position: center var(--sanctum-y, 0px);
+}
+.create-sanctum::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(7, 11, 14, 0.80) 0%,
+    rgba(7, 11, 14, 0.58) 9%,
+    rgba(7, 11, 14, 0.20) 22%,
+    rgba(7, 11, 14, 0.08) 40%,
+    rgba(7, 11, 14, 0.22) 64%,
+    rgba(7, 11, 14, 0.74) 84%,
+    rgba(7, 11, 14, 0.92) 100%
+  );
+}
+.create-sanctum-dust {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0.55;
+  background-image:
+    radial-gradient(1.4px 1.4px at 16% 18%, rgba(90, 210, 220, 0.28), transparent 2px),
+    radial-gradient(1.2px 1.2px at 78% 26%, rgba(90, 210, 220, 0.18), transparent 2px),
+    radial-gradient(1.1px 1.1px at 42% 12%, rgba(212, 162, 74, 0.16), transparent 2px),
+    radial-gradient(1.3px 1.3px at 62% 48%, rgba(90, 210, 220, 0.16), transparent 2px),
+    radial-gradient(1.1px 1.1px at 28% 62%, rgba(90, 210, 220, 0.14), transparent 2px),
+    radial-gradient(1.2px 1.2px at 88% 70%, rgba(90, 210, 220, 0.16), transparent 2px);
+  animation: create-dust 22s linear infinite;
+}
+@keyframes create-dust {
+  from { transform: translateY(0); }
+  to { transform: translateY(-36px); }
+}
+html.reduce-motion .create-sanctum-dust { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .create-sanctum-dust { animation: none; }
+}
+#screen-create > *:not(.create-sanctum) {
+  position: relative;
+  z-index: 1;
+}
 #screen-create h1 {
   text-align: center;
   margin-bottom: 0.7rem;
   color: var(--accent);
   font-size: 1.25rem;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.85);
 }
 
 .create-form {
@@ -217,7 +275,7 @@ body.logged-in #btn-title-auth { display: none !important; }
 .create-form input {
   width: 100%;
   padding: 0.75rem 1rem;
-  background: var(--bg2);
+  background: rgba(12, 18, 22, 0.86);
   border: 1px solid var(--border);
   border-radius: 8px;
   color: var(--text);
@@ -234,6 +292,7 @@ body.logged-in #btn-title-auth { display: none !important; }
   margin: 0.15rem 0 0.2rem;
 }
 .carousel-viewport {
+  position: relative;
   flex: 1;
   min-width: 0;
   min-height: 0;
@@ -244,9 +303,24 @@ body.logged-in #btn-title-auth { display: none !important; }
   overflow: hidden;
   cursor: grab;
 }
-.carousel-viewport.is-dragging { cursor: grabbing; }
+.carousel-viewport.is-dragging { cursor: grabbing; touch-action: none; }
+.carousel-viewport::after {
+  content: "";
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  bottom: 1%;
+  height: 22px;
+  background: radial-gradient(ellipse at center, rgba(90, 210, 220, 0.28) 0%, rgba(0, 0, 0, 0.35) 42%, transparent 72%);
+  pointer-events: none;
+  z-index: 0;
+}
 .carousel-figure {
-  max-width: 100%;
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  z-index: 1;
+  max-width: none;
   max-height: 100%;
   width: auto;
   height: 100%;
@@ -257,12 +331,21 @@ body.logged-in #btn-title-auth { display: none !important; }
   -webkit-user-drag: none;
   background: transparent;
   filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.55));
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transform: translateX(calc(-50% + var(--dx, 0px)));
+  opacity: var(--fig-op, 1);
+}
+.carousel-figure[data-slot="prev"] {
+  transform: translateX(calc(-50% - var(--step, 100%) + var(--dx, 0px)));
+}
+.carousel-figure[data-slot="next"] {
+  transform: translateX(calc(-50% + var(--step, 100%) + var(--dx, 0px)));
+}
+.carousel-figure.is-animating {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
 }
 .carousel-figure.art-failed { visibility: hidden; }
-.carousel-figure.is-out-left { opacity: 0; transform: translateX(-24%); }
-.carousel-figure.is-out-right { opacity: 0; transform: translateX(24%); }
-html.reduce-motion .carousel-figure { transition: none; }
+html.reduce-motion .carousel-figure,
+html.reduce-motion .carousel-figure.is-animating { transition: opacity 0.22s ease; }
 .carousel-arrow {
   position: absolute;
   top: 44%;
@@ -289,7 +372,10 @@ html.reduce-motion .carousel-figure { transition: none; }
   font-size: 0.8rem;
   margin: 0.1rem 0 0.15rem;
   flex: none;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
+  transition: opacity 0.18s ease;
 }
+.carousel-index.is-swap { opacity: 0; }
 .carousel-dots {
   display: flex;
   justify-content: center;
@@ -310,7 +396,13 @@ html.reduce-motion .carousel-figure { transition: none; }
   text-align: center;
   padding: 0 0.35rem;
   flex: none;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
+  transition: opacity 0.18s ease;
 }
+.carousel-info.is-swap { opacity: 0; }
+html.reduce-motion .carousel-info,
+html.reduce-motion .carousel-index,
+html.reduce-motion .class-hint { transition: none; }
 .carousel-info h3 {
   color: var(--accent);
   margin: 0 0 0.22rem;
@@ -4734,6 +4826,7 @@ html.reduce-motion #chat-sheet .cs-back, html.reduce-motion #chat-sheet .cs-pane
 
   <!-- ===== Создание персонажа ===== -->
   <div id="screen-create" class="screen">
+    <div class="create-sanctum" aria-hidden="true"><div class="create-sanctum-dust"></div></div>
     <h1>Создание бессмертного</h1>
 
     <div class="create-form">
@@ -4751,7 +4844,9 @@ html.reduce-motion #chat-sheet .cs-back, html.reduce-motion #chat-sheet .cs-pane
     <div class="class-carousel" id="class-carousel">
       <button type="button" class="carousel-arrow is-prev" id="btn-class-prev" aria-label="Предыдущий класс">‹</button>
       <div class="carousel-viewport" id="carousel-viewport">
-        <img id="carousel-figure" class="carousel-figure art" alt="" onerror="this.classList.add('art-failed')" />
+        <img data-slot="prev" class="carousel-figure art" alt="" onerror="this.classList.add('art-failed')" />
+        <img data-slot="current" class="carousel-figure art" alt="" onerror="this.classList.add('art-failed')" />
+        <img data-slot="next" class="carousel-figure art" alt="" onerror="this.classList.add('art-failed')" />
       </div>
       <button type="button" class="carousel-arrow is-next" id="btn-class-next" aria-label="Следующий класс">›</button>
     </div>
@@ -14193,70 +14288,117 @@ const ClassCarousel = {
     ether_shadow: "скрытность"
   },
   index: 0,
-  swiping: false,
+  dx: 0,
   startX: 0,
   startY: 0,
+  startT: 0,
+  lastX: 0,
+  lastT: 0,
+  lock: null,
+  pointerId: null,
+  animating: false,
   bound: false,
-  animTimer: 0,
+  metaTimer: 0,
+  genderTimer: 0,
+  RUNE: 0.66,
 
   currentId() {
     return this.order[this.index] || this.order[0];
   },
+  wrap(i) {
+    const n = this.order.length;
+    return ((i % n) + n) % n;
+  },
   gender() {
     return document.getElementById("selected-gender")?.value === "female" ? "female" : "male";
   },
-  setIndex(i, dir) {
-    const n = this.order.length;
-    this.index = ((i % n) + n) % n;
+  reduced() {
+    return document.documentElement.classList.contains("reduce-motion");
+  },
+  viewport() {
+    return document.getElementById("carousel-viewport");
+  },
+  slot(name) {
+    return this.viewport()?.querySelector('.carousel-figure[data-slot="' + name + '"]');
+  },
+  slots() {
+    return this.viewport() ? [...this.viewport().querySelectorAll(".carousel-figure")] : [];
+  },
+  step() {
+    const vp = this.viewport();
+    return (vp && vp.clientWidth) || window.innerWidth || 390;
+  },
+  syncHidden() {
     const hidden = document.getElementById("selected-class");
     if (hidden) hidden.value = this.currentId();
-    this.render(dir);
   },
-  prev() { this.setIndex(this.index - 1, "left"); },
-  next() { this.setIndex(this.index + 1, "right"); },
-  render(dir) {
-    const id = this.currentId();
+  setFig(img, id, g) {
+    if (!img || !id) return;
+    const url = Art.classFull(id, g);
+    if (img.dataset.src === url) {
+      if (img.complete && img.naturalWidth) img.classList.add("art-ready");
+      return;
+    }
+    img.dataset.src = url;
+    Art.setImg(img, url);
+    img.alt = classDisplayName(id, g);
+    if (img.complete && img.naturalWidth) img.classList.add("art-ready");
+  },
+  fillSlots() {
+    const g = this.gender();
+    const i = this.index;
+    this.setFig(this.slot("prev"), this.order[this.wrap(i - 1)], g);
+    this.setFig(this.slot("current"), this.order[i], g);
+    this.setFig(this.slot("next"), this.order[this.wrap(i + 1)], g);
+    const n = this.order.length;
+    [i - 1, i, i + 1].forEach((k) => {
+      const id = this.order[this.wrap(k)];
+      Art.preload(Art.classFull(id, g));
+      Art.preload(Art.classFull(id, g === "female" ? "male" : "female"));
+    });
+    this.alignFloor();
+  },
+  applyDx(anim) {
+    const vp = this.viewport();
+    if (!vp) return;
+    vp.style.setProperty("--dx", this.dx + "px");
+    vp.style.setProperty("--step", this.step() + "px");
+    const drag = Math.min(1, Math.abs(this.dx) / Math.max(80, this.step() * 0.4));
+    const cur = this.slot("current");
+    if (cur && !this.reduced()) {
+      cur.style.setProperty("--fig-op", String(1 - drag * 0.18));
+    }
+    this.slots().forEach((img) => img.classList.toggle("is-animating", !!anim));
+  },
+  clearAnimClass() {
+    this.slots().forEach((img) => img.classList.remove("is-animating"));
+  },
+  alignFloor() {
+    const screen = document.getElementById("screen-create");
+    const fig = this.slot("current");
+    if (!screen || !fig) return;
+    const feet = fig.getBoundingClientRect().bottom;
+    if (feet < 8) return;
+    const vh = window.innerHeight || 1;
+    const imgH = vh * 1.5;
+    screen.style.setProperty("--sanctum-y", (feet - this.RUNE * imgH) + "px");
+  },
+  renderMeta(at) {
+    const id = this.order[this.wrap(at == null ? this.index : at)];
     const g = this.gender();
     const data = CLASSES[id];
-    const fig = document.getElementById("carousel-figure");
     const nameEl = document.getElementById("carousel-name");
     const stats = document.getElementById("carousel-stats");
     const desc = document.getElementById("carousel-desc");
     const idx = document.getElementById("carousel-index");
     const dots = document.getElementById("carousel-dots");
     const hint = document.getElementById("class-hint");
-    const apply = () => {
-      if (!fig) return;
-      fig.classList.remove("is-out-left", "is-out-right", "art-failed");
-      fig.style.transition = "";
-      Art.setImg(fig, Art.classFull(id, g));
-      fig.alt = classDisplayName(id, g);
-    };
-    const reduce = document.documentElement.classList.contains("reduce-motion");
-    if (fig && dir && !reduce) {
-      clearTimeout(this.animTimer);
-      fig.classList.add(dir === "right" ? "is-out-left" : "is-out-right");
-      this.animTimer = setTimeout(() => {
-        fig.style.transition = "none";
-        fig.classList.remove("is-out-left", "is-out-right");
-        fig.classList.add(dir === "right" ? "is-out-right" : "is-out-left");
-        apply();
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            fig.style.transition = "";
-            fig.classList.remove("is-out-left", "is-out-right");
-          });
-        });
-      }, 160);
-    } else {
-      apply();
-    }
     if (nameEl) nameEl.textContent = classDisplayName(id, g);
     if (stats && data) {
       stats.textContent = "HP " + data.baseStats.health + " · Энергия " + data.baseStats.energy + " · Роль: " + (this.roles[id] || "");
     }
     if (desc && data) desc.textContent = data.description;
-    if (idx) idx.textContent = (this.index + 1) + " / " + this.order.length;
+    if (idx) idx.textContent = (this.wrap(at == null ? this.index : at) + 1) + " / " + this.order.length;
     if (dots) {
       if (!dots.childElementCount) {
         this.order.forEach((_, i) => {
@@ -14264,49 +14406,190 @@ const ClassCarousel = {
           b.type = "button";
           b.className = "carousel-dot";
           b.setAttribute("aria-label", "Класс " + (i + 1));
-          b.addEventListener("click", () => this.setIndex(i, i > this.index ? "right" : "left"));
+          b.addEventListener("click", () => this.goTo(i));
           dots.appendChild(b);
         });
       }
-      Array.from(dots.children).forEach((b, i) => b.classList.toggle("active", i === this.index));
+      const shown = this.wrap(at == null ? this.index : at);
+      Array.from(dots.children).forEach((b, i) => b.classList.toggle("active", i === shown));
     }
     if (hint) {
       hint.classList.remove("error");
       hint.textContent = "Выбрано: " + classDisplayName(id, g);
     }
+  },
+  fadeMeta(fn) {
+    const els = ["carousel-info", "carousel-index", "class-hint"]
+      .map((id) => document.getElementById(id) || document.querySelector("." + id))
+      .filter(Boolean);
+    clearTimeout(this.metaTimer);
+    if (this.reduced()) { fn(); return; }
+    els.forEach((el) => el.classList.add("is-swap"));
+    this.metaTimer = setTimeout(() => {
+      fn();
+      requestAnimationFrame(() => els.forEach((el) => el.classList.remove("is-swap")));
+    }, 160);
+  },
+  setIndex(i) {
+    this.index = this.wrap(i);
+    this.dx = 0;
+    this.syncHidden();
+    this.fillSlots();
+    this.applyDx(false);
+    this.renderMeta();
+    this.alignFloor();
+  },
+  prev() { this.go(-1); },
+  next() { this.go(1); },
+  goTo(i) {
+    const t = this.wrap(i);
+    if (t === this.index) return;
     const n = this.order.length;
-    Art.preload(Art.classFull(id, g));
-    [this.index - 1, this.index + 1].forEach((i) => {
-      Art.preload(Art.classFull(this.order[((i % n) + n) % n], g));
+    const fwd = this.wrap(t - this.index);
+    const back = this.wrap(this.index - t);
+    this.go(fwd <= back ? 1 : -1, t);
+  },
+  go(dir, landing) {
+    if (this.animating) return;
+    const target = landing != null ? this.wrap(landing) : this.wrap(this.index + dir);
+    if (target === this.index) return;
+    dir = dir < 0 ? -1 : 1;
+    if (this.reduced()) {
+      this.fadeMeta(() => this.setIndex(target));
+      return;
+    }
+    // If jumping more than one step, load the landing class as the incoming figure.
+    if (landing != null) {
+      const g = this.gender();
+      this.setFig(this.slot(dir > 0 ? "next" : "prev"), this.order[target], g);
+    }
+    this.animating = true;
+    this.fadeMeta(() => this.renderMeta(target));
+    this.animateDx(-dir * this.step(), 300, () => {
+      this.index = target;
+      this.dx = 0;
+      this.syncHidden();
+      this.fillSlots();
+      this.applyDx(false);
+      this.renderMeta();
+      this.animating = false;
     });
+  },
+  animateDx(to, ms, done) {
+    const from = this.dx;
+    const start = performance.now();
+    this.applyDx(true);
+    const ease = (t) => 1 - Math.pow(1 - t, 3);
+    const tick = (now) => {
+      const p = Math.min(1, (now - start) / ms);
+      this.dx = from + (to - from) * ease(p);
+      this.applyDx(true);
+      if (p < 1) requestAnimationFrame(tick);
+      else {
+        this.dx = to;
+        this.applyDx(false);
+        this.clearAnimClass();
+        if (done) done();
+      }
+    };
+    requestAnimationFrame(tick);
+  },
+  changeGender() {
+    this.prefetchGender(this.gender());
+    const cur = this.slot("current");
+    if (!cur || this.reduced()) {
+      this.fillSlots();
+      this.renderMeta();
+      return;
+    }
+    clearTimeout(this.genderTimer);
+    cur.classList.add("is-animating");
+    cur.style.setProperty("--fig-op", "0");
+    this.fadeMeta(() => this.renderMeta());
+    this.genderTimer = setTimeout(() => {
+      this.fillSlots();
+      this.applyDx(false);
+      requestAnimationFrame(() => {
+        cur.style.setProperty("--fig-op", "1");
+        setTimeout(() => cur.classList.remove("is-animating"), 320);
+      });
+    }, 160);
   },
   prefetchGender(g) {
     this.order.forEach((id) => Art.preload(Art.classFull(id, g)));
+  },
+  onDown(x, y, id) {
+    if (this.animating) return;
+    this.lock = null;
+    this.pointerId = id;
+    this.startX = this.lastX = x;
+    this.startY = y;
+    this.startT = this.lastT = performance.now();
+  },
+  onMove(x, y, ev) {
+    if (this.pointerId == null || this.animating) return;
+    const dx = x - this.startX;
+    const dy = y - this.startY;
+    if (!this.lock) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      if (Math.abs(dx) > Math.abs(dy) * 1.15 && Math.abs(dx) > 8) {
+        this.lock = "x";
+        this.viewport()?.classList.add("is-dragging");
+      } else {
+        this.lock = "y";
+        return;
+      }
+    }
+    if (this.lock !== "x") return;
+    if (ev && ev.cancelable) ev.preventDefault();
+    this.dx = dx;
+    this.lastX = x;
+    this.lastT = performance.now();
+    if (!this.reduced()) this.applyDx(false);
+  },
+  onUp() {
+    if (this.pointerId == null) return;
+    this.pointerId = null;
+    this.viewport()?.classList.remove("is-dragging");
+    if (this.lock !== "x") {
+      this.lock = null;
+      return;
+    }
+    this.lock = null;
+    if (this.reduced()) {
+      const dx = this.dx;
+      this.dx = 0;
+      if (Math.abs(dx) > 40) this.go(dx < 0 ? 1 : -1);
+      else this.applyDx(false);
+      return;
+    }
+    const dt = Math.max(16, this.lastT - this.startT);
+    const vx = (this.lastX - this.startX) / dt;
+    const width = this.step();
+    const far = Math.abs(this.dx) > Math.max(48, width * 0.18);
+    const flick = Math.abs(vx) > 0.45 && Math.abs(this.dx) > 16;
+    if ((far || flick) && this.dx !== 0) this.go(this.dx < 0 ? 1 : -1);
+    else {
+      this.animating = true;
+      this.animateDx(0, 260, () => { this.animating = false; });
+    }
   },
   bind() {
     if (this.bound) return;
     this.bound = true;
     document.getElementById("btn-class-prev")?.addEventListener("click", () => this.prev());
     document.getElementById("btn-class-next")?.addEventListener("click", () => this.next());
-    const vp = document.getElementById("carousel-viewport");
+    const vp = this.viewport();
     if (vp) {
-      vp.addEventListener("touchstart", (e) => {
-        const t = e.changedTouches[0];
-        this.swiping = true;
-        this.startX = t.clientX;
-        this.startY = t.clientY;
-      }, { passive: true });
-      vp.addEventListener("touchend", (e) => {
-        if (!this.swiping) return;
-        this.swiping = false;
-        const t = e.changedTouches[0];
-        const dx = t.clientX - this.startX;
-        const dy = t.clientY - this.startY;
-        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
-          if (dx < 0) this.next();
-          else this.prev();
-        }
-      }, { passive: true });
+      vp.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        this.onDown(e.clientX, e.clientY, e.pointerId);
+        try { vp.setPointerCapture(e.pointerId); } catch {}
+      });
+      vp.addEventListener("pointermove", (e) => this.onMove(e.clientX, e.clientY, e), { passive: false });
+      const up = () => this.onUp();
+      vp.addEventListener("pointerup", up);
+      vp.addEventListener("pointercancel", up);
     }
     document.addEventListener("keydown", (e) => {
       if (!document.getElementById("screen-create")?.classList.contains("active")) return;
@@ -14315,8 +14598,13 @@ const ClassCarousel = {
       if (e.key === "ArrowLeft") { e.preventDefault(); this.prev(); }
       if (e.key === "ArrowRight") { e.preventDefault(); this.next(); }
     });
+    const screen = document.getElementById("screen-create");
+    screen?.addEventListener("scroll", () => this.alignFloor(), { passive: true });
+    window.addEventListener("resize", () => this.alignFloor());
+    Art.preload(Art.named("create_sanctum.webp"));
     this.setIndex(0);
     this.prefetchGender(this.gender());
+    this.prefetchGender(this.gender() === "female" ? "male" : "female");
   }
 };
 
@@ -18479,7 +18767,7 @@ const UI = {
         const hidden = document.getElementById("selected-gender");
         if (hidden) hidden.value = g;
         document.querySelectorAll("[data-gender]").forEach(b => b.classList.toggle("active", b.dataset.gender === g));
-        ClassCarousel.render();
+        ClassCarousel.changeGender();
         ClassCarousel.prefetchGender(g);
       });
     });
@@ -18843,8 +19131,10 @@ const UI = {
     document.querySelectorAll("[data-gender]").forEach(b => b.classList.toggle("active", b.dataset.gender === "male"));
     const hint = document.getElementById("class-hint");
     hint.classList.remove("error");
-    ClassCarousel.setIndex(0);
+    Art.preload(Art.named("create_sanctum.webp"));
     this.showScreen("create");
+    ClassCarousel.setIndex(0);
+    requestAnimationFrame(() => ClassCarousel.alignFloor());
   },
 
   showScreen(screenId) {
@@ -20331,7 +20621,7 @@ const UI = {
   },
 
   refreshClassCards() {
-    if (typeof ClassCarousel !== "undefined") ClassCarousel.render();
+    if (typeof ClassCarousel !== "undefined") ClassCarousel.setIndex(ClassCarousel.index);
   },
 
   syncGenderSettings() {
@@ -21007,7 +21297,8 @@ const Boot = {
       Art.named("ui_world_boss.webp"),
       Art.named("ui_event.webp"),
       Art.named("ui_promo.webp"),
-      Art.named("ui_daily.webp")
+      Art.named("ui_daily.webp"),
+      Art.named("create_sanctum.webp")
     ];
     try {
       const raw = localStorage.getItem(SAVE_KEY);
