@@ -363,9 +363,15 @@ html.reduce-motion .carousel-figure.is-animating { transition: opacity 0.22s eas
   align-items: center;
   justify-content: center;
   padding: 0 0 3px;
+  transition: opacity 0.12s ease;
 }
 .carousel-arrow.is-prev { left: 0; }
 .carousel-arrow.is-next { right: 0; }
+.class-carousel.is-sliding .carousel-arrow {
+  opacity: 0;
+  pointer-events: none;
+}
+html.reduce-motion .carousel-arrow { transition: none; }
 .carousel-index {
   text-align: center;
   color: var(--text-muted);
@@ -14455,7 +14461,10 @@ const ClassCarousel = {
     if (target === this.index) return;
     dir = dir < 0 ? -1 : 1;
     if (this.reduced()) {
-      this.fadeMeta(() => this.setIndex(target));
+      this.fadeMeta(() => {
+        this.setIndex(target);
+        this.setSliding(false);
+      });
       return;
     }
     // If jumping more than one step, load the landing class as the incoming figure.
@@ -14463,6 +14472,7 @@ const ClassCarousel = {
       const g = this.gender();
       this.setFig(this.slot(dir > 0 ? "next" : "prev"), this.order[target], g);
     }
+    this.setSliding(true);
     this.animating = true;
     this.fadeMeta(() => this.renderMeta(target));
     this.animateDx(-dir * this.step(), 300, () => {
@@ -14473,6 +14483,7 @@ const ClassCarousel = {
       this.applyDx(false);
       this.renderMeta();
       this.animating = false;
+      this.setSliding(false);
     });
   },
   animateDx(to, ms, done) {
@@ -14535,6 +14546,7 @@ const ClassCarousel = {
       if (Math.abs(dx) > Math.abs(dy) * 1.15 && Math.abs(dx) > 8) {
         this.lock = "x";
         this.viewport()?.classList.add("is-dragging");
+        this.setSliding(true);
       } else {
         this.lock = "y";
         return;
@@ -14547,12 +14559,16 @@ const ClassCarousel = {
     this.lastT = performance.now();
     if (!this.reduced()) this.applyDx(false);
   },
+  setSliding(on) {
+    document.getElementById("class-carousel")?.classList.toggle("is-sliding", !!on);
+  },
   onUp() {
     if (this.pointerId == null) return;
     this.pointerId = null;
     this.viewport()?.classList.remove("is-dragging");
     if (this.lock !== "x") {
       this.lock = null;
+      this.setSliding(false);
       return;
     }
     this.lock = null;
@@ -14560,7 +14576,10 @@ const ClassCarousel = {
       const dx = this.dx;
       this.dx = 0;
       if (Math.abs(dx) > 40) this.go(dx < 0 ? 1 : -1);
-      else this.applyDx(false);
+      else {
+        this.applyDx(false);
+        this.setSliding(false);
+      }
       return;
     }
     const dt = Math.max(16, this.lastT - this.startT);
@@ -14571,7 +14590,10 @@ const ClassCarousel = {
     if ((far || flick) && this.dx !== 0) this.go(this.dx < 0 ? 1 : -1);
     else {
       this.animating = true;
-      this.animateDx(0, 260, () => { this.animating = false; });
+      this.animateDx(0, 260, () => {
+        this.animating = false;
+        this.setSliding(false);
+      });
     }
   },
   bind() {
