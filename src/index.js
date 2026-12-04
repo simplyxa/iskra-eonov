@@ -1,7 +1,10 @@
+import { handleWorldChat, initWorldChatTables } from "./world-chat.js";
+import { handlePantheon, initPantheonTables, createSqlStore as createPantheonStore, damageBonusPct } from "./pantheon.js";
 import http from "http";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
+import zlib from "zlib";
 import crypto, { randomUUID } from "crypto";
 import { neon } from "@neondatabase/serverless";
 import dotenv from "dotenv";
@@ -13,8 +16,10 @@ import {
   authorizePlayerAccess,
   playerIdForUser,
   attachPlayer,
+  heroCount,
   applyAdminLogins,
   BAN_MESSAGE,
+  MAX_HEROES,
 } from "./auth.js";
 import {
   handleAdmin,
@@ -184,24 +189,59 @@ async function initDb() {
       updated_at TIMESTAMPTZ DEFAULT NOW()
     )
   `;
-  // Старые гонки сохранений плодили несколько UUID на одно имя и класс.
-  // Оставляем самую свежую строку. Уникальный ключ сейва — id игрока.
+  await sql`ALTER TABLE players ADD COLUMN IF NOT EXISTS token_hash TEXT`;
+  await initAuthTables(sql);
+  await initPantheonTables(sql);
+  await initWorldChatTables(sql);
+  // Старые гонки сохранений плодили несколько UUID на одно имя и класс у гостей.
+  // Оставляем самую свежую строку. Героев аккаунтов не трогаем: у них могут
+  // быть одинаковые имя и класс.
   await sql`
     DELETE FROM players AS older
     USING players AS newer
-    WHERE older.name = newer.name
+    WHERE older.user_id IS NULL
+      AND newer.user_id IS NULL
+      AND older.name = newer.name
       AND older.class_id = newer.class_id
       AND (
         older.updated_at < newer.updated_at
         OR (older.updated_at = newer.updated_at AND older.id::text < newer.id::text)
       )
   `;
-  await sql`ALTER TABLE players ADD COLUMN IF NOT EXISTS token_hash TEXT`;
-  await initAuthTables(sql);
   await initAdminTables(sql);
   await applyAdminLogins(sql);
   await initWorldBossTables(sql);
   console.log("DB ready");
+}
+
+// HTML игры весит ~740 КБ. Без сжатия на мобильной сети он качается секундами,
+// а заставка всё это время стоит с пустой полоской. Сжатое тело кэшируем в памяти.
+const compressedPages = new Map();
+function sendHtml(req, res, html) {
+  const headers = {
+    "Content-Type": "text/html; charset=utf-8",
+    "Cache-Control": "no-cache",
+    "X-Content-Type-Options": "nosniff",
+    Vary: "Accept-Encoding",
+  };
+  const accepted = String(req.headers["accept-encoding"] || "");
+  const enc = /\bbr\b/.test(accepted) ? "br" : /\bgzip\b/.test(accepted) ? "gzip" : null;
+  if (!enc) {
+    res.writeHead(200, headers);
+    return res.end(html);
+  }
+  const key = enc + ":" + crypto.createHash("sha1").update(html).digest("hex");
+  let body = compressedPages.get(key);
+  if (!body) {
+    const raw = Buffer.from(html, "utf8");
+    body = enc === "br"
+      ? zlib.brotliCompressSync(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } })
+      : zlib.gzipSync(raw, { level: 6 });
+    if (compressedPages.size >= 8) compressedPages.clear();
+    compressedPages.set(key, body);
+  }
+  res.writeHead(200, { ...headers, "Content-Encoding": enc, "Content-Length": body.length });
+  return res.end(body);
 }
 
 function clientIp(req) {
@@ -480,6 +520,21 @@ const server = http.createServer(async (req, res) => {
       return handleWorldBoss(req, res, {
         method, reqPath, url, sql, send, readBody, bearerToken, clientIp, isUuid,
         getSessionUser, playerIdForUser, allowWrite, store: createSqlStore(sql),
+        damageBonus: (pid) => damageBonusPct(createPantheonStore(sql), pid),
+      });
+    }
+
+    if (reqPath === "/api/chat" || reqPath.startsWith("/api/chat/")) {
+      return handleWorldChat(req, res, {
+        method, reqPath, url, sql, send, readBody, bearerToken, clientIp, isUuid,
+        getSessionUser, playerIdForUser, allowWrite,
+      });
+    }
+
+    if (reqPath === "/api/pantheon" || reqPath.startsWith("/api/pantheon/")) {
+      return handlePantheon(req, res, {
+        method, reqPath, url, sql, send, readBody, bearerToken, clientIp, isUuid,
+        getSessionUser, playerIdForUser, allowWrite,
       });
     }
 
@@ -528,8 +583,7 @@ const server = http.createServer(async (req, res) => {
       }
       const presented = bearerToken(req);
       const session = await getSessionUser(sql, presented);
-      const linkedId = session ? await playerIdForUser(sql, session.userId) : null;
-      const id = linkedId || body.playerId || randomUUID();
+      const id = body.playerId || randomUUID();
       const clientStamp = body.updatedAt || data.updatedAt;
       const parsed = clientStamp ? new Date(clientStamp) : new Date();
       const updatedAt = (Number.isNaN(parsed.getTime()) ? new Date() : parsed).toISOString();
@@ -545,13 +599,15 @@ const server = http.createServer(async (req, res) => {
       `;
       if (!existing.length) {
         const token = newToken();
-        const userId = session && !linkedId ? session.userId : null;
+        if (session && (await heroCount(sql, session.userId)) >= MAX_HEROES) {
+          return send(req, res, 409, { error: "hero_limit", message: `На аккаунте уже ${MAX_HEROES} героев` });
+        }
+        const userId = session ? session.userId : null;
         await sql`
           INSERT INTO players (id, name, class_id, data, updated_at, token_hash, user_id)
           VALUES (${id}, ${name}, ${classId}, ${data}, ${updatedAt}, ${hashToken(token)}, ${userId})
           ON CONFLICT (id) DO NOTHING
         `;
-        if (session && !linkedId) await attachPlayer(sql, session.userId, id);
         return send(req, res, 200, { success: true, playerId: id, updatedAt, token });
       }
       const row = existing[0];
@@ -647,15 +703,21 @@ const server = http.createServer(async (req, res) => {
       return send(req, res, 404, { error: "Not found" });
     }
 
-    if (method === "GET" && (reqPath === "/" || reqPath === "/play" || reqPath === "/play/" || reqPath === "/game" || reqPath === "/play/index.html")) {
+    // "/" отдаёт тонкую оболочку с iframe: на iPhone обновление игры перезагружает только iframe,
+    // а окно приложения не трогается (иначе внизу остаётся полоса 62 px).
+    if (method === "GET" && reqPath === "/") {
+      try {
+        return sendHtml(req, res, fs.readFileSync(path.join(publicDir, "shell.html"), "utf8"));
+      } catch (e) {
+        console.error(e);
+        return send(req, res, 404, { error: "Not found" });
+      }
+    }
+
+    if (method === "GET" && (reqPath === "/play" || reqPath === "/play/" || reqPath === "/game" || reqPath === "/play/index.html")) {
       try {
         const html = injectVersions(fs.readFileSync(gameFile, "utf8"));
-        res.writeHead(200, {
-          "Content-Type": "text/html; charset=utf-8",
-          "Cache-Control": "no-cache",
-          "X-Content-Type-Options": "nosniff",
-        });
-        return res.end(html);
+        return sendHtml(req, res, html);
       } catch (e) {
         console.error(e);
         return send(req, res, 404, { error: "Not found" });
@@ -665,12 +727,7 @@ const server = http.createServer(async (req, res) => {
     if (method === "GET" && (reqPath === "/admin" || reqPath === "/admin/")) {
       try {
         const html = fs.readFileSync(path.join(publicDir, "admin.html"), "utf8");
-        res.writeHead(200, {
-          "Content-Type": "text/html; charset=utf-8",
-          "Cache-Control": "no-cache",
-          "X-Content-Type-Options": "nosniff",
-        });
-        return res.end(html);
+        return sendHtml(req, res, html);
       } catch (e) {
         console.error(e);
         return send(req, res, 404, { error: "Not found" });

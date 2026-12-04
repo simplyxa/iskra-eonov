@@ -15,6 +15,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: superfly/flyctl-actions/setup-flyctl@master
-      - run: flyctl deploy --remote-only
+      - run: >-
+          flyctl deploy --remote-only
+          --build-arg GAME_BUILD_NUMBER=${{ github.run_number }}
+          --build-arg GAME_GIT_SHA=${{ github.sha }}
+          --build-arg GAME_BUILD_TIME=${{ github.event.head_commit.timestamp }}
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}

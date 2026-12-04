@@ -19,6 +19,7 @@ const AUTH_WINDOW_MS = 60_000;
 const authHits = new Map();
 
 export const BAN_MESSAGE = "Аккаунт заблокирован";
+export const MAX_HEROES = 5;
 
 export function adminLoginsFromEnv(raw = process.env.ADMIN_LOGINS) {
   return [...new Set(String(raw || "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean))];
@@ -96,7 +97,9 @@ export async function initAuthTables(sql) {
     )
   `;
   await sql`ALTER TABLE players ADD COLUMN IF NOT EXISTS user_id UUID`;
-  await sql`CREATE UNIQUE INDEX IF NOT EXISTS players_one_per_user ON players (user_id) WHERE user_id IS NOT NULL`;
+  // Раньше на аккаунт полагался один герой (уникальный индекс). Теперь до MAX_HEROES.
+  await sql`DROP INDEX IF EXISTS players_one_per_user`;
+  await sql`CREATE INDEX IF NOT EXISTS players_user_id ON players (user_id) WHERE user_id IS NOT NULL`;
 }
 
 export function allowAuthAttempt(ip) {
@@ -139,9 +142,41 @@ export async function getSessionUser(sql, presented) {
   };
 }
 
-export async function playerIdForUser(sql, userId) {
-  const rows = await sql`SELECT id FROM players WHERE user_id = ${userId} LIMIT 1`;
+// Герой аккаунта: указанный (если он принадлежит этому аккаунту), иначе самый свежий.
+export async function playerIdForUser(sql, userId, preferredId) {
+  if (preferredId) {
+    const own = await sql`SELECT id FROM players WHERE id = ${preferredId} AND user_id = ${userId}`;
+    if (own.length) return own[0].id;
+  }
+  const rows = await sql`SELECT id FROM players WHERE user_id = ${userId} ORDER BY updated_at DESC LIMIT 1`;
   return rows[0]?.id || null;
+}
+
+export async function heroCount(sql, userId) {
+  const rows = await sql`SELECT COUNT(*)::int AS n FROM players WHERE user_id = ${userId}`;
+  return rows[0]?.n || 0;
+}
+
+export async function listHeroes(sql, userId) {
+  const rows = await sql`
+    SELECT id, name, class_id, updated_at,
+           data->'player'->>'level' AS level,
+           data->'player'->>'className' AS class_name
+    FROM players
+    WHERE user_id = ${userId}
+    ORDER BY created_at ASC, id ASC
+  `;
+  return rows.map((r) => {
+    const level = Number(r.level);
+    return {
+      playerId: r.id,
+      name: r.name,
+      classId: r.class_id,
+      className: r.class_name || null,
+      level: Number.isFinite(level) && level > 0 ? level : 1,
+      updatedAt: r.updated_at,
+    };
+  });
 }
 
 export async function authorizePlayerAccess(sql, presented, playerRow) {
@@ -174,8 +209,7 @@ async function uniqueSocialLogin(sql, provider, rawName) {
 
 async function attachPlayer(sql, userId, playerId) {
   if (!playerId) return null;
-  const existing = await playerIdForUser(sql, userId);
-  if (existing) return existing;
+  if ((await heroCount(sql, userId)) >= MAX_HEROES) return null;
   const rows = await sql`
     UPDATE players
     SET user_id = ${userId}
@@ -220,6 +254,9 @@ async function userPublic(sql, userId, session) {
     userId,
     login: users[0].login,
     role: users[0].role === "admin" ? "admin" : "player",
+    heroes: await listHeroes(sql, userId),
+    maxHeroes: MAX_HEROES,
+    // Самый свежий герой оставлен для совместимости со старыми клиентами.
     playerId: player ? player.playerId : null,
     name: player?.name,
     classId: player?.classId,
@@ -387,6 +424,40 @@ export async function handleAuth(req, res, ctx) {
     await maybePromoteAdmin(sql, row.id, parsed.key);
     const session = await createSession(sql, row.id);
     return send(req, res, 200, await userPublic(sql, row.id, session));
+  }
+
+  if (method === "POST" && reqPath === "/api/auth/heroes/delete") {
+    const session = await getSessionUser(sql, presented);
+    if (!session) return send(req, res, 401, { error: "Unauthorized" });
+    if (session.bannedAt) return send(req, res, 403, { error: "banned", message: BAN_MESSAGE });
+    const body = await readBody(req);
+    if (!isUuid(body.playerId)) return send(req, res, 400, { error: "Invalid request" });
+    const removed = await sql`
+      DELETE FROM players WHERE id = ${body.playerId} AND user_id = ${session.userId} RETURNING id
+    `;
+    if (!removed.length) return send(req, res, 404, { error: "Герой не найден" });
+    return send(req, res, 200, { success: true, heroes: await listHeroes(sql, session.userId), maxHeroes: MAX_HEROES });
+  }
+
+  if (method === "POST" && reqPath === "/api/auth/heroes/attach") {
+    if (!allowAuthAttempt(clientIp(req))) return send(req, res, 429, { error: "Too many requests" });
+    const session = await getSessionUser(sql, presented);
+    if (!session) return send(req, res, 401, { error: "Unauthorized" });
+    if (session.bannedAt) return send(req, res, 403, { error: "banned", message: BAN_MESSAGE });
+    const body = await readBody(req);
+    if (!isUuid(body.playerId) || typeof body.playerToken !== "string") {
+      return send(req, res, 400, { error: "Invalid request" });
+    }
+    const rows = await sql`SELECT id, token_hash, user_id FROM players WHERE id = ${body.playerId}`;
+    if (!rows.length || rows[0].user_id || !tokenMatches(body.playerToken, rows[0].token_hash)) {
+      return send(req, res, 404, { error: "Герой не найден" });
+    }
+    if ((await heroCount(sql, session.userId)) >= MAX_HEROES) {
+      return send(req, res, 409, { error: "hero_limit", message: `На аккаунте уже ${MAX_HEROES} героев` });
+    }
+    const attached = await attachPlayer(sql, session.userId, rows[0].id);
+    if (!attached) return send(req, res, 409, { error: "hero_limit", message: `На аккаунте уже ${MAX_HEROES} героев` });
+    return send(req, res, 200, { success: true, playerId: attached, heroes: await listHeroes(sql, session.userId), maxHeroes: MAX_HEROES });
   }
 
   if (method === "POST" && reqPath === "/api/auth/telegram") {

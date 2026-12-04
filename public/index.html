@@ -2,11 +2,11 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0b1214" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="Aeonira" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
@@ -35,11 +35,13 @@
 }
 
 html {
+  /* На iPhone в режиме приложения страница бывает короче экрана на высоту строки состояния (62 px).
+     Этот хвост красится цветом html, поэтому делаем его цветом нижнего меню, а не чёрным. */
+  background: #121c1f;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   touch-action: manipulation;
-  height: 100%;
-  overflow: hidden;
+  min-height: 100%;
   overscroll-behavior: none;
 }
 
@@ -56,12 +58,13 @@ body {
   background: var(--bg);
   color: var(--text);
   line-height: 1.5;
-  height: 100%;
+  /* Как в Northfall: тело не fixed, высота по экрану (dvh). */
+  height: 100vh;
+  height: 100dvh;
+  min-height: 100%;
   width: 100%;
   overflow: hidden;
   overscroll-behavior: none;
-  position: fixed;
-  inset: 0;
   touch-action: manipulation;
 }
 
@@ -83,7 +86,7 @@ body {
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: calc(2rem + env(safe-area-inset-top, 0px)) calc(2rem + env(safe-area-inset-right, 0px)) calc(2rem + env(safe-area-inset-bottom, 0px)) calc(2rem + env(safe-area-inset-left, 0px));
+  padding: calc(2rem + var(--sa-top, env(safe-area-inset-top, 0px))) calc(2rem + var(--sa-right, env(safe-area-inset-right, 0px))) calc(2rem + var(--sa-bottom, env(safe-area-inset-bottom, 0px))) calc(2rem + var(--sa-left, env(safe-area-inset-left, 0px)));
   background-color: #0b1214;
   background-image:
     linear-gradient(to bottom, rgba(8, 14, 16, 0.35) 0%, rgba(8, 14, 16, 0.78) 55%, rgba(8, 14, 16, 0.92) 100%),
@@ -158,16 +161,37 @@ body {
   max-width: 280px;
 }
 
+/* ===== Кабинет героев (титульный экран залогиненного) ===== */
+body.logged-in #btn-continue,
+body.logged-in #btn-new-game,
+body.logged-in #btn-title-auth { display: none !important; }
+.hero-cabinet { width: 100%; max-width: 420px; margin: 0.4rem 0 1rem; text-align: left; }
+.cabinet-title { font-size: 1rem; font-weight: 600; color: var(--gold); text-align: center; margin-bottom: 0.6rem; }
+.cab-slot {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
+  padding: 0.6rem 0.75rem; margin-bottom: 0.5rem;
+  background: rgba(18, 28, 31, 0.88); border: 1px solid var(--border); border-radius: 8px;
+}
+.cab-slot.empty { border-style: dashed; }
+.cab-slot.guest { border-color: var(--gold); }
+.cab-info { display: flex; flex-direction: column; min-width: 0; }
+.cab-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.cab-meta, .cab-empty, .cabinet-note { color: var(--text-muted); font-size: 0.85rem; }
+.cabinet-note { text-align: center; margin-bottom: 0.5rem; }
+.cab-actions { display: flex; gap: 0.4rem; flex-shrink: 0; }
+.cab-actions button, .cab-slot > button, #btn-cabinet-logout { width: auto; padding: 0.4rem 0.7rem; font-size: 0.9rem; }
+#btn-cabinet-logout { display: block; margin: 0.4rem auto 0; }
+
 /* ===== Создание персонажа ===== */
 #screen-create {
-  padding: calc(0.9rem + env(safe-area-inset-top, 0px)) calc(0.9rem + env(safe-area-inset-right, 0px)) calc(0.9rem + env(safe-area-inset-bottom, 0px)) calc(0.9rem + env(safe-area-inset-left, 0px));
+  padding: calc(0.9rem + var(--sa-top, env(safe-area-inset-top, 0px))) calc(0.9rem + var(--sa-right, env(safe-area-inset-right, 0px))) calc(0.9rem + var(--sa-bottom, env(safe-area-inset-bottom, 0px))) calc(0.9rem + var(--sa-left, env(safe-area-inset-left, 0px)));
   max-width: 900px;
   margin: 0 auto;
-  display: flex;
   flex-direction: column;
   box-sizing: border-box;
 }
 #screen-create.active {
+  display: flex;
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
@@ -1268,13 +1292,19 @@ html.reduce-motion .fighter-enemy.is-telegraph .fighter-art-wrap { animation: no
 }
 .forge-slot {
   border-radius: 10px;
-  padding: 7px 2px;
+  padding: 6px 3px;
   text-align: center;
   overflow: hidden;
-  text-overflow: ellipsis;
+  text-overflow: clip;
+  white-space: normal;
+  line-height: 1.2;
   min-width: 0;
   width: 100%;
   box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.7em;
 }
 .forge-cost, .forge-hint {
   font-size: 0.8rem;
@@ -1603,6 +1633,16 @@ html.reduce-motion .ability-btn.is-waiting .cd-sweep { display: none; }
   padding: 0.7rem;
   margin-bottom: 0.6rem;
 }
+.inv-item.is-class-lock { opacity: 0.88; }
+.class-tag {
+  display: inline-block;
+  margin-top: 3px;
+  font-size: 0.72rem;
+  color: #9ec9c4;
+  overflow-wrap: break-word;
+}
+.inv-item.is-class-lock .class-tag,
+.forge-item.is-class-lock .class-tag { color: #e8b4b4; }
 .quest-title, .inv-name, .ability-name {
   font-weight: 600;
   margin-bottom: 0.3rem;
@@ -1729,6 +1769,10 @@ button.btn-flee {
 body {
   background: #070c0e;
 }
+/* Хвост ниже игрового экрана на iPhone красим цветом нижнего меню. */
+body:has(#screen-game.active) {
+  background: #121c1f;
+}
 #screen-game {
   display: none;
   flex-direction: column;
@@ -1745,6 +1789,18 @@ body {
 #screen-game.active {
   display: flex;
 }
+/* Как в Northfall: оболочку крепим к окну (fixed), а не к высоте html. На iPhone в режиме приложения
+   высота html бывала короче экрана на 62 px, и под меню оставалась полоса. */
+#screen-game.active {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: auto;
+  max-height: none;
+  margin: 0 auto;
+}
 @media (min-width: 900px) {
   #screen-game {
     max-width: 600px;
@@ -1756,9 +1812,9 @@ body {
   z-index: 20;
   background: var(--bg2);
   border-bottom: 1px solid var(--border);
-  padding-top: env(safe-area-inset-top, 0px);
-  padding-left: env(safe-area-inset-left, 0px);
-  padding-right: env(safe-area-inset-right, 0px);
+  padding-top: var(--sa-top, env(safe-area-inset-top, 0px));
+  padding-left: var(--sa-left, env(safe-area-inset-left, 0px));
+  padding-right: var(--sa-right, env(safe-area-inset-right, 0px));
 }
 .xp-track {
   position: relative;
@@ -1780,8 +1836,8 @@ html.reduce-motion .xp-bar { transition: none; }
   justify-content: space-between;
   gap: 0.6rem;
   padding: 0.5rem 0.7rem 0.55rem;
-  padding-left: max(0.7rem, env(safe-area-inset-left, 0px));
-  padding-right: max(0.7rem, env(safe-area-inset-right, 0px));
+  padding-left: max(0.7rem, var(--sa-left, env(safe-area-inset-left, 0px)));
+  padding-right: max(0.7rem, var(--sa-right, env(safe-area-inset-right, 0px)));
 }
 .etherit-block {
   position: relative;
@@ -2022,10 +2078,11 @@ html.reduce-motion #btn-etherit-plus:active:not(:disabled) {
   gap: 0;
   background: var(--bg2);
   border-top: 1px solid var(--border);
-  padding: 0.2rem env(safe-area-inset-right, 0px) 0.15rem env(safe-area-inset-left, 0px);
+  padding: 0.2rem var(--sa-right, env(safe-area-inset-right, 0px)) 0.15rem var(--sa-left, env(safe-area-inset-left, 0px));
   z-index: 20;
 }
 .game-version {
+  display: none; /* версия есть в Настройках; полоса под меню не нужна */
   flex: none;
   text-align: center;
   font-size: 10px;
@@ -2033,7 +2090,7 @@ html.reduce-motion #btn-etherit-plus:active:not(:disabled) {
   color: var(--text-muted);
   opacity: 0.75;
   background: var(--bg2);
-  padding: 1px 8px calc(4px + env(safe-area-inset-bottom, 0px));
+  padding: 1px 8px calc(4px + var(--sa-bottom, env(safe-area-inset-bottom, 0px)));
   user-select: none;
 }
 #screen-title .game-version-text,
@@ -2123,6 +2180,23 @@ html.reduce-motion #btn-etherit-plus:active:not(:disabled) {
   background-size: cover;
   background-position: center 42%;
   background-repeat: no-repeat;
+}
+/* Слои из отдельных картинок с прозрачностью (HOME_LAYERS). Пока файлов нет, работает старая сцена. */
+.home-layer-art {
+  /* Запас по краям только под сдвиг слоёв (до 30 px), чтобы показывать больше картинки. */
+  inset: -7%;
+  width: 114%;
+  height: 114%;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.home-layer-art.ready { opacity: 1; }
+.home-layer-art.is-var { transition: none; }
+.home-layer-art.is-base { background-color: #081014; }
+.home-layer-art.is-front { z-index: 4; }
+.home-scene.is-layered > .home-layer:not(.home-layer-art) {
+  opacity: 0;
+  transition: opacity 0.6s ease;
 }
 .home-layer-far {
   z-index: 0;
@@ -3273,7 +3347,7 @@ html.reduce-motion .scene-menu-card { transition: none; }
   background: var(--bg2);
   border: 1px solid var(--border);
   border-radius: 16px 16px 0 0;
-  padding: 1.1rem 1.1rem calc(1.1rem + env(safe-area-inset-bottom, 0px));
+  padding: 1.1rem 1.1rem calc(1.1rem + var(--sa-bottom, env(safe-area-inset-bottom, 0px)));
   width: 100%;
   max-width: 560px;
   max-height: 86dvh;
@@ -3297,10 +3371,10 @@ html.reduce-motion .home-sheet { transition: none !important; }
   justify-content: center;
   overflow: visible;
   padding:
-    max(22px, env(safe-area-inset-top, 0px))
-    max(20px, env(safe-area-inset-right, 0px))
-    max(22px, env(safe-area-inset-bottom, 0px))
-    max(20px, env(safe-area-inset-left, 0px));
+    max(22px, var(--sa-top, env(safe-area-inset-top, 0px)))
+    max(20px, var(--sa-right, env(safe-area-inset-right, 0px)))
+    max(22px, var(--sa-bottom, env(safe-area-inset-bottom, 0px)))
+    max(20px, var(--sa-left, env(safe-area-inset-left, 0px)));
   background: rgba(0, 0, 0, 0.74);
 }
 .modal-card.modal-framed {
@@ -3321,7 +3395,7 @@ html.reduce-motion .home-sheet { transition: none !important; }
   border-image-slice: 160;
   border-image-repeat: stretch;
   padding: 0.7rem 0.85rem 0.9rem;
-  max-height: min(78dvh, calc(100dvh - 56px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
+  max-height: min(78dvh, calc(100dvh - 56px - var(--sa-top, env(safe-area-inset-top, 0px)) - var(--sa-bottom, env(safe-area-inset-bottom, 0px))));
   overflow: visible;
   background: var(--frame-glow), #121c1f;
   background-clip: padding-box;
@@ -3487,8 +3561,8 @@ html.reduce-motion .home-sheet { transition: none !important; }
 
 @media (max-width: 600px) {
   #screen-game.active {
-    height: 100%;
-    max-height: 100%;
+    height: auto;
+    max-height: none;
     min-height: 0;
   }
   .main-area { flex: none; flex-direction: column; overflow: visible; }
@@ -3531,7 +3605,7 @@ html.reduce-motion .home-sheet { transition: none !important; }
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: calc(2rem + env(safe-area-inset-top, 0px)) 1.5rem calc(2rem + env(safe-area-inset-bottom, 0px));
+  padding: calc(2rem + var(--sa-top, env(safe-area-inset-top, 0px))) 1.5rem calc(2rem + var(--sa-bottom, env(safe-area-inset-bottom, 0px)));
   background-color: #0b1214;
   background-image:
     linear-gradient(to bottom, rgba(8, 14, 16, 0.45) 0%, rgba(8, 14, 16, 0.82) 55%, rgba(8, 14, 16, 0.94) 100%),
@@ -3571,7 +3645,7 @@ html.reduce-motion .home-sheet { transition: none !important; }
 }
 .boot-bar-fill {
   height: 100%;
-  width: 0;
+  width: 6%;
   background: linear-gradient(90deg, #147e78, #3ec8c0, #d4a24a);
   transition: width 0.25s ease;
 }
@@ -3781,6 +3855,33 @@ html.reduce-motion .home-sheet { transition: none !important; }
   box-shadow: 0 0 0 2px var(--bg);
 }
 .nav-badge[hidden] { display: none !important; }
+
+/* Уровень персонажа: золотое кольцо у значка в нижнем меню */
+.nav-level {
+  position: absolute;
+  top: 3px;
+  left: calc(50% - 30px);
+  min-width: 19px;
+  height: 19px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  border-radius: 99px;
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(#10181b, #10181b) padding-box,
+    linear-gradient(145deg, #f3d98a, #b98a2e 55%, #f0cf7a) border-box;
+  color: #f3d98a;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 16px;
+  text-align: center;
+  letter-spacing: 0;
+  text-shadow: 0 0 6px rgba(243, 217, 138, 0.55);
+  box-shadow: 0 0 0 2px var(--bg), 0 0 8px rgba(243, 217, 138, 0.35);
+  pointer-events: none;
+}
+.nav-level[hidden] { display: none !important; }
+.nav-btn.active .nav-level { box-shadow: 0 0 0 2px var(--bg), 0 0 10px rgba(243, 217, 138, 0.55); }
 
 .talent-entry {
   display: flex;
@@ -4139,11 +4240,466 @@ html.reduce-motion .home-sheet { transition: none !important; }
   border-radius: 12px;
   padding: 0.55rem;
 }
+/* Merchant: a separate market view, not the location sheet. */
+#view-merchant {
+  padding: .85rem clamp(.7rem, 3vw, 1.4rem) 1.6rem;
+  color: #edf2eb;
+  background: radial-gradient(ellipse at 50% 0%, #182d2c, transparent 30rem), #0b1214;
+}
+#merchant-root { max-width: 48rem; margin-inline: auto; }
+.merchant-controls { position: sticky; z-index: 1; top: 0; background: #111e1e; border-radius: .65rem; }
+.merchant-toolbar { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .75rem; }
+.merchant-toolbar button, .merchant-card button { min-height: 44px; }
+.merchant-balance { display: flex; align-items: center; gap: .45rem; border: 1px solid #7e6643; border-radius: .6rem; padding: .4rem .65rem; background: #181d1b; color: #ffdfa0; font-size: .83rem; }
+.merchant-balance img { width: 1.5rem; height: 1.5rem; border-radius: .25rem; }
+.merchant-hero {
+  min-height: 9rem; display: flex; align-items: center; gap: clamp(.65rem, 3vw, 1.25rem);
+  padding: clamp(.75rem, 3vw, 1.2rem); border: 1px solid #857044; border-radius: .85rem;
+  background: linear-gradient(88deg, #101918f2 24%, #101918df 64%, #1019187a), center 44% / cover url("/art/loc_market_square.webp?v=__ART_VERSION__"), #121e1d;
+  box-shadow: inset 0 0 1.1rem #0b0f10, 0 .6rem 1.4rem #060c0c80;
+}
+.merchant-portrait { width: clamp(4rem, 20vw, 6.5rem); aspect-ratio: 1; flex: none; object-fit: cover; border: 1px solid #b39155; border-radius: 45% 45% .55rem .55rem; background: #121918; }
+.merchant-hero h2 { margin: .18rem 0 .3rem; color: #ffe2a3; font-size: clamp(1.35rem, 6vw, 2rem); }
+.merchant-kicker { margin: 0; color: #e1c38a; font-size: .69rem; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; }
+.merchant-quote { margin: 0; color: #e0ece7; font-size: .83rem; line-height: 1.35; }
+.merchant-section { margin-top: .85rem; }
+.merchant-section h3 { margin: .15rem 0 .55rem; font-size: .9rem; color: #ead3a2; }
+.merchant-grid { display: grid; grid-template-columns: 1fr; gap: .55rem; }
+@media (min-width: 665px) { .merchant-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.merchant-card {
+  min-width: 0; display: grid; grid-template-columns: 3.1rem minmax(0, 1fr); gap: .65rem;
+  align-items: start; padding: .62rem; background: linear-gradient(130deg, #1b2625, #111917 78%);
+  border: 1px solid #61543b; border-radius: .7rem;
+}
+.merchant-card > img { width: 100%; aspect-ratio: 1; object-fit: cover; border: 1px solid #736044; border-radius: .42rem; background: #0c1415; }
+.merchant-card h4 { margin: 0; color: #f5dc9f; font-size: .96rem; overflow-wrap: anywhere; }
+.merchant-card p { margin: .21rem 0 0; color: #c9d9d4; font-size: .77rem; line-height: 1.35; }
+.merchant-card p.merchant-bonus { color: #9dd9c8; font-weight: 700; }
+.merchant-card .merchant-card-actions { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: .35rem; }
+.merchant-price { color: #edce8d; font-size: .78rem; }
+.merchant-card button { padding: .35rem .65rem; }
+.merchant-note { margin: 0 0 .75rem; padding: 0 .6rem .55rem; font-size: .79rem; color: #f0d7a1; }
+.merchant-note:empty { position: absolute; padding: 0; margin: 0; }
 .shop-row img { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; }
 .shop-row .name { font-weight: 700; color: var(--gold); }
 .shop-row .desc { font-size: 0.76rem; color: var(--text-muted); margin-top: 0.15rem; }
 .shop-row .price { font-size: 0.8rem; color: var(--gold); margin-bottom: 0.3rem; text-align: right; }
 
+
+/* ===== Боевая сцена v2: сцена на весь экран, кнопки боя поверх неё ===== */
+.combat-page {
+  position: relative;
+  overflow: hidden;
+  justify-content: flex-end;
+}
+.combat-page .battle-stage {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  z-index: 1;
+}
+.combat-page .battle-bg { filter: brightness(0.7) saturate(1.12); transform: scale(1.04); }
+.combat-page .battle-bg::after {
+  background:
+    linear-gradient(to top, rgba(7,11,13,0.96) 0%, rgba(7,11,13,0.55) 30%, rgba(7,11,13,0) 58%),
+    linear-gradient(to bottom, rgba(7,11,13,0.7) 0%, rgba(7,11,13,0) 20%);
+}
+.combat-page-top {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  z-index: 12;
+  background: linear-gradient(to bottom, rgba(7,11,13,0.78), rgba(7,11,13,0));
+  border-bottom: 0;
+  padding: 10px 12px 22px;
+  gap: 6px 8px;
+  pointer-events: none;
+}
+.combat-page-top > * { pointer-events: auto; }
+.combat-page-top .combat-loc {
+  font-size: 0.9rem;
+  letter-spacing: 0.03em;
+  text-shadow: 0 1px 6px #000;
+}
+.combat-page-top .turn-label,
+.combat-page-top .btn-combat-pause,
+.combat-page-top .hunt-bar button {
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.combat-page .fighters {
+  align-items: flex-start;
+  gap: 10px;
+  padding: 58px 12px 0;
+}
+.combat-page .fighter { width: 47.5%; }
+.combat-page .fighter-hero { margin-top: 26px; }
+.combat-page .fighter-art-wrap,
+.combat-page .fighter-enemy .fighter-art-wrap {
+  height: clamp(150px, 37vh, 360px);
+  border-radius: 18px;
+  border: 1px solid rgba(240, 197, 106, 0.5);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.65), 0 0 24px rgba(60, 200, 220, 0.14), inset 0 0 0 1px rgba(0,0,0,0.35);
+}
+.combat-page .fighter-enemy .fighter-art-wrap { border-color: rgba(255, 110, 100, 0.5); }
+.combat-page .fighter-name {
+  margin-top: 7px;
+  font-size: 0.82rem;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 6px #000, 0 0 10px rgba(0,0,0,0.8);
+}
+.combat-page .battle-stage .bar-wrap { height: 10px; border-radius: 6px; }
+.combat-page .hp-text { font-size: 0.72rem; text-shadow: 0 1px 4px #000; }
+.combat-page .combat-brief-wrap {
+  position: relative;
+  z-index: 6;
+  max-height: none;
+  overflow: visible;
+  padding: 8px 14px 6px;
+  background: linear-gradient(to top, rgba(7,11,13,0.7) 60%, rgba(7,11,13,0));
+}
+.combat-page .combat-brief {
+  min-height: 0;
+  max-height: 3.9em;
+  overflow: hidden;
+  font-size: 0.8rem;
+  color: #dfe8ea;
+  text-shadow: 0 1px 5px #000, 0 0 8px rgba(0,0,0,0.9);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 40%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 40%);
+}
+.combat-page .btn-full-log { margin-top: 2px; font-size: 0.72rem; opacity: 0.85; }
+.combat-page .combat-actions {
+  position: relative;
+  z-index: 8;
+  background: linear-gradient(to top, rgba(7,11,13,0.97) 72%, rgba(7,11,13,0));
+  border-top: 0;
+  padding: 6px 10px 10px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: "items tools" "abil abil" "main main";
+  gap: 8px;
+  align-items: center;
+}
+.combat-page .combat-act-items { grid-area: items; flex-wrap: wrap; gap: 6px; }
+
+.combat-page .combat-act-tools { grid-area: tools; gap: 6px; justify-self: end; }
+.combat-page .combat-act-tools button:not(.auto-btn) {
+  flex: none;
+  height: 32px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  background: rgba(10, 16, 19, 0.82);
+  border: 1px solid rgba(255,255,255,0.18);
+}
+.combat-page .combat-act-tools button.is-on:not(.auto-btn) {
+  border-color: #f0c56a;
+  color: #ffe9b0;
+  box-shadow: 0 0 10px rgba(240,197,106,0.4);
+}
+.combat-page .combat-act-abilities {
+  grid-area: abil;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.combat-page .combat-act-abilities .ability-btn {
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  height: 80px;
+  min-height: 80px;
+  padding: 6px 3px 5px;
+  border-radius: 16px;
+  text-align: center;
+  background: radial-gradient(circle at 50% 28%, rgba(60,200,220,0.16), transparent 62%), rgba(10, 16, 19, 0.86);
+  border: 1px solid rgba(240, 197, 106, 0.45);
+  box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+}
+.combat-page .combat-act-abilities .ability-btn:not(:disabled):active { transform: scale(0.96); }
+.combat-page .combat-act-abilities .ability-btn:disabled:not(.is-empty) { opacity: 0.6; }
+.combat-page .combat-act-abilities .ability-btn .ability-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  flex: none;
+}
+.combat-page .combat-act-abilities .ability-btn .ab-name {
+  flex: none;
+  width: 100%;
+  font-size: 0.6rem;
+  line-height: 1.1;
+  max-height: 2.2em;
+  overflow: hidden;
+  text-align: center;
+}
+.combat-page .combat-act-abilities .ability-btn .ab-cost {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  margin: 0;
+  padding: 0 5px;
+  min-width: 16px;
+  line-height: 15px;
+  border-radius: 999px;
+  background: rgba(7, 11, 13, 0.92);
+  border: 1px solid rgba(240, 197, 106, 0.55);
+  font-size: 0.62rem;
+  font-weight: 700;
+}
+.combat-page .combat-act-abilities .ability-btn .cd-num {
+  left: 0; right: 0; bottom: auto;
+  top: 50%;
+  transform: translateY(-50%);
+  text-align: center;
+  font-size: 1rem;
+}
+.combat-page .combat-act-abilities .ability-btn.is-empty {
+  font-size: 0.68rem;
+  justify-content: center;
+  background: rgba(10, 16, 19, 0.5);
+}
+.combat-page .combat-act-main { grid-area: main; grid-template-columns: 1fr 104px; gap: 8px; }
+.combat-page .combat-act-main .btn-attack {
+  height: 58px;
+  border-radius: 18px;
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #1f8f8a, #136a68);
+  border: 1px solid rgba(240, 197, 106, 0.6);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.18);
+}
+.combat-page .combat-act-main .btn-attack:disabled { filter: saturate(0.5) brightness(0.8); }
+.combat-page .combat-act-main .btn-flee {
+  height: 58px;
+  border-radius: 18px;
+  font-size: 0.82rem;
+  background: rgba(40, 10, 12, 0.8);
+  border: 1px solid rgba(255, 90, 90, 0.55);
+}
+.combat-page .combat-brief,
+.combat-page .btn-full-log,
+.combat-page #combat-log-full { display: none !important; }
+.combat-page .combat-brief-wrap { padding: 0 14px; background: none; }
+.combat-page .combat-effects:not([hidden]) { padding: 4px 0 6px; }
+@media (max-height: 780px) {
+  .combat-page .fighter-art-wrap,
+  .combat-page .fighter-enemy .fighter-art-wrap { height: clamp(100px, 24vh, 185px); }
+  .combat-page .fighter-hero { margin-top: 8px; }
+  .combat-page .combat-brief { max-height: 2.7em; }
+  .combat-page .fighter-name { margin-top: 4px; font-size: 0.76rem; }
+  .combat-page .battle-stage .bar-wrap { height: 8px; margin-bottom: 2px; }
+  .combat-page .hp-text { margin: 1px 0 2px; font-size: 0.68rem; }
+  .combat-page .combat-act-abilities .ability-btn { height: 68px; min-height: 68px; }
+  .combat-page .combat-act-abilities .ability-btn .ability-icon { width: 32px; height: 32px; }
+  .combat-page .combat-act-main .btn-attack,
+  .combat-page .combat-act-main .btn-flee { height: 50px; }
+  .combat-page .fighters { padding-top: 52px; }
+}
+
+/* ===== Боевая сцена v2.1: кольца перезарядки, слоты зелий, автобой ===== */
+.combat-page .fighter-hero { margin-top: 0; }
+.combat-page .status-row {
+  position: absolute;
+  top: 6px; left: 6px; right: 6px;
+  margin: 0;
+  min-height: 0;
+  z-index: 7;
+  justify-content: flex-start;
+  pointer-events: none;
+}
+.combat-page .telegraph-warn { top: 34px; }
+.cd-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 4px;
+  pointer-events: none;
+  z-index: 5;
+  background: conic-gradient(from 0deg, #f6d27a var(--ready, 100%), rgba(255,255,255,0.3) 0);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.ability-btn.is-cd .cd-ring,
+.potion-slot.is-cd .cd-ring {
+  background: conic-gradient(from 0deg, #5fe3f0 var(--ready, 0%), rgba(255,255,255,0.3) 0);
+  filter: drop-shadow(0 0 4px rgba(95,227,240,0.6));
+}
+.combat-page .combat-act-abilities .ability-btn:disabled:not(.is-empty) { opacity: 0.55; }
+.combat-page .combat-act-abilities .ability-btn.is-cd:disabled { opacity: 1; }
+.combat-page .combat-act-abilities .ability-btn.no-energy { opacity: 0.5; filter: grayscale(1); }
+.combat-page .combat-act-abilities .ability-btn.no-energy .ab-cost { color: #ff8a8a; border-color: #ff8a8a; }
+.combat-page .combat-act-abilities .ability-btn.no-energy .cd-ring { background: rgba(255,255,255,0.18); }
+.combat-page .combat-act-abilities .ability-btn.is-cd .ability-icon,
+.combat-page .combat-act-abilities .ability-btn.is-cd .ab-name { opacity: 0.55; }
+.combat-page .combat-act-abilities .ability-btn { border-color: transparent; }
+.combat-page .combat-act-items { display: flex; gap: 8px; flex-wrap: nowrap; align-items: center; }
+.potion-slot {
+  position: relative;
+  width: 56px; height: 56px;
+  flex: none;
+  padding: 0;
+  margin: 0;
+  border-radius: 16px;
+  border: 1px solid transparent;
+  background: radial-gradient(circle at 50% 30%, rgba(110,255,176,0.16), transparent 65%), rgba(10, 16, 19, 0.88);
+  color: #e8eef0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+}
+.combat-page .combat-act-items .potion-slot { flex: none; width: 56px; height: 56px; padding: 0; border-radius: 16px; }
+.potion-slot img { width: 36px; height: 36px; border-radius: 10px; object-fit: cover; }
+.potion-slot .ps-count {
+  position: absolute;
+  right: 5px; bottom: 3px;
+  font-size: 0.64rem;
+  font-weight: 800;
+  color: #e9fff2;
+  text-shadow: 0 1px 3px #000, 0 0 4px #000;
+  z-index: 4;
+}
+.potion-slot .cd-num {
+  position: absolute;
+  left: 0; right: 0; top: 50%;
+  transform: translateY(-50%);
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #fff1c8;
+  text-shadow: 0 1px 4px #000;
+  z-index: 4;
+  pointer-events: none;
+}
+.potion-slot.is-blocked { opacity: 0.6; }
+.potion-slot.is-cd img { filter: brightness(0.55); }
+.potion-slot.is-empty {
+  border: 1px dashed rgba(255,255,255,0.28);
+  background: rgba(10, 16, 19, 0.5);
+  color: rgba(255,255,255,0.55);
+  opacity: 1;
+}
+.potion-slot .ps-plus { font-size: 1.5rem; line-height: 1; font-weight: 300; }
+.combat-page .combat-act-tools { grid-area: tools; justify-self: end; }
+.auto-btn {
+  position: relative;
+  width: 56px; height: 56px;
+  margin: 0; padding: 0;
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,0.18);
+  background: rgba(10, 16, 19, 0.88);
+  color: rgba(232,238,240,0.8);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+}
+.auto-btn svg { width: 26px; height: 26px; fill: currentColor; }
+.auto-btn .auto-label { font-size: 0.52rem; font-weight: 800; letter-spacing: 0.08em; }
+.auto-btn.is-on {
+  color: #ffe9b0;
+  border-color: #f0c56a;
+  background: radial-gradient(circle at 50% 35%, rgba(240,197,106,0.28), transparent 70%), rgba(10, 16, 19, 0.92);
+  box-shadow: 0 0 14px rgba(240,197,106,0.45);
+}
+.auto-btn.is-on svg { animation: auto-spin 3.2s linear infinite; }
+@keyframes auto-spin { to { transform: rotate(360deg); } }
+html.reduce-motion .auto-btn.is-on svg { animation: none; }
+.potions-hint { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.7rem; }
+.potions-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 0.8rem; }
+.potions-list button {
+  display: flex; align-items: center; gap: 10px;
+  text-align: left;
+  width: 100%;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(10, 16, 19, 0.85);
+  color: #e8eef0;
+}
+.potions-list button.is-current { border-color: #f0c56a; }
+.potions-list img { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; flex: none; }
+.potions-list .pl-name { font-weight: 600; font-size: 0.9rem; }
+.potions-list .pl-desc { font-size: 0.74rem; color: var(--text-muted); }
+.pack-potions { display: flex; gap: 8px; align-items: center; margin: 0 0 12px; }
+.pack-potions-title { font-size: 0.8rem; color: var(--gold); margin: 4px 0 6px; }
+@media (max-height: 780px) {
+  .potion-slot, .auto-btn, .combat-page .combat-act-items .potion-slot { width: 48px; height: 48px; }
+  .potion-slot img { width: 30px; height: 30px; }
+  .auto-btn svg { width: 22px; height: 22px; }
+}
+
+/* ===== Пантеон (гильдия) ===== */
+.pn { padding: 12px 14px 90px; color: #e8eef0; }
+.pn h2 { margin: 0 0 4px; font-size: 1.25rem; color: #f0c56a; }
+.pn-sub { margin: 0 0 12px; font-size: .82rem; color: var(--text-muted); }
+.pn-tabs { display: flex; gap: 6px; margin: 10px 0 12px; overflow-x: auto; }
+.pn-tabs button { flex: 1 0 auto; margin: 0; padding: 8px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,.16); background: rgba(10,16,19,.8); color: #cfd8db; font-size: .82rem; position: relative; }
+.pn-tabs button.on { border-color: #f0c56a; color: #ffe9b0; background: rgba(240,197,106,.12); }
+.pn-dot { position: absolute; top: -4px; right: -2px; min-width: 16px; height: 16px; border-radius: 999px; background: #d23a36; color: #fff; font-size: .65rem; line-height: 16px; text-align: center; padding: 0 3px; }
+.pn-card { border: 1px solid rgba(240,197,106,.28); border-radius: 14px; background: rgba(10,16,19,.82); padding: 10px 12px; margin-bottom: 10px; }
+.pn-row { display: flex; align-items: center; gap: 10px; }
+.pn-emblem { flex: none; width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; color: #f0c56a; background: radial-gradient(circle at 50% 35%, rgba(240,197,106,.22), rgba(10,16,19,.9) 70%); border: 1px solid rgba(240,197,106,.45); }
+.pn-grow { flex: 1; min-width: 0; }
+.pn-name { font-weight: 700; font-size: .98rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pn-meta { font-size: .76rem; color: var(--text-muted); }
+.pn-btn { margin: 0; padding: 8px 14px; border-radius: 12px; border: 1px solid #f0c56a; background: rgba(240,197,106,.14); color: #ffe9b0; font-size: .82rem; white-space: nowrap; }
+.pn-btn:disabled { opacity: .45; }
+.pn-btn.alt { border-color: rgba(255,255,255,.22); background: rgba(10,16,19,.8); color: #cfd8db; }
+.pn-btn.danger { border-color: #d23a36; color: #ff9c98; background: rgba(210,58,54,.1); }
+.pn-btn.sm { padding: 5px 10px; font-size: .74rem; border-radius: 10px; }
+.pn input[type=text], .pn input[type=number], .pn textarea { width: 100%; box-sizing: border-box; margin: 4px 0 8px; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.2); background: rgba(5,9,11,.9); color: #e8eef0; font: inherit; font-size: .92rem; }
+.pn textarea { min-height: 64px; resize: none; }
+.pn label { font-size: .78rem; color: var(--text-muted); }
+.pn-emblems { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+.pn-emblems button { margin: 0; width: 44px; height: 44px; border-radius: 12px; border: 1px solid rgba(255,255,255,.18); background: rgba(10,16,19,.8); color: #cfd8db; font-size: 1.3rem; }
+.pn-emblems button.on { border-color: #f0c56a; color: #f0c56a; box-shadow: 0 0 10px rgba(240,197,106,.4); }
+.pn-bar { height: 8px; border-radius: 999px; background: rgba(255,255,255,.1); overflow: hidden; margin: 6px 0 4px; }
+.pn-bar > i { display: block; height: 100%; background: linear-gradient(90deg, #5fe3f0, #f0c56a); }
+.pn-role { font-size: .68rem; padding: 2px 7px; border-radius: 999px; border: 1px solid rgba(240,197,106,.5); color: #f0c56a; }
+.pn-role.elder { border-color: rgba(95,227,240,.5); color: #5fe3f0; }
+.pn-role.member { display: none; }
+.pn-msg { font-size: .82rem; margin: 6px 0; min-height: 1.2em; color: #ffcf8a; }
+.pn-bonus { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: .78rem; margin-top: 8px; }
+.pn-bonus span { padding: 6px 8px; border-radius: 10px; background: rgba(240,197,106,.08); border: 1px solid rgba(240,197,106,.2); }
+
+/* ===== Чат: выезжающая панель ===== */
+#chat-sheet { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+#chat-sheet .cs-back { position: absolute; inset: 0; background: rgba(0,0,0,.45); opacity: 0; transition: opacity .2s; }
+#chat-sheet .cs-panel { position: absolute; left: 0; right: 0; bottom: 0; height: min(72vh, 640px); display: flex; flex-direction: column; background: linear-gradient(180deg, #121c1f, #0a1012); border-top: 1px solid rgba(240,197,106,.55); border-radius: 20px 20px 0 0; transform: translateY(104%); transition: transform .24s ease; padding-bottom: env(safe-area-inset-bottom, 0); box-shadow: 0 -10px 30px rgba(0,0,0,.55); }
+#chat-sheet.open { pointer-events: auto; }
+#chat-sheet.open .cs-back { opacity: 1; }
+#chat-sheet.open .cs-panel { transform: none; }
+html.reduce-motion #chat-sheet .cs-back, html.reduce-motion #chat-sheet .cs-panel { transition: none; }
+.cs-head { display: flex; align-items: center; gap: 6px; padding: 10px 12px 6px; }
+.cs-head::before { content: ""; position: absolute; top: 6px; left: 50%; width: 38px; height: 4px; margin-left: -19px; border-radius: 4px; background: rgba(255,255,255,.25); }
+.cs-tabs { display: flex; gap: 6px; flex: 1; margin-top: 8px; }
+.cs-tabs button { margin: 0; padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.16); background: rgba(10,16,19,.8); color: #cfd8db; font-size: .84rem; position: relative; }
+.cs-tabs button.on { border-color: #f0c56a; color: #ffe9b0; background: rgba(240,197,106,.12); }
+.cs-tabs .cs-dot { position: absolute; top: -3px; right: -1px; width: 10px; height: 10px; border-radius: 50%; background: #d23a36; }
+.cs-close { margin: 8px 0 0; width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 1px solid rgba(255,255,255,.2); background: rgba(10,16,19,.8); color: #cfd8db; font-size: 1.1rem; line-height: 1; }
+.cs-list { flex: 1; overflow-y: auto; padding: 6px 14px; overscroll-behavior: contain; }
+.cs-list .m { margin: 0 0 8px; font-size: .88rem; word-break: break-word; color: #e8eef0; }
+.cs-list .m b { color: #f0c56a; font-weight: 600; }
+.cs-list .m.mine b { color: #5fe3f0; }
+.cs-list .m button { margin: 0 0 0 6px; padding: 0 6px; border: 0; background: none; color: rgba(255,255,255,.35); font-size: .72rem; }
+.cs-empty { padding: 24px 6px; text-align: center; color: var(--text-muted); font-size: .86rem; }
+.cs-form { display: flex; gap: 8px; padding: 8px 12px 12px; }
+.cs-form input { flex: 1; min-width: 0; margin: 0; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.2); background: rgba(5,9,11,.9); color: #e8eef0; font: inherit; font-size: .92rem; }
+.cs-form button { margin: 0; padding: 0 16px; border-radius: 12px; border: 1px solid #f0c56a; background: rgba(240,197,106,.14); color: #ffe9b0; font-size: .86rem; }
+.cs-msg { min-height: 1.1em; padding: 0 14px; font-size: .76rem; color: #ffcf8a; }
   </style>
 </head>
 <body>
@@ -4162,6 +4718,12 @@ html.reduce-motion .home-sheet { transition: none !important; }
     <div class="title-sub">Текстовая RPG в мире бессмертных</div>
     <p class="title-lead">Ходите по локациям, говорите с людьми и сражайтесь.</p>
     <p class="title-note">Прогресс сохраняется сам.</p>
+    <section id="hero-cabinet" class="hero-cabinet" hidden>
+      <h2 class="cabinet-title">Герои · <span id="cabinet-login"></span></h2>
+      <div id="cabinet-slots"></div>
+      <p class="cabinet-note" id="cabinet-note" hidden></p>
+      <button type="button" id="btn-cabinet-logout" class="btn-quiet">Выйти из аккаунта</button>
+    </section>
     <div class="title-buttons">
       <button id="btn-continue" class="btn-primary" style="display: none;">Продолжить</button>
       <button id="btn-new-game" class="btn-primary">Новая игра</button>
@@ -4391,11 +4953,7 @@ html.reduce-motion .home-sheet { transition: none !important; }
       </section>
 
       <section id="view-pantheon" class="game-view scroll-view">
-        <div class="coming-soon">
-          <span class="soon-badge">Скоро</span>
-          <h2>Пантеон</h2>
-          <p>Здесь соберутся гильдии бессмертных: общий герб, залы и помощь в рейдах на боссов. Пока врата закрыты — когда откроются, вы сможете основать свой Пантеон или вступить в чужой.</p>
-        </div>
+        <div id="pantheon-root"></div>
       </section>
 
       <section id="view-character" class="game-view scroll-view">
@@ -4412,6 +4970,10 @@ html.reduce-motion .home-sheet { transition: none !important; }
 
       <section id="view-skillshop" class="game-view scroll-view">
         <div id="skillshop-root"></div>
+      </section>
+
+      <section id="view-merchant" class="game-view scroll-view" aria-labelledby="merchant-title">
+        <div id="merchant-root"></div>
       </section>
 
       <section id="view-hunt" class="game-view scroll-view">
@@ -4470,6 +5032,7 @@ html.reduce-motion .home-sheet { transition: none !important; }
       <button type="button" class="nav-btn" data-view="character">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-3.3 0-10 1.7-10 5v2h20v-2c0-3.3-6.7-5-10-5z"/></svg>
         Персонаж
+        <span class="nav-level" id="nav-level" aria-label="Уровень персонажа" hidden></span>
         <span class="nav-badge" id="talent-nav-badge" hidden></span>
       </button>
       <button type="button" class="nav-btn" data-view="backpack">
@@ -4482,6 +5045,17 @@ html.reduce-motion .home-sheet { transition: none !important; }
       </button>
     </nav>
     <div class="game-version" aria-label="Версия игры"><span class="game-version-text">__GAME_LABEL__</span></div>
+  </div>
+
+  <div id="modal-potions" class="modal-overlay" hidden>
+    <div class="modal-card" role="dialog" aria-labelledby="potions-title">
+      <h2 id="potions-title">Зелья в бой</h2>
+      <p class="potions-hint">В бой берутся три вида зелий. Выберите зелье для этого слота.</p>
+      <div id="potions-list" class="potions-list"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-quiet" data-close-modal="potions">Закрыть</button>
+      </div>
+    </div>
   </div>
 
   <div id="modal-daily" class="modal-overlay" hidden>
@@ -4716,6 +5290,10 @@ html.reduce-motion .home-sheet { transition: none !important; }
         <span>Меньше анимаций</span>
         <button type="button" id="btn-reduce-motion" class="btn-quiet">Выкл.</button>
       </div>
+      <div class="setting-row" id="row-tilt" hidden>
+        <span>Наклон телефона на главной</span>
+        <button type="button" id="btn-tilt" class="btn-quiet">Выкл.</button>
+      </div>
       <div class="admin-preview-box" id="admin-boss-preview" hidden>
         <p class="account-note">Предпросмотр кнопки «В бой» (только для админа, на этом устройстве)</p>
         <div class="setting-row">
@@ -4742,6 +5320,16 @@ html.reduce-motion .home-sheet { transition: none !important; }
             <option value="auto">По сезону</option>
             <option value="on">Включить</option>
             <option value="off">Выключить</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <label for="set-home-season">Сезон на главной</label>
+          <select id="set-home-season">
+            <option value="auto">По дате</option>
+            <option value="winter">Зима</option>
+            <option value="spring">Весна</option>
+            <option value="summer">Лето</option>
+            <option value="autumn">Осень</option>
           </select>
         </div>
       </div>
@@ -4879,6 +5467,198 @@ const Account = {
 
   isLoggedIn() { return !!(this.user && this.user.login); },
 
+  ready: Promise.resolve(),
+  heroes: [],
+  maxHeroes: 5,
+  _heroesLoading: false,
+
+  setHeroes(list, max) {
+    this.heroes = Array.isArray(list) ? list : [];
+    if (Number.isFinite(max) && max > 0) this.maxHeroes = max;
+    this.renderCabinet();
+  },
+
+  // Герой, лежащий в localStorage этого устройства.
+  localHero() {
+    let save = null;
+    try { save = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); } catch { save = null; }
+    if (!save || !save.player) return null;
+    return {
+      playerId: save.playerId || localStorage.getItem(PLAYER_ID_KEY) || null,
+      name: save.player.name || "Герой",
+      className: save.player.className || "",
+      level: save.player.level || 1
+    };
+  },
+
+  // Герой на устройстве, которого нет среди героев аккаунта.
+  guestHero() {
+    if (!this.isLoggedIn()) return null;
+    const local = this.localHero();
+    if (!local) return null;
+    if (local.playerId && this.heroes.some(h => h.playerId === local.playerId)) return null;
+    return local;
+  },
+
+  async refreshHeroes() {
+    if (!this.isLoggedIn() || !API_BASE) return;
+    this._heroesLoading = true;
+    this.renderCabinet();
+    try {
+      const res = await fetch(API_BASE + "/api/auth/me", { headers: cloudHeaders(false) });
+      if (res.ok) {
+        const body = await res.json();
+        this.heroes = Array.isArray(body.heroes) ? body.heroes : [];
+        if (Number.isFinite(body.maxHeroes)) this.maxHeroes = body.maxHeroes;
+      }
+    } catch { /* офлайн — показываем, что есть */ }
+    this._heroesLoading = false;
+    this.renderCabinet();
+  },
+
+  renderCabinet() {
+    const box = document.getElementById("hero-cabinet");
+    const logged = this.isLoggedIn();
+    document.body.classList.toggle("logged-in", logged);
+    if (!box) return;
+    box.hidden = !logged;
+    if (!logged) return;
+    const mk = (tag, cls, text) => {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text !== undefined) e.textContent = text;
+      return e;
+    };
+    const btn = (cls, text, onClick) => {
+      const b = mk("button", cls, text);
+      b.type = "button";
+      b.addEventListener("click", () => onClick(b));
+      return b;
+    };
+    document.getElementById("cabinet-login").textContent = this.user.login;
+    const note = document.getElementById("cabinet-note");
+    const list = document.getElementById("cabinet-slots");
+    list.textContent = "";
+    if (this._heroesLoading && !this.heroes.length) {
+      note.hidden = false;
+      note.textContent = "Загружаем героев…";
+      return;
+    }
+    note.hidden = true;
+    for (let i = 0; i < this.maxHeroes; i++) {
+      const h = this.heroes[i];
+      const slot = mk("div", "cab-slot" + (h ? "" : " empty"));
+      if (h) {
+        const cls = h.className || (typeof CLASSES !== "undefined" && CLASSES[h.classId] && CLASSES[h.classId].name) || "";
+        const info = mk("div", "cab-info");
+        info.append(mk("strong", "cab-name", h.name), mk("span", "cab-meta", [cls, "ур. " + h.level].filter(Boolean).join(" · ")));
+        const actions = mk("div", "cab-actions");
+        actions.append(
+          btn("btn-primary", "Играть", (b) => this.playHero(h.playerId, b)),
+          btn("btn-quiet", "Удалить", () => this.deleteHero(h))
+        );
+        slot.append(info, actions);
+      } else {
+        slot.append(mk("span", "cab-empty", "Свободный слот"), btn("btn-quiet", "Создать героя", () => this.createHero()));
+      }
+      list.append(slot);
+    }
+    const guest = this._heroesLoading ? null : this.guestHero();
+    if (guest) {
+      const slot = mk("div", "cab-slot guest");
+      const info = mk("div", "cab-info");
+      info.append(
+        mk("strong", "cab-name", guest.name),
+        mk("span", "cab-meta", "Только на этом устройстве, в аккаунте его нет")
+      );
+      const actions = mk("div", "cab-actions");
+      actions.append(btn("btn-primary", "Играть", (b) => this.playLocal(b)));
+      if (guest.playerId && localStorage.getItem(TOKEN_KEY) && this.heroes.length < this.maxHeroes) {
+        actions.append(btn("btn-quiet", "В аккаунт", () => this.attachLocal(false)));
+      }
+      slot.append(info, actions);
+      list.append(slot);
+    }
+  },
+
+  enterGame(logText) {
+    UI.showScreen("game");
+    UI.renderAll();
+    UI.addLog(logText);
+  },
+
+  async playHero(id, button) {
+    if (button) button.disabled = true;
+    const ok = await Game.enterHero(id);
+    if (button) button.disabled = false;
+    if (!ok) { showNotice("Не удалось загрузить героя. Проверьте связь и попробуйте ещё раз."); return; }
+    this.enterGame("Игра загружена.");
+  },
+
+  async playLocal(button) {
+    if (button) button.disabled = true;
+    const ok = Game.load();
+    if (button) button.disabled = false;
+    if (!ok) { showNotice("Не удалось загрузить героя с этого устройства."); return; }
+    this.enterGame("Игра загружена.");
+  },
+
+  async createHero() {
+    if (this.heroes.length >= this.maxHeroes) {
+      showNotice("Максимум героев на аккаунте: " + this.maxHeroes);
+      return;
+    }
+    const guest = this.guestHero();
+    if (guest) {
+      if (!confirm("Герой «" + guest.name + "» сохранён только на этом устройстве, в аккаунте его нет. Если начать нового, он будет удалён. Продолжить?")) return;
+    } else if (GameState.player && GameState.playerId) {
+      await Game.flushNow();
+    }
+    Game.deleteSave();
+    UI.openCreate();
+  },
+
+  async deleteHero(h) {
+    if (!confirm("Удалить героя «" + h.name + "» (ур. " + h.level + ")? Это нельзя отменить.")) return;
+    try {
+      const res = await fetch(API_BASE + "/api/auth/heroes/delete", {
+        method: "POST",
+        headers: cloudHeaders(true),
+        body: JSON.stringify({ playerId: h.playerId })
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) { showNotice(body.message || body.error || "Не удалось удалить героя"); return; }
+      if (localStorage.getItem(PLAYER_ID_KEY) === h.playerId) Game.deleteSave();
+      this.setHeroes(body.heroes, body.maxHeroes);
+    } catch {
+      showNotice("Нет связи с сервером");
+    }
+  },
+
+  async attachLocal(silent) {
+    const local = this.localHero();
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (!API_BASE || !local || !local.playerId || !token) return false;
+    try {
+      const res = await fetch(API_BASE + "/api/auth/heroes/attach", {
+        method: "POST",
+        headers: cloudHeaders(true),
+        body: JSON.stringify({ playerId: local.playerId, playerToken: token })
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (!silent) showNotice(body.message || "Не удалось добавить героя в аккаунт");
+        return false;
+      }
+      this.setHeroes(body.heroes, body.maxHeroes);
+      if (typeof UI !== "undefined") UI.addLog("Герой «" + local.name + "» добавлен в аккаунт.");
+      return true;
+    } catch {
+      if (!silent) showNotice("Нет связи с сервером");
+      return false;
+    }
+  },
+
   consumeRedirect() {
     const hash = String(location.hash || "");
     const m = /(?:^#|&)?session=([^&]+)/.exec(hash);
@@ -4901,6 +5681,7 @@ const Account = {
 
   syncUI() {
     const logged = this.isLoggedIn();
+    this.renderCabinet();
     document.getElementById("account-anon")?.toggleAttribute("hidden", logged);
     document.getElementById("account-user")?.toggleAttribute("hidden", !logged);
     const name = document.getElementById("account-login");
@@ -4933,6 +5714,8 @@ const Account = {
       HomeScene.readSnowOverride();
       snowSel.value = HomeScene.storedSnowLabel();
     }
+    const seasonSel = document.getElementById("set-home-season");
+    if (seasonSel && typeof HomeScene !== "undefined") seasonSel.value = HomeScene.storedSeasonLabel();
   },
 
   offerSave(kind) {
@@ -5045,15 +5828,20 @@ const Account = {
     if (!body || !body.login) return false;
     if (body.session) localStorage.setItem(SESSION_KEY, body.session);
     this.user = { login: body.login, userId: body.userId, playerId: body.playerId || null, role: body.role === "admin" ? "admin" : "player" };
+    this.heroes = Array.isArray(body.heroes) ? body.heroes : [];
+    if (Number.isFinite(body.maxHeroes)) this.maxHeroes = body.maxHeroes;
     this.syncUI();
-    if (body.playerId && body.data) {
-      await Game.acceptAccountSave(body);
-    }
     if (!opts || !opts.silent) {
       if (typeof UI !== "undefined") UI.addLog(`Вы вошли как ${body.login}.`);
+      // Героя с этого устройства, которого нет в аккаунте, при входе через форму забираем в аккаунт.
+      if (this.guestHero()) await this.attachLocal(true);
     }
-    document.getElementById("btn-continue").style.display =
-      (localStorage.getItem(SAVE_KEY) || localStorage.getItem(PLAYER_ID_KEY) || body.playerId) ? "inline-block" : document.getElementById("btn-continue").style.display;
+    // Герой, который уже играет на этом устройстве и есть в аккаунте: берём облачную копию, если она новее.
+    const local = this.localHero();
+    if (local && local.playerId && this.heroes.some(h => h.playerId === local.playerId)) {
+      const updated = await Game.loadFromCloud();
+      if (updated && typeof UI !== "undefined" && GameState.gameStarted) UI.renderAll();
+    }
     return true;
   },
 
@@ -5126,7 +5914,7 @@ const Account = {
         this.open("login", body.error || "Не удалось начать вход");
         return;
       }
-      location.href = body.url;
+      goTo(body.url);
     } catch {
       this.open("login", "Нет связи с сервером");
     }
@@ -5161,6 +5949,7 @@ const Account = {
     } catch { /* offline */ }
     localStorage.removeItem(SESSION_KEY);
     this.user = null;
+    this.heroes = [];
     this.syncUI();
     if (typeof UI !== "undefined") UI.addLog("Вы вышли из аккаунта. Прогресс на этом устройстве сохранён.");
   }
@@ -5899,6 +6688,8 @@ const NPC_WARES = {
 const CLASSES = {
   guardian: {
     id: "guardian",
+    mainhandName: "Клинок",
+    offhandName: "Щит",
     name: "Страж Эона",
     nameMale: "Страж Эона",
     nameFemale: "Стражница Эона",
@@ -5946,6 +6737,8 @@ const CLASSES = {
 
   void_herald: {
     id: "void_herald",
+    mainhandName: "Посох",
+    offhandName: "Сфера",
     name: "Вестница Пустоты",
     nameMale: "Вестник Пустоты",
     nameFemale: "Вестница Пустоты",
@@ -5994,6 +6787,8 @@ const CLASSES = {
 
   dawn_blade: {
     id: "dawn_blade",
+    mainhandName: "Меч",
+    offhandName: "Парный клинок",
     name: "Клинок Рассвета",
     description: "Быстрый и точный воин света. Высокая скорость и критические удары.",
     baseStats: {
@@ -6041,6 +6836,8 @@ const CLASSES = {
 
   star_priest: {
     id: "star_priest",
+    mainhandName: "Скипетр",
+    offhandName: "Реликварий",
     name: "Жрец Звёзд",
     nameMale: "Жрец Звёзд",
     nameFemale: "Жрица Звёзд",
@@ -6089,6 +6886,8 @@ const CLASSES = {
 
   ether_shadow: {
     id: "ether_shadow",
+    mainhandName: "Кинжал",
+    offhandName: "Парный кинжал",
     name: "Тень Эфира",
     description: "Скрытный убийца из-за грани реальности. Высокий разовый урон и контроль одной цели.",
     baseStats: {
@@ -6656,8 +7455,11 @@ const Talents = {
     const have = player.abilities || [];
     return (player.talents.equipped || []).map(id => {
       if (!id) return null;
-      const def = have.find(a => a.id === id) || this.skillDef(id);
-      return def ? this.scaledSkill(def) : null;
+      const live = have.find(a => a.id === id);
+      const def = live || this.skillDef(id);
+      const copy = def ? this.scaledSkill(def) : null;
+      if (copy) copy.cdLeft = live ? (live.cdLeft || 0) : 0;
+      return copy;
     }).filter(Boolean);
   },
 
@@ -7145,9 +7947,7 @@ const LOCATIONS = {
       east: "lower_district"
     },
     actions: [
-      { id: "talk_merchant", name: "Поговорить с торговцем" },
-      { id: "buy_potion", name: "Купить зелье (если есть осколок)" },
-      { id: "buy_gear", name: "Купить снаряжение акта (осколок)" }
+      { id: "open_merchant", name: "Открыть лавку торговца" }
     ],
     enemies: [],
     npcs: ["merchant"]
@@ -9857,7 +10657,9 @@ const Forge = {
     }
     const bonus = Hunt.bonusFor(slot, rarity, cost.level);
     const id = Hunt.newItemId();
-    GameState.itemCatalog[id] = { s: slot, r: rarity, l: cost.level, b: bonus, p: 0, z: zoneId, c: 1 };
+    const rec = { s: slot, r: rarity, l: cost.level, b: bonus, p: 0, z: zoneId, c: 1 };
+    if (isHuntWeaponSlot(slot)) rec.k = currentClassId();
+    GameState.itemCatalog[id] = rec;
     Game.addItem(id, 1);
     if (typeof Game !== "undefined") Game.save();
     const def = Game.itemDef(id);
@@ -9901,6 +10703,147 @@ const Forge = {
     return out;
   }
 };
+
+// Иконки наборного снаряжения: по комплекту (зоне) и, для оружия, по классу героя.
+// Имя файла: item_hunt_<зона>_<слот>.webp (броня) и item_hunt_<зона>_<слот>_<класс>.webp (оружие).
+// Если файла нет в списке, берётся общая иконка слота item_hunt_<слот>.webp.
+const HUNT_ICON_FILES = new Set([
+  "hunt_abyss_foundries_shoulders",
+  "hunt_abyss_foundries_legs",
+  "hunt_abyss_foundries_helm",
+  "hunt_abyss_foundries_gloves",
+  "hunt_abyss_foundries_chest",
+  "hunt_abyss_foundries_boots",
+  "hunt_abyss_foundries_belt",
+  "hunt_abyss_foundries_amulet",
+  "hunt_abyss_foundries_mainhand_dawn_blade",
+  "hunt_abyss_foundries_mainhand_ether_shadow",
+  "hunt_abyss_foundries_mainhand_guardian",
+  "hunt_abyss_foundries_mainhand_star_priest",
+  "hunt_abyss_foundries_mainhand_void_herald",
+  "hunt_abyss_foundries_offhand_dawn_blade",
+  "hunt_abyss_foundries_offhand_ether_shadow",
+  "hunt_abyss_foundries_offhand_guardian",
+  "hunt_abyss_foundries_offhand_star_priest",
+  "hunt_abyss_foundries_offhand_void_herald",
+  "hunt_black_meridian_amulet",
+  "hunt_black_meridian_belt",
+  "hunt_black_meridian_boots",
+  "hunt_black_meridian_chest",
+  "hunt_black_meridian_gloves",
+  "hunt_black_meridian_helm",
+  "hunt_black_meridian_legs",
+  "hunt_black_meridian_mainhand_dawn_blade",
+  "hunt_black_meridian_mainhand_ether_shadow",
+  "hunt_black_meridian_mainhand_guardian",
+  "hunt_black_meridian_mainhand_star_priest",
+  "hunt_black_meridian_mainhand_void_herald",
+  "hunt_black_meridian_offhand_dawn_blade",
+  "hunt_black_meridian_offhand_ether_shadow",
+  "hunt_black_meridian_offhand_guardian",
+  "hunt_black_meridian_offhand_star_priest",
+  "hunt_black_meridian_offhand_void_herald",
+  "hunt_black_meridian_shoulders",
+  "hunt_mirror_cortex_amulet",
+  "hunt_mirror_cortex_belt",
+  "hunt_mirror_cortex_boots",
+  "hunt_mirror_cortex_chest",
+  "hunt_mirror_cortex_gloves",
+  "hunt_mirror_cortex_helm",
+  "hunt_mirror_cortex_legs",
+  "hunt_mirror_cortex_mainhand_dawn_blade",
+  "hunt_mirror_cortex_mainhand_ether_shadow",
+  "hunt_mirror_cortex_mainhand_guardian",
+  "hunt_mirror_cortex_mainhand_star_priest",
+  "hunt_mirror_cortex_mainhand_void_herald",
+  "hunt_mirror_cortex_offhand_dawn_blade",
+  "hunt_mirror_cortex_offhand_ether_shadow",
+  "hunt_mirror_cortex_offhand_guardian",
+  "hunt_mirror_cortex_offhand_star_priest",
+  "hunt_mirror_cortex_offhand_void_herald",
+  "hunt_mirror_cortex_shoulders",
+  "hunt_mute_archives_amulet",
+  "hunt_mute_archives_belt",
+  "hunt_mute_archives_boots",
+  "hunt_mute_archives_chest",
+  "hunt_mute_archives_gloves",
+  "hunt_mute_archives_helm",
+  "hunt_mute_archives_legs",
+  "hunt_mute_archives_mainhand_dawn_blade",
+  "hunt_mute_archives_mainhand_ether_shadow",
+  "hunt_mute_archives_mainhand_guardian",
+  "hunt_mute_archives_mainhand_star_priest",
+  "hunt_mute_archives_mainhand_void_herald",
+  "hunt_mute_archives_offhand_dawn_blade",
+  "hunt_mute_archives_offhand_ether_shadow",
+  "hunt_mute_archives_offhand_guardian",
+  "hunt_mute_archives_offhand_star_priest",
+  "hunt_mute_archives_offhand_void_herald",
+  "hunt_mute_archives_shoulders",
+  "hunt_rift_keel_amulet",
+  "hunt_rift_keel_belt",
+  "hunt_rift_keel_boots",
+  "hunt_rift_keel_chest",
+  "hunt_rift_keel_gloves",
+  "hunt_rift_keel_helm",
+  "hunt_rift_keel_legs",
+  "hunt_rift_keel_mainhand_dawn_blade",
+  "hunt_rift_keel_mainhand_ether_shadow",
+  "hunt_rift_keel_mainhand_guardian",
+  "hunt_rift_keel_mainhand_star_priest",
+  "hunt_rift_keel_mainhand_void_herald",
+  "hunt_rift_keel_offhand_dawn_blade",
+  "hunt_rift_keel_offhand_ether_shadow",
+  "hunt_rift_keel_offhand_guardian",
+  "hunt_rift_keel_offhand_star_priest",
+  "hunt_rift_keel_offhand_void_herald",
+  "hunt_rift_keel_shoulders"
+]);
+const HUNT_WEAPON_NAMES = {
+  guardian: { mainhand: "Клинок", offhand: "Щит" },
+  void_herald: { mainhand: "Посох", offhand: "Сфера" },
+  dawn_blade: { mainhand: "Меч", offhand: "Парный клинок" },
+  star_priest: { mainhand: "Скипетр", offhand: "Реликварий" },
+  ether_shadow: { mainhand: "Кинжал", offhand: "Парный кинжал" }
+};
+function huntSlotLabel(slot, classId) {
+  const byClass = HUNT_WEAPON_NAMES[classId] || HUNT_WEAPON_NAMES.guardian;
+  return byClass[slot] || null;
+}
+function huntIconId(zoneId, slot, classId) {
+  const weapon = slot === "mainhand" || slot === "offhand";
+  const id = "hunt_" + zoneId + "_" + slot + (weapon ? "_" + (classId || "guardian") : "");
+  return HUNT_ICON_FILES.has(id) ? id : "hunt_" + slot;
+}
+function currentClassId() {
+  try { return (GameState && GameState.player && GameState.player.classId) || "guardian"; } catch (e) { return "guardian"; }
+}
+function isHuntWeaponSlot(slot) {
+  return slot === "mainhand" || slot === "offhand";
+}
+function classWeaponTitle(classId) {
+  if (!classId) return "";
+  const c = typeof CLASSES !== "undefined" && CLASSES[classId];
+  if (!c) return classId;
+  return c.nameMale || c.name || classId;
+}
+function huntWeaponClass(recOrDef) {
+  if (!recOrDef) return null;
+  if (recOrDef.weaponClass && HUNT_WEAPON_NAMES[recOrDef.weaponClass]) return recOrDef.weaponClass;
+  if (recOrDef.k && HUNT_WEAPON_NAMES[recOrDef.k]) return recOrDef.k;
+  return null;
+}
+function canEquipHuntWeapon(def) {
+  if (!def || !isHuntWeaponSlot(def.slot)) return { ok: true };
+  const need = huntWeaponClass(def);
+  if (!need) return { ok: true };
+  if (need === currentClassId()) return { ok: true };
+  return {
+    ok: false,
+    classId: need,
+    message: "Это оружие для класса «" + classWeaponTitle(need) + "». Его можно только разобрать."
+  };
+}
 
 const Hunt = {
   zones: HUNT_ZONES,
@@ -9971,6 +10914,7 @@ const Hunt = {
       GameState.staminaAt = Date.now();
     }
     if (!GameState.itemCatalog || typeof GameState.itemCatalog !== "object") GameState.itemCatalog = {};
+    this.migrateWeaponClasses();
     const now = Date.now();
     const elapsed = Math.max(0, now - GameState.staminaAt);
     const gained = Math.floor(elapsed / HUNT_STAMINA_MS);
@@ -10010,6 +10954,25 @@ const Hunt = {
     this.ensure();
     GameState.stamina = GameState.staminaMax;
     GameState.staminaAt = Date.now();
+  },
+
+  migrateWeaponClasses() {
+    const cat = GameState.itemCatalog || {};
+    const eq = (GameState.player && GameState.player.equipment) || {};
+    const worn = {};
+    if (eq.mainhand) worn[eq.mainhand] = true;
+    if (eq.offhand) worn[eq.offhand] = true;
+    const me = currentClassId();
+    Object.keys(cat).forEach((id) => {
+      const rec = cat[id];
+      if (!rec || rec.base) return;
+      if (!isHuntWeaponSlot(rec.s)) return;
+      if (rec.k && HUNT_WEAPON_NAMES[rec.k]) {
+        if (worn[id] && rec.k !== me) rec.k = me;
+        return;
+      }
+      rec.k = me;
+    });
   },
 
   pruneCatalog() {
@@ -10237,7 +11200,9 @@ const Hunt = {
     const level = Math.max(1, (zone.itemLevel || zone.levelMin || 1) + Math.floor((wave || 1) / 10));
     const bonus = this.bonusFor(slot, rarity, level);
     const id = this.newItemId();
-    GameState.itemCatalog[id] = { s: slot, r: rarity, l: level, b: bonus, p: 0, z: zone.id };
+    const rec = { s: slot, r: rarity, l: level, b: bonus, p: 0, z: zone.id };
+    if (isHuntWeaponSlot(slot)) rec.k = currentClassId();
+    GameState.itemCatalog[id] = rec;
     return id;
   },
 
@@ -10264,14 +11229,16 @@ const Hunt = {
     const zone = this.get(rec.z);
     const bonus = this.applyPlus(rec.b || {}, plus);
     const setName = (zone && zone.setName) || "охоты";
-    const huntSlots = { mainhand: "Клинок", offhand: "Щит" };
-    const slotName = huntSlots[slot] || (typeof SLOT_NAMES !== "undefined" && SLOT_NAMES[slot]) || slot;
+    const wclass = isHuntWeaponSlot(slot) ? (rec.k || null) : null;
+    const slotName = huntSlotLabel(slot, wclass || currentClassId()) || (typeof SLOT_NAMES !== "undefined" && SLOT_NAMES[slot]) || slot;
     const name = slotName + " «" + setName + "»" + (plus ? (" +" + plus) : "");
     const type = slot === "mainhand" ? "weapon" : (slot === "amulet" ? "trinket" : "armor");
+    let description = (HUNT_RARITY_NAME[rarity] || "") + " предмет " + this.rangeLabel(zone || { levelMin: rec.l || 1, levelMax: rec.l || 1 }) + " уровня. " + (rec.c ? "Выкован в кузне" : "Добыт в охоте") + (zone ? (" («" + zone.name + "»)") : "") + ".";
+    if (wclass) description += " Оружие класса «" + classWeaponTitle(wclass) + "».";
     return {
       id,
       name,
-      description: (HUNT_RARITY_NAME[rarity] || "") + " предмет " + this.rangeLabel(zone || { levelMin: rec.l || 1, levelMax: rec.l || 1 }) + " уровня. " + (rec.c ? "Выкован в кузне" : "Добыт в охоте") + (zone ? (" («" + zone.name + "»)") : "") + ".",
+      description,
       type,
       slot,
       bonus,
@@ -10279,7 +11246,8 @@ const Hunt = {
       plus,
       level: rec.l || 1,
       zoneId: rec.z,
-      icon: "hunt_" + slot,
+      weaponClass: wclass,
+      icon: huntIconId(rec.z, slot, wclass || currentClassId()),
       stackable: false,
       hunt: true
     };
@@ -11297,6 +12265,14 @@ const Combat = {
       if (player.energy < (ability.energyCost || 0)) return { error: "Недостаточно энергии" };
       player.energy -= ability.energyCost || 0;
       ability.cdLeft = this.abilityCooldown(ability);
+      // combatAbilities() отдаёт копии: перезарядку храним в живом списке player.abilities
+      player.abilities = player.abilities || [];
+      let live = player.abilities.find(a => a.id === ability.id);
+      if (!live) {
+        live = JSON.parse(JSON.stringify(ability));
+        player.abilities.push(live);
+      }
+      live.cdLeft = ability.cdLeft;
       this.abilityGcd = 2.2;
     } else {
       const period = this.attackPeriod(player, false);
@@ -11336,6 +12312,21 @@ const Combat = {
     this.autoAttack = !!on;
     try { localStorage.setItem("skyforge_text_rpg_auto_attack", this.autoAttack ? "1" : "0"); } catch {}
     return this.autoAttack;
+  },
+
+  loadHuntSpeed() {
+    try {
+      this.huntSpeed = localStorage.getItem("skyforge_text_rpg_hunt_speed") === "2" ? 2 : 1;
+    } catch {
+      this.huntSpeed = this.huntSpeed || 1;
+    }
+    return this.huntSpeed;
+  },
+
+  setHuntSpeed(v) {
+    this.huntSpeed = v === 2 ? 2 : 1;
+    try { localStorage.setItem("skyforge_text_rpg_hunt_speed", String(this.huntSpeed)); } catch {}
+    return this.huntSpeed;
   },
 
   loadAutoSkills() {
@@ -11422,8 +12413,10 @@ const Combat = {
     const enemy = this.enemy;
     const enemyId = enemy.id;
     const enemyName = enemy.name;
-    const exp = enemy.experience || 0;
-    const gold = playerWon ? goldFor(enemy) : 0;
+    const pnMult = (typeof Pantheon !== "undefined" && Pantheon.xpMult) ? Pantheon.xpMult() : 1;
+    const exp = Math.round((enemy.experience || 0) * pnMult);
+    if (playerWon && typeof Pantheon !== "undefined" && Pantheon.queueXp) Pantheon.queueXp(exp);
+    const gold = playerWon ? Math.round(goldFor(enemy) * pnMult) : 0;
     const items = [];
     this.displayEnemy = { ...enemy, health: Math.max(0, enemy.health) };
     this.showingResult = true;
@@ -13728,6 +14721,8 @@ const Game = {
   equipItem(itemId) {
     const item = this.itemDef(itemId);
     if (!item || !item.slot) return { success: false, message: "Это нельзя надеть" };
+    const lock = canEquipHuntWeapon(item);
+    if (!lock.ok) return { success: false, message: lock.message };
     if (!GameState.inventory[itemId]) return { success: false, message: "Предмета нет в сумке" };
     this.ensureEquipment();
     const slot = item.slot;
@@ -13755,11 +14750,37 @@ const Game = {
   },
 
   merchantStock() {
-    const list = ["health_potion", "minor_divine_shard", "spark_helm"];
+    const list = ["health_potion", "spark_helm"];
     if (GameState.flags && GameState.flags.act1Done) list.push("gear_gloves", "cog_guard", "cog_blade");
     if (GameState.flags && GameState.flags.act2Done) list.push("choir_belt", "echo_boots", "choir_mail");
     if (GameState.flags && GameState.flags.act3Done) list.push("wraith_greaves", "spark_lens");
     return list;
+  },
+
+  merchantOffer(itemId) {
+    if (!this.merchantStock().includes(itemId)) return null;
+    const item = ITEMS[itemId];
+    if (!item || (itemId !== "health_potion" && !item.slot)) return null;
+    const owned = !!item.slot && Object.values(GameState.player?.equipment || {}).includes(itemId);
+    return { item, price: 1, owned };
+  },
+
+  buyMerchantItem(itemId) {
+    const offer = this.merchantOffer(itemId);
+    if (!GameState.player || GameState.currentLocation !== "market_square" ||
+        Combat.isActive || Combat.showingResult || !offer) {
+      return { success: false, message: "Этот товар сейчас недоступен." };
+    }
+    if (offer.owned) return { success: false, message: "Этот предмет уже надет." };
+    const currency = "minor_divine_shard";
+    if (!(GameState.inventory[currency] >= offer.price)) {
+      return { success: false, message: "Не хватает Малых Божественных Осколков." };
+    }
+    if (!this.addItem(itemId, 1)) return { success: false, message: "Не удалось добавить предмет." };
+    GameState.inventory[currency] -= offer.price;
+    if (GameState.inventory[currency] <= 0) delete GameState.inventory[currency];
+    this.save();
+    return { success: true, message: `Куплено: «${offer.item.name}».` };
   },
 
   isDefeated(enemyId) {
@@ -14025,30 +15046,6 @@ const Game = {
         }
         return { text: "Здесь больше нечего собирать." };
 
-      case "talk_merchant":
-        return {
-          npc: "merchant",
-          items: ["health_potion", "minor_divine_shard"],
-          text: "Торговец ухмыляется:\n\n«Зелья, осколки, слухи — всё имеет цену. Принеси Малый Божественный Осколок — обменяю на зелье жизни.»"
-        };
-
-      case "buy_potion":
-        if (GameState.inventory.minor_divine_shard && GameState.inventory.minor_divine_shard > 0) {
-          GameState.inventory.minor_divine_shard--;
-          if (GameState.inventory.minor_divine_shard <= 0) delete GameState.inventory.minor_divine_shard;
-          Game.addItem("health_potion", 1);
-          return {
-            npc: "merchant",
-            items: ["minor_divine_shard", "health_potion"],
-            text: "Торговец забирает осколок и протягивает зелье. «Удачной охоты.»"
-          };
-        }
-        return {
-          npc: "merchant",
-          items: ["minor_divine_shard"],
-          text: "Торговец качает головой: «Нужен Малый Божественный Осколок.»"
-        };
-
       case "enter_rift":
         if (this.isDefeated("story_void_wisp")) {
           return { text: "Разлом тих. Огонёк Пустоты уже рассеян." };
@@ -14196,21 +15193,6 @@ const Game = {
       }
       if (!matches) return { text: "Трон пуст." };
       return { text: "Корона Пустоты опускается на тень. Зал становится ночью.", startCombat: "boss_void_crown" };
-    }
-    if (actionId === "buy_gear") {
-      const gear = this.merchantStock().filter(id => ITEMS[id] && ITEMS[id].slot);
-      const itemId = gear[gear.length - 1];
-      if (!itemId) return { npc: "merchant", text: "Торговец разводит руками: «Снаряжение ещё не привезли. Неси осколки позже.»" };
-      if (GameState.player.equipment && Object.values(GameState.player.equipment).includes(itemId)) {
-        return { npc: "merchant", text: "Торговец хмыкает: «Это у тебя уже надето.»" };
-      }
-      if (!GameState.inventory.minor_divine_shard) {
-        return { npc: "merchant", items: [itemId], text: `Торговец стучит по прилавку: «За «${ITEMS[itemId].name}» нужен Малый Божественный Осколок.»` };
-      }
-      GameState.inventory.minor_divine_shard -= 1;
-      if (GameState.inventory.minor_divine_shard <= 0) delete GameState.inventory.minor_divine_shard;
-      this.addItem(itemId, 1);
-      return { npc: "merchant", items: [itemId], text: `Торговец отдаёт «${ITEMS[itemId].name}». «Не сломай до следующего акта.»` };
     }
     return null;
   },
@@ -14441,6 +15423,10 @@ const Game = {
       showNotice(body.message || "Аккаунт заблокирован");
       return;
     }
+    if (res.status === 409 && body && body.error === "hero_limit") {
+      showNotice(body.message || "Достигнут лимит героев на аккаунте");
+      return;
+    }
     if (body && body.token) localStorage.setItem(TOKEN_KEY, body.token);
     if (res.status === 409 && body && body.data) {
       const remoteTs = Date.parse(body.updatedAt || body.data.updatedAt || 0);
@@ -14530,7 +15516,35 @@ const Game = {
     return true;
   },
 
+  // Переключение на героя аккаунта. Локальную копию трогаем только после успешной загрузки из облака.
+  async enterHero(id) {
+    if (!API_BASE || !id) return false;
+    const sameLocal = localStorage.getItem(PLAYER_ID_KEY) === id && !!localStorage.getItem(SAVE_KEY);
+    if (sameLocal) {
+      const ok = this.load();
+      if (ok) await this.loadFromCloud();
+      return ok;
+    }
+    let remote;
+    try {
+      const res = await fetch(API_BASE + "/api/load/" + id, { headers: cloudHeaders(false) });
+      if (!res.ok) return false;
+      remote = await res.json();
+    } catch {
+      return false;
+    }
+    if (!remote || !remote.data || !remote.data.player) return false;
+    if (GameState.player && GameState.playerId && GameState.playerId !== id) await this.flushNow();
+    this.applySaveData(remote.data, remote.playerId || id, remote.updatedAt || remote.data.updatedAt);
+    return true;
+  },
+
   deleteSave() {
+    if (this._flushTimer) {
+      clearTimeout(this._flushTimer);
+      this._flushTimer = 0;
+    }
+    this._dirty = false;
     localStorage.removeItem(SAVE_KEY);
     localStorage.removeItem(PLAYER_ID_KEY);
     localStorage.removeItem(TOKEN_KEY);
@@ -14548,8 +15562,14 @@ const PREFS_KEY = "aeonira_prefs";
 const Prefs = {
   reducedMotion: false,
   userSet: false,
+  // Параллакс от датчика. На iPhone включается только вручную: система спрашивает
+  // доступ к датчикам при каждой загрузке страницы, и навязывать этот запрос нельзя.
+  tilt: true,
+  tiltSet: false,
   load() {
     const prefers = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const needsAsk = typeof HomeScene !== "undefined" && HomeScene.asksEveryLoad();
+    this.tilt = !needsAsk;
     try {
       const d = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}");
       if (typeof d.reducedMotion === "boolean") {
@@ -14558,22 +15578,47 @@ const Prefs = {
       } else {
         this.reducedMotion = prefers;
       }
+      if (typeof d.tilt === "boolean") {
+        this.tilt = d.tilt;
+        this.tiltSet = true;
+      }
     } catch {
       this.reducedMotion = prefers;
     }
+    try { localStorage.removeItem("aeonira_home_tilt"); } catch {}
     this.syncUI();
+  },
+  save() {
+    const d = {};
+    if (this.userSet) d.reducedMotion = this.reducedMotion;
+    if (this.tiltSet) d.tilt = this.tilt;
+    try { localStorage.setItem(PREFS_KEY, JSON.stringify(d)); } catch {}
   },
   setReducedMotion(on) {
     this.reducedMotion = !!on;
     this.userSet = true;
-    try { localStorage.setItem(PREFS_KEY, JSON.stringify({ reducedMotion: this.reducedMotion })); } catch {}
+    this.save();
     this.syncUI();
     if (typeof HomeScene !== "undefined") HomeScene.onPrefs();
+  },
+  setTilt(on) {
+    this.tilt = !!on;
+    this.tiltSet = true;
+    this.save();
+    this.syncUI();
+    if (typeof HomeScene === "undefined") return;
+    // Вызов идёт прямо из нажатия кнопки: только так iOS покажет запрос доступа.
+    if (this.tilt) HomeScene.requestTilt();
+    else HomeScene.stopTilt();
   },
   syncUI() {
     const btn = document.getElementById("btn-reduce-motion");
     if (btn) btn.textContent = this.reducedMotion ? "Вкл." : "Выкл.";
     document.documentElement.classList.toggle("reduce-motion", this.reducedMotion);
+    const row = document.getElementById("row-tilt");
+    if (row) row.hidden = !(typeof HomeScene !== "undefined" && HomeScene.hasTiltSensor());
+    const tiltBtn = document.getElementById("btn-tilt");
+    if (tiltBtn) tiltBtn.textContent = this.tilt ? "Вкл." : "Выкл.";
   }
 };
 
@@ -14615,7 +15660,7 @@ const UpdateNotice = {
     navigator.serviceWorker.addEventListener("controllerchange", () => {
       if (sessionStorage.getItem("aeonira_updating") === "1" && !this._reloading) {
         this._reloading = true;
-        location.reload();
+        hardReload();
       }
     });
     this.watchWorker();
@@ -14708,7 +15753,7 @@ const UpdateNotice = {
     }
     const run = () => {
       this._offerTimer = 0;
-      if (!this.hasUpdate() || this.applying) return;
+      if (!this.hasUpdate() || this.applying || this.restartPending) return;
       if (this.snoozeUntil && Date.now() < this.snoozeUntil && !this.snoozedOnScreen) return;
       if (this.blocked()) return;
       this.show();
@@ -14769,10 +15814,82 @@ const UpdateNotice = {
         }
       }
     } catch { /* */ }
+    if (isStandaloneApp() && !EMBEDDED) {
+      // На iPhone перезагрузка страницы внутри приложения оставляет окно короче экрана на 62 px,
+      // поэтому в режиме приложения не перезагружаем, а просим закрыть и открыть игру.
+      this.applying = false;
+      this.showRestart();
+      return;
+    }
     this._reloading = true;
-    location.reload();
+    hardReload();
+  },
+
+  showRestart() {
+    const kicker = document.getElementById("update-title");
+    const lead = document.getElementById("update-lead");
+    const later = document.getElementById("btn-update-later");
+    const now = document.getElementById("btn-update-now");
+    if (kicker) kicker.textContent = "Обновление готово";
+    if (lead) lead.textContent = "Смахните игру вверх и откройте снова.";
+    if (later) later.hidden = true;
+    if (now) { now.textContent = "Понятно"; now.dataset.restart = "1"; }
+    this.restartPending = true;
+    if (typeof UI !== "undefined") UI.openModal("update");
   }
 };
+
+// Перезагрузка как в Northfall: новая навигация на адрес с меткой, а не location.reload().
+// На iPhone в режиме приложения после location.reload() окно оставалось короче экрана на 62 px.
+// Игра работает внутри оболочки (страница "/"): обновление перезагружает только iframe, а окно приложения
+// не трогается. Иначе iPhone после перезагрузки страницы оставляет окно короче экрана на 62 px.
+const EMBEDDED = (() => { try { return window.parent !== window; } catch (e) { return true; } })();
+function toShell(msg) {
+  try { window.parent.postMessage(msg, location.origin); return true; } catch (e) { return false; }
+}
+function goTo(url) {
+  if (EMBEDDED && toShell({ type: "aeonira-nav", url: String(url) })) return;
+  location.href = url;
+}
+if (EMBEDDED) {
+  window.addEventListener("message", (e) => {
+    if (e.origin !== location.origin || e.source !== window.parent) return;
+    const d = e.data;
+    if (!d || d.type !== "aeonira-insets") return;
+    const root = document.documentElement.style;
+    ["top", "right", "bottom", "left"].forEach((side) => {
+      const v = Number(d[side]);
+      if (Number.isFinite(v) && v >= 0) root.setProperty("--sa-" + side, v + "px");
+    });
+    try { applyAppVersion(); } catch (e) { /* */ }
+  });
+  toShell({ type: "aeonira-ready" });
+}
+
+function isStandaloneApp() {
+  try {
+    return window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+  } catch (e) { return false; }
+}
+
+function hardReload() {
+  if (EMBEDDED && toShell({ type: "aeonira-reload" })) return;
+  try {
+    const u = new URL(location.href);
+    u.searchParams.set("_r", Date.now().toString(36));
+    location.replace(u.toString());
+  } catch (e) {
+    location.reload();
+  }
+}
+// Метку _r убираем из адреса сразу после загрузки.
+try {
+  const u0 = new URL(location.href);
+  if (u0.searchParams.has("_r")) {
+    u0.searchParams.delete("_r");
+    history.replaceState(null, "", u0.pathname + (u0.search || "") + u0.hash);
+  }
+} catch (e) { /* */ }
 
 function localDayKey() {
   const d = new Date();
@@ -14854,20 +15971,8 @@ const Board = {
       action: "daily",
       ready: !!(Game.dailyReady && Game.dailyReady())
     }].concat(this.promotions || []);
-    if (typeof Dailies !== "undefined" && GameState.player) {
-      const ready = Dailies.claimableCount();
-      const open = Dailies.openCount();
-      promos.splice(1, 0, {
-        id: "contracts",
-        kind: "promo",
-        title: ready ? "Награды поручений" : "Ежедневные поручения",
-        body: ready ? "Есть выполненные поручения. Заберите награды." : (open ? "Сегодняшние контракты ждут в таверне." : "Все поручения на сегодня закрыты."),
-        icon: "ui_contracts",
-        action: "contracts",
-        ready: ready > 0
-      });
-    }
     this.fill("promos-list", promos, "Акций пока нет");
+    if (typeof SceneMenus !== "undefined") SceneMenus.syncBadge();
   },
   fill(id, items, emptyText) {
     const box = document.getElementById(id);
@@ -14908,6 +16013,427 @@ const Board = {
   }
 };
 
+const Pantheon = {
+  state: null,
+  list: null,
+  tab: "members",
+  mode: "find",
+  emblem: "flame",
+  busy: false,
+  msg: "",
+  glyphs: { flame: "✹", tower: "♜", wing: "✧", eye: "◉", blade: "⚔", star: "★", wave: "≈", crown: "♛" },
+  roles: { leader: "Основатель", elder: "Старейшина", member: "" },
+  errors: {
+    need_player: "Сначала сохраните героя в облаке.", unknown_player: "Героя ещё нет на сервере. Дождитесь сохранения.",
+    already_member: "Вы уже состоите в Пантеоне.", name_taken: "Такое название уже занято.",
+    bad_name_length: "Название: от 3 до 20 символов.", bad_name_chars: "В названии только буквы, цифры, пробел и дефис.",
+    bad_name_words: "Такое название нельзя.", bad_description: "Такое описание нельзя.", cooldown: "После выхода нужно подождать 12 часов.",
+    full: "В Пантеоне нет свободных мест.", leader_must_transfer: "Сначала передайте лидерство.", forbidden: "Недостаточно прав.",
+    not_enough: "В казне не хватает золота.", pantheon_level_low: "Постройка не может быть выше уровня Пантеона.",
+    max_level: "Достигнут максимум.", amount_too_small: "Минимальный вклад — 100 золота.", amount_too_large: "Слишком большой вклад.",
+    day_limit: "Дневной лимит вкладов исчерпан.", already_claimed: "Сегодняшний дар уже получен.", too_fast: "Не так быстро.",
+    network: "Нет связи с сервером."
+  },
+
+  cfg() { return (this.state && this.state.config) || { createCostEtherit: 50, nameMin: 3, nameMax: 20, descMax: 120, chatMax: 200, emblems: Object.keys(this.glyphs), contributeMin: 100 }; },
+  me() { return this.state && this.state.me; },
+  pid() { return (typeof WorldBoss !== "undefined" && WorldBoss.playerId()) || null; },
+  esc(t) { return UI.escapeHtml(String(t == null ? "" : t)); },
+  err(code) { return this.errors[code] || "Не получилось: " + code; },
+  fmt(n) { return Math.round(Number(n) || 0).toLocaleString("ru-RU"); },
+  queueXp(n) {
+    const amount = Math.floor(Number(n) || 0);
+    if (amount < 1 || !this.me()) return;
+    let cur = 0;
+    try { cur = Number(localStorage.getItem("aeonira_pantheon_xp")) || 0; } catch {}
+    cur += amount;
+    try { localStorage.setItem("aeonira_pantheon_xp", String(cur)); } catch {}
+    if (cur >= 3000) this.flushXp();
+  },
+
+  async flushXp() {
+    if (this._flushing || !this.me() || !this.pid()) return;
+    let cur = 0;
+    try { cur = Number(localStorage.getItem("aeonira_pantheon_xp")) || 0; } catch {}
+    if (cur < 1) return;
+    this._flushing = true;
+    try {
+      const send = Math.min(cur, 50000);
+      const res = await this.api("/xp", { amount: send });
+      if (res && res.ok) {
+        let now = 0;
+        try { now = Number(localStorage.getItem("aeonira_pantheon_xp")) || 0; } catch {}
+        try { localStorage.setItem("aeonira_pantheon_xp", String(Math.max(0, res.capped ? 0 : now - send))); } catch {}
+      }
+    } finally { this._flushing = false; }
+  },
+
+  xpMult() { const m = this.me(); return 1 + (m && m.bonuses ? (m.bonuses.xpGoldPct || 0) / 100 : 0); },
+
+  async api(path, body) {
+    try {
+      const headers = typeof cloudHeaders === "function" ? cloudHeaders(!!body) : { Accept: "application/json" };
+      const res = await fetch("/api/pantheon" + path, body ? { method: "POST", headers, body: JSON.stringify({ playerId: this.pid(), ...body }) } : { cache: "no-store", headers });
+      const data = await res.json().catch(() => null);
+      return data || { ok: false, error: "network" };
+    } catch (e) { return { ok: false, error: "network" }; }
+  },
+
+  async refresh(silent) {
+    const id = this.pid();
+    const q = id ? "?playerId=" + encodeURIComponent(id) : "";
+    const data = await this.api(q ? "" + q : "");
+    if (data && data.ok) this.state = data;
+    if (typeof SceneMenus !== "undefined") SceneMenus.syncBadge();
+    if (!silent) this.render();
+  },
+
+  async open() {
+    this.msg = "";
+    this.render();
+    await this.flushXp();
+    await this.refresh(true);
+    if (!this.me() && !this.list) await this.loadList("");
+    this.render();
+  },
+
+  async loadList(q) {
+    const data = await this.api("/list?q=" + encodeURIComponent(q || ""));
+    this.list = data && data.ok ? data.pantheons : [];
+  },
+
+  setMsg(t) { this.msg = t || ""; const el = document.getElementById("pn-msg"); if (el) el.textContent = this.msg; },
+
+  render() {
+    const root = document.getElementById("pantheon-root");
+    if (!root) return;
+    if (!GameState.player) { root.innerHTML = '<div class="pn"><h2>Пантеон</h2><p class="pn-sub">Сначала создайте героя.</p></div>'; return; }
+    if (!this.pid()) { root.innerHTML = '<div class="pn"><h2>Пантеон</h2><p class="pn-sub">Чтобы войти в Пантеон, герой должен быть сохранён в облаке. Откройте настройки и войдите в аккаунт.</p></div>'; return; }
+    root.innerHTML = this.me() ? this.renderMine() : this.renderLobby();
+    this.bind(root);
+  },
+
+  emblemHtml(e) { return '<div class="pn-emblem">' + (this.glyphs[e] || "✹") + "</div>"; },
+
+  renderLobby() {
+    const st = this.state || {};
+    let h = '<div class="pn"><h2>Пантеон</h2><p class="pn-sub">Гильдии бессмертных: общая казна, постройки и бонусы для всех участников.</p>';
+    if (st.pendingRequest) h += '<div class="pn-card"><div class="pn-row"><div class="pn-grow">Заявка отправлена в «' + this.esc(st.pendingRequest.name) + '». Ждём решения старейшин.</div><button class="pn-btn alt sm" data-act="cancel">Отозвать</button></div></div>';
+    if (st.cooldownUntil) h += '<div class="pn-card pn-meta">Недавно вы покинули Пантеон. Вступить или создать новый можно ' + new Date(st.cooldownUntil).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }) + ".</div>";
+    h += '<div class="pn-tabs"><button data-mode="find" class="' + (this.mode === "find" ? "on" : "") + '">Найти</button><button data-mode="create" class="' + (this.mode === "create" ? "on" : "") + '">Создать</button></div>';
+    if (this.mode === "create") {
+      const c = this.cfg();
+      h += '<div class="pn-card"><label>Название</label><input type="text" id="pn-name" maxlength="' + c.nameMax + '" placeholder="Например, Стражи Эха">';
+      h += "<label>Знак</label><div class='pn-emblems'>" + (c.emblems || []).map((e) => '<button data-emblem="' + e + '" class="' + (this.emblem === e ? "on" : "") + '">' + (this.glyphs[e] || "✹") + "</button>").join("") + "</div>";
+      h += '<label>Описание</label><textarea id="pn-desc" maxlength="' + c.descMax + '" placeholder="Коротко о вашем Пантеоне"></textarea>';
+      h += '<label><input type="checkbox" id="pn-open" checked> Свободное вступление</label>';
+      h += '<p class="pn-meta">Создание стоит ' + c.createCostEtherit + ' эфирита. У вас ' + this.fmt(GameState.etherit) + '. На старте 10 мест, их становится больше с уровнем и постройками.</p>';
+      h += '<button class="pn-btn" data-act="create">Основать Пантеон</button></div>';
+    } else {
+      h += '<input type="text" id="pn-search" placeholder="Поиск по названию" maxlength="20">';
+      const rows = this.list || [];
+      h += rows.length ? rows.map((p) => this.lobbyRow(p)).join("") : '<div class="pn-card pn-meta">Пантеонов пока нет. Станьте первым!</div>';
+    }
+    return h + '<div class="pn-msg" id="pn-msg">' + this.esc(this.msg) + "</div></div>";
+  },
+
+  lobbyRow(p) {
+    const full = p.count >= p.seats;
+    const pending = this.state && this.state.pendingRequest && this.state.pendingRequest.pantheonId === p.id;
+    return '<div class="pn-card"><div class="pn-row">' + this.emblemHtml(p.emblem) + '<div class="pn-grow"><div class="pn-name">' + (p.rank ? "#" + p.rank + " " : "") + this.esc(p.name) + '</div><div class="pn-meta">Ур. ' + p.level + " · " + p.count + "/" + p.seats + (p.open ? "" : " · по заявкам") + "</div>" +
+      (p.description ? '<div class="pn-meta">' + this.esc(p.description) + "</div>" : "") + '</div><button class="pn-btn sm" data-join="' + p.id + '"' + (full || pending ? " disabled" : "") + ">" + (full ? "Нет мест" : pending ? "Заявка" : p.open ? "Вступить" : "Подать заявку") + "</button></div></div>";
+  },
+
+  renderMine() {
+    const m = this.me();
+    const canManage = m.myRole === "leader" || m.myRole === "elder";
+    const tabs = [["members", "Состав"], ["buildings", "Постройки"], ["treasury", "Казна"]];
+    if (canManage) tabs.push(["requests", "Заявки"]);
+    let h = '<div class="pn"><div class="pn-row">' + this.emblemHtml(m.emblem) + '<div class="pn-grow"><h2 style="margin:0">' + this.esc(m.name) + '</h2><div class="pn-meta">Ур. ' + m.level + " · место #" + m.rank + " · " + m.count + "/" + m.seats + " участников</div></div></div>";
+    if (m.description) h += '<p class="pn-sub" style="margin-top:8px">' + this.esc(m.description) + "</p>";
+    const pct = m.nextXp ? Math.min(100, Math.round((m.xp / m.nextXp) * 100)) : 100;
+    h += '<div class="pn-bar"><i style="width:' + pct + '%"></i></div><div class="pn-meta">' + (m.nextXp ? "Опыт Пантеона: " + this.fmt(m.xp) + " / " + this.fmt(m.nextXp) : "Максимальный уровень") + "</div>";
+    h += '<div class="pn-tabs">' + tabs.map(([id, label]) => '<button data-tab="' + id + '" class="' + (this.tab === id ? "on" : "") + '">' + label + (id === "requests" && m.requests.length ? '<span class="pn-dot">' + m.requests.length + "</span>" : "") + "</button>").join("") + "</div>";
+    if (this.tab === "buildings") h += this.renderBuildings(m, canManage);
+    else if (this.tab === "treasury") h += this.renderTreasury(m);
+    else if (this.tab === "requests" && canManage) h += this.renderRequests(m);
+    else h += this.renderMembers(m, canManage);
+    return h + '<div class="pn-msg" id="pn-msg">' + this.esc(this.msg) + "</div></div>";
+  },
+
+  renderMembers(m, canManage) {
+    let h = m.members.map((x) => {
+      let act = "";
+      if (!x.me && canManage && (m.myRole === "leader" || x.role === "member")) {
+        act += '<button class="pn-btn danger sm" data-manage="kick" data-mid="' + x.mid + '">Исключить</button>';
+        if (m.myRole === "leader") {
+          act += x.role === "member" ? ' <button class="pn-btn alt sm" data-manage="promote" data-mid="' + x.mid + '">Старейшина</button>' : ' <button class="pn-btn alt sm" data-manage="demote" data-mid="' + x.mid + '">Снять</button>';
+          act += ' <button class="pn-btn alt sm" data-manage="transfer" data-mid="' + x.mid + '">Передать</button>';
+        }
+      }
+      return '<div class="pn-card"><div class="pn-row"><div class="pn-grow"><div class="pn-name">' + this.esc(x.name) + (x.me ? " (вы)" : "") + ' <span class="pn-role ' + x.role + '">' + this.roles[x.role] + '</span></div><div class="pn-meta">Ур. ' + x.level + " · опыта: " + this.fmt(x.xpGiven) + " · золота: " + this.fmt(x.contributed) + "</div></div></div>" + (act ? '<div style="margin-top:6px">' + act + "</div>" : "") + "</div>";
+    }).join("");
+    if (canManage) {
+      h += '<div class="pn-card"><label>Описание</label><textarea id="pn-desc" maxlength="' + this.cfg().descMax + '">' + this.esc(m.description) + '</textarea><label><input type="checkbox" id="pn-open"' + (m.open ? " checked" : "") + '> Свободное вступление</label><div style="margin-top:8px"><button class="pn-btn sm" data-act="settings">Сохранить</button></div></div>';
+    }
+    h += '<div class="pn-card"><button class="pn-btn danger" data-act="leave">Покинуть Пантеон</button></div>';
+    return h;
+  },
+
+  renderBuildings(m, canManage) {
+    let h = '<p class="pn-sub">Постройки улучшаются за золото казны. Уровень постройки не может быть выше уровня Пантеона.</p>';
+    h += Object.values(m.buildings).map((b) => {
+      const can = canManage && b.canUpgrade && b.cost != null;
+      return '<div class="pn-card"><div class="pn-row"><div class="pn-grow"><div class="pn-name">' + this.esc(b.name) + " · ур. " + b.level + "/" + b.max + '</div><div class="pn-meta">' + this.esc(b.desc) + "</div></div>" +
+        (b.cost != null ? '<button class="pn-btn sm" data-upgrade="' + b.id + '"' + (can && m.treasury >= b.cost ? "" : " disabled") + ">" + this.fmt(b.cost) + " з.</button>" : '<span class="pn-meta">максимум</span>') + "</div></div>";
+    }).join("");
+    const b = m.bonuses;
+    h += '<div class="pn-bonus"><span>Места: ' + m.seats + '</span><span>Опыт и золото: +' + b.xpGoldPct + '%</span><span>Урон по боссу: +' + b.bossDamagePct + '%</span><span>Дар в день: ' + b.giftGold + ' з.</span></div>';
+    return h;
+  },
+
+  renderTreasury(m) {
+    const st = this.state;
+    let h = '<div class="pn-card"><div class="pn-name">Казна: ' + this.fmt(m.treasury) + ' золота</div><div class="pn-meta">Золото идёт на постройки. Опыт Пантеона растёт от опыта, который герои получают в боях. Сегодня вы внесли ' + this.fmt(st.contributedToday || 0) + " из " + this.fmt(this.cfg().contributeDayMax) + '.</div>';
+    h += '<input type="number" id="pn-amount" min="' + this.cfg().contributeMin + '" step="100" placeholder="Сумма" inputmode="numeric"><button class="pn-btn" data-act="contribute">Внести</button></div>';
+    h += '<div class="pn-card"><div class="pn-name">Дар Пантеона</div><div class="pn-meta">Раз в день каждый участник получает ' + m.bonuses.giftGold + ' золота. Размер растёт с уровнем Казны.</div><div style="margin-top:8px"><button class="pn-btn" data-act="gift"' + (st.giftClaimed ? " disabled" : "") + ">" + (st.giftClaimed ? "Получено сегодня" : "Забрать дар") + "</button></div></div>";
+    h += '<div class="pn-card"><div class="pn-name">Мировой босс</div><div class="pn-meta">Урон Пантеона в текущем цикле: ' + this.fmt(m.bossDamage) + ". Бастион даёт +" + m.bonuses.bossDamagePct + "% к каждому вашему удару.</div></div>";
+    return h;
+  },
+
+  renderRequests(m) {
+    if (!m.requests.length) return '<div class="pn-card pn-meta">Новых заявок нет.</div>';
+    return m.requests.map((r) => '<div class="pn-card"><div class="pn-row"><div class="pn-grow"><div class="pn-name">' + this.esc(r.name) + '</div><div class="pn-meta">Ур. ' + r.level + '</div></div><button class="pn-btn sm" data-req="' + r.rid + '" data-accept="1">Принять</button><button class="pn-btn alt sm" data-req="' + r.rid + '" data-accept="0">Отклонить</button></div></div>').join("");
+  },
+
+  async act(fn) {
+    if (this.busy) return;
+    this.busy = true;
+    try { await fn(); } finally { this.busy = false; }
+  },
+
+  async applyState(res, okText) {
+    if (res && res.ok) {
+      if (res.state && res.state.ok) this.state = res.state;
+      this.setMsg(okText || "");
+      this.render();
+      if (typeof SceneMenus !== "undefined") SceneMenus.syncBadge();
+      return true;
+    }
+    this.setMsg(this.err(res && res.error));
+    return false;
+  },
+
+  bind(root) {
+    root.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => { this.mode = b.dataset.mode; this.msg = ""; this.render(); }));
+    root.querySelectorAll("[data-emblem]").forEach((b) => b.addEventListener("click", () => { this.emblem = b.dataset.emblem; root.querySelectorAll("[data-emblem]").forEach((x) => x.classList.toggle("on", x === b)); }));
+    root.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", async () => {
+      this.tab = b.dataset.tab; this.msg = ""; this.render();
+      await this.refresh();
+    }));
+    const search = root.querySelector("#pn-search");
+    if (search) {
+      let t = 0;
+      search.addEventListener("input", () => { clearTimeout(t); t = setTimeout(async () => { await this.loadList(search.value); const keep = search.value; this.render(); const el = document.getElementById("pn-search"); if (el) { el.value = keep; el.focus(); } }, 350); });
+    }
+    root.querySelectorAll("[data-join]").forEach((b) => b.addEventListener("click", () => this.act(async () => {
+      const res = await this.api("/join", { pantheonId: Number(b.dataset.join) });
+      if (res.ok && res.requested) { this.state = res.state; await this.loadList(""); this.render(); this.setMsg("Заявка отправлена."); }
+      else await this.applyState(res, res.ok ? "Добро пожаловать в Пантеон!" : "");
+    })));
+    root.querySelectorAll("[data-act]").forEach((b) => b.addEventListener("click", () => this.onAct(b.dataset.act, root)));
+    root.querySelectorAll("[data-manage]").forEach((b) => b.addEventListener("click", () => this.act(async () => {
+      if (b.dataset.manage === "transfer" && !confirm("Передать лидерство этому игроку?")) return;
+      if (b.dataset.manage === "kick" && !confirm("Исключить участника?")) return;
+      await this.applyState(await this.api("/manage", { action: b.dataset.manage, mid: Number(b.dataset.mid) }), "Готово.");
+    })));
+    root.querySelectorAll("[data-upgrade]").forEach((b) => b.addEventListener("click", () => this.act(async () => {
+      await this.applyState(await this.api("/upgrade", { building: b.dataset.upgrade }), "Постройка улучшена!");
+    })));
+    root.querySelectorAll("[data-req]").forEach((b) => b.addEventListener("click", () => this.act(async () => {
+      await this.applyState(await this.api("/request", { rid: Number(b.dataset.req), accept: b.dataset.accept === "1" }), "Готово.");
+    })));
+  },
+
+  async onAct(name, root) {
+    await this.act(async () => {
+      if (name === "create") {
+        const c = this.cfg();
+        if ((GameState.etherit || 0) < c.createCostEtherit) { this.setMsg("Не хватает эфирита: нужно " + c.createCostEtherit + "."); return; }
+        const res = await this.api("/create", { name: root.querySelector("#pn-name").value, description: root.querySelector("#pn-desc").value, open: root.querySelector("#pn-open").checked, emblem: this.emblem });
+        if (res.ok) {
+          GameState.etherit = Math.max(0, (GameState.etherit || 0) - c.createCostEtherit);
+          if (typeof Game !== "undefined") Game.save();
+          if (typeof UI !== "undefined" && UI.renderPlayerPanel) UI.renderPlayerPanel();
+          this.tab = "members";
+        }
+        await this.applyState(res, "Пантеон основан!");
+      } else if (name === "cancel") {
+        await this.api("/cancel", {}); await this.refresh();
+      } else if (name === "leave") {
+        if (!confirm("Покинуть Пантеон? Вступить в другой можно будет через 12 часов.")) return;
+        const res = await this.api("/leave", {});
+        if (res.ok) { this.state = null; await this.refresh(true); await this.loadList(""); this.mode = "find"; this.render(); this.setMsg("Вы покинули Пантеон."); }
+        else this.setMsg(this.err(res.error));
+      } else if (name === "settings") {
+        await this.applyState(await this.api("/settings", { description: root.querySelector("#pn-desc").value, open: root.querySelector("#pn-open").checked }), "Сохранено.");
+      } else if (name === "contribute") {
+        const amount = Math.floor(Number(root.querySelector("#pn-amount").value) || 0);
+        if (amount > (GameState.gold || 0)) { this.setMsg("У вас нет столько золота."); return; }
+        const res = await this.api("/contribute", { amount });
+        if (res.ok) { GameState.gold = Math.max(0, (GameState.gold || 0) - res.gold); if (typeof Game !== "undefined") Game.save(); if (UI.renderPlayerPanel) UI.renderPlayerPanel(); }
+        await this.applyState(res, "Вклад внесён. Пантеон благодарит вас.");
+      } else if (name === "gift") {
+        const res = await this.api("/gift", {});
+        if (res.ok) { GameState.gold = (GameState.gold || 0) + res.gold; if (typeof Game !== "undefined") Game.save(); if (UI.renderPlayerPanel) UI.renderPlayerPanel(); }
+        await this.applyState(res, res.ok ? "Получено золота: " + res.gold : "");
+      }
+    });
+  },
+};
+
+
+const ChatSheet = {
+  tab: "world",
+  open_: false,
+  data: { world: { msgs: [], since: 0 }, pantheon: { msgs: [], since: 0 } },
+  _timer: 0,
+  _busy: false,
+  errors: { too_fast: "Не так быстро.", empty: "Пустое сообщение.", need_player: "Сохраните героя в облаке, чтобы писать в чат.", unknown_player: "Героя ещё нет на сервере. Подождите сохранения.", not_member: "Вы не состоите в Пантеоне.", network: "Нет связи с сервером." },
+
+  esc(t) { return UI.escapeHtml(String(t == null ? "" : t)); },
+  pid() { return (typeof WorldBoss !== "undefined" && WorldBoss.playerId()) || null; },
+  inPantheon() { return !!(typeof Pantheon !== "undefined" && Pantheon.me && Pantheon.me()); },
+
+  ensureDom() {
+    let el = document.getElementById("chat-sheet");
+    if (el) return el;
+    el = document.createElement("div");
+    el.id = "chat-sheet";
+    el.innerHTML = '<div class="cs-back" data-cs="close"></div><div class="cs-panel" role="dialog" aria-label="Чат"><div class="cs-head"><div class="cs-tabs"><button type="button" data-tab="world">Общий</button><button type="button" data-tab="pantheon">Пантеон</button></div><button type="button" class="cs-close" data-cs="close" aria-label="Закрыть">✕</button></div><div class="cs-list" id="cs-list"></div><div class="cs-msg" id="cs-msg"></div><div class="cs-form"><input type="text" id="cs-text" maxlength="200" placeholder="Сообщение" autocomplete="off"><button type="button" data-cs="send">Отправить</button></div></div>';
+    document.body.appendChild(el);
+    el.addEventListener("click", (e) => {
+      const t = e.target.closest("[data-cs],[data-tab],[data-report]");
+      if (!t) return;
+      if (t.dataset.cs === "close") this.close();
+      else if (t.dataset.cs === "send") this.send();
+      else if (t.dataset.tab) this.setTab(t.dataset.tab);
+      else if (t.dataset.report) this.report(Number(t.dataset.report));
+    });
+    el.querySelector("#cs-text").addEventListener("keydown", (e) => { if (e.key === "Enter") this.send(); });
+    return el;
+  },
+
+  isOpen() { return this.open_; },
+  toggle() { this.open_ ? this.close() : this.open(); },
+
+  open() {
+    const el = this.ensureDom();
+    this.open_ = true;
+    if (typeof SceneMenus !== "undefined") SceneMenus.close();
+    if (typeof Pantheon !== "undefined" && !Pantheon.state) Pantheon.refresh(true).then(() => this.paint());
+    el.classList.add("open");
+    document.querySelectorAll("#bottom-nav .nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === "chat"));
+    this.paint();
+    this.pull(true);
+    clearInterval(this._timer);
+    this._timer = setInterval(() => this.pull(false), 4000);
+  },
+
+  close() {
+    this.open_ = false;
+    clearInterval(this._timer);
+    const el = document.getElementById("chat-sheet");
+    if (el) el.classList.remove("open");
+    const view = document.querySelector(".game-view.active");
+    const name = view ? view.id.replace("view-", "") : "home";
+    document.querySelectorAll("#bottom-nav .nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === name));
+    const input = document.getElementById("cs-text");
+    if (input) input.blur();
+  },
+
+  setTab(tab) {
+    this.tab = tab === "pantheon" ? "pantheon" : "world";
+    this.setMsg("");
+    this.paint();
+    this.pull(true);
+  },
+
+  setMsg(t) { const el = document.getElementById("cs-msg"); if (el) el.textContent = t || ""; },
+
+  paint() {
+    const el = document.getElementById("chat-sheet");
+    if (!el) return;
+    el.querySelectorAll("[data-tab]").forEach((b) => b.classList.toggle("on", b.dataset.tab === this.tab));
+    const box = document.getElementById("cs-list");
+    const d = this.data[this.tab];
+    const form = el.querySelector(".cs-form");
+    if (this.tab === "pantheon" && !this.inPantheon()) {
+      box.innerHTML = '<div class="cs-empty">Вы не состоите в Пантеоне. Вступите в гильдию, и здесь появится её чат.</div>';
+      form.style.display = "none";
+      return;
+    }
+    form.style.display = "";
+    const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 50 || !box.childElementCount;
+    box.innerHTML = d.msgs.length
+      ? d.msgs.map((c) => '<div class="m' + (c.mine ? " mine" : "") + '"><b>' + this.esc(c.name) + ":</b> " + this.esc(c.text) + (c.mine ? "" : '<button type="button" data-report="' + c.id + '" title="Пожаловаться">⚑</button>') + "</div>").join("")
+      : '<div class="cs-empty">Пока тихо. Напишите первым.</div>';
+    if (atEnd) box.scrollTop = box.scrollHeight;
+  },
+
+  async api(path, body) {
+    try {
+      const headers = typeof cloudHeaders === "function" ? cloudHeaders(!!body) : { Accept: "application/json" };
+      const res = await fetch(path, body ? { method: "POST", headers, body: JSON.stringify({ playerId: this.pid(), ...body }) } : { cache: "no-store", headers });
+      return (await res.json().catch(() => null)) || { ok: false, error: "network" };
+    } catch (e) { return { ok: false, error: "network" }; }
+  },
+
+  base() { return this.tab === "pantheon" ? "/api/pantheon/chat" : "/api/chat"; },
+
+  async pull(reset) {
+    const tab = this.tab;
+    if (tab === "pantheon" && !this.inPantheon()) return;
+    const d = this.data[tab];
+    if (reset) { d.msgs = []; d.since = 0; }
+    const id = this.pid();
+    const data = await this.api(this.base() + "?playerId=" + encodeURIComponent(id || "") + "&since=" + d.since);
+    if (tab !== this.tab) return;
+    if (data && data.ok && data.messages) {
+      if (reset || !d.msgs.length) d.msgs = data.messages;
+      else {
+        const known = new Set(d.msgs.map((c) => c.id));
+        data.messages.forEach((c) => { if (!known.has(c.id)) d.msgs.push(c); });
+        d.msgs = d.msgs.slice(-100);
+      }
+      d.since = d.msgs.length ? d.msgs[d.msgs.length - 1].id : 0;
+      this.paint();
+    }
+  },
+
+  async send() {
+    if (this._busy) return;
+    const input = document.getElementById("cs-text");
+    const text = input.value.trim();
+    if (!text) return;
+    if (!this.pid()) { this.setMsg(this.errors.need_player); return; }
+    this._busy = true;
+    try {
+      const res = await this.api(this.base(), { text });
+      if (res.ok) { input.value = ""; this.setMsg(""); await this.pull(false); const box = document.getElementById("cs-list"); if (box) box.scrollTop = box.scrollHeight; }
+      else this.setMsg(this.errors[res.error] || "Не получилось отправить.");
+    } finally { this._busy = false; }
+  },
+
+  async report(id) {
+    const res = this.tab === "pantheon"
+      ? await this.api("/api/pantheon/report", { kind: "chat", target: id })
+      : await this.api("/api/chat/report", { target: id });
+    this.setMsg(res.ok ? "Жалоба отправлена." : "Не получилось отправить жалобу.");
+  },
+};
+
+
 const SceneMenus = {
   current: null,
   menus: {
@@ -14926,9 +16452,8 @@ const SceneMenus = {
     social: {
       title: "Общение",
       items: [
-        { id: "chat", icon: "ui_chat", name: "Чат", desc: "Общий канал бессмертных." },
-        { id: "pantheon", icon: "ui_pantheon", name: "Пантеон", desc: "Рейтинг героев мира." },
-        { id: "guild", icon: "ui_guild", name: "Гильдия", desc: "Союз и общее знамя.", soon: true }
+        { id: "chat", icon: "ui_chat", name: "Чат", desc: "Общий чат мира и чат Пантеона." },
+        { id: "pantheon", icon: "ui_pantheon", name: "Пантеон", desc: "Гильдия бессмертных: казна, постройки, бонусы." }
       ]
     },
     tavern: {
@@ -14937,7 +16462,7 @@ const SceneMenus = {
         { id: "elara", icon: "npc_mentor_elara", name: "Наставница Элара", desc: "Сюжет и то, что уже было." },
         { id: "rest", icon: "ui_rest", name: "Отдых", desc: "Передышка у эфирного очага.", soon: true },
         { id: "rumors", icon: "ui_rumors", name: "Слухи", desc: "Вести площади и контракты.", soon: true },
-        { id: "contracts", icon: "ui_contracts", name: "Контракты", desc: "Ежедневные поручения и серия дней." }
+        { id: "contracts", icon: "ui_contracts", name: "Ежедневные поручения", desc: "Контракты дня и серия наград." }
       ]
     },
     market: {
@@ -14949,6 +16474,35 @@ const SceneMenus = {
         { id: "forge", icon: "ui_forge", name: "Кузня", desc: "Крафт, усиление и разбор снаряжения." }
       ]
     }
+  },
+  syncBadge() {
+    this.syncSocialBadge();
+    const btn = document.getElementById("btn-scene-tavern");
+    if (!btn) return;
+    let n = 0;
+    try { n = (typeof Dailies !== "undefined" && GameState.player) ? Dailies.claimableCount() : 0; } catch { n = 0; }
+    let badge = btn.querySelector(".scene-badge");
+    if (!n) {
+      if (badge) badge.remove();
+      return;
+    }
+    if (!badge) {
+      badge = document.createElement("span");
+      badge.className = "scene-badge";
+      btn.style.position = "relative";
+      btn.append(badge);
+    }
+    badge.textContent = String(n);
+  },
+  syncSocialBadge() {
+    const btn = document.getElementById("btn-scene-social");
+    if (!btn) return;
+    const me = typeof Pantheon !== "undefined" && Pantheon.state && Pantheon.state.me;
+    const n = me && me.requests ? me.requests.length : 0;
+    let badge = btn.querySelector(".scene-badge");
+    if (!n) { if (badge) badge.remove(); return; }
+    if (!badge) { badge = document.createElement("span"); badge.className = "scene-badge"; btn.style.position = "relative"; btn.append(badge); }
+    badge.textContent = String(n);
   },
   open(id) {
     const menu = this.menus[id];
@@ -14968,6 +16522,13 @@ const SceneMenus = {
       btn.querySelector("img").src = Art.named(item.icon + ".webp");
       btn.querySelector(".name").textContent = item.name;
       btn.querySelector(".desc").textContent = item.desc;
+      if (item.id === "contracts" && typeof Dailies !== "undefined" && GameState.player) {
+        const ready = Dailies.claimableCount();
+        const left = Dailies.openCount();
+        if (ready > 0) btn.querySelector(".desc").textContent = "Готовы награды: " + ready;
+        else if (left > 0) btn.querySelector(".desc").textContent = "Осталось поручений: " + left;
+        else btn.querySelector(".desc").textContent = "На сегодня всё выполнено";
+      }
       if (item.soon) {
         const tag = document.createElement("span");
         tag.className = "tag-soon";
@@ -15025,13 +16586,16 @@ const SceneMenus = {
       if (typeof UI !== "undefined") UI.switchView("worldboss");
       return;
     }
-    if (item.id === "chat" || item.id === "pantheon") {
+    if (item.id === "chat") {
+      ChatSheet.open();
+      return;
+    }
+    if (item.id === "pantheon") {
       if (typeof UI !== "undefined") UI.switchView(item.id);
       return;
     }
     if (item.id === "merchant") {
-      if (typeof Game !== "undefined") Game.goTo("market_square");
-      if (typeof UI !== "undefined") UI.openHomeSheet();
+      if (typeof UI !== "undefined") UI.openMerchant("market");
       return;
     }
     if (item.id === "skill_shop") {
@@ -15056,7 +16620,24 @@ const SceneMenus = {
   }
 };
 
+// Слои главной, от дальнего к ближнему. Файлы лежат в public/art. Все слои одного размера
+// (720x1280 или кратно) и совпадают по композиции, чтобы без сдвига складываться в одну картину.
+// depth: на сколько пикселей слой уезжает при полном наклоне (дальше слой — меньше число).
+// base: нижний непрозрачный слой; без него слои не включаются и остаётся старая сцена.
+// front: слой рисуется поверх искр, тумана и летающих китов.
+// Нет файла — слой пропускается. Максимум depth около 30: дальше у краёв покажется пустота.
+const HOME_LAYERS = [
+  { id: "sky",  file: "home_layer_sky.webp",  depth: 3,  base: true },
+  { id: "far",  file: "home_layer_far.webp",  depth: 8 },
+  { id: "mid",  file: "home_layer_mid.webp",  depth: 16 },
+  { id: "fore", file: "home_layer_fore.webp", depth: 28, front: true }
+];
+
 const HomeScene = {
+  layerEls: [],
+  seasonOverride: null,
+  _layerSeason: null,
+  _layerToken: 0,
   running: false,
   raf: 0,
   canvas: null,
@@ -15222,16 +16803,54 @@ const HomeScene = {
     return undefined;
   },
 
+  // Метеорологические сезоны северного полушария: зима — декабрь, январь, февраль.
+  seasonFor(d) {
+    const m = (d || new Date()).getMonth();
+    if (m === 11 || m <= 1) return "winter";
+    if (m <= 4) return "spring";
+    if (m <= 7) return "summer";
+    return "autumn";
+  },
+
+  parseSeason(raw) {
+    const s = String(raw == null ? "" : raw).trim().toLowerCase();
+    return ["winter", "spring", "summer", "autumn"].includes(s) ? s : null;
+  },
+
+  // Сезон главной: ?season= в адресе, затем выбор админа на этом устройстве, затем дата.
+  season() {
+    try {
+      const q = this.parseSeason(new URLSearchParams(location.search).get("season"));
+      if (q) return q;
+    } catch {}
+    return this.seasonOverride || this.parseSeason(this.storedSeasonLabel()) || this.seasonFor();
+  },
+
+  storedSeasonLabel() {
+    try { return this.parseSeason(localStorage.getItem("aeonira_home_season")) || "auto"; } catch { return "auto"; }
+  },
+
+  setSeason(value) {
+    const season = this.parseSeason(value);
+    this.seasonOverride = season;
+    try {
+      if (season) localStorage.setItem("aeonira_home_season", season);
+      else localStorage.removeItem("aeonira_home_season");
+    } catch {}
+    if (!this.snow.length) this.initSnow();
+    this.loadLayers();
+    if (this.visible() && (this.reduced() || !this.running)) this.drawStatic();
+    return this.season();
+  },
+
   isSnowSeason(d) {
-    const dt = d || new Date();
-    const m = dt.getMonth();
-    return m === 11 || m === 0 || m === 1;
+    return this.seasonFor(d) === "winter";
   },
 
   snowEnabled() {
     if (this.urlSnow === true || this.urlSnow === false) return this.urlSnow;
     if (this.snowOverride === true || this.snowOverride === false) return this.snowOverride;
-    return this.isSnowSeason();
+    return this.season() === "winter";
   },
 
   readSnowOverride() {
@@ -15370,11 +16989,132 @@ const HomeScene = {
     document.addEventListener("visibilitychange", () => this.sync());
     this.readHourOverride();
     this.paintTint();
-    this.loadSprites();
+    if (typeof Boot !== "undefined") {
+      Boot.defer(() => this.loadSprites());
+      Boot.defer(() => this.loadLayers());
+    } else {
+      this.loadSprites();
+      this.loadLayers();
+    }
     this.syncBoss();
     this.sync();
     this.setPlate();
     Board.load();
+  },
+
+  // Проверяем, какие слои есть на сервере, и собираем из них сцену. Для каждого слоя сначала ищем
+  // файл сезона (home_layer_fore_winter.webp), потом общий (home_layer_fore.webp).
+  // Нет нижнего слоя — остаёмся на старой сцене.
+  loadLayers() {
+    if (typeof Art === "undefined") return;
+    const scene = document.getElementById("home-scene");
+    if (!scene) return;
+    const season = this.season();
+    if (this.layerEls.length && this._layerSeason === season) return;
+    const token = ++this._layerToken;
+    const tryLoad = (file) => new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => resolve(img.naturalWidth > 0 ? file : null);
+      img.onerror = () => resolve(null);
+      img.src = Art.named(file);
+    });
+    const probe = (spec) => Promise.all([
+      tryLoad(spec.file.replace(/\.webp$/, "_" + season + ".webp")),
+      tryLoad(spec.file)
+    ]).then(([seasonal, generic]) => {
+      const file = seasonal || generic;
+      return file ? Object.assign({}, spec, { file }) : null;
+    });
+    // Необязательные варианты неба под время суток: home_layer_sky_<сезон>_<фаза>.webp
+    const phases = ["dawn", "day", "sunset", "night"];
+    const probeVar = (ph) => tryLoad("home_layer_sky_" + season + "_" + ph + ".webp")
+      .then((file) => (file ? { phase: ph, file } : null));
+    Promise.all([Promise.all(HOME_LAYERS.map(probe)), Promise.all(phases.map(probeVar))]).then(([found, vars]) => {
+      if (token !== this._layerToken) return;
+      const ok = found.filter(Boolean);
+      this.clearLayers(scene);
+      if (ok.some((l) => l.base)) {
+        this._layerSeason = season;
+        this.buildLayers(scene, ok, vars.filter(Boolean));
+      } else {
+        this._layerSeason = null;
+      }
+    });
+  },
+
+  clearLayers(scene) {
+    this.layerEls.forEach((l) => l.el.remove());
+    this.layerEls = [];
+    this.skyVarEls = [];
+    scene.classList.remove("is-layered");
+  },
+
+  buildLayers(scene, specs, skyVars) {
+    const before = document.getElementById("home-tint");
+    this.skyVarEls = [];
+    this._gradeKey = "";
+    this.layerEls = specs.map((spec, i) => {
+      const el = document.createElement("div");
+      el.className = "home-layer home-layer-art" + (spec.base ? " is-base" : "") + (spec.front ? " is-front" : "");
+      el.dataset.layer = spec.id;
+      el.setAttribute("aria-hidden", "true");
+      el.style.backgroundImage = 'url("' + Art.named(spec.file) + '")';
+      if (!spec.front) el.style.zIndex = String(Math.min(i, 2));
+      scene.insertBefore(el, before);
+      return { el, depth: Math.max(0, Math.min(30, Number(spec.depth) || 0)) };
+    });
+    const skySpec = specs.find((sp) => sp.base);
+    const skyIdx = specs.indexOf(skySpec);
+    (skyVars || []).forEach((v) => {
+      const el = document.createElement("div");
+      el.className = "home-layer home-layer-art is-var";
+      el.dataset.layer = "sky-" + v.phase;
+      el.setAttribute("aria-hidden", "true");
+      el.style.backgroundImage = 'url("' + Art.named(v.file) + '")';
+      el.style.zIndex = "0";
+      el.style.opacity = "0";
+      scene.insertBefore(el, this.layerEls[skyIdx + 1] ? this.layerEls[skyIdx + 1].el : before);
+      this.skyVarEls.push({ el, phase: v.phase });
+      this.layerEls.push({ el, depth: Math.max(0, Math.min(30, Number(skySpec.depth) || 0)), isVar: true });
+    });
+    scene.classList.add("is-layered");
+    this.applyParallax(this.tiltX || 0, this.tiltY || 0);
+    this.gradeLayers(this.phaseWeights(this.hourOfDay()), true);
+    requestAnimationFrame(() => this.layerEls.forEach((l) => { if (!l.isVar) l.el.classList.add("ready"); }));
+  },
+
+  // Цветокоррекция слоёв под время суток. Канвас с небом лежит под передним планом,
+  // поэтому передний слой и скалы без этого ночью оставались бы дневными.
+  GRADE: {
+    sky:  { dawn: [1.00, 1.08, -4], day: [1.00, 1.00, 0], sunset: [0.96, 1.18, -10], night: [0.58, 0.85, 10] },
+    far:  { dawn: [1.00, 1.06, -3], day: [1.00, 1.00, 0], sunset: [0.90, 1.14, -8],  night: [0.50, 0.80, 10] },
+    mid:  { dawn: [0.98, 1.05, -3], day: [1.00, 1.00, 0], sunset: [0.86, 1.12, -8],  night: [0.48, 0.78, 10] },
+    fore: { dawn: [0.94, 1.04, -3], day: [1.00, 1.00, 0], sunset: [0.78, 1.10, -6],  night: [0.40, 0.72, 10] }
+  },
+
+  gradeLayers(weights, force) {
+    if (!this.layerEls.length) return;
+    const key = ["dawn", "day", "sunset", "night"].map((k) => Math.round(weights[k] * 50)).join(",");
+    if (!force && key === this._gradeKey) return;
+    this._gradeKey = key;
+    const ids = ["dawn", "day", "sunset", "night"];
+    this.layerEls.forEach((l) => {
+      if (l.isVar) return;
+      const g = this.GRADE[l.el.dataset.layer];
+      if (!g) return;
+      let b = 0, sat = 0, hue = 0;
+      ids.forEach((id) => { b += g[id][0] * weights[id]; sat += g[id][1] * weights[id]; hue += g[id][2] * weights[id]; });
+      const same = Math.abs(b - 1) < 0.01 && Math.abs(sat - 1) < 0.01 && Math.abs(hue) < 0.3;
+      l.el.style.filter = same ? "" : "brightness(" + b.toFixed(3) + ") saturate(" + sat.toFixed(3) + ") hue-rotate(" + hue.toFixed(1) + "deg)";
+    });
+    // Небо со своими картинками на каждую фазу: плавно переливаем по весам.
+    if (this.skyVarEls && this.skyVarEls.length) {
+      const have = this.skyVarEls.map((v) => weights[v.phase]);
+      const sum = have.reduce((a, c) => a + c, 0);
+      this.skyVarEls.forEach((v) => {
+        v.el.style.opacity = sum > 0.001 ? String(Math.min(1, weights[v.phase] / Math.max(sum, 0.001) * Math.min(1, sum))) : "0";
+      });
+    }
   },
 
   loadSprites() {
@@ -15456,9 +17196,9 @@ const HomeScene = {
   initSnow() {
     this.snow = [];
     const layers = [
-      { n: 24, z: 0.25, r0: 0.55, r1: 1.15, vy0: 0.018, vy1: 0.032, a: 0.22 },
-      { n: 20, z: 0.55, r0: 1.1, r1: 1.9, vy0: 0.032, vy1: 0.055, a: 0.34 },
-      { n: 14, z: 0.9, r0: 1.8, r1: 3.1, vy0: 0.055, vy1: 0.09, a: 0.48 }
+      { n: 38, z: 0.25, r0: 0.55, r1: 1.15, vy0: 0.018, vy1: 0.032, a: 0.22 },
+      { n: 30, z: 0.55, r0: 1.1, r1: 1.9, vy0: 0.032, vy1: 0.055, a: 0.34 },
+      { n: 18, z: 0.9, r0: 1.8, r1: 3.1, vy0: 0.055, vy1: 0.09, a: 0.48 }
     ];
     for (let i = 0; i < layers.length; i++) {
       const L = layers[i];
@@ -15500,6 +17240,7 @@ const HomeScene = {
 
   bindTilt() {
     const on = (e) => {
+      if (typeof Prefs !== "undefined" && !Prefs.tilt) return;
       const g = typeof e.gamma === "number" ? e.gamma : 0;
       const b = typeof e.beta === "number" ? e.beta : 0;
       this.targetX = Math.max(-1, Math.min(1, g / 28));
@@ -15540,13 +17281,6 @@ const HomeScene = {
   bindTiltGesture() {
     if (this._tiltClickBound) return;
     this._tiltClickBound = true;
-    // v1.29 stored "denied" when requestPermission failed from pointerdown
-    // (no dialog was shown). Drop that flag so iOS can ask again.
-    try {
-      if (localStorage.getItem("aeonira_home_tilt") === "denied") {
-        localStorage.removeItem("aeonira_home_tilt");
-      }
-    } catch {}
     const onGesture = (e) => {
       if (!e || e.isTrusted === false) return;
       this.requestTilt();
@@ -15559,8 +17293,33 @@ const HomeScene = {
     this._onTiltGesture = onGesture;
   },
 
+  needsTiltPermission() {
+    const DOE = window.DeviceOrientationEvent;
+    return !!(DOE && typeof DOE.requestPermission === "function");
+  },
+
+  // iPhone и iPad спрашивают доступ к датчикам заново при каждой загрузке страницы.
+  // Chrome на Android тоже имеет requestPermission, но ничего не спрашивает.
+  asksEveryLoad() {
+    const ua = navigator.userAgent || "";
+    const ios = /iP(hone|ad|od)/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    return ios && this.needsTiltPermission();
+  },
+
+  hasTiltSensor() {
+    return !!window.DeviceOrientationEvent && (this.needsTiltPermission() || "ontouchstart" in window);
+  },
+
+  stopTilt() {
+    this.tiltOn = false;
+    this.targetX = 0;
+    this.targetY = 0;
+  },
+
   requestTilt() {
-    if (this.tiltPermission === "granted") return;
+    // Без согласия игрока систему о датчиках не спрашиваем.
+    if (typeof Prefs !== "undefined" && !Prefs.tilt) return;
+    if (this.tiltPermission === "granted" || this.tiltPermission === "denied") return;
     if (this.reduced()) return;
     const DOE = window.DeviceOrientationEvent;
     if (!DOE || typeof DOE.requestPermission !== "function") {
@@ -15581,11 +17340,15 @@ const HomeScene = {
     req.then((state) => {
       if (state === "granted") {
         this.tiltPermission = "granted";
-        try { localStorage.setItem("aeonira_home_tilt", "granted"); } catch {}
       } else if (state === "denied") {
+        // Отказ запоминаем: больше не спрашиваем, пока игрок сам не включит заново.
         this.tiltPermission = "denied";
-        // Do not persist, and do not stop later taps: a false "denied"
-        // from an invalid gesture must not block the following click.
+        if (typeof Prefs !== "undefined") {
+          Prefs.tilt = false;
+          Prefs.tiltSet = true;
+          Prefs.save();
+          Prefs.syncUI();
+        }
       }
     }).catch(() => {
       // Invalid gesture or API throw — allow the next trusted click/touchend to retry.
@@ -15773,6 +17536,10 @@ const HomeScene = {
   },
 
   applyParallax(tx, ty) {
+    if (this.layerEls.length) {
+      this.layerEls.forEach((l) => { l.el.style.transform = this.layerShift(tx, ty, l.depth); });
+      return;
+    }
     const far = document.getElementById("home-layer-far");
     const mid = document.getElementById("home-plate");
     const near = document.getElementById("home-layer-near");
@@ -15924,6 +17691,74 @@ const HomeScene = {
     ctx.restore();
   },
 
+  // Где на экране шар врат на среднем слое (в долях картинки 720x1280, она лежит как background-size: cover).
+  orbAnchor(w, h) {
+    const bw = w * 1.14, bh = h * 1.14;
+    const s = Math.max(bw / 720, bh / 1280);
+    const iw = 720 * s, ih = 1280 * s;
+    const left = -0.07 * w + (bw - iw) * 0.5;
+    const top = -0.07 * h + (bh - ih) * 0.42;
+    return { x: left + iw * 0.5, y: top + ih * 0.31, top: top + ih * 0.115, s };
+  },
+
+  // Луч от шара врат вверх, в грозовое небо. Рисуется на канвасе, поэтому дышит и сияет по времени суток.
+  drawBeam(ctx, w, h, now, frozen) {
+    if (!this.layerEls.length) return;
+    const a = this.orbAnchor(w, h);
+    const pulse = frozen ? 0.85 : 0.8 + 0.2 * Math.sin(now * 0.0019) + 0.06 * Math.sin(now * 0.007);
+    // Днём луч виден, ночью заметно тише: тёмное небо и так контрастное.
+    const k = Math.max(0.3, Math.min(0.75, 0.95 - 0.34 * this.glowMul)) * pulse;
+    const bw = Math.max(5, w * 0.02);
+    const topY = -h * 0.02;
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    // мягкое свечение: несколько узких полос друг в друге, края получаются плавными
+    for (let i = 0; i < 6; i++) {
+      const half = bw * (0.35 + i * 0.32);
+      const al = 0.075 * k;
+      const lg = ctx.createLinearGradient(0, a.y, 0, topY);
+      lg.addColorStop(0, "rgba(90,235,235," + al + ")");
+      lg.addColorStop(0.6, "rgba(120,225,225," + (al * 0.7) + ")");
+      lg.addColorStop(0.9, "rgba(255,206,120," + al + ")");
+      lg.addColorStop(1, "rgba(255,206,120," + (al * 0.3) + ")");
+      ctx.fillStyle = lg;
+      ctx.fillRect(a.x - half, topY, half * 2, a.y - topY);
+    }
+    let g;
+    // яркая жила
+    g = ctx.createLinearGradient(0, a.y, 0, topY);
+    g.addColorStop(0, "rgba(235,255,255," + (0.95 * k) + ")");
+    g.addColorStop(0.5, "rgba(170,245,245," + (0.70 * k) + ")");
+    g.addColorStop(0.88, "rgba(255,226,150," + (0.80 * k) + ")");
+    g.addColorStop(1, "rgba(255,226,150," + (0.40 * k) + ")");
+    ctx.fillStyle = g;
+    ctx.fillRect(a.x - bw * 0.14, topY, bw * 0.28, a.y - topY);
+    // сияние вокруг шара и в точке, где луч входит в молнии
+    const halo = (x, y, r, c, al) => {
+      const rg = ctx.createRadialGradient(x, y, 0, x, y, r);
+      rg.addColorStop(0, "rgba(" + c + "," + al + ")");
+      rg.addColorStop(1, "rgba(" + c + ",0)");
+      ctx.fillStyle = rg;
+      ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    };
+    halo(a.x, a.y, w * 0.2, "110,240,240", 0.42 * k);
+    halo(a.x, a.top, w * 0.16, "255,206,120", 0.30 * k);
+    // искры, поднимающиеся по лучу
+    if (!frozen) {
+      for (let i = 0; i < 9; i++) {
+        const t = ((now * 0.00028 * (0.7 + (i % 3) * 0.25) + i * 0.173) % 1);
+        const y = a.y - (a.y - topY) * t;
+        const x = a.x + Math.sin(now * 0.002 + i * 2.1) * bw * 0.9;
+        const al = Math.sin(t * Math.PI) * 0.8 * k;
+        ctx.fillStyle = "rgba(230,255,250," + al + ")";
+        ctx.beginPath();
+        ctx.arc(x, y, 1.1 + (i % 3) * 0.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  },
+
   drawNightGlow(ctx, w, h, amount) {
     if (amount < 0.05) return;
     ctx.save();
@@ -15977,6 +17812,7 @@ const HomeScene = {
     ctx.clearRect(-ox, -oy, w + 2 * ox, h + 2 * oy);
     const weights = this.phaseWeights(this.hourOfDay());
     this.glowMul = this.mixPhase(weights, "glow");
+    this.gradeLayers(weights);
     if (frozen) this.applyParallax(0, 0);
     const { tx, ty } = frozen ? { tx: 0, ty: 0 } : this.parallax();
     if (!frozen) this.applyParallax(tx, ty);
@@ -15995,6 +17831,15 @@ const HomeScene = {
     ctx.translate(midX, midY);
     this.drawSunsetGlints(ctx, w, h, this.mixPhase(weights, "glint"));
     this.drawNightGlow(ctx, w, h, this.mixPhase(weights, "stars"));
+    if (this.layerEls.length) {
+      // канвас здесь сдвинут на 10 px глубины, а средний слой на свою глубину
+      const mid = this.layerEls.find((l) => l.el.dataset.layer === "mid");
+      const extra = mid ? mid.depth - 10 : 0;
+      ctx.save();
+      ctx.translate(frozen ? 0 : tx * extra, frozen ? 0 : ty * extra * 0.85);
+      this.drawBeam(ctx, w, h, now, !!frozen);
+      ctx.restore();
+    }
 
     const mistCol = this.mixColor(weights, "mist");
     const mistBoost = 0.65 + this.mixPhase(weights, "mistA") * 2.4;
@@ -16321,12 +18166,12 @@ const UI = {
   init() {
     Sound.load();
     Prefs.load();
-    if (typeof Combat !== "undefined") { Combat.loadAutoAttack(); Combat.loadAutoSkills(); }
+    if (typeof Combat !== "undefined") { Combat.loadAutoAttack(); Combat.loadAutoSkills(); Combat.loadHuntSpeed(); }
     this.bindEvents();
     Sound.syncUI();
     Prefs.syncUI();
     Account.loadProviders();
-    Account.restore();
+    Account.ready = Account.restore();
     loadMotd();
     loadAppVersion();
     ScrollLock.bind();
@@ -16334,7 +18179,7 @@ const UI = {
     HomeScene.boot();
     this.showScreen("title");
     if (typeof UpdateNotice !== "undefined") UpdateNotice.init();
-    Art.prefetchFor("home");
+    Boot.defer(() => Art.prefetchFor("home"));
   },
 
   bindEvents() {
@@ -16382,13 +18227,12 @@ const UI = {
     });
 
     document.getElementById("btn-new-game").addEventListener("click", () => {
+      const localHero = Account.localHero();
+      if (localHero) {
+        if (!confirm(`Начать новую игру? Герой «${localHero.name}» и весь его прогресс на этом устройстве будут удалены безвозвратно.`)) return;
+      }
       Game.deleteSave();
-      document.getElementById("selected-gender").value = "male";
-      document.querySelectorAll("[data-gender]").forEach(b => b.classList.toggle("active", b.dataset.gender === "male"));
-      const hint = document.getElementById("class-hint");
-      hint.classList.remove("error");
-      ClassCarousel.setIndex(0);
-      this.showScreen("create");
+      this.openCreate();
     });
 
     document.getElementById("slot-hint")?.addEventListener("click", (e) => {
@@ -16419,6 +18263,7 @@ const UI = {
     document.getElementById("inventory-list").addEventListener("click", (e) => {
       const btn = e.target.closest("button");
       if (!btn) return;
+      if (btn.dataset.action === "potion-slot") { this.openPotionPicker(btn.dataset.slot); return; }
       if (btn.dataset.action === "use-item" || btn.dataset.action === "equip") this.handleUseItem(btn.dataset.target);
       if (btn.dataset.action === "unequip") {
         const result = Game.unequipItem(btn.dataset.target);
@@ -16537,12 +18382,23 @@ const UI = {
     });
 
     // Делегирование кликов по действиям
+    let potionLongPress = false;
+    let potionTimer = null;
     const onCombatAction = (e) => {
       const btn = e.target.closest("button");
       if (!btn) return;
       const action = btn.dataset.action;
       const target = btn.dataset.target;
-      if (action === "ability") this.handleCombatAbility(target);
+      if (potionLongPress && btn.classList.contains("potion-slot")) { potionLongPress = false; return; }
+      if (action === "use-item" && btn.classList.contains("is-blocked")) return;
+      if (action === "potion-slot") this.openPotionPicker(btn.dataset.slot);
+      else if (action === "auto-battle") {
+        const on = !(Combat.autoAttack && Combat.autoSkills);
+        Combat.setAutoAttack(on);
+        Combat.setAutoSkills(on);
+        this.updateCombatLive();
+      }
+      else if (action === "ability") this.handleCombatAbility(target);
       else if (action === "attack") this.handleCombatAttack();
       else if (action === "flee") this.handleFlee();
       else if (action === "use-item") this.handleUseItem(target);
@@ -16554,7 +18410,16 @@ const UI = {
         this.updateCombatLive();
       }
     };
-    document.getElementById("combat-actions")?.addEventListener("click", onCombatAction);
+    const combatActionsEl = document.getElementById("combat-actions");
+    combatActionsEl?.addEventListener("click", onCombatAction);
+    combatActionsEl?.addEventListener("pointerdown", (e) => {
+      const b = e.target.closest(".potion-slot[data-target]");
+      if (!b) return;
+      potionLongPress = false;
+      clearTimeout(potionTimer);
+      potionTimer = setTimeout(() => { potionLongPress = true; this.openPotionPicker(b.dataset.slot); }, 550);
+    });
+    ["pointerup", "pointercancel", "pointerleave"].forEach((t) => combatActionsEl?.addEventListener(t, () => clearTimeout(potionTimer)));
 
     document.getElementById("actions-panel").addEventListener("click", (e) => {
       const btn = e.target.closest("button");
@@ -16591,6 +18456,8 @@ const UI = {
       const btn = e.target.closest("[data-view]");
       if (!btn) return;
       flashPress(btn);
+      if (btn.dataset.view === "chat") { ChatSheet.toggle(); return; }
+      if (ChatSheet.isOpen()) ChatSheet.close();
       this.switchView(btn.dataset.view);
     });
     document.getElementById("btn-music")?.addEventListener("click", () => {
@@ -16642,8 +18509,14 @@ const UI = {
     document.getElementById("btn-title-auth")?.addEventListener("click", openAuth);
     document.getElementById("auth-prompt")?.addEventListener("click", openAuth);
     document.getElementById("btn-account-logout")?.addEventListener("click", () => Account.logout());
+    document.getElementById("btn-cabinet-logout")?.addEventListener("click", () => Account.logout());
     document.getElementById("btn-reduce-motion")?.addEventListener("click", () => {
       Prefs.setReducedMotion(!Prefs.reducedMotion);
+    });
+    document.getElementById("btn-tilt")?.addEventListener("click", () => {
+      // После отказа iOS второй раз не спрашивает до перезапуска браузера.
+      if (!Prefs.tilt) HomeScene.tiltPermission = null;
+      Prefs.setTilt(!Prefs.tilt);
     });
     document.getElementById("btn-sheet-close")?.addEventListener("click", () => this.closeHomeSheet());
     document.getElementById("btn-full-log")?.addEventListener("click", () => {
@@ -16658,7 +18531,7 @@ const UI = {
       }
     });
     document.getElementById("btn-hunt-speed")?.addEventListener("click", () => {
-      Combat.huntSpeed = Combat.huntSpeed === 2 ? 1 : 2;
+      Combat.setHuntSpeed(Combat.huntSpeed === 2 ? 1 : 2);
       if (typeof BattleFX !== "undefined") BattleFX.speed = Combat.huntSpeed;
       const spd = document.getElementById("btn-hunt-speed");
       if (spd) spd.textContent = "x" + Combat.huntSpeed;
@@ -16705,6 +18578,10 @@ const UI = {
     sceneClick("btn-scene-battles", () => SceneMenus.open("battles"));
     sceneClick("btn-scene-social", () => SceneMenus.open("social"));
     sceneClick("btn-scene-tavern", () => SceneMenus.open("tavern"));
+    SceneMenus.syncBadge();
+    setInterval(() => SceneMenus.syncBadge(), 4000);
+    setTimeout(() => { if (typeof Pantheon !== "undefined" && GameState.player) Pantheon.refresh(true); }, 4000);
+    setInterval(() => { if (typeof Pantheon !== "undefined" && GameState.player && !document.hidden) { Pantheon.flushXp().then(() => Pantheon.refresh(true)); } }, 60000);
     sceneClick("btn-scene-market", () => SceneMenus.open("market"));
     document.getElementById("story-panel-body")?.addEventListener("click", (e) => {
       const btn = e.target.closest("#btn-story-continue");
@@ -16730,7 +18607,10 @@ const UI = {
     document.getElementById("set-home-snow")?.addEventListener("change", (e) => {
       if (typeof HomeScene !== "undefined") HomeScene.setSnow(e.target.value);
     });
-    document.getElementById("btn-open-admin")?.addEventListener("click", () => { location.href = "/admin"; });
+    document.getElementById("set-home-season")?.addEventListener("change", (e) => {
+      if (typeof HomeScene !== "undefined") HomeScene.setSeason(e.target.value);
+    });
+    document.getElementById("btn-open-admin")?.addEventListener("click", () => { goTo("/admin"); });
     document.getElementById("btn-save-hero-name")?.addEventListener("click", () => {
       const err = document.getElementById("hero-name-error");
       const show = (msg) => { if (err) { err.hidden = !msg; err.textContent = msg || ""; } };
@@ -16760,7 +18640,11 @@ const UI = {
     document.getElementById("btn-auth-vk")?.addEventListener("click", () => Account.startSocial("vk"));
     document.getElementById("btn-auth-discord")?.addEventListener("click", () => Account.startSocial("discord"));
     document.getElementById("btn-reset-save")?.addEventListener("click", () => {
-      if (!confirm("Сбросить сохранение? Весь прогресс будет удалён.")) return;
+      const local = Account.localHero();
+      const inAccount = !!(local && local.playerId && Account.isLoggedIn() && Account.heroes.some(h => h.playerId === local.playerId));
+      if (!confirm(inAccount
+        ? "Убрать героя с этого устройства? В аккаунте он останется."
+        : "Сбросить сохранение? Весь прогресс будет удалён.")) return;
       Game.deleteSave();
       this.closeModal();
       document.getElementById("btn-continue").style.display = "none";
@@ -16768,10 +18652,15 @@ const UI = {
     });
     document.getElementById("btn-levelup-ok")?.addEventListener("click", () => this.closeModal("levelup"));
     document.getElementById("btn-update-now")?.addEventListener("click", () => {
+      if (typeof UpdateNotice !== "undefined" && UpdateNotice.restartPending) { UpdateNotice.hide(); return; }
       if (typeof UpdateNotice !== "undefined") UpdateNotice.apply();
     });
     document.getElementById("btn-update-later")?.addEventListener("click", () => {
       if (typeof UpdateNotice !== "undefined") UpdateNotice.later();
+    });
+    document.getElementById("potions-list")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-pick-potion]");
+      if (btn) this.pickPotion(btn.dataset.pickPotion);
     });
     document.querySelectorAll("[data-close-modal]").forEach(btn => {
       btn.addEventListener("click", () => this.closeModal(btn.dataset.closeModal));
@@ -16870,6 +18759,22 @@ const UI = {
         return;
       }
     });
+    document.getElementById("merchant-root")?.addEventListener("click", (e) => {
+      if (e.target.closest("[data-merchant-back]")) {
+        this.closeMerchant();
+        return;
+      }
+      const button = e.target.closest("[data-merchant-buy]");
+      if (!button || button.disabled) return;
+      const result = Game.buyMerchantItem(button.dataset.merchantBuy);
+      if (result.success) {
+        this.addLog(result.message, "merchant", [button.dataset.merchantBuy]);
+        this.renderPlayerPanel();
+        this.renderInventory();
+      }
+      this.refreshMerchant(result.message);
+      if (button.disabled) document.getElementById("merchant-note")?.focus({ preventScroll: true });
+    });
     document.getElementById("skillshop-root")?.addEventListener("click", (e) => {
       if (e.target.closest("[data-shop-back]")) {
         this.switchView(this._shopBackView || "home");
@@ -16933,9 +18838,19 @@ const UI = {
     if (typeof RewardPopup !== "undefined") RewardPopup.bind();
   },
 
+  openCreate() {
+    document.getElementById("selected-gender").value = "male";
+    document.querySelectorAll("[data-gender]").forEach(b => b.classList.toggle("active", b.dataset.gender === "male"));
+    const hint = document.getElementById("class-hint");
+    hint.classList.remove("error");
+    ClassCarousel.setIndex(0);
+    this.showScreen("create");
+  },
+
   showScreen(screenId) {
     document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
     document.getElementById(`screen-${screenId}`).classList.add("active");
+    if (screenId === "title" && typeof Account !== "undefined" && Account.isLoggedIn()) Account.refreshHeroes();
     if (screenId === "game") this.startPlayClock();
     if (typeof HomeScene !== "undefined") HomeScene.sync();
     if (screenId === "game") this.offerLevelUp({ delay: 80 });
@@ -17193,6 +19108,7 @@ const UI = {
   },
 
   renderPlayerPanel() {
+    this.updateNavLevel();
 
     const p = GameState.player;
     if (!p) return;
@@ -17294,6 +19210,10 @@ const UI = {
   },
 
   handleLocationAction(actionId) {
+    if (actionId === "open_merchant") {
+      this.openMerchant("location");
+      return;
+    }
     const result = Game.handleAction(actionId);
 
     if (result.startCombat === true || typeof result.startCombat === "string") {
@@ -17350,14 +19270,14 @@ const UI = {
     if (!combatView) return;
     const first = !this._combatPageOpen;
     if (first) {
-      const views = ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "hunt", "forge", "dailies", "dungeons", "worldboss"];
+      const views = ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "merchant", "hunt", "forge", "dailies", "dungeons", "worldboss"];
       this._returnView = views.find(id => document.getElementById("view-" + id)?.classList.contains("active")) || "home";
       const sheet = document.getElementById("home-sheet");
       this._returnSheet = !!(sheet && !sheet.hidden && sheet.classList.contains("open"));
     }
     this._combatPageOpen = true;
     this.closeHomeSheet();
-    ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "hunt", "forge", "dailies", "dungeons", "worldboss"].forEach(id => {
+    ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "merchant", "hunt", "forge", "dailies", "dungeons", "worldboss"].forEach(id => {
       document.getElementById("view-" + id)?.classList.remove("active");
     });
     combatView.classList.add("active");
@@ -17394,28 +19314,122 @@ const UI = {
     if (typeof UpdateNotice !== "undefined") UpdateNotice.offer({ delay: 700 });
   },
 
-  combatItemButtons(player, locked) {
+  potionIds() {
     const inv = GameState.inventory || {};
-    const ids = Object.keys(inv).filter((id) => {
+    return Object.keys(inv).filter((id) => {
       const item = ITEMS[id];
       return item && item.effect && (item.effect.heal || item.effect.energy) && inv[id] > 0;
     });
-    if (!ids.length) return "";
-    const potionCd = Combat.isActive ? (Combat.potionCd || 0) : 0;
+  },
+
+  potionSlots() {
+    const p = GameState.player;
+    if (!p) return [null, null, null];
+    if (!Array.isArray(p.potionSlots)) {
+      const ids = this.potionIds();
+      p.potionSlots = [ids[0] || null, ids[1] || null, ids[2] || null];
+    }
+    const slots = p.potionSlots.slice(0, 3);
+    while (slots.length < 3) slots.push(null);
+    p.potionSlots = slots.map((id) => (typeof id === "string" && ITEMS[id] ? id : null));
+    return p.potionSlots;
+  },
+
+  potionSlotHtml(i, locked, withState) {
+    const id = this.potionSlots()[i];
+    if (!id) {
+      return `<button type="button" class="potion-slot is-empty" data-action="potion-slot" data-slot="${i}" aria-label="Выбрать зелье"><span class="ps-plus">+</span></button>`;
+    }
+    const item = ITEMS[id];
+    const n = Number((GameState.inventory || {})[id]) || 0;
+    return `<button type="button" class="potion-slot${n <= 0 ? " is-blocked" : ""}" data-action="use-item" data-target="${id}" data-slot="${i}" aria-label="${this.escapeHtml(item.name)}">
+      <img class="art" alt="" src="${Art.file("item", id)}" onerror="this.classList.add('art-failed')">
+      <span class="ps-count">×${n}</span>
+      <span class="cd-ring"></span>
+      <span class="cd-num" hidden></span>
+    </button>`;
+  },
+
+  combatItemButtons(player, locked) {
     let html = `<div class="combat-act-items">`;
-    ids.forEach((id) => {
-      const item = ITEMS[id];
-      const n = inv[id];
-      const blocked = locked || potionCd > 0;
-      const cdTxt = potionCd > 0 ? ` (${Math.ceil(potionCd)}с)` : "";
-      const baseName = `${this.escapeHtml(item.name)} ×${n}`;
-      html += `<button type="button" class="combat-item-btn${potionCd > 0 ? " is-cd" : ""}" data-action="use-item" data-target="${id}" ${blocked ? "disabled" : ""}>
-        <img class="art" alt="" src="${Art.file("item", id)}" onerror="this.classList.add('art-failed')">
-        <span data-base-name="${baseName}">${baseName}${cdTxt}</span>
-      </button>`;
-    });
+    for (let i = 0; i < 3; i++) html += this.potionSlotHtml(i, locked);
     html += `</div>`;
     return html;
+  },
+
+  potionLoadoutHtml() {
+    let html = `<p class="pack-potions-title">Зелья в бой</p><div class="pack-potions">`;
+    for (let i = 0; i < 3; i++) {
+      const id = this.potionSlots()[i];
+      if (!id) {
+        html += `<button type="button" class="potion-slot is-empty" data-action="potion-slot" data-slot="${i}" aria-label="Выбрать зелье"><span class="ps-plus">+</span></button>`;
+      } else {
+        const item = ITEMS[id];
+        const n = Number((GameState.inventory || {})[id]) || 0;
+        html += `<button type="button" class="potion-slot${n <= 0 ? " is-blocked" : ""}" data-action="potion-slot" data-slot="${i}" aria-label="${this.escapeHtml(item.name)}"><img class="art" alt="" src="${Art.file("item", id)}" onerror="this.classList.add('art-failed')"><span class="ps-count">×${n}</span></button>`;
+      }
+    }
+    return html + `</div>`;
+  },
+
+  openPotionPicker(slot) {
+    const i = Number(slot);
+    if (!(i >= 0 && i < 3)) return;
+    this._potionPickSlot = i;
+    if (typeof Combat !== "undefined" && Combat.isActive && !Combat.showingResult && !Combat.paused) {
+      Combat.paused = true;
+      this._potionPickerPaused = true;
+    }
+    this.renderPotionPicker();
+    this.openModal("potions");
+  },
+
+  renderPotionPicker() {
+    const box = document.getElementById("potions-list");
+    if (!box) return;
+    const slots = this.potionSlots();
+    const cur = slots[this._potionPickSlot];
+    const ids = this.potionIds();
+    if (cur && ids.indexOf(cur) < 0) ids.push(cur);
+    let html = "";
+    ids.forEach((id) => {
+      const item = ITEMS[id];
+      if (!item || !/^[a-z0-9_]+$/.test(id)) return;
+      const n = Number((GameState.inventory || {})[id]) || 0;
+      html += `<button type="button" data-pick-potion="${id}" class="${cur === id ? "is-current" : ""}">
+        <img class="art" alt="" src="${Art.file("item", id)}" onerror="this.classList.add('art-failed')">
+        <span><span class="pl-name">${this.escapeHtml(item.name)} ×${n}</span><br><span class="pl-desc">${this.escapeHtml(item.description || "")}</span></span>
+      </button>`;
+    });
+    if (!ids.length) html += `<p class="empty">В сумке нет зелий</p>`;
+    if (cur) html += `<button type="button" data-pick-potion="">Освободить слот</button>`;
+    box.innerHTML = html;
+  },
+
+  pickPotion(id) {
+    const p = GameState.player;
+    if (!p) return;
+    const slots = this.potionSlots();
+    const i = this._potionPickSlot;
+    if (!(i >= 0 && i < 3)) return;
+    const next = id || null;
+    if (next) {
+      const other = slots.indexOf(next);
+      if (other >= 0 && other !== i) slots[other] = slots[i] || null;
+    }
+    slots[i] = next;
+    p.potionSlots = slots;
+    Game.save();
+    this.closeModal("potions");
+    this.renderInventory();
+    if (Combat.isActive || Combat.showingResult) this.renderCombat({ forceActions: true });
+  },
+
+  onPotionPickerClosed() {
+    if (this._potionPickerPaused) {
+      this._potionPickerPaused = false;
+      if (typeof Combat !== "undefined") Combat.paused = false;
+    }
   },
 
   formatFightTime(sec) {
@@ -17432,7 +19446,8 @@ const UI = {
       const item = ITEMS[id];
       return item && item.effect && (item.effect.heal || item.effect.energy) && inv[id] > 0;
     }).join(",");
-    return [!!Combat.isActive, !!Combat.hunt, !!Combat.showingResult, abs, items].join("|");
+    const slots = this.potionSlots().map(id => id ? id + ":" + (Number(inv[id]) || 0) : "-").join(",");
+    return [!!Combat.isActive, !!Combat.hunt, !!Combat.showingResult, abs, items, slots].join("|");
   },
 
   renderCombat(opts) {
@@ -17488,8 +19503,7 @@ const UI = {
       html += `<button type="button" class="btn-primary btn-attack" id="btn-combat-attack" data-action="attack" ${locked ? "disabled" : ""}><span class="charge-fill"></span><span class="btn-attack-label">Атака</span></button>`;
       html += `<button type="button" class="btn-flee" data-action="flee" ${locked ? "disabled" : ""}>Сбежать</button>`;
       html += `</div><div class="combat-act-tools">`;
-      html += `<button type="button" id="btn-auto-attack" data-action="auto-attack" class="${Combat.autoAttack ? "is-on" : ""}">Автоудар</button>`;
-      html += `<button type="button" id="btn-auto-skills" data-action="auto-skills" class="${Combat.autoSkills ? "is-on" : ""}">Автоумения</button>`;
+      html += `<button type="button" id="btn-auto-battle" class="auto-btn${Combat.autoAttack && Combat.autoSkills ? " is-on" : ""}" data-action="auto-battle" aria-label="Автобой" aria-pressed="${Combat.autoAttack && Combat.autoSkills ? "true" : "false"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v3l4-4-4-4v3c-4.42 0-8 3.58-8 8 0 1.57.46 3.03 1.24 4.26L6.7 14.8A5.87 5.87 0 0 1 6 12c0-3.31 2.69-6 6-6zm6.76 1.74L17.3 9.2c.44.84.7 1.79.7 2.8 0 3.31-2.69 6-6 6v-3l-4 4 4 4v-3c4.42 0 8-3.58 8-8 0-1.57-.46-3.03-1.24-4.26z"/></svg><span class="auto-label">АВТО</span></button>`;
       html += `</div><div class="combat-act-abilities">`;
       const equipped = (typeof Talents !== "undefined" && Talents.state)
         ? (Talents.state().equipped || [null, null, null, null]).slice(0, 4)
@@ -17507,6 +19521,7 @@ const UI = {
           <span class="ab-name">${this.escapeHtml(ab.name)}</span>
           <span class="ab-cost">${Number(ab.energyCost) || 0}</span>
           <span class="cd-sweep"></span>
+          <span class="cd-ring"></span>
           <span class="cd-num" hidden></span>
         </button>`;
       });
@@ -17538,17 +19553,11 @@ const UI = {
       pauseBtn.disabled = !Combat.isActive || !!Combat.showingResult;
     }
 
-    const autoBtn = document.getElementById("btn-auto-attack");
-    if (autoBtn) {
-      const on = !!Combat.autoAttack;
-      autoBtn.classList.toggle("is-on", on);
-      autoBtn.textContent = on ? "Автоудар вкл." : "Автоудар";
-    }
-    const skillBtn = document.getElementById("btn-auto-skills");
-    if (skillBtn) {
-      const on = !!Combat.autoSkills;
-      skillBtn.classList.toggle("is-on", on);
-      skillBtn.textContent = on ? "Автоумения вкл." : "Автоумения";
+    const autoBattle = document.getElementById("btn-auto-battle");
+    if (autoBattle) {
+      const on = !!(Combat.autoAttack && Combat.autoSkills);
+      autoBattle.classList.toggle("is-on", on);
+      autoBattle.setAttribute("aria-pressed", on ? "true" : "false");
     }
 
     if (p) {
@@ -17582,10 +19591,12 @@ const UI = {
       const can = Combat.isActive && !Combat.showingResult && !Combat.paused && !Combat._visPaused && cd <= 0.05 && gcd <= 0.05 && (p.energy || 0) >= cost;
       btn.disabled = !Combat.isActive || Combat.showingResult || cd > 0.05 || gcd > 0.05 || (p.energy || 0) < cost;
       btn.classList.toggle("is-cd", cd > 0.05);
+      btn.classList.toggle("no-energy", cd <= 0.05 && (p.energy || 0) < cost);
       const sweep = btn.querySelector(".cd-sweep");
       const maxCd = Combat.abilityCooldown(ab) || 10;
       const pct = cd > 0 ? Math.min(100, (cd / maxCd) * 100) : 0;
       if (sweep) sweep.style.setProperty("--cd", pct.toFixed(1) + "%");
+      btn.style.setProperty("--ready", (100 - pct).toFixed(1) + "%");
       const num = btn.querySelector(".cd-num");
       if (num) {
         num.hidden = cd <= 0.05;
@@ -17622,13 +19633,17 @@ const UI = {
     if (typeof BattleFX !== "undefined") BattleFX.syncBars();
 
     const potionCd = Combat.potionCd || 0;
-    document.querySelectorAll("#combat-actions .combat-item-btn").forEach(btn => {
-      const blocked = !Combat.isActive || Combat.showingResult || Combat.paused || Combat._visPaused || potionCd > 0;
-      btn.disabled = blocked;
+    const potionMax = Combat.POTION_CD || 10;
+    document.querySelectorAll("#combat-actions .potion-slot[data-target]").forEach(btn => {
+      const have = Number((GameState.inventory || {})[btn.dataset.target]) || 0;
+      const blocked = !Combat.isActive || Combat.showingResult || Combat.paused || Combat._visPaused || potionCd > 0 || have <= 0;
+      btn.classList.toggle("is-blocked", blocked);
       btn.classList.toggle("is-cd", potionCd > 0);
-      const span = btn.querySelector("span");
-      if (span && span.dataset.baseName) {
-        span.textContent = span.dataset.baseName + (potionCd > 0 ? ` (${Math.ceil(potionCd)}с)` : "");
+      btn.style.setProperty("--ready", potionCd > 0 ? (100 - Math.min(100, (potionCd / potionMax) * 100)).toFixed(1) + "%" : "100%");
+      const num = btn.querySelector(".cd-num");
+      if (num) {
+        num.hidden = potionCd <= 0;
+        if (potionCd > 0) num.textContent = Math.ceil(potionCd);
       }
     });
   },
@@ -17643,11 +19658,34 @@ const UI = {
     if (result) this.afterRealtimeAction("hero");
   },
 
+  combatToast(msg) {
+    const host = document.querySelector(".combat-page") || document.body;
+    let el = document.getElementById("combat-toast");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "combat-toast";
+      el.style.cssText = "position:absolute;left:50%;bottom:36%;transform:translateX(-50%);z-index:30;padding:8px 14px;border-radius:12px;background:rgba(10,16,19,.92);border:1px solid rgba(240,197,106,.6);color:#ffe9b0;font-size:.85rem;pointer-events:none;white-space:nowrap";
+      host.appendChild(el);
+    }
+    el.textContent = msg;
+    el.style.opacity = "1";
+    clearTimeout(this._toastT);
+    this._toastT = setTimeout(() => { el.style.opacity = "0"; }, 1400);
+  },
+
   handleCombatAbility(abilityId) {
-    if (!Combat.isActive || Combat.paused || Combat._visPaused || Combat.showingResult) return;
+    if (!Combat.isActive || Combat.paused || Combat._visPaused || Combat.showingResult) {
+      this.combatToast(Combat.paused ? "Бой на паузе" : "Бой не активен");
+      return;
+    }
     const result = Combat.playerAttack(abilityId);
+    if (!result) {
+      this.combatToast("Подождите…");
+      return;
+    }
     if (result && result.error) {
       this.addLog(result.error);
+      this.combatToast(result.error);
       return;
     }
     if (result) this.afterRealtimeAction("hero");
@@ -17806,7 +19844,9 @@ const UI = {
       const open = z && Hunt.unlocked(z);
       return `<button type="button" class="forge-zone${zoneId === id ? " is-on" : ""}${open ? "" : " is-lock"}" data-craft-zone="${id}">${this.escapeHtml(set.name)}</button>`;
     }).join("");
-    const shortSlot = { helm: "Шлем", amulet: "Амулет", shoulders: "Наплечи", chest: "Броня", gloves: "Перчатки", belt: "Пояс", legs: "Поножи", boots: "Сапоги", mainhand: "Клинок", offhand: "Щит" };
+    const cid = currentClassId();
+    const shortWeapon = { guardian: { mainhand: "Клинок", offhand: "Щит" }, void_herald: { mainhand: "Посох", offhand: "Сфера" }, dawn_blade: { mainhand: "Меч", offhand: "Парный" }, star_priest: { mainhand: "Скипетр", offhand: "Реликт" }, ether_shadow: { mainhand: "Кинжал", offhand: "Парный" } };
+    const shortSlot = { helm: "Шлем", amulet: "Амулет", shoulders: "Наплечи", chest: "Броня", gloves: "Перчатки", belt: "Пояс", legs: "Поножи", boots: "Сапоги", mainhand: (shortWeapon[cid] || shortWeapon.guardian).mainhand, offhand: (shortWeapon[cid] || shortWeapon.guardian).offhand };
     const slots = EQUIP_SLOTS.map((s) => {
       return `<button type="button" class="forge-slot${slot === s ? " is-on" : ""}" data-craft-slot="${s}">${this.escapeHtml(shortSlot[s] || SLOT_NAMES[s] || s)}</button>`;
     }).join("");
@@ -17821,9 +19861,9 @@ const UI = {
     const rname = cost.resId ? ((Game.itemDef(cost.resId) || {}).name || cost.resId) : "—";
     const previewBonus = (z && Hunt.bonusFor(slot, rarity, cost.level)) || {};
     const bits = Hunt.bonusBits(previewBonus).join(", ");
-    const slotName = (slot === "mainhand" ? "Клинок" : (slot === "offhand" ? "Щит" : (SLOT_NAMES[slot] || slot)));
+    const slotName = huntSlotLabel(slot, currentClassId()) || SLOT_NAMES[slot] || slot;
     const previewName = slotName + " «" + ((z && z.setName) || "набора") + "»";
-    const artId = "hunt_" + slot;
+    const artId = huntIconId(zoneId, slot, currentClassId());
     Art.preload(Art.file("item", artId));
     const costHtml = `<div><span class="k">Золото</span><span class="v"><strong>${cost.gold}</strong> / ${GameState.gold || 0}</span></div>
       <div><span class="k">Эфирит</span><span class="v">${cost.etherit ? `<strong>${cost.etherit}</strong> / ${GameState.etherit || 0}` : "не нужен"}</span></div>
@@ -17870,7 +19910,7 @@ const UI = {
           <img class="item-icon art" alt="" src="${Art.file("item", artId)}" data-fallback="${Art.named("item_minor_shard.webp")}" onerror="if(this.dataset.fallback&&this.src.indexOf('item_minor_shard')<0){this.src=this.dataset.fallback}else{this.classList.add('art-failed')}">
           <div class="meta">
             <div class="name">${this.escapeHtml(def.name)}${worn ? " · на вас" : ""}</div>
-            ${rareName ? `<span class="rare-tag r-${rare}">${this.escapeHtml(rareName)}</span>` : ""}
+            ${rareName ? `<span class="rare-tag r-${rare}">${this.escapeHtml(rareName)}</span>` : ""}${def.weaponClass ? `<span class="class-tag">${this.escapeHtml("Класс: " + classWeaponTitle(def.weaponClass))}</span>` : ""}
             <div class="sub">${this.escapeHtml(bits)}</div>
           </div>
         </div>
@@ -17896,7 +19936,7 @@ const UI = {
           <img class="item-icon art" alt="" src="${Art.file("item", artId)}" data-fallback="${Art.named("item_minor_shard.webp")}" onerror="if(this.dataset.fallback&&this.src.indexOf('item_minor_shard')<0){this.src=this.dataset.fallback}else{this.classList.add('art-failed')}">
           <div class="meta">
             <div class="name">${this.escapeHtml(def.name)}</div>
-            ${rareName ? `<span class="rare-tag r-${rare}">${this.escapeHtml(rareName)}</span>` : ""}
+            ${rareName ? `<span class="rare-tag r-${rare}">${this.escapeHtml(rareName)}</span>` : ""}${def.weaponClass ? `<span class="class-tag">${this.escapeHtml("Класс: " + classWeaponTitle(def.weaponClass))}</span>` : ""}
             <div class="sub">${this.escapeHtml(bits)}</div>
             <div class="sub">Разбор: ${this.escapeHtml(yieldText)}</div>
           </div>
@@ -17944,11 +19984,17 @@ const UI = {
         const cmp = typeof Hunt !== "undefined" ? Hunt.compareText(id) : "";
         const rare = itemRarity(id);
         const rareName = (HUNT_RARITY_NAME && HUNT_RARITY_NAME[rare]) || "";
-        html += `<div class="inv-item r-${rare}">
-          <div class="inv-head">${icon(id, item)}<div class="inv-name-col"><div class="inv-name">${this.escapeHtml(item.name)} ×${Number(count) || 0}</div>${rareName ? `<span class="rare-tag r-${rare}">${this.escapeHtml(rareName)}</span>` : ""}</div></div>
+        const lock = canEquipHuntWeapon(item);
+        const classLine = item.weaponClass
+          ? (lock.ok
+            ? ("Класс: " + classWeaponTitle(item.weaponClass))
+            : ("Нельзя надеть — только для «" + classWeaponTitle(item.weaponClass) + "», можно разобрать"))
+          : "";
+        html += `<div class="inv-item r-${rare}${lock.ok ? "" : " is-class-lock"}">
+          <div class="inv-head">${icon(id, item)}<div class="inv-name-col"><div class="inv-name">${this.escapeHtml(item.name)} ×${Number(count) || 0}</div>${rareName ? `<span class="rare-tag r-${rare}">${this.escapeHtml(rareName)}</span>` : ""}${classLine ? `<span class="class-tag">${this.escapeHtml(classLine)}</span>` : ""}</div></div>
           <div class="inv-desc">${this.escapeHtml((bitsOf(item).join(", ") || item.description || "") + (cmp ? ". " + cmp : ""))}</div>
           <div class="inv-actions">
-            <button data-action="equip" data-target="${id}">Надеть</button>
+            ${lock.ok ? `<button data-action="equip" data-target="${id}">Надеть</button>` : ""}
             <button data-action="salvage" data-target="${id}">Разобрать</button>
           </div>
         </div>`;
@@ -17972,6 +20018,7 @@ const UI = {
         const def = Game.itemDef(id);
         return def && !def.slot && def.type !== "resource";
       });
+      html += this.potionLoadoutHtml();
       if (!pack.length) html += "<p class='empty'>В сумке нет расходуемых предметов</p>";
       pack.forEach(([id, count]) => {
         const item = Game.itemDef(id);
@@ -18009,12 +20056,12 @@ const UI = {
       this.showCombatPage();
       return;
     }
-    const views = ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "hunt", "forge", "dailies", "dungeons", "worldboss"];
+    const views = ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "merchant", "hunt", "forge", "dailies", "dungeons", "worldboss"];
     if (!views.includes(name)) name = "home";
     views.forEach(id => {
       document.getElementById(`view-${id}`)?.classList.toggle("active", id === name);
     });
-    const navName = (name === "talents" || name === "skills" || name === "skillshop") ? "character" : (name === "forge" ? (this._forgeBackView === "backpack" ? "backpack" : "home") : name);
+    const navName = name === "merchant" ? "home" : (name === "talents" || name === "skills" || name === "skillshop") ? "character" : (name === "forge" ? (this._forgeBackView === "backpack" ? "backpack" : "home") : name);
     document.querySelectorAll("#bottom-nav .nav-btn").forEach(btn => {
       btn.classList.toggle("active", btn.dataset.view === navName);
     });
@@ -18022,6 +20069,7 @@ const UI = {
     if (name === "talents") this.renderTalents();
     if (name === "skills") this.renderSkills();
     if (name === "skillshop") this.renderSkillShop();
+    if (name === "merchant") this.renderMerchant();
     if (name === "backpack") this.renderInventory();
     if (name === "hunt" && typeof Hunt !== "undefined") Hunt.renderPicker();
     if (name === "forge" && typeof UI !== "undefined") this.renderForge();
@@ -18033,6 +20081,7 @@ const UI = {
       if (typeof Dungeon !== "undefined") Dungeon.ensure();
       DailyUi.renderDungeons();
     }
+    if (name === "pantheon" && typeof Pantheon !== "undefined") Pantheon.open();
     if (name === "worldboss" && typeof DailyUi !== "undefined") {
       DailyUi.renderWorldBoss();
       if (typeof WorldBoss !== "undefined") WorldBoss.refresh();
@@ -18094,6 +20143,7 @@ const UI = {
     if (closingLevelup) this.acknowledgeLevelUp();
     const closedStory = nodes.some(node => node.id === "modal-story");
     if (closedStory && !closingLevelup) this.offerLevelUp({ delay: 280 });
+    if (nodes.some(node => node.id === "modal-potions")) this.onPotionPickerClosed();
     if (closingReward && typeof RewardPopup !== "undefined") RewardPopup.onClosed();
     if ((closingLevelup || closedStory || closingUpdate) && typeof RewardPopup !== "undefined") RewardPopup.flush({ delay: 280 });
     if (closingUpdate && typeof UpdateNotice !== "undefined" && !UpdateNotice.applying) {
@@ -18347,8 +20397,9 @@ const UI = {
       : ((item && (item.icon || item.id)) || id);
     const rareKey = itemRarity(id);
     const rareName = (typeof HUNT_RARITY_NAME !== "undefined" && HUNT_RARITY_NAME[rareKey]) || "";
-    const slotName = SLOT_NAMES[slot] || slot;
-    const meta = [rareName, slotName].filter(Boolean).join(" · ");
+    const slotName = (item && item.weaponClass && huntSlotLabel(slot, item.weaponClass)) || SLOT_NAMES[slot] || slot;
+    const classBit = item && item.weaponClass ? ("Класс: " + classWeaponTitle(item.weaponClass)) : "";
+    const meta = [rareName, slotName, classBit].filter(Boolean).join(" · ");
     Art.preload(Art.file("item", artId));
     const bitsHtml = bits.length
       ? `<p class="item-detail-bits">${this.escapeHtml(bits.join(", "))}</p>`
@@ -18371,7 +20422,18 @@ const UI = {
   },
 
 
+  updateNavLevel() {
+    const el = document.getElementById("nav-level");
+    if (!el) return;
+    const lv = Math.floor(Number(GameState.player && GameState.player.level) || 0);
+    if (lv < 1) { el.hidden = true; return; }
+    el.hidden = false;
+    el.textContent = String(lv);
+    el.setAttribute("aria-label", "Уровень персонажа: " + lv);
+  },
+
   updateTalentBadge() {
+    this.updateNavLevel();
     const badge = document.getElementById("talent-nav-badge");
     if (!badge) return;
     const n = (typeof Talents !== "undefined" && GameState.player) ? Talents.unspent() : 0;
@@ -18526,6 +20588,92 @@ const UI = {
       ${body}
       ${shopBtn("foot")}
     `;
+  },
+
+  openMerchant(source) {
+    if (!GameState.player || Combat.isActive || Combat.showingResult) return;
+    if (GameState.currentLocation !== "market_square" && !Game.goTo("market_square")) return;
+    this._merchantBack = source;
+    this.switchView("merchant");
+    document.getElementById("view-merchant").scrollTop = 0;
+    document.getElementById("merchant-title")?.focus({ preventScroll: true });
+  },
+
+  closeMerchant() {
+    const source = this._merchantBack;
+    this._merchantBack = null;
+    this.switchView("home");
+    if (source === "market") {
+      SceneMenus.open("market");
+      document.querySelector("#scene-menu-list button")?.focus({ preventScroll: true });
+    } else if (source === "location") {
+      this.openHomeSheet();
+      document.querySelector("#home-sheet [data-target='open_merchant']")?.focus({ preventScroll: true });
+    }
+  },
+
+  refreshMerchant(message = "") {
+    const root = document.getElementById("merchant-root");
+    if (!root) return;
+    const balance = Math.max(0, Number(GameState.inventory?.minor_divine_shard) || 0);
+    root.querySelector("[data-merchant-balance]").textContent = balance;
+    root.querySelector("#merchant-note").textContent = message ||
+      (balance < 1 ? "Для покупки нужен Малый Божественный Осколок." : "");
+    root.querySelectorAll("[data-merchant-buy]").forEach(button => {
+      const offer = Game.merchantOffer(button.dataset.merchantBuy);
+      button.disabled = !offer || offer.owned || balance < offer.price;
+      button.textContent = offer?.owned ? "Надето" : "Купить";
+      if (offer) button.setAttribute("aria-label", button.textContent + ": " + offer.item.name);
+    });
+  },
+
+  renderMerchant() {
+    const root = document.getElementById("merchant-root");
+    if (!root) return;
+    const esc = (value) => this.escapeHtml(value);
+    const card = (id) => {
+      const { item, price } = Game.merchantOffer(id);
+      const bits = item.effect?.heal ? [`Восстанавливает ${item.effect.heal} здоровья`]
+        : Hunt.bonusBits(item.bonus || {});
+      return `<article class="merchant-card">
+        <img src="${Art.file("item", id)}" alt="">
+        <div><h4>${esc(item.name)}</h4>
+          <p>${esc(item.description)}</p>
+          ${bits.length ? `<p class="merchant-bonus">${esc(bits.join(" · "))}</p>` : ""}
+        </div>
+        <div class="merchant-card-actions">
+          <span class="merchant-price">${price} малый осколок</span>
+          <button type="button" class="btn-primary" data-merchant-buy="${esc(id)}"
+            aria-describedby="merchant-note" aria-label="Купить: ${esc(item.name)}">Купить</button>
+        </div>
+      </article>`;
+    };
+    const stock = Game.merchantStock().filter(id => Game.merchantOffer(id));
+    const potions = stock.filter(id => !ITEMS[id].slot);
+    const gear = stock.filter(id => !!ITEMS[id].slot);
+    root.innerHTML = `
+      <div class="merchant-controls">
+        <div class="merchant-toolbar">
+          <button type="button" class="btn-back-view" data-merchant-back>Назад</button>
+          <span class="merchant-balance">
+            <img src="${Art.file("item", "minor_divine_shard")}" alt="">
+            Малые осколки: <strong data-merchant-balance></strong>
+          </span>
+        </div>
+        <p class="merchant-note" id="merchant-note" role="status" tabindex="-1"></p>
+      </div>
+      <header class="merchant-hero">
+        <img class="merchant-portrait" src="${Art.file("npc", "merchant")}" alt="">
+        <div>
+          <p class="merchant-kicker">Рыночная площадь</p>
+          <h2 id="merchant-title" tabindex="-1">Торговец</h2>
+          <p class="merchant-quote">«Зелья, осколки, слухи. Всё имеет цену.»</p>
+        </div>
+      </header>
+      <section class="merchant-section"><h3>Расходники</h3><div class="merchant-grid">${potions.map(card).join("")}</div></section>
+      <section class="merchant-section"><h3>Снаряжение</h3><div class="merchant-grid">${gear.map(card).join("")}</div></section>
+    `;
+    this.refreshMerchant();
   },
 
   renderSkillShop() {
@@ -18840,12 +20988,16 @@ const Boot = {
   ],
   tipTimer: null,
 
+  // Нужное для первого экрана: то, что заставка и титул рисуют сами.
   criticalUrls() {
+    return [Art.named("title.webp"), Art.named("emblem.webp")];
+  },
+
+  // Всё остальное качается уже после заставки, в простое.
+  backgroundUrls() {
     const urls = [
-      Art.named("title.webp"),
-      Art.named("emblem.webp"),
-      Art.named("item_premium_currency.webp"),
       Art.named("home_plaza.webp"),
+      Art.named("item_premium_currency.webp"),
       Art.named("sprite_whale.webp"),
       Art.named("sprite_ship.webp"),
       Art.named("ui_battles.webp"),
@@ -18855,27 +21007,32 @@ const Boot = {
       Art.named("ui_world_boss.webp"),
       Art.named("ui_event.webp"),
       Art.named("ui_promo.webp"),
-      Art.named("ui_daily.webp"),
+      Art.named("ui_daily.webp")
     ];
     try {
       const raw = localStorage.getItem(SAVE_KEY);
-      if (raw) {
-        const data = JSON.parse(raw);
-        const loc = (data && (data.currentLocation || (data.data && data.data.currentLocation))) || "start_plaza";
-        const classId = data && (data.player && data.player.classId || data.classId);
-        urls.push(Art.file("loc", loc || "start_plaza"));
-        if (classId) {
-          const g = data && data.player && data.player.gender;
-          urls.push(Art.classFile(classId, g));
-          urls.push(Art.classFull(classId, g));
-        }
-      } else {
-        urls.push(Art.file("loc", "start_plaza"));
+      const data = raw ? JSON.parse(raw) : null;
+      const loc = (data && (data.currentLocation || (data.data && data.data.currentLocation))) || "start_plaza";
+      urls.unshift(Art.file("loc", loc));
+      const classId = data && (data.player && data.player.classId || data.classId);
+      if (classId) {
+        const g = data && data.player && data.player.gender;
+        urls.unshift(Art.classFile(classId, g));
+        urls.unshift(Art.classFull(classId, g));
       }
     } catch {
-      urls.push(Art.file("loc", "start_plaza"));
+      urls.unshift(Art.file("loc", "start_plaza"));
     }
+    ["guardian", "void_herald", "dawn_blade", "star_priest", "ether_shadow"].forEach((id) => urls.push(Art.file("class", id)));
     return [...new Set(urls.filter(Boolean))];
+  },
+
+  revealed: false,
+  deferred: [],
+  // Тяжёлые задачи инициализации ждут, пока заставка уйдёт, чтобы не отнимать канал у первого экрана.
+  defer(fn) {
+    if (this.revealed) fn();
+    else this.deferred.push(fn);
   },
 
   rotateTip() {
@@ -18898,16 +21055,29 @@ const Boot = {
   start() {
     const bar = document.getElementById("boot-bar-fill");
     const urls = this.criticalUrls();
+    // Вход в аккаунт стартует вместе с картинками: к концу заставки титул уже знает, кто играет.
+    const account = (typeof Account !== "undefined" && Account.ready) || Promise.resolve();
+    const total = urls.length + 1;
     let done = 0;
     this.rotateTip();
     this.tipTimer = window.setInterval(() => this.rotateTip(), 2400);
     const tick = () => {
       done += 1;
-      if (bar) bar.style.width = Math.min(100, Math.round((done / Math.max(1, urls.length)) * 100)) + "%";
+      if (bar) bar.style.width = Math.min(100, Math.round((done / total) * 100)) + "%";
     };
-    const preload = Promise.all(urls.map((u) => this.loadOne(u).then(tick)));
-    const cap = new Promise((resolve) => window.setTimeout(resolve, 8000));
-    return Promise.race([preload, cap]).then(() => this.hide());
+    const preload = Promise.all([
+      ...urls.map((u) => this.loadOne(u).then(tick)),
+      Promise.resolve(account).catch(() => {}).then(tick)
+    ]);
+    const cap = new Promise((resolve) => window.setTimeout(resolve, 6000));
+    return Promise.race([preload, cap]).then(() => this.hide()).then(() => this.afterReveal());
+  },
+
+  afterReveal() {
+    this.revealed = true;
+    const queue = this.deferred.splice(0);
+    queue.forEach((fn) => { try { fn(); } catch (e) { console.error(e); } });
+    Art.idlePrefetch(this.backgroundUrls());
   },
 
   hide() {
@@ -18938,19 +21108,36 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch { /* */ }
     navigator.serviceWorker.register("/sw.js").catch(() => {});
   }
-  Boot.start().finally(() => {
+  // Игра оживает сразу, пока крутится заставка: кнопки работают, вход в аккаунт уже идёт.
+  try {
     UI.init();
-    Art.preload(Art.file("loc", "start_plaza"));
-    ["guardian", "void_herald", "dawn_blade", "star_priest", "ether_shadow"].forEach(id => {
-      Art.preload(Art.file("class", id));
-    });
-    const hasSave = localStorage.getItem(SAVE_KEY) || localStorage.getItem(PLAYER_ID_KEY);
-    if (hasSave) {
-      const btn = document.getElementById("btn-continue");
-      if (btn) btn.style.display = "inline-block";
-    }
-  });
+  } catch (e) {
+    console.error(e);
+  }
+  const hasSave = localStorage.getItem(SAVE_KEY) || localStorage.getItem(PLAYER_ID_KEY);
+  if (hasSave) {
+    const btn = document.getElementById("btn-continue");
+    if (btn) btn.style.display = "inline-block";
+  }
+  Boot.start();
 });
   </script>
+<script>
+// Как в Northfall: в режиме приложения запрет зума ставим скриптом в конце страницы, а не статичным метатегом.
+(function noZoom() {
+  try {
+    var app = window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+    if (!app) return;
+    var m = document.querySelector("meta[name=viewport]");
+    if (m) m.setAttribute("content", "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover");
+    var st = document.createElement("style");
+    st.textContent = "html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,.nav-btn,[role=button]{touch-action:manipulation}";
+    document.head.appendChild(st);
+    var no = function (e) { e.preventDefault(); };
+    ["gesturestart", "gesturechange", "gestureend"].forEach(function (t) { document.addEventListener(t, no, { passive: false }); });
+    document.addEventListener("touchmove", function (e) { if (e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, { passive: false });
+  } catch (e) {}
+})();
+</script>
 </body>
 </html>
