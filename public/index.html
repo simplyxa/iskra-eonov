@@ -229,31 +229,40 @@ body.logged-in #btn-title-auth { display: none !important; }
     rgba(7, 11, 14, 0.92) 100%
   );
 }
-.create-sanctum-dust {
+.create-sanctum::after { z-index: 1; }
+.create-dust-canvas {
+  display: block;
+  pointer-events: none;
+}
+.create-dust-back {
   position: absolute;
   inset: 0;
-  z-index: 1;
-  opacity: 0.55;
-  background-image:
-    radial-gradient(1.4px 1.4px at 16% 18%, rgba(90, 210, 220, 0.28), transparent 2px),
-    radial-gradient(1.2px 1.2px at 78% 26%, rgba(90, 210, 220, 0.18), transparent 2px),
-    radial-gradient(1.1px 1.1px at 42% 12%, rgba(212, 162, 74, 0.16), transparent 2px),
-    radial-gradient(1.3px 1.3px at 62% 48%, rgba(90, 210, 220, 0.16), transparent 2px),
-    radial-gradient(1.1px 1.1px at 28% 62%, rgba(90, 210, 220, 0.14), transparent 2px),
-    radial-gradient(1.2px 1.2px at 88% 70%, rgba(90, 210, 220, 0.16), transparent 2px);
-  animation: create-dust 22s linear infinite;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
 }
-@keyframes create-dust {
-  from { transform: translateY(0); }
-  to { transform: translateY(-36px); }
+.create-dust-front {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
-html.reduce-motion .create-sanctum-dust { animation: none; }
-@media (prefers-reduced-motion: reduce) {
-  .create-sanctum-dust { animation: none; }
-}
-#screen-create > *:not(.create-sanctum) {
+#screen-create > .class-carousel {
   position: relative;
   z-index: 1;
+}
+#screen-create > h1,
+#screen-create > .create-form,
+#screen-create > .carousel-index,
+#screen-create > .carousel-dots,
+#screen-create > .carousel-info,
+#screen-create > .class-hint,
+#screen-create > .create-actions,
+#screen-create > .game-version-text {
+  position: relative;
+  z-index: 3;
 }
 #screen-create h1 {
   text-align: center;
@@ -4832,7 +4841,7 @@ html.reduce-motion #chat-sheet .cs-back, html.reduce-motion #chat-sheet .cs-pane
 
   <!-- ===== Создание персонажа ===== -->
   <div id="screen-create" class="screen">
-    <div class="create-sanctum" aria-hidden="true"><div class="create-sanctum-dust"></div></div>
+    <div class="create-sanctum" aria-hidden="true"><canvas id="create-dust-back" class="create-dust-canvas create-dust-back" aria-hidden="true"></canvas></div>
     <h1>Создание бессмертного</h1>
 
     <div class="create-form">
@@ -4856,6 +4865,7 @@ html.reduce-motion #chat-sheet .cs-back, html.reduce-motion #chat-sheet .cs-pane
       </div>
       <button type="button" class="carousel-arrow is-next" id="btn-class-next" aria-label="Следующий класс">›</button>
     </div>
+    <canvas id="create-dust-front" class="create-dust-canvas create-dust-front" aria-hidden="true"></canvas>
     <div class="carousel-index" id="carousel-index" aria-live="polite">1 / 5</div>
     <div class="carousel-dots" id="carousel-dots" role="tablist" aria-label="Классы"></div>
     <div class="carousel-info">
@@ -14284,6 +14294,248 @@ function slotHintHtml(slot) {
   return "<h3>" + label + "</h3>" + items.map(it => "<p><strong>" + it.name + ".</strong> " + it.found + "</p>").join("");
 }
 
+const CreateDust = {
+  BACK_N: 40,
+  FRONT_N: 10,
+  running: false,
+  bound: false,
+  raf: 0,
+  dpr: 1,
+  w: 0,
+  h: 0,
+  last: 0,
+  clock: 0,
+  nudge: 0,
+  nudgeTarget: 0,
+  back: null,
+  front: null,
+  bctx: null,
+  fctx: null,
+  backMotes: [],
+  frontMotes: [],
+  sprites: null,
+
+  reduced() {
+    return document.documentElement.classList.contains("reduce-motion");
+  },
+  isActive() {
+    return !!(document.getElementById("screen-create")?.classList.contains("active") && document.visibilityState !== "hidden");
+  },
+  makeSprite(r, g, b, core, glow) {
+    const rad = core + glow;
+    const size = Math.ceil(rad * 2 + 2);
+    const c = document.createElement("canvas");
+    c.width = c.height = size;
+    const ctx = c.getContext("2d");
+    const mid = size / 2;
+    const grad = ctx.createRadialGradient(mid, mid, 0, mid, mid, rad);
+    grad.addColorStop(0, "rgba(" + r + "," + g + "," + b + ",1)");
+    grad.addColorStop(0.22, "rgba(" + r + "," + g + "," + b + ",0.7)");
+    grad.addColorStop(0.5, "rgba(" + r + "," + g + "," + b + ",0.28)");
+    grad.addColorStop(1, "rgba(" + r + "," + g + "," + b + ",0)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, size, size);
+    c._mid = mid;
+    return c;
+  },
+  makeSprites() {
+    const teal = [90, 210, 220];
+    const cyan = [62, 200, 192];
+    const gold = [212, 162, 74];
+    this.sprites = {
+      backTeal: this.makeSprite(teal[0], teal[1], teal[2], 1.4, 3.2),
+      backCyan: this.makeSprite(cyan[0], cyan[1], cyan[2], 1.2, 2.8),
+      backGold: this.makeSprite(gold[0], gold[1], gold[2], 1.3, 3.0),
+      frontTeal: this.makeSprite(teal[0], teal[1], teal[2], 3.2, 10),
+      frontCyan: this.makeSprite(cyan[0], cyan[1], cyan[2], 2.8, 9),
+      frontGold: this.makeSprite(gold[0], gold[1], gold[2], 3.0, 11)
+    };
+  },
+  rand() { return Math.random(); },
+  focusX(w) {
+    return w * (0.5 + (this.rand() * 2 - 1) * 0.36);
+  },
+  focusY(h) {
+    const u = this.rand() * this.rand();
+    const mid = 0.56;
+    const span = 0.24;
+    let y = mid + (this.rand() < 0.5 ? -1 : 1) * u * span;
+    if (this.rand() < 0.12) y = 0.18 + this.rand() * 0.64;
+    y = Math.max(0.14, Math.min(0.86, y));
+    return y * h;
+  },
+  fillMote(p, w, h, layer) {
+    const gold = this.rand() < (layer === "front" ? 0.28 : 0.12);
+    let sprite, scale, alpha, speed;
+    if (layer === "front") {
+      sprite = gold ? this.sprites.frontGold : (this.rand() < 0.5 ? this.sprites.frontTeal : this.sprites.frontCyan);
+      scale = 0.7 + this.rand() * 0.85;
+      alpha = 0.42 + this.rand() * 0.38;
+      speed = 6 + this.rand() * 10;
+    } else {
+      sprite = gold ? this.sprites.backGold : (this.rand() < 0.5 ? this.sprites.backTeal : this.sprites.backCyan);
+      scale = 0.45 + this.rand() * 0.7;
+      alpha = 0.28 + this.rand() * 0.32;
+      speed = 8 + this.rand() * 16;
+    }
+    p.x = this.focusX(w);
+    p.y = this.focusY(h);
+    p.sprite = sprite;
+    p.scale = scale;
+    p.alpha = alpha;
+    p.speed = speed;
+    p.swayAmp = (layer === "front" ? 8 : 5) + this.rand() * 10;
+    p.swayFreq = 0.25 + this.rand() * 0.55;
+    p.swayPhase = this.rand() * Math.PI * 2;
+    p.twFreq = 0.5 + this.rand() * 1.4;
+    p.twPhase = this.rand() * Math.PI * 2;
+    p.parallax = layer === "front" ? 0.16 : 0.05;
+    p.layer = layer;
+  },
+  seed() {
+    if (!this.sprites) this.makeSprites();
+    const w = this.w || window.innerWidth || 390;
+    const h = this.h || window.innerHeight || 844;
+    const fill = (arr, n, layer) => {
+      if (arr.length !== n) {
+        arr.length = 0;
+        for (let i = 0; i < n; i++) arr.push({});
+      }
+      for (let i = 0; i < n; i++) this.fillMote(arr[i], w, h, layer);
+    };
+    fill(this.backMotes, this.BACK_N, "back");
+    fill(this.frontMotes, this.FRONT_N, "front");
+  },
+  resize() {
+    const back = this.back || document.getElementById("create-dust-back");
+    const front = this.front || document.getElementById("create-dust-front");
+    if (!back || !front) return;
+    this.back = back;
+    this.front = front;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = window.innerWidth || 390;
+    const h = window.innerHeight || 844;
+    if (this.dpr === dpr && this.w === w && this.h === h && this.bctx) return;
+    this.dpr = dpr;
+    this.w = w;
+    this.h = h;
+    const fit = (cv) => {
+      cv.width = Math.max(1, Math.round(w * dpr));
+      cv.height = Math.max(1, Math.round(h * dpr));
+      cv.style.width = w + "px";
+      cv.style.height = h + "px";
+      const ctx = cv.getContext("2d", { alpha: true });
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return ctx;
+    };
+    this.bctx = fit(back);
+    this.fctx = fit(front);
+  },
+  setNudge(dx) {
+    this.nudgeTarget = dx || 0;
+  },
+  wrapMote(p, dt) {
+    p.y -= p.speed * dt;
+    p.x += Math.sin(this.clock * p.swayFreq + p.swayPhase) * p.swayAmp * dt * 0.35;
+    const margin = 24;
+    if (p.y < -margin) {
+      p.y = this.h * (0.78 + this.rand() * 0.1);
+      p.x = this.focusX(this.w);
+    } else if (p.y > this.h + margin) {
+      p.y = -margin;
+    }
+    if (p.x < -margin) p.x = this.w + margin;
+    else if (p.x > this.w + margin) p.x = -margin;
+  },
+  drawList(ctx, list, twinkle) {
+    if (!ctx) return;
+    const nudge = this.nudge;
+    for (let i = 0; i < list.length; i++) {
+      const p = list[i];
+      const spr = p.sprite;
+      if (!spr) continue;
+      const tw = twinkle ? (0.42 + 0.58 * (0.5 + 0.5 * Math.sin(this.clock * p.twFreq + p.twPhase))) : 0.85;
+      const mid = spr._mid * p.scale;
+      ctx.globalAlpha = p.alpha * tw;
+      ctx.drawImage(spr, p.x + nudge * p.parallax - mid, p.y - mid, spr.width * p.scale, spr.height * p.scale);
+    }
+    ctx.globalAlpha = 1;
+  },
+  paint(animate) {
+    const bw = this.w, bh = this.h;
+    if (this.bctx) this.bctx.clearRect(0, 0, bw, bh);
+    if (this.fctx) this.fctx.clearRect(0, 0, bw, bh);
+    this.drawList(this.bctx, this.backMotes, animate);
+    this.drawList(this.fctx, this.frontMotes, animate);
+  },
+  step(now) {
+    if (!this.running) return;
+    if (!this.last) this.last = now;
+    const dt = Math.min(0.032, (now - this.last) / 1000);
+    this.last = now;
+    this.clock += dt;
+    this.nudge += (this.nudgeTarget - this.nudge) * Math.min(1, dt * 8);
+    for (let i = 0; i < this.backMotes.length; i++) this.wrapMote(this.backMotes[i], dt);
+    for (let i = 0; i < this.frontMotes.length; i++) this.wrapMote(this.frontMotes[i], dt);
+    this.paint(true);
+    this.raf = requestAnimationFrame((t) => this.step(t));
+  },
+  start() {
+    this.resize();
+    if (!this.sprites) this.makeSprites();
+    if (!this.backMotes.length || !this.frontMotes.length) this.seed();
+    if (this.reduced()) {
+      this.stopLoop();
+      this.nudge = 0;
+      this.paint(false);
+      return;
+    }
+    if (this.running) return;
+    this.running = true;
+    this.last = 0;
+    this.raf = requestAnimationFrame((t) => this.step(t));
+  },
+  stopLoop() {
+    this.running = false;
+    if (this.raf) cancelAnimationFrame(this.raf);
+    this.raf = 0;
+    this.last = 0;
+  },
+  stop() {
+    this.stopLoop();
+    this.nudge = 0;
+    this.nudgeTarget = 0;
+    if (this.bctx) this.bctx.clearRect(0, 0, this.w, this.h);
+    if (this.fctx) this.fctx.clearRect(0, 0, this.w, this.h);
+  },
+  sync() {
+    if (this.isActive()) this.start();
+    else this.stop();
+  },
+  bind() {
+    if (this.bound) return;
+    this.bound = true;
+    this.back = document.getElementById("create-dust-back");
+    this.front = document.getElementById("create-dust-front");
+    this.makeSprites();
+    window.addEventListener("resize", () => {
+      const prevW = this.w, prevH = this.h;
+      this.resize();
+      if ((this.w !== prevW || this.h !== prevH) && (this.running || this.isActive())) {
+        if (this.backMotes.length) {
+          const sx = prevW ? this.w / prevW : 1, sy = prevH ? this.h / prevH : 1;
+          const scale = (p) => { p.x *= sx; p.y *= sy; };
+          this.backMotes.forEach(scale);
+          this.frontMotes.forEach(scale);
+        }
+        if (this.reduced()) this.paint(false);
+      }
+    });
+    document.addEventListener("visibilitychange", () => this.sync());
+    this.sync();
+  }
+};
+
 const ClassCarousel = {
   order: ["guardian", "void_herald", "dawn_blade", "star_priest", "ether_shadow"],
   roles: {
@@ -14375,6 +14627,7 @@ const ClassCarousel = {
       cur.style.setProperty("--fig-op", String(1 - drag * 0.18));
     }
     this.slots().forEach((img) => img.classList.toggle("is-animating", !!anim));
+    if (typeof CreateDust !== "undefined") CreateDust.setNudge(this.dx);
   },
   clearAnimClass() {
     this.slots().forEach((img) => img.classList.remove("is-animating"));
@@ -18495,6 +18748,7 @@ const UI = {
   bindEvents() {
     // Карусель классов
     ClassCarousel.bind();
+    if (typeof CreateDust !== "undefined") CreateDust.bind();
 
     document.getElementById("btn-create").addEventListener("click", () => {
       const name = document.getElementById("char-name").value;
@@ -19173,6 +19427,7 @@ const UI = {
       if (typeof WorldBoss !== "undefined") WorldBoss.refresh();
     }
     if (typeof UpdateNotice !== "undefined") UpdateNotice.onScreenChange();
+    if (typeof CreateDust !== "undefined") CreateDust.sync();
   },
 
   addLog(text, npcId, itemIds) {
