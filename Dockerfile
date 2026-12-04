@@ -7,6 +7,7 @@ RUN npm install --omit=dev
 
 COPY src ./src
 COPY public ./public
+COPY content ./content
 
 ARG GAME_BUILD_NUMBER=
 ARG GAME_GIT_SHA=

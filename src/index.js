@@ -1,4 +1,6 @@
-import { handleWorldChat, initWorldChatTables } from "./world-chat.js";
+import { handleWorldChat, initWorldChatTables, createSqlStore as createChatStore } from "./world-chat.js";
+import { handleBlog, renderRobots, renderSitemap } from "./blog.js";
+import { handleForum, initForumTables, createSqlStore as createForumStore, sitemapThreads } from "./forum.js";
 import { handlePantheon, initPantheonTables, createSqlStore as createPantheonStore, damageBonusPct } from "./pantheon.js";
 import http from "http";
 import fs from "fs";
@@ -177,6 +179,10 @@ if (!databaseUrl) {
 }
 
 const sql = neon(databaseUrl);
+// Хранилища живут весь процесс: в них держатся лимиты частоты сообщений.
+const chatStore = createChatStore(sql);
+const pantheonStore = createPantheonStore(sql);
+const forumStore = createForumStore(sql);
 
 async function initDb() {
   await sql`
@@ -193,6 +199,7 @@ async function initDb() {
   await initAuthTables(sql);
   await initPantheonTables(sql);
   await initWorldChatTables(sql);
+  await initForumTables(sql);
   // Старые гонки сохранений плодили несколько UUID на одно имя и класс у гостей.
   // Оставляем самую свежую строку. Героев аккаунтов не трогаем: у них могут
   // быть одинаковые имя и класс.
@@ -527,14 +534,21 @@ const server = http.createServer(async (req, res) => {
     if (reqPath === "/api/chat" || reqPath.startsWith("/api/chat/")) {
       return handleWorldChat(req, res, {
         method, reqPath, url, sql, send, readBody, bearerToken, clientIp, isUuid,
-        getSessionUser, playerIdForUser, allowWrite,
+        getSessionUser, playerIdForUser, allowWrite, store: chatStore,
       });
     }
 
     if (reqPath === "/api/pantheon" || reqPath.startsWith("/api/pantheon/")) {
       return handlePantheon(req, res, {
         method, reqPath, url, sql, send, readBody, bearerToken, clientIp, isUuid,
-        getSessionUser, playerIdForUser, allowWrite,
+        getSessionUser, playerIdForUser, allowWrite, store: pantheonStore,
+      });
+    }
+
+    if (reqPath.startsWith("/api/forum")) {
+      return handleForum(req, res, {
+        method, reqPath, url, sql, send, readBody, bearerToken, clientIp, isUuid,
+        getSessionUser, playerIdForUser, allowWrite, store: forumStore,
       });
     }
 
@@ -701,6 +715,28 @@ const server = http.createServer(async (req, res) => {
 
     if (method === "GET" && reqPath === "/api/players") {
       return send(req, res, 404, { error: "Not found" });
+    }
+
+    // Блог (для поисковиков) и форум: сервер отдаёт готовые страницы; в игре блога нет, из блога есть кнопка «Играть».
+    if (method === "GET" && reqPath === "/robots.txt") {
+      res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" });
+      return res.end(renderRobots(req));
+    }
+    if (method === "GET" && reqPath === "/sitemap.xml") {
+      let extra = [];
+      try { extra = await sitemapThreads(forumStore, 300); } catch (e) { console.error(e); }
+      res.writeHead(200, { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" });
+      return res.end(renderSitemap(req, extra));
+    }
+    if (method === "GET" && (reqPath === "/blog" || reqPath.startsWith("/blog/"))) {
+      if (handleBlog(req, res, reqPath)) return;
+    }
+    if (reqPath === "/forum" || reqPath.startsWith("/forum/")) {
+      const done = await handleForum(req, res, {
+        method, reqPath, url, sql, send, readBody, bearerToken, clientIp, isUuid,
+        getSessionUser, playerIdForUser, allowWrite, store: forumStore,
+      });
+      if (done !== false) return;
     }
 
     // "/" отдаёт тонкую оболочку с iframe: на iPhone обновление игры перезагружает только iframe,
