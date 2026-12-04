@@ -318,18 +318,18 @@ body.logged-in #btn-title-auth { display: none !important; }
   left: 50%;
   bottom: 0;
   z-index: 0;
-  width: min(68%, 268px);
+  width: min(44%, 160px);
   pointer-events: none;
   transform: translateX(-50%);
 }
 .carousel-pedestal-glow {
   position: absolute;
-  left: 6%;
-  right: 6%;
-  bottom: -4%;
-  height: 38%;
+  left: 4%;
+  right: 4%;
+  bottom: -6%;
+  height: 42%;
   z-index: 0;
-  background: radial-gradient(ellipse at center, rgba(70, 200, 210, 0.30) 0%, rgba(0, 0, 0, 0.28) 48%, transparent 74%);
+  background: radial-gradient(ellipse at center, rgba(70, 200, 210, 0.28) 0%, rgba(0, 0, 0, 0.26) 48%, transparent 74%);
   pointer-events: none;
 }
 .carousel-pedestal-art {
@@ -341,7 +341,7 @@ body.logged-in #btn-title-auth { display: none !important; }
   pointer-events: none;
   user-select: none;
   -webkit-user-drag: none;
-  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.5));
+  filter: drop-shadow(0 7px 12px rgba(0, 0, 0, 0.5));
 }
 .carousel-pedestal-art.art-failed { visibility: hidden; }
 .carousel-pedestal-shadow {
@@ -349,10 +349,10 @@ body.logged-in #btn-title-auth { display: none !important; }
   left: 50%;
   top: 55%;
   z-index: 2;
-  width: 32%;
-  height: 14px;
+  width: 64%;
+  height: 11px;
   transform: translate(-50%, -40%);
-  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.22) 42%, transparent 74%);
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.58) 0%, rgba(0, 0, 0, 0.24) 42%, transparent 74%);
   pointer-events: none;
 }
 .carousel-figure {
@@ -14598,11 +14598,11 @@ const ClassCarousel = {
   RUNE: 0.66,
   DECK: 0.55,
   FOOT: {
-    guardian: { male: [0.9629, 0.465], female: [0.9723, 0.478] },
-    void_herald: { male: [0.9449, 0.467], female: [0.9754, 0.483] },
-    dawn_blade: { male: [0.9480, 0.506], female: [0.9520, 0.508] },
-    star_priest: { male: [0.9621, 0.486], female: [0.9496, 0.494] },
-    ether_shadow: { male: [0.9660, 0.493], female: [0.9691, 0.506] }
+    guardian: { male: [0.9629, 0.4656], female: [0.9723, 0.4792] },
+    void_herald: { male: [0.9449, 0.4653], female: [0.9754, 0.4830] },
+    dawn_blade: { male: [0.9480, 0.5063], female: [0.9520, 0.5083] },
+    star_priest: { male: [0.9621, 0.4858], female: [0.9496, 0.4934] },
+    ether_shadow: { male: [0.9660, 0.4934], female: [0.9691, 0.5076] }
   },
 
   currentId() {
@@ -14715,9 +14715,13 @@ const ClassCarousel = {
       if (!id) return;
       const [frac, cx] = this.footOf(id, g);
       const box = img.getBoundingClientRect();
-      const pad = (1 - frac) * (box.height || 0);
+      const h = box.height || 0;
+      const w = (img.naturalWidth && img.naturalHeight)
+        ? img.naturalWidth * (h / img.naturalHeight)
+        : (box.width || 0);
+      const pad = (1 - frac) * h;
       img.style.setProperty("--foot-pad", pad.toFixed(2) + "px");
-      img.style.setProperty("--foot-x", ((0.5 - cx) * (box.width || 0)).toFixed(2) + "px");
+      img.style.setProperty("--foot-x", ((0.5 - cx) * w).toFixed(2) + "px");
     });
   },
   renderMeta(at) {
@@ -14961,6 +14965,7 @@ const ClassCarousel = {
       ped.addEventListener("load", () => this.alignFloor());
       Art.setImg(ped, Art.named("create_pedestal.webp"));
     }
+    this.slots().forEach((img) => img.addEventListener("load", () => this.alignFloor()));
     this.setIndex(0);
     this.prefetchGender(this.gender());
     this.prefetchGender(this.gender() === "female" ? "male" : "female");
