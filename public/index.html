@@ -1221,13 +1221,19 @@ html.reduce-motion .fighter-enemy.is-telegraph .fighter-art-wrap { animation: no
 }
 .forge-slot {
   border-radius: 10px;
-  padding: 7px 2px;
+  padding: 6px 3px;
   text-align: center;
   overflow: hidden;
-  text-overflow: ellipsis;
+  text-overflow: clip;
+  white-space: normal;
+  line-height: 1.2;
   min-width: 0;
   width: 100%;
   box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.7em;
 }
 .forge-cost, .forge-hint {
   font-size: 0.8rem;
@@ -1556,6 +1562,16 @@ html.reduce-motion .ability-btn.is-waiting .cd-sweep { display: none; }
   padding: 0.7rem;
   margin-bottom: 0.6rem;
 }
+.inv-item.is-class-lock { opacity: 0.88; }
+.class-tag {
+  display: inline-block;
+  margin-top: 3px;
+  font-size: 0.72rem;
+  color: #9ec9c4;
+  overflow-wrap: break-word;
+}
+.inv-item.is-class-lock .class-tag,
+.forge-item.is-class-lock .class-tag { color: #e8b4b4; }
 .quest-title, .inv-name, .ability-name {
   font-weight: 600;
   margin-bottom: 0.3rem;
@@ -6591,6 +6607,8 @@ const NPC_WARES = {
 const CLASSES = {
   guardian: {
     id: "guardian",
+    mainhandName: "Клинок",
+    offhandName: "Щит",
     name: "Страж Эона",
     nameMale: "Страж Эона",
     nameFemale: "Стражница Эона",
@@ -6638,6 +6656,8 @@ const CLASSES = {
 
   void_herald: {
     id: "void_herald",
+    mainhandName: "Посох",
+    offhandName: "Сфера",
     name: "Вестница Пустоты",
     nameMale: "Вестник Пустоты",
     nameFemale: "Вестница Пустоты",
@@ -6686,6 +6706,8 @@ const CLASSES = {
 
   dawn_blade: {
     id: "dawn_blade",
+    mainhandName: "Меч",
+    offhandName: "Парный клинок",
     name: "Клинок Рассвета",
     description: "Быстрый и точный воин света. Высокая скорость и критические удары.",
     baseStats: {
@@ -6733,6 +6755,8 @@ const CLASSES = {
 
   star_priest: {
     id: "star_priest",
+    mainhandName: "Скипетр",
+    offhandName: "Реликварий",
     name: "Жрец Звёзд",
     nameMale: "Жрец Звёзд",
     nameFemale: "Жрица Звёзд",
@@ -6781,6 +6805,8 @@ const CLASSES = {
 
   ether_shadow: {
     id: "ether_shadow",
+    mainhandName: "Кинжал",
+    offhandName: "Парный кинжал",
     name: "Тень Эфира",
     description: "Скрытный убийца из-за грани реальности. Высокий разовый урон и контроль одной цели.",
     baseStats: {
@@ -10550,7 +10576,9 @@ const Forge = {
     }
     const bonus = Hunt.bonusFor(slot, rarity, cost.level);
     const id = Hunt.newItemId();
-    GameState.itemCatalog[id] = { s: slot, r: rarity, l: cost.level, b: bonus, p: 0, z: zoneId, c: 1 };
+    const rec = { s: slot, r: rarity, l: cost.level, b: bonus, p: 0, z: zoneId, c: 1 };
+    if (isHuntWeaponSlot(slot)) rec.k = currentClassId();
+    GameState.itemCatalog[id] = rec;
     Game.addItem(id, 1);
     if (typeof Game !== "undefined") Game.save();
     const def = Game.itemDef(id);
@@ -10599,6 +10627,14 @@ const Forge = {
 // Имя файла: item_hunt_<зона>_<слот>.webp (броня) и item_hunt_<зона>_<слот>_<класс>.webp (оружие).
 // Если файла нет в списке, берётся общая иконка слота item_hunt_<слот>.webp.
 const HUNT_ICON_FILES = new Set([
+  "hunt_abyss_foundries_shoulders",
+  "hunt_abyss_foundries_legs",
+  "hunt_abyss_foundries_helm",
+  "hunt_abyss_foundries_gloves",
+  "hunt_abyss_foundries_chest",
+  "hunt_abyss_foundries_boots",
+  "hunt_abyss_foundries_belt",
+  "hunt_abyss_foundries_amulet",
   "hunt_abyss_foundries_mainhand_dawn_blade",
   "hunt_abyss_foundries_mainhand_ether_shadow",
   "hunt_abyss_foundries_mainhand_guardian",
@@ -10701,6 +10737,32 @@ function huntIconId(zoneId, slot, classId) {
 function currentClassId() {
   try { return (GameState && GameState.player && GameState.player.classId) || "guardian"; } catch (e) { return "guardian"; }
 }
+function isHuntWeaponSlot(slot) {
+  return slot === "mainhand" || slot === "offhand";
+}
+function classWeaponTitle(classId) {
+  if (!classId) return "";
+  const c = typeof CLASSES !== "undefined" && CLASSES[classId];
+  if (!c) return classId;
+  return c.nameMale || c.name || classId;
+}
+function huntWeaponClass(recOrDef) {
+  if (!recOrDef) return null;
+  if (recOrDef.weaponClass && HUNT_WEAPON_NAMES[recOrDef.weaponClass]) return recOrDef.weaponClass;
+  if (recOrDef.k && HUNT_WEAPON_NAMES[recOrDef.k]) return recOrDef.k;
+  return null;
+}
+function canEquipHuntWeapon(def) {
+  if (!def || !isHuntWeaponSlot(def.slot)) return { ok: true };
+  const need = huntWeaponClass(def);
+  if (!need) return { ok: true };
+  if (need === currentClassId()) return { ok: true };
+  return {
+    ok: false,
+    classId: need,
+    message: "Это оружие для класса «" + classWeaponTitle(need) + "». Его можно только разобрать."
+  };
+}
 
 const Hunt = {
   zones: HUNT_ZONES,
@@ -10771,6 +10833,7 @@ const Hunt = {
       GameState.staminaAt = Date.now();
     }
     if (!GameState.itemCatalog || typeof GameState.itemCatalog !== "object") GameState.itemCatalog = {};
+    this.migrateWeaponClasses();
     const now = Date.now();
     const elapsed = Math.max(0, now - GameState.staminaAt);
     const gained = Math.floor(elapsed / HUNT_STAMINA_MS);
@@ -10810,6 +10873,25 @@ const Hunt = {
     this.ensure();
     GameState.stamina = GameState.staminaMax;
     GameState.staminaAt = Date.now();
+  },
+
+  migrateWeaponClasses() {
+    const cat = GameState.itemCatalog || {};
+    const eq = (GameState.player && GameState.player.equipment) || {};
+    const worn = {};
+    if (eq.mainhand) worn[eq.mainhand] = true;
+    if (eq.offhand) worn[eq.offhand] = true;
+    const me = currentClassId();
+    Object.keys(cat).forEach((id) => {
+      const rec = cat[id];
+      if (!rec || rec.base) return;
+      if (!isHuntWeaponSlot(rec.s)) return;
+      if (rec.k && HUNT_WEAPON_NAMES[rec.k]) {
+        if (worn[id] && rec.k !== me) rec.k = me;
+        return;
+      }
+      rec.k = me;
+    });
   },
 
   pruneCatalog() {
@@ -11037,7 +11119,9 @@ const Hunt = {
     const level = Math.max(1, (zone.itemLevel || zone.levelMin || 1) + Math.floor((wave || 1) / 10));
     const bonus = this.bonusFor(slot, rarity, level);
     const id = this.newItemId();
-    GameState.itemCatalog[id] = { s: slot, r: rarity, l: level, b: bonus, p: 0, z: zone.id };
+    const rec = { s: slot, r: rarity, l: level, b: bonus, p: 0, z: zone.id };
+    if (isHuntWeaponSlot(slot)) rec.k = currentClassId();
+    GameState.itemCatalog[id] = rec;
     return id;
   },
 
@@ -11064,13 +11148,16 @@ const Hunt = {
     const zone = this.get(rec.z);
     const bonus = this.applyPlus(rec.b || {}, plus);
     const setName = (zone && zone.setName) || "охоты";
-    const slotName = huntSlotLabel(slot, currentClassId()) || (typeof SLOT_NAMES !== "undefined" && SLOT_NAMES[slot]) || slot;
+    const wclass = isHuntWeaponSlot(slot) ? (rec.k || null) : null;
+    const slotName = huntSlotLabel(slot, wclass || currentClassId()) || (typeof SLOT_NAMES !== "undefined" && SLOT_NAMES[slot]) || slot;
     const name = slotName + " «" + setName + "»" + (plus ? (" +" + plus) : "");
     const type = slot === "mainhand" ? "weapon" : (slot === "amulet" ? "trinket" : "armor");
+    let description = (HUNT_RARITY_NAME[rarity] || "") + " предмет " + this.rangeLabel(zone || { levelMin: rec.l || 1, levelMax: rec.l || 1 }) + " уровня. " + (rec.c ? "Выкован в кузне" : "Добыт в охоте") + (zone ? (" («" + zone.name + "»)") : "") + ".";
+    if (wclass) description += " Оружие класса «" + classWeaponTitle(wclass) + "».";
     return {
       id,
       name,
-      description: (HUNT_RARITY_NAME[rarity] || "") + " предмет " + this.rangeLabel(zone || { levelMin: rec.l || 1, levelMax: rec.l || 1 }) + " уровня. " + (rec.c ? "Выкован в кузне" : "Добыт в охоте") + (zone ? (" («" + zone.name + "»)") : "") + ".",
+      description,
       type,
       slot,
       bonus,
@@ -11078,7 +11165,8 @@ const Hunt = {
       plus,
       level: rec.l || 1,
       zoneId: rec.z,
-      icon: huntIconId(rec.z, slot, currentClassId()),
+      weaponClass: wclass,
+      icon: huntIconId(rec.z, slot, wclass || currentClassId()),
       stackable: false,
       hunt: true
     };
@@ -14415,6 +14503,8 @@ const Game = {
   equipItem(itemId) {
     const item = this.itemDef(itemId);
     if (!item || !item.slot) return { success: false, message: "Это нельзя надеть" };
+    const lock = canEquipHuntWeapon(item);
+    if (!lock.ok) return { success: false, message: lock.message };
     if (!GameState.inventory[itemId]) return { success: false, message: "Предмета нет в сумке" };
     this.ensureEquipment();
     const slot = item.slot;
@@ -19550,7 +19640,9 @@ const UI = {
       const open = z && Hunt.unlocked(z);
       return `<button type="button" class="forge-zone${zoneId === id ? " is-on" : ""}${open ? "" : " is-lock"}" data-craft-zone="${id}">${this.escapeHtml(set.name)}</button>`;
     }).join("");
-    const shortSlot = { helm: "Шлем", amulet: "Амулет", shoulders: "Наплечи", chest: "Броня", gloves: "Перчатки", belt: "Пояс", legs: "Поножи", boots: "Сапоги", mainhand: huntSlotLabel("mainhand", currentClassId()), offhand: huntSlotLabel("offhand", currentClassId()) };
+    const cid = currentClassId();
+    const shortWeapon = { guardian: { mainhand: "Клинок", offhand: "Щит" }, void_herald: { mainhand: "Посох", offhand: "Сфера" }, dawn_blade: { mainhand: "Меч", offhand: "Парный" }, star_priest: { mainhand: "Скипетр", offhand: "Реликт" }, ether_shadow: { mainhand: "Кинжал", offhand: "Парный" } };
+    const shortSlot = { helm: "Шлем", amulet: "Амулет", shoulders: "Наплечи", chest: "Броня", gloves: "Перчатки", belt: "Пояс", legs: "Поножи", boots: "Сапоги", mainhand: (shortWeapon[cid] || shortWeapon.guardian).mainhand, offhand: (shortWeapon[cid] || shortWeapon.guardian).offhand };
     const slots = EQUIP_SLOTS.map((s) => {
       return `<button type="button" class="forge-slot${slot === s ? " is-on" : ""}" data-craft-slot="${s}">${this.escapeHtml(shortSlot[s] || SLOT_NAMES[s] || s)}</button>`;
     }).join("");
@@ -19614,7 +19706,7 @@ const UI = {
           <img class="item-icon art" alt="" src="${Art.file("item", artId)}" data-fallback="${Art.named("item_minor_shard.webp")}" onerror="if(this.dataset.fallback&&this.src.indexOf('item_minor_shard')<0){this.src=this.dataset.fallback}else{this.classList.add('art-failed')}">
           <div class="meta">
             <div class="name">${this.escapeHtml(def.name)}${worn ? " · на вас" : ""}</div>
-            ${rareName ? `<span class="rare-tag r-${rare}">${this.escapeHtml(rareName)}</span>` : ""}
+            ${rareName ? `<span class="rare-tag r-${rare}">${this.escapeHtml(rareName)}</span>` : ""}${def.weaponClass ? `<span class="class-tag">${this.escapeHtml("Класс: " + classWeaponTitle(def.weaponClass))}</span>` : ""}
             <div class="sub">${this.escapeHtml(bits)}</div>
           </div>
         </div>
@@ -19640,7 +19732,7 @@ const UI = {
           <img class="item-icon art" alt="" src="${Art.file("item", artId)}" data-fallback="${Art.named("item_minor_shard.webp")}" onerror="if(this.dataset.fallback&&this.src.indexOf('item_minor_shard')<0){this.src=this.dataset.fallback}else{this.classList.add('art-failed')}">
           <div class="meta">
             <div class="name">${this.escapeHtml(def.name)}</div>
-            ${rareName ? `<span class="rare-tag r-${rare}">${this.escapeHtml(rareName)}</span>` : ""}
+            ${rareName ? `<span class="rare-tag r-${rare}">${this.escapeHtml(rareName)}</span>` : ""}${def.weaponClass ? `<span class="class-tag">${this.escapeHtml("Класс: " + classWeaponTitle(def.weaponClass))}</span>` : ""}
             <div class="sub">${this.escapeHtml(bits)}</div>
             <div class="sub">Разбор: ${this.escapeHtml(yieldText)}</div>
           </div>
@@ -19688,11 +19780,17 @@ const UI = {
         const cmp = typeof Hunt !== "undefined" ? Hunt.compareText(id) : "";
         const rare = itemRarity(id);
         const rareName = (HUNT_RARITY_NAME && HUNT_RARITY_NAME[rare]) || "";
-        html += `<div class="inv-item r-${rare}">
-          <div class="inv-head">${icon(id, item)}<div class="inv-name-col"><div class="inv-name">${this.escapeHtml(item.name)} ×${Number(count) || 0}</div>${rareName ? `<span class="rare-tag r-${rare}">${this.escapeHtml(rareName)}</span>` : ""}</div></div>
+        const lock = canEquipHuntWeapon(item);
+        const classLine = item.weaponClass
+          ? (lock.ok
+            ? ("Класс: " + classWeaponTitle(item.weaponClass))
+            : ("Нельзя надеть — только для «" + classWeaponTitle(item.weaponClass) + "», можно разобрать"))
+          : "";
+        html += `<div class="inv-item r-${rare}${lock.ok ? "" : " is-class-lock"}">
+          <div class="inv-head">${icon(id, item)}<div class="inv-name-col"><div class="inv-name">${this.escapeHtml(item.name)} ×${Number(count) || 0}</div>${rareName ? `<span class="rare-tag r-${rare}">${this.escapeHtml(rareName)}</span>` : ""}${classLine ? `<span class="class-tag">${this.escapeHtml(classLine)}</span>` : ""}</div></div>
           <div class="inv-desc">${this.escapeHtml((bitsOf(item).join(", ") || item.description || "") + (cmp ? ". " + cmp : ""))}</div>
           <div class="inv-actions">
-            <button data-action="equip" data-target="${id}">Надеть</button>
+            ${lock.ok ? `<button data-action="equip" data-target="${id}">Надеть</button>` : ""}
             <button data-action="salvage" data-target="${id}">Разобрать</button>
           </div>
         </div>`;
@@ -20102,8 +20200,9 @@ const UI = {
       : ((item && (item.icon || item.id)) || id);
     const rareKey = itemRarity(id);
     const rareName = (typeof HUNT_RARITY_NAME !== "undefined" && HUNT_RARITY_NAME[rareKey]) || "";
-    const slotName = SLOT_NAMES[slot] || slot;
-    const meta = [rareName, slotName].filter(Boolean).join(" · ");
+    const slotName = (item && item.weaponClass && huntSlotLabel(slot, item.weaponClass)) || SLOT_NAMES[slot] || slot;
+    const classBit = item && item.weaponClass ? ("Класс: " + classWeaponTitle(item.weaponClass)) : "";
+    const meta = [rareName, slotName, classBit].filter(Boolean).join(" · ");
     Art.preload(Art.file("item", artId));
     const bitsHtml = bits.length
       ? `<p class="item-detail-bits">${this.escapeHtml(bits.join(", "))}</p>`
