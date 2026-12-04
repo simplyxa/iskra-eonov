@@ -1221,13 +1221,19 @@ html.reduce-motion .fighter-enemy.is-telegraph .fighter-art-wrap { animation: no
 }
 .forge-slot {
   border-radius: 10px;
-  padding: 7px 2px;
+  padding: 6px 3px;
   text-align: center;
   overflow: hidden;
-  text-overflow: ellipsis;
+  text-overflow: clip;
+  white-space: normal;
+  line-height: 1.2;
   min-width: 0;
   width: 100%;
   box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.7em;
 }
 .forge-cost, .forge-hint {
   font-size: 0.8rem;
@@ -19634,7 +19640,9 @@ const UI = {
       const open = z && Hunt.unlocked(z);
       return `<button type="button" class="forge-zone${zoneId === id ? " is-on" : ""}${open ? "" : " is-lock"}" data-craft-zone="${id}">${this.escapeHtml(set.name)}</button>`;
     }).join("");
-    const shortSlot = { helm: "Шлем", amulet: "Амулет", shoulders: "Наплечи", chest: "Броня", gloves: "Перчатки", belt: "Пояс", legs: "Поножи", boots: "Сапоги", mainhand: huntSlotLabel("mainhand", currentClassId()), offhand: huntSlotLabel("offhand", currentClassId()) };
+    const cid = currentClassId();
+    const shortWeapon = { guardian: { mainhand: "Клинок", offhand: "Щит" }, void_herald: { mainhand: "Посох", offhand: "Сфера" }, dawn_blade: { mainhand: "Меч", offhand: "Парный" }, star_priest: { mainhand: "Скипетр", offhand: "Реликт" }, ether_shadow: { mainhand: "Кинжал", offhand: "Парный" } };
+    const shortSlot = { helm: "Шлем", amulet: "Амулет", shoulders: "Наплечи", chest: "Броня", gloves: "Перчатки", belt: "Пояс", legs: "Поножи", boots: "Сапоги", mainhand: (shortWeapon[cid] || shortWeapon.guardian).mainhand, offhand: (shortWeapon[cid] || shortWeapon.guardian).offhand };
     const slots = EQUIP_SLOTS.map((s) => {
       return `<button type="button" class="forge-slot${slot === s ? " is-on" : ""}" data-craft-slot="${s}">${this.escapeHtml(shortSlot[s] || SLOT_NAMES[s] || s)}</button>`;
     }).join("");
