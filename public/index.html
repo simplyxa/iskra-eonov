@@ -3274,18 +3274,37 @@ html.reduce-motion .scene-menu-card { transition: none; }
   font-size: 0.58rem;
   color: var(--text-muted);
 }
-.eq-slot img,
-.eq-slot .eq-sil {
+.eq-slot img {
   width: 28px;
   height: 28px;
   border-radius: 6px;
   object-fit: cover;
   flex: none;
 }
+.eq-sil-wrap {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+  pointer-events: none;
+}
+.eq-slot img.eq-sil,
+.eq-slot img.eq-sil.art-ready,
+html.reduce-motion .eq-slot img.eq-sil,
 .eq-slot .eq-sil {
-  opacity: 0.38;
-  color: var(--text-muted);
+  width: 40px;
+  height: 40px;
   display: block;
+  overflow: visible;
+  opacity: 0.60;
+  filter: saturate(0.88);
+  border-radius: 0;
+  object-fit: contain;
+  flex: none;
+  background: transparent;
 }
 .eq-slot .eq-name,
 .eq-slot .eq-label {
@@ -10401,18 +10420,16 @@ const SLOT_MIGRATE = {
 };
 const PAPER_LEFT = ["helm", "shoulders", "chest", "gloves", "legs"];
 const PAPER_RIGHT = ["amulet", "mainhand", "offhand", "belt", "boots"];
-const SLOT_GLYPH = {
-  helm: '<svg class="eq-sil" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M5 13v-1c0-5 3-8 7-8s7 3 7 8v1M5 13c0 3 2.5 5 7 6 4.5-1 7-3 7-6M9 13v2.5M15 13v2.5"/></svg>',
-  amulet: '<svg class="eq-sil" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M7 6c2 4 3 6 5 6s3-2 5-6M12 12v2.5M12 18.5l2-2.5-2-1-2 1z"/></svg>',
-  shoulders: '<svg class="eq-sil" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M4 10c2-3 4-4 8-4s6 1 8 4M4 10v4c2 1 3 1 5 .5M20 10v4c-2 1-3 1-5 .5"/></svg>',
-  chest: '<svg class="eq-sil" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M8 6l-3 3v9h14V9l-3-3H8zM8 6l4 3 4-3M12 9v9"/></svg>',
-  gloves: '<svg class="eq-sil" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M8 11V6.5a1 1 0 0 1 2 0V10m0 0V5.5a1 1 0 0 1 2 0V10m0 0V6.5a1 1 0 0 1 2 0V11c0 3-1 6-4 6s-4-3-4-6v-1"/></svg>',
-  belt: '<svg class="eq-sil" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M3 12h6m6 0h6M9 10h6v4H9z"/></svg>',
-  legs: '<svg class="eq-sil" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M8 5h8l-1 5-1 9H13l-1-8-1 8H9L8 10 8 5z"/></svg>',
-  boots: '<svg class="eq-sil" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M8 4h4v10h5l2 3H7V4z"/></svg>',
-  mainhand: '<svg class="eq-sil" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M14 4l6 6-8 8-3-3 8-8M9 15l-5 5M11 17l-1.5 3M7 13l-3 1.5"/></svg>',
-  offhand: '<svg class="eq-sil" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M12 4c4 2 6 4 6 8s-2 7-6 8c-4-1-6-4-6-8s2-6 6-8z"/></svg>'
-};
+function slotGlyph(slot, classId) {
+  let id = "empty_" + slot;
+  if (slot === "mainhand" || slot === "offhand") {
+    const known = { guardian: 1, void_herald: 1, dawn_blade: 1, star_priest: 1, ether_shadow: 1 };
+    const cid = known[classId] ? classId : "guardian";
+    id = "empty_" + slot + "_" + cid;
+  }
+  const src = (typeof Art !== "undefined") ? Art.file("slot", id) : "/art/slot_" + id + ".webp";
+  return `<img class="eq-sil" src="${src}" alt="" aria-hidden="true" onerror="this.style.visibility='hidden'">`;
+}
 
 // Боевая система
 
@@ -21501,7 +21518,7 @@ const UI = {
       const item = id && Game.itemDef(id);
       const label = SLOT_NAMES[slot];
       if (!id) {
-        return `<button type="button" class="eq-slot empty" data-eq-slot="${slot}" title="${label}"><span class="eq-sil-wrap">${SLOT_GLYPH[slot] || ""}</span><span class="eq-label">${label}</span></button>`;
+        return `<button type="button" class="eq-slot empty" data-eq-slot="${slot}" title="${label}"><span class="eq-sil-wrap">${slotGlyph(slot, currentClassId())}</span><span class="eq-label">${label}</span></button>`;
       }
       const artId = (typeof Hunt !== "undefined" && Hunt.itemArt)
         ? Hunt.itemArt(item || { icon: id }, id)
