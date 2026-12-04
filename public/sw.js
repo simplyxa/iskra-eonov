@@ -19,7 +19,8 @@ const PRECACHE_ART = [
   "/art/item_premium_currency.webp?v=" + ART_VERSION,
   "/art/ui_etherit_frame.webp?v=" + ART_VERSION,
   "/art/ui_etherit_plus.webp?v=" + ART_VERSION,
-  "/art/home_plaza.webp?v=" + ART_VERSION
+  "/art/home_plaza.webp?v=" + ART_VERSION,
+  "/art/create_sanctum.webp?v=" + ART_VERSION
 ];
 
 self.addEventListener("install", (event) => {
