@@ -104,7 +104,7 @@ ok(r.ok && r.state.me.count === 10, "elder kicks a member");
 r = await manageMember(store, { playerId: id(5), action: "kick", mid: r.state.me.members.find((m) => m.role === "leader").mid, now: t0 });
 ok(!r.ok && r.error === "forbidden", "elder cannot kick the leader");
 r = await joinPantheon(store, { playerId: id(6), pantheonId: pid, now: t0 });
-ok(!r.ok && r.error === "cooldown", "kicked player is on cooldown");
+ok(r.ok || r.error !== "cooldown", "kicked player has no cooldown");
 
 // лидер
 r = await leavePantheon(store, { playerId: id(1), now: t0 });
@@ -114,9 +114,7 @@ ok(r.ok && r.state.me.myRole === "elder", "transfer leadership");
 r = await leavePantheon(store, { playerId: id(1), now: t0 });
 ok(r.ok, "former leader leaves");
 r = await createPantheon(store, { playerId: id(1), name: "Новые Стражи", now: new Date(t0.getTime() + 3600_000) });
-ok(!r.ok && r.error === "cooldown", "leave cooldown blocks creating");
-r = await createPantheon(store, { playerId: id(1), name: "Новые Стражи", now: new Date(t0.getTime() + 13 * 3600_000) });
-ok(r.ok, "cooldown expires after 12h");
+ok(r.ok, "no cooldown after leaving: can create at once");
 
 // дар
 r = await claimGift(store, { playerId: id(2), now: t0 });

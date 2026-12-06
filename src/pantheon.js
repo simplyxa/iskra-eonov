@@ -21,7 +21,7 @@ export const PANTHEON = {
   giftBaseGold: 100,
   maxLevel: 10,
   maxBuildingLevel: 10,
-  leaveCooldownMs: 12 * 60 * 60 * 1000,
+  leaveCooldownMs: 0, // паузы после выхода нет
   reportHideAt: 3,
   emblems: ["flame", "tower", "wing", "eye", "blade", "star", "wave", "crown"],
 };
@@ -180,7 +180,7 @@ export function createMemoryStore(seed) {
       d.seq.report += 1; d.reports.push({ id: d.seq.report, createdAt: new Date(), ...r });
       return { duplicate: false, count: d.reports.filter((x) => x.kind === r.kind && x.target === r.target).length };
     },
-    async cooldown(playerId) { return d.cooldowns.get(playerId) || 0; },
+    async cooldown(playerId) { return PANTHEON.leaveCooldownMs > 0 ? d.cooldowns.get(playerId) || 0 : 0; },
     async setCooldown(playerId, until) { d.cooldowns.set(playerId, until); },
     async gift(playerId, day) { return !!d.gifts.get(day + ":" + playerId); },
     async setGift(playerId, day) { d.gifts.set(day + ":" + playerId, true); },
@@ -418,7 +418,7 @@ export function createSqlStore(sql) {
       const c = await sql`SELECT COUNT(*)::int AS n FROM pantheon_reports WHERE kind = ${r.kind} AND target = ${r.target}`;
       return { duplicate: !ins.length, count: c[0]?.n || 0 };
     },
-    async cooldown(playerId) { const r = await sql`SELECT cooldown_until FROM pantheon_player_state WHERE player_id = ${playerId}`; return r[0] ? Number(r[0].cooldown_until) : 0; },
+    async cooldown(playerId) { if (!(PANTHEON.leaveCooldownMs > 0)) return 0; const r = await sql`SELECT cooldown_until FROM pantheon_player_state WHERE player_id = ${playerId}`; return r[0] ? Number(r[0].cooldown_until) : 0; },
     async setCooldown(playerId, until) {
       await sql`INSERT INTO pantheon_player_state (player_id, cooldown_until) VALUES (${playerId}, ${until})
         ON CONFLICT (player_id) DO UPDATE SET cooldown_until = ${until}`;
