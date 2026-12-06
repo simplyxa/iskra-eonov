@@ -104,7 +104,7 @@ ok(r.ok && r.state.me.count === 10, "elder kicks a member");
 r = await manageMember(store, { playerId: id(5), action: "kick", mid: r.state.me.members.find((m) => m.role === "leader").mid, now: t0 });
 ok(!r.ok && r.error === "forbidden", "elder cannot kick the leader");
 r = await joinPantheon(store, { playerId: id(6), pantheonId: pid, now: t0 });
-ok(!r.ok && r.error === "cooldown", "kicked player is on cooldown");
+ok(r.ok || r.error !== "cooldown", "kicked player has no cooldown");
 
 // лидер
 r = await leavePantheon(store, { playerId: id(1), now: t0 });
@@ -114,9 +114,7 @@ ok(r.ok && r.state.me.myRole === "elder", "transfer leadership");
 r = await leavePantheon(store, { playerId: id(1), now: t0 });
 ok(r.ok, "former leader leaves");
 r = await createPantheon(store, { playerId: id(1), name: "Новые Стражи", now: new Date(t0.getTime() + 3600_000) });
-ok(!r.ok && r.error === "cooldown", "leave cooldown blocks creating");
-r = await createPantheon(store, { playerId: id(1), name: "Новые Стражи", now: new Date(t0.getTime() + 13 * 3600_000) });
-ok(r.ok, "cooldown expires after 12h");
+ok(r.ok, "no cooldown after leaving: can create at once");
 
 // дар
 r = await claimGift(store, { playerId: id(2), now: t0 });
@@ -163,6 +161,22 @@ await getWorldBoss(bs, { playerId: id(2), now });
 const a = await recordHit(bs, { playerId: id(2), name: "Герой2", damage: 1000, level: 20, now, bonusPct: 0 });
 const b = await recordHit(bs, { playerId: id(3), name: "Герой3", damage: 1000, level: 20, now, bonusPct: 10 });
 ok(a.ok && a.damage === 1000 && b.ok && b.damage === 1100, "world boss damage gets pantheon bonus");
+
+{
+  const idA = id(901), idB = id(902), idC = id(903);
+  const st = createMemoryStore({ players: [
+    { id: idA, name: "Один", classId: "guardian", level: 13, userId: "u1" },
+    { id: idB, name: "Один", classId: "guardian", level: 13, userId: "u1" },
+    { id: idC, name: "Другой", classId: "guardian", level: 5, userId: "u2" },
+  ] });
+  const pr = await createPantheon(st, { playerId: idA, name: "Один аккаунт", emblem: "flame", description: "", open: true });
+  const j1 = await joinPantheon(st, { playerId: idB, pantheonId: pr.state.me.id });
+  ok(!j1.ok && j1.error === "account_in_pantheon", "second hero of same account cannot join the same pantheon");
+  const j2 = await joinPantheon(st, { playerId: idC, pantheonId: pr.state.me.id });
+  ok(j2.ok, "hero of another account can join");
+  const c2 = await createPantheon(st, { playerId: idB, name: "Второй", emblem: "flame", description: "", open: true });
+  ok(!c2.ok && c2.error === "account_in_pantheon", "second hero of same account cannot create another pantheon");
+}
 
 console.log(failed ? `\n${failed} FAILED` : "\nall ok");
 process.exit(failed ? 1 : 0);
