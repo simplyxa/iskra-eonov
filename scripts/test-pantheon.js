@@ -164,5 +164,21 @@ const a = await recordHit(bs, { playerId: id(2), name: "Герой2", damage: 10
 const b = await recordHit(bs, { playerId: id(3), name: "Герой3", damage: 1000, level: 20, now, bonusPct: 10 });
 ok(a.ok && a.damage === 1000 && b.ok && b.damage === 1100, "world boss damage gets pantheon bonus");
 
+{
+  const idA = id(901), idB = id(902), idC = id(903);
+  const st = createMemoryStore({ players: [
+    { id: idA, name: "Один", classId: "guardian", level: 13, userId: "u1" },
+    { id: idB, name: "Один", classId: "guardian", level: 13, userId: "u1" },
+    { id: idC, name: "Другой", classId: "guardian", level: 5, userId: "u2" },
+  ] });
+  const pr = await createPantheon(st, { playerId: idA, name: "Один аккаунт", emblem: "flame", description: "", open: true });
+  const j1 = await joinPantheon(st, { playerId: idB, pantheonId: pr.state.me.id });
+  ok(!j1.ok && j1.error === "account_in_pantheon", "second hero of same account cannot join the same pantheon");
+  const j2 = await joinPantheon(st, { playerId: idC, pantheonId: pr.state.me.id });
+  ok(j2.ok, "hero of another account can join");
+  const c2 = await createPantheon(st, { playerId: idB, name: "Второй", emblem: "flame", description: "", open: true });
+  ok(!c2.ok && c2.error === "account_in_pantheon", "second hero of same account cannot create another pantheon");
+}
+
 console.log(failed ? `\n${failed} FAILED` : "\nall ok");
 process.exit(failed ? 1 : 0);
