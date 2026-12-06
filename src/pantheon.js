@@ -121,12 +121,6 @@ export function createMemoryStore(seed) {
     kind: "memory",
     chatLast: d.chatLast,
     async playerInfo(id) { return d.players.get(id) || null; },
-    async accountMember(playerId) {
-      const me = d.players.get(playerId);
-      if (!me || !me.userId) return null;
-      for (const [pid, row] of d.members) if (pid !== playerId && d.players.get(pid)?.userId === me.userId) return { ...row };
-      return null;
-    },
     async setPlayer(p) { d.players.set(p.id, { ...p }); },
     async memberOf(playerId) { const m = d.members.get(playerId); return m ? { ...m } : null; },
     async getPantheon(id) { const p = d.pantheons.get(Number(id)); return p ? { ...p } : null; },
@@ -297,16 +291,6 @@ export function createSqlStore(sql) {
       const rows = await sql`SELECT id, name, class_id, (data->'player'->>'level') AS level FROM players WHERE id = ${id}`;
       if (!rows.length) return null;
       return { id: rows[0].id, name: rows[0].name, classId: rows[0].class_id, level: Math.max(1, Math.min(200, parseInt(rows[0].level, 10) || 1)) };
-    },
-    // Другой герой того же аккаунта, уже состоящий в Пантеоне (или null).
-    async accountMember(playerId) {
-      const r = await sql`
-        SELECT m.* FROM pantheon_members m
-        JOIN players p ON p.id = m.player_id
-        WHERE p.user_id IS NOT NULL AND m.player_id <> ${playerId}
-          AND p.user_id = (SELECT user_id FROM players WHERE id = ${playerId})
-        LIMIT 1`;
-      return mem2(r[0]) || null;
     },
     async memberOf(playerId) { const r = await sql`SELECT * FROM pantheon_members WHERE player_id = ${playerId}`; return mem2(r[0]) || null; },
     async getPantheon(id) { const r = await sql`SELECT * FROM pantheons WHERE id = ${Number(id)}`; return mem(r[0]) || null; },
@@ -561,7 +545,6 @@ export async function createPantheon(store, { playerId, name, emblem, descriptio
   const { info, err } = await needHero(store, playerId);
   if (err) return err;
   if (await store.memberOf(playerId)) return fail(409, "already_member");
-  if (store.accountMember && (await store.accountMember(playerId))) return fail(409, "account_in_pantheon");
   const until = await store.cooldown(playerId);
   if (until > t.getTime()) return fail(429, "cooldown", { cooldownUntil: until });
   const cleaned = cleanPantheonName(name);
@@ -582,7 +565,6 @@ export async function joinPantheon(store, { playerId, pantheonId, now }) {
   const { info, err } = await needHero(store, playerId);
   if (err) return err;
   if (await store.memberOf(playerId)) return fail(409, "already_member");
-  if (store.accountMember && (await store.accountMember(playerId))) return fail(409, "account_in_pantheon");
   const until = await store.cooldown(playerId);
   if (until > t.getTime()) return fail(429, "cooldown", { cooldownUntil: until });
   const p = await store.getPantheon(pantheonId);
@@ -824,10 +806,9 @@ export async function handlePantheon(req, res, ctx) {
   const now = new Date();
   const resolveId = async (candidate) => {
     let id = isUuid && isUuid(candidate) ? candidate : null;
-    if (getSessionUser && sql) {
+    if (!id && getSessionUser && sql) {
       const session = await getSessionUser(sql, bearerToken(req));
-      // Вошедший игрок действует только своими героями: чужой или старый гостевой id заменяется героем аккаунта.
-      if (session) id = (await playerIdForUser(sql, session.userId, id)) || id;
+      if (session) id = await playerIdForUser(sql, session.userId);
     }
     return id;
   };
