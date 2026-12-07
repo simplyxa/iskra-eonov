@@ -19903,7 +19903,7 @@ const UI = {
     setText("stat-class", p.className);
     setText("stat-rank", p.rank);
     setText("stat-hp", `${p.health} / ${p.maxHealth}`);
-    setText("stat-energy", `${p.energy} / ${p.maxEnergy}`);
+    setText("stat-energy", `${Math.floor(p.energy || 0)} / ${Math.round(p.maxEnergy || 0)}`);
     const pct = p.experienceToNext ? Math.max(0, Math.min(100, (p.experience / p.experienceToNext) * 100)) : 0;
     const xp = document.getElementById("bar-xp");
     if (xp) xp.style.width = pct + "%";
@@ -21712,7 +21712,7 @@ const UI = {
         <div class="stat-cell"><div class="k">Шанс крита</div><div class="v">${critChancePct}%${critChanceBonus ? ` <span class="bonus">(+${critChanceBonus}%)</span>` : ""}</div></div>
         <div class="stat-cell"><div class="k">Урон крита</div><div class="v">${critDmgPct}%${critDmgBonus ? ` <span class="bonus">(+${critDmgBonus}%)</span>` : ""}</div></div>
         <div class="stat-cell"><div class="k">Здоровье</div><div class="v" id="stat-hp">${p.health} / ${p.maxHealth}</div></div>
-        <div class="stat-cell"><div class="k">Энергия</div><div class="v" id="stat-energy">${p.energy} / ${p.maxEnergy}</div></div>
+        <div class="stat-cell"><div class="k">Энергия</div><div class="v" id="stat-energy">${Math.floor(p.energy || 0)} / ${Math.round(p.maxEnergy || 0)}</div></div>
       </div>
       ${this.setBonusHtml()}
       <div class="skill-passives-box">
