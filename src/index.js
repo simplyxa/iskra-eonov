@@ -196,6 +196,8 @@ async function initDb() {
     )
   `;
   await sql`ALTER TABLE players ADD COLUMN IF NOT EXISTS token_hash TEXT`;
+  // Номера для ников по умолчанию «Игрок_N»: общий счётчик, номера не повторяются.
+  await sql`CREATE SEQUENCE IF NOT EXISTS player_nick_seq START 1000`;
   await initAuthTables(sql);
   await initPantheonTables(sql);
   await initWorldChatTables(sql);
@@ -563,6 +565,12 @@ const server = http.createServer(async (req, res) => {
         cache: CACHE_VERSION,
         dev: APP_VERSION.dev,
       });
+    }
+
+    if (method === "POST" && reqPath === "/api/nick") {
+      if (!allowWrite(clientIp(req))) return send(req, res, 429, { error: "Too many requests" });
+      const r = await sql`SELECT nextval('player_nick_seq') AS n`;
+      return send(req, res, 200, { nick: "Игрок_" + String(r[0].n) });
     }
 
     if (method === "GET" && reqPath === "/health") {
