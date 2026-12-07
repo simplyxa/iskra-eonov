@@ -597,7 +597,7 @@ const server = http.createServer(async (req, res) => {
       }
       const presented = bearerToken(req);
       const session = await getSessionUser(sql, presented);
-      const id = body.playerId || randomUUID();
+      let id = body.playerId || randomUUID();
       const clientStamp = body.updatedAt || data.updatedAt;
       const parsed = clientStamp ? new Date(clientStamp) : new Date();
       const updatedAt = (Number.isNaN(parsed.getTime()) ? new Date() : parsed).toISOString();
@@ -607,10 +607,29 @@ const server = http.createServer(async (req, res) => {
       if (session?.bannedAt) {
         return send(req, res, 403, { error: "banned", message: BAN_MESSAGE });
       }
-      const existing = await sql`
+      let existing = await sql`
         SELECT updated_at, name, class_id, data, token_hash, user_id, banned_at
         FROM players WHERE id = ${id}
       `;
+      if (!existing.length && session) {
+        // Игра не должна плодить копии героя: если в аккаунте уже есть герой с тем же именем и классом
+        // и не слабее присланного, это тот же герой с потерянным номером. Работаем с ним.
+        const level = Math.max(1, Math.min(200, parseInt(data.player && data.player.level, 10) || 1));
+        const twin = await sql`
+          SELECT id FROM players
+          WHERE user_id = ${session.userId} AND name = ${name} AND class_id = ${classId}
+            AND COALESCE((data->'player'->>'level')::int, 1) <= ${level}
+          ORDER BY updated_at DESC LIMIT 1
+        `;
+        if (twin.length) {
+          id = twin[0].id;
+          data.playerId = id;
+          existing = await sql`
+            SELECT updated_at, name, class_id, data, token_hash, user_id, banned_at
+            FROM players WHERE id = ${id}
+          `;
+        }
+      }
       if (!existing.length) {
         const token = newToken();
         if (session && (await heroCount(sql, session.userId)) >= MAX_HEROES) {

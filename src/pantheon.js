@@ -93,6 +93,16 @@ export function bonusesFor(levels) {
   };
 }
 
+// Вошедший игрок — один участник Пантеона, даже если id героя менялся: оставляем главную запись, дубли убираем.
+export async function settleAccount(store, playerId) {
+  if (!playerId || !store.accountMembers) return playerId;
+  const rows = await store.accountMembers(playerId);
+  if (!rows.length) return playerId;
+  const keep = rows.slice().sort((a, b) => (ROLE_RANK[b.role] || 0) - (ROLE_RANK[a.role] || 0) || (b.playerId === playerId) - (a.playerId === playerId) || (a.mid || 0) - (b.mid || 0))[0];
+  for (const r of rows) if (r.playerId !== keep.playerId) await store.removeMember(r.playerId);
+  return keep.playerId;
+}
+
 function fail(status, error, extra) {
   return { ok: false, status, error, ...(extra || {}) };
 }
@@ -123,6 +133,12 @@ export function createMemoryStore(seed) {
     async playerInfo(id) { return d.players.get(id) || null; },
     async setPlayer(p) { d.players.set(p.id, { ...p }); },
     async memberOf(playerId) { const m = d.members.get(playerId); return m ? { ...m } : null; },
+    async accountMembers(playerId) {
+      const me = d.players.get(playerId);
+      const out = [];
+      for (const [pid, row] of d.members) if (pid === playerId || (me && me.userId && d.players.get(pid)?.userId === me.userId)) out.push({ ...row });
+      return out;
+    },
     async getPantheon(id) { const p = d.pantheons.get(Number(id)); return p ? { ...p } : null; },
     async findByName(norm) { for (const p of d.pantheons.values()) if (p.nameNorm === norm) return { ...p }; return null; },
     async createPantheon(rec) { d.seq.pantheon += 1; const row = { id: d.seq.pantheon, xp: 0, treasury: 0, createdAt: new Date(), ...rec }; d.pantheons.set(row.id, row); return { ...row }; },
@@ -293,6 +309,15 @@ export function createSqlStore(sql) {
       return { id: rows[0].id, name: rows[0].name, classId: rows[0].class_id, level: Math.max(1, Math.min(200, parseInt(rows[0].level, 10) || 1)) };
     },
     async memberOf(playerId) { const r = await sql`SELECT * FROM pantheon_members WHERE player_id = ${playerId}`; return mem2(r[0]) || null; },
+    // Записи этого героя и других героев того же аккаунта (у вошедшего игрока id героя может смениться).
+    async accountMembers(playerId) {
+      const r = await sql`
+        SELECT m.* FROM pantheon_members m
+        WHERE m.player_id = ${playerId}
+           OR m.player_id IN (SELECT p2.id FROM players p2 WHERE p2.user_id IS NOT NULL
+                              AND p2.user_id = (SELECT user_id FROM players WHERE id = ${playerId}))`;
+      return r.map(mem2);
+    },
     async getPantheon(id) { const r = await sql`SELECT * FROM pantheons WHERE id = ${Number(id)}`; return mem(r[0]) || null; },
     async findByName(norm) { const r = await sql`SELECT * FROM pantheons WHERE name_norm = ${norm}`; return mem(r[0]) || null; },
     async createPantheon(rec) {
@@ -806,9 +831,12 @@ export async function handlePantheon(req, res, ctx) {
   const now = new Date();
   const resolveId = async (candidate) => {
     let id = isUuid && isUuid(candidate) ? candidate : null;
-    if (!id && getSessionUser && sql) {
+    if (getSessionUser && sql) {
       const session = await getSessionUser(sql, bearerToken(req));
-      if (session) id = await playerIdForUser(sql, session.userId);
+      if (session) {
+        if (!id) id = await playerIdForUser(sql, session.userId);
+        id = await settleAccount(store, id);
+      }
     }
     return id;
   };

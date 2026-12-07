@@ -1,7 +1,7 @@
 import {
   createMemoryStore, addHeroXp, createPantheon, joinPantheon, leavePantheon, handleRequest, manageMember, updateSettings,
   contribute, upgradeBuilding, claimGift, getChat, postChat, report, getState, listPantheons, damageBonusPct,
-  levelFromXp, seatsFor, upgradeCost, cleanPantheonName, hasBadWords, PANTHEON,
+  levelFromXp, seatsFor, upgradeCost, cleanPantheonName, hasBadWords, PANTHEON, settleAccount,
 } from "../src/pantheon.js";
 import { recordHit, createMemoryStore as bossStore, getWorldBoss } from "../src/world-boss.js";
 
@@ -162,5 +162,26 @@ const a = await recordHit(bs, { playerId: id(2), name: "Герой2", damage: 10
 const b = await recordHit(bs, { playerId: id(3), name: "Герой3", damage: 1000, level: 20, now, bonusPct: 10 });
 ok(a.ok && a.damage === 1000 && b.ok && b.damage === 1100, "world boss damage gets pantheon bonus");
 
+{
+  const A = id(911), B = id(912), C = id(913), G = id(914);
+  const st = createMemoryStore({ players: [
+    { id: A, name: "Герой", classId: "guardian", level: 13, userId: "u9" },
+    { id: B, name: "Герой", classId: "guardian", level: 13, userId: "u9" },
+    { id: C, name: "Герой", classId: "guardian", level: 13, userId: "u9" },
+    { id: G, name: "Гость", classId: "guardian", level: 3 },
+  ] });
+  const c = await createPantheon(st, { playerId: A, name: "Дубли", emblem: "flame", description: "", open: true });
+  const pidX = c.state.me.id;
+  await joinPantheon(st, { playerId: B, pantheonId: pidX });
+  await joinPantheon(st, { playerId: C, pantheonId: pidX });
+  await joinPantheon(st, { playerId: G, pantheonId: pidX });
+  ok((await st.members(pidX)).length === 4, "setup: duplicates exist");
+  const kept = await settleAccount(st, C);
+  ok(kept === A, "settle keeps the leader record");
+  ok((await st.members(pidX)).length === 2, "duplicates of one account removed, guest stays");
+  ok((await settleAccount(st, G)) === G, "guest unaffected");
+  const lone = await settleAccount(st, id(999));
+  ok(lone === id(999), "unknown id unchanged");
+}
 console.log(failed ? `\n${failed} FAILED` : "\nall ok");
 process.exit(failed ? 1 : 0);
