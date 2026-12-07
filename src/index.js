@@ -1,4 +1,5 @@
 import { handleWorldChat, initWorldChatTables, createSqlStore as createChatStore } from "./world-chat.js";
+import { handleArena, initArenaTables, createSqlStore as createArenaStore } from "./arena.js";
 import { handleBlog, renderRobots, renderSitemap } from "./blog.js";
 import { handleForum, initForumTables, createSqlStore as createForumStore, sitemapThreads } from "./forum.js";
 import { handlePantheon, initPantheonTables, createSqlStore as createPantheonStore, damageBonusPct } from "./pantheon.js";
@@ -183,6 +184,7 @@ const sql = neon(databaseUrl);
 const chatStore = createChatStore(sql);
 const pantheonStore = createPantheonStore(sql);
 const forumStore = createForumStore(sql);
+const arenaStore = createArenaStore(sql);
 
 async function initDb() {
   await sql`
@@ -202,6 +204,7 @@ async function initDb() {
   await initPantheonTables(sql);
   await initWorldChatTables(sql);
   await initForumTables(sql);
+  await initArenaTables(sql);
   // Разовая замена старого имени по умолчанию «Бессмертный» на «Игрок_номер».
   await sql`CREATE TABLE IF NOT EXISTS app_migrations (id TEXT PRIMARY KEY, done_at TIMESTAMPTZ DEFAULT NOW())`;
   const nickDone = await sql`SELECT 1 FROM app_migrations WHERE id = 'default_nick_v1'`;
@@ -570,6 +573,13 @@ const server = http.createServer(async (req, res) => {
       return handlePantheon(req, res, {
         method, reqPath, url, sql, send, readBody, bearerToken, clientIp, isUuid,
         getSessionUser, playerIdForUser, allowWrite, store: pantheonStore,
+      });
+    }
+
+    if (reqPath === "/api/arena" || reqPath.startsWith("/api/arena/")) {
+      return handleArena(req, res, {
+        method, reqPath, url, sql, send, readBody, bearerToken, clientIp, isUuid,
+        getSessionUser, playerIdForUser, allowWrite, store: arenaStore,
       });
     }
 

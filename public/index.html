@@ -2964,10 +2964,10 @@ html.reduce-motion .scene-menu-card { transition: none; }
 }
 
 /* Character page */
-#view-character, #view-backpack, #view-skills, #view-skillshop, #view-talents, #view-forge, #view-dailies, #view-dungeons, #view-worldboss {
+#view-character, #view-backpack, #view-skills, #view-skillshop, #view-talents, #view-forge, #view-dailies, #view-dungeons, #view-worldboss, #view-arena {
   padding: 0.8rem 0.9rem 1.4rem;
 }
-#view-dailies, #view-dungeons, #view-worldboss {
+#view-dailies, #view-dungeons, #view-worldboss, #view-arena {
   padding-bottom: 2.2rem;
 }
 .dailies-head, .dung-copy, .wb-copy {
@@ -3111,6 +3111,24 @@ html.reduce-motion .scene-menu-card { transition: none; }
 }
 .wb-actions { margin-top: 0.65rem; }
 .wb-actions .btn-primary, .wb-actions .btn-quiet { flex: 1 1 0; min-width: 0; }
+.ar-head h2 { margin: 0.1rem 0 0.2rem; font-size: 1.15rem; color: #e8efe8; }
+.ar-kicker { margin: 0; font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: #d4a24a; }
+.ar-me { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; margin: 0.7rem 0; }
+.ar-me div { background: rgba(15, 24, 27, 0.8); border: 1px solid rgba(212, 162, 74, 0.25); border-radius: 10px; padding: 0.45rem 0.3rem; text-align: center; }
+.ar-me b { display: block; font-size: 1.05rem; color: #f0d58a; font-variant-numeric: tabular-nums; }
+.ar-me span { font-size: 0.66rem; color: #9aa7ab; letter-spacing: 0.04em; }
+.ar-opp { display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.7rem; margin: 0.4rem 0; background: rgba(15, 24, 27, 0.85); border: 1px solid rgba(120, 150, 150, 0.25); border-radius: 12px; }
+.ar-opp .ar-info { flex: 1 1 auto; min-width: 0; }
+.ar-opp .ar-name { color: #e8efe8; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ar-opp .ar-sub { color: #9aa7ab; font-size: 0.78rem; }
+.ar-opp button { flex: 0 0 auto; }
+.ar-note { color: #c9a35a; font-size: 0.85rem; min-height: 1.2em; }
+.ar-title { margin: 1rem 0 0.3rem; font-size: 0.95rem; color: #e8efe8; }
+.ar-board { list-style: none; margin: 0; padding: 0; }
+.ar-board li { display: grid; grid-template-columns: 2rem 1fr auto; gap: 0.5rem; padding: 0.35rem 0.1rem; border-bottom: 1px solid rgba(120, 150, 150, 0.15); font-size: 0.9rem; }
+.ar-board .rk { color: #d4a24a; font-variant-numeric: tabular-nums; }
+.ar-board .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #e8efe8; }
+.ar-board .sc { color: #9aa7ab; font-variant-numeric: tabular-nums; }
 .wb-board-title {
   margin: 0.9rem 0 0.4rem;
   font-size: 0.8rem;
@@ -5201,6 +5219,10 @@ html.reduce-motion #chat-sheet .cs-back, html.reduce-motion #chat-sheet .cs-pane
 
       <section id="view-worldboss" class="game-view scroll-view">
         <div id="worldboss-root"></div>
+      </section>
+
+      <section id="view-arena" class="game-view scroll-view">
+        <div id="arena-root"></div>
       </section>
 
       <section id="view-chat" class="game-view scroll-view">
@@ -12693,6 +12715,18 @@ const Combat = {
     const enemy = this.enemy;
     const enemyId = enemy.id;
     const enemyName = enemy.name;
+    if (this.arena) {
+      // Арена: ни опыта, ни добычи, ни штрафа. Итог (рейтинг и награды) выдаёт сервер.
+      this.displayEnemy = { ...enemy, health: Math.max(0, enemy.health) };
+      this.showingResult = true;
+      this.addLog(playerWon ? `Вы победили ${enemyName}!` : "Вы потерпели поражение...", { ui: true });
+      const arenaResult = { finished: true, won: !!playerWon, lost: !playerWon, fled: false, hunt: false, dungeon: false, worldBoss: false, arena: true, enemy: { id: enemyId, name: enemyName }, exp: 0, gold: 0, items: [] };
+      this.lastResult = arenaResult;
+      GameState.player.effects = [];
+      this.enemy = null;
+      if (typeof Arena !== "undefined") Arena.onFightEnd(!!playerWon);
+      return arenaResult;
+    }
     const pnMult = (typeof Pantheon !== "undefined" && Pantheon.xpMult) ? Pantheon.xpMult() : 1;
     const exp = Math.round((enemy.experience || 0) * pnMult);
     if (playerWon && typeof Pantheon !== "undefined" && Pantheon.queueXp) Pantheon.queueXp(exp);
@@ -12778,6 +12812,11 @@ const Combat = {
 
   flee() {
     if (!this.isActive) return false;
+    if (this.arena) {
+      this.addLog("Вы сдались.", { ui: true });
+      this.endCombat(false);
+      return true;
+    }
     const guaranteed = !!(this.dungeon || this.worldBoss);
     const chance = 0.55 + (GameState.player.speed - this.enemy.speed) * 0.03;
     if (guaranteed || Math.random() < chance) {
@@ -13189,6 +13228,11 @@ const BattleFX = {
     const r = Combat.lastResult;
     const leave = () => { if (typeof UI !== "undefined") UI.leaveCombatPage(); };
     if (!r) {
+      leave();
+      return;
+    }
+    if (r.arena && typeof Arena !== "undefined") {
+      await Arena.showResult();
       leave();
       return;
     }
@@ -13977,6 +14021,220 @@ const WorldBoss = {
     } catch (e) {
       return { ok: false, error: "network" };
     }
+  }
+};
+
+const Arena = {
+  data: null,
+  busy: false,
+  note: "",
+  needPlayer: false,
+  _backup: null,
+  _finishPromise: null,
+  outcome: null,
+
+  playerId() { return WorldBoss.playerId(); },
+  headers() { return typeof cloudHeaders === "function" ? cloudHeaders(true) : { "Content-Type": "application/json", Accept: "application/json" }; },
+  esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); },
+
+  // Боевые показатели героя для копии. Бонусы развития, влияющие на урон, учтены в силе.
+  snapshot() {
+    const p = GameState.player;
+    if (!p) return null;
+    const mods = (typeof Talents !== "undefined" && Talents.mods && Talents.mods()) || {};
+    const list = typeof Talents !== "undefined" && Talents.combatAbilities ? Talents.combatAbilities() : (p.abilities || []);
+    const abilities = list.map((a) => ({
+      id: a.id, name: a.name,
+      damageMultiplier: Number(a.damageMultiplier) || 1,
+      energyCost: Number(a.energyCost) || 0,
+      cooldown: Number(a.cooldown) || 8,
+      hits: a.hits || undefined,
+      effect: a.effect || undefined
+    }));
+    return {
+      power: Math.round((p.power || 10) * (1 + (mods.damagePct || 0))),
+      accuracy: p.accuracy || 10, will: p.will || 8, vitality: p.vitality || 10, speed: p.speed || 8,
+      crit: Number(p.crit) || 0,
+      maxHealth: p.maxHealth, maxEnergy: p.maxEnergy,
+      gender: p.gender === "female" ? "female" : "male",
+      abilities
+    };
+  },
+
+  async open() {
+    if (!this._keepNote) this.note = "";
+    this._keepNote = false;
+    this.render();
+    if (!GameState.player) return;
+    const id = this.playerId();
+    this.pid = id;
+    this.needPlayer = !id;
+    if (!id) { this.render(); return; }
+    try {
+      const res = await fetch("/api/arena/enter", { method: "POST", headers: this.headers(), body: JSON.stringify({ playerId: id, snapshot: this.snapshot() }) });
+      const body = await res.json().catch(() => null);
+      if (body && body.ok) this.data = body;
+      else this.note = "Не удалось войти на арену. Попробуйте позже.";
+    } catch (e) { this.note = "Нет связи с сервером."; }
+    this.render();
+  },
+
+  render() {
+    const root = document.getElementById("arena-root");
+    if (!root) return;
+    const d = this.data;
+    const me = d && d.me;
+    const opps = (d && d.opponents) || [];
+    const top = (d && d.top) || [];
+    const cn = (o) => (o.npc ? "Гладиатор" : (classDisplayName(o.classId) || ""));
+    const left = me ? me.attemptsLeft : 0;
+    root.innerHTML = `
+      <div class="ar-head">
+        <p class="ar-kicker">Бои на арене</p>
+        <h2>Арена</h2>
+        <p class="meta">Вы сражаетесь с копией героя другого игрока, ею управляет ИИ. Побеждайте, чтобы расти в рейтинге.</p>
+      </div>
+      ${me ? `<div class="ar-me">
+        <div><b>${me.rating}</b><span>Рейтинг</span></div>
+        <div><b>${me.rank}</b><span>Место</span></div>
+        <div><b>${me.wins}/${me.losses}</b><span>Победы/пораж.</span></div>
+        <div><b>${left}/${(d.config && d.config.fightsPerDay) || 5}</b><span>Боёв сегодня</span></div>
+      </div>` : ""}
+      <p class="ar-note" id="arena-note">${this.esc(this.needPlayer ? "Сохраните героя в облаке, чтобы выходить на арену." : this.note)}</p>
+      ${opps.length ? `<h3 class="ar-title">Соперники</h3>${opps.map((o) => `
+        <div class="ar-opp">
+          <div class="ar-info"><div class="ar-name">${this.esc(o.name)}</div><div class="ar-sub">${this.esc(cn(o))} · ур. ${o.level} · рейтинг ${o.rating}</div></div>
+          <button type="button" class="btn-primary" data-arena-fight="${this.esc(o.id)}" ${this.busy || left <= 0 || Combat.isActive ? "disabled" : ""}>В бой</button>
+        </div>`).join("")}` : ""}
+      ${top.length ? `<h3 class="ar-title">Лучшие бойцы</h3><ol class="ar-board">${top.map((h, i) => `<li><span class="rk">${i + 1}</span><span class="nm">${this.esc(h.name)}</span><span class="sc">${h.rating}</span></li>`).join("")}</ol>` : ""}
+      <p class="meta" style="margin-top:0.8rem">Пять боёв в день, счёт идёт по полуночи Иерусалима. Победа даёт золото и эфирит, поражение небольшое золото.</p>
+    `;
+  },
+
+  enemyFrom(opp) {
+    const s = opp.snapshot;
+    return {
+      id: "arena_" + opp.id, name: opp.name,
+      description: "Копия героя другого игрока.",
+      health: s.maxHealth, maxHealth: s.maxHealth,
+      power: s.power, accuracy: s.accuracy, will: s.will, vitality: s.vitality, speed: s.speed, crit: s.crit || 0,
+      energy: Math.round(s.maxEnergy * 0.35), maxEnergy: s.maxEnergy,
+      abilities: (s.abilities || []).map((a) => ({ ...a })),
+      experience: 0, goldReward: 0,
+      isHunt: true, isArena: true,
+      classId: opp.classId, gender: s.gender,
+      huntFrom: "arena_guardian"
+    };
+  },
+
+  async start(opponentId) {
+    if (this.busy || Combat.isActive || !GameState.player) return;
+    const id = this.pid || this.playerId();
+    if (!id) return;
+    this.busy = true;
+    this.note = "";
+    this.render();
+    let body = null;
+    try {
+      const res = await fetch("/api/arena/start", { method: "POST", headers: this.headers(), body: JSON.stringify({ playerId: id, opponentId }) });
+      body = await res.json().catch(() => null);
+    } catch (e) { body = { ok: false, error: "network" }; }
+    this.busy = false;
+    if (!body || !body.ok) {
+      const map = { no_attempts: "На сегодня бои закончились.", same_opponent: "С этим бойцом сегодня уже сражались дважды. Выберите другого.", no_opponent: "Соперник недоступен. Обновите список.", no_snapshot: "Сначала откройте арену заново.", network: "Нет связи с сервером." };
+      this.note = map[body && body.error] || "Не удалось начать бой.";
+      this.render();
+      return;
+    }
+    if (this.data && this.data.me) this.data.me.attemptsLeft = body.attemptsLeft;
+    this.beginFight(body);
+  },
+
+  beginFight(res) {
+    const p = GameState.player;
+    this._backup = { health: p.health, energy: p.energy, shield: p.shield || 0 };
+    p.health = p.maxHealth;
+    p.shield = 0;
+    p.effects = [];
+    this.outcome = null;
+    this._finishPromise = null;
+    Combat.hunt = false;
+    Combat.huntStop = false;
+    Combat.dungeon = null;
+    Combat.worldBoss = false;
+    Combat.storyScene = null;
+    Combat.arena = { fightId: res.fightId, opponent: res.opponent };
+    Combat.dungeonScene = { name: "Арена · " + res.opponent.name, locArt: "advanced_arena" };
+    Combat.strikeDamage = 0;
+    Combat._keepVitals = false;
+    Combat.beginFight(this.enemyFrom(res.opponent));
+    if (typeof UI !== "undefined") {
+      UI.showCombatPage();
+      UI.renderCombat({ snap: true, forceActions: true });
+    }
+  },
+
+  onFightEnd(won) {
+    const arena = Combat.arena;
+    this._finishPromise = this.finish(arena && arena.fightId, won);
+  },
+
+  async finish(fightId, won) {
+    const id = this.pid || this.playerId();
+    let body = null;
+    try {
+      const res = await fetch("/api/arena/finish", { method: "POST", headers: this.headers(), body: JSON.stringify({ playerId: id, fightId, won: !!won }) });
+      body = await res.json().catch(() => null);
+    } catch (e) { body = null; }
+    // герой возвращается к состоянию до боя
+    const p = GameState.player;
+    if (p && this._backup) {
+      p.health = Math.min(p.maxHealth, this._backup.health);
+      p.energy = Math.min(p.maxEnergy, this._backup.energy);
+      p.shield = this._backup.shield;
+      p.effects = [];
+    }
+    this._backup = null;
+    if (body && body.ok) {
+      const list = [];
+      if (body.rewards && body.rewards.gold) list.push({ kind: "gold", amount: body.rewards.gold });
+      if (body.rewards && body.rewards.etherit) list.push({ kind: "etherit", amount: body.rewards.etherit });
+      applyRewardList(list);
+      body.rewardList = list;
+      if (body.view && body.view.ok) this.data = body.view;
+      if (typeof Game !== "undefined") Game.save();
+    }
+    this.outcome = body;
+    return body;
+  },
+
+  async showResult() {
+    const won = !!(Combat.lastResult && Combat.lastResult.won);
+    const body = this._finishPromise ? await this._finishPromise : null;
+    Combat.arena = null;
+    Combat.dungeonScene = null;
+    if (typeof UI !== "undefined") { UI._returnView = "arena"; UI.renderPlayerPanel && UI.renderPlayerPanel(); }
+    if (!body || !body.ok) {
+      this.note = "Итог боя не дошёл до сервера: рейтинг и награда не засчитаны.";
+      return;
+    }
+    const sign = body.delta > 0 ? "+" : "";
+    this._keepNote = true;
+    this.note = (body.tooFast ? "Слишком быстрый бой: победа не засчитана. " : "") + (won && body.won ? "Победа! " : "Поражение. ") + "Рейтинг " + body.rating + " (" + sign + body.delta + ").";
+    if (typeof RewardPopup !== "undefined" && body.rewardList && body.rewardList.length) {
+      RewardPopup.show({
+        title: body.won ? "Победа на арене" : "Бой на арене окончен",
+        lead: "Рейтинг " + body.rating + " (" + sign + body.delta + ")",
+        items: body.rewardList
+      });
+    }
+  },
+
+  bind() {
+    document.getElementById("arena-root")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-arena-fight]");
+      if (btn && !btn.disabled) this.start(btn.dataset.arenaFight);
+    });
   }
 };
 
@@ -17242,7 +17500,7 @@ const SceneMenus = {
         { id: "hunt", icon: "ui_hunt", name: "Охота", desc: "Зоны для опыта, ресурсов и снаряжения." },
         { id: "dungeons", icon: "ui_raids", name: "Подземелья", desc: "Этажи с боссом на каждом пятом." },
         { id: "campaign", icon: "ui_campaign", name: "Поход", desc: "Сюжет: Элара, земли охоты и боссы актов." },
-        { id: "arena", icon: "ui_arena", name: "Арена", desc: "Дуэль с героем другого игрока.", soon: true },
+        { id: "arena", icon: "ui_arena", name: "Арена", desc: "Дуэль с копией героя другого игрока. Рейтинг и награды." },
         { id: "live_arena", icon: "ui_live_arena", name: "Живая арена", desc: "Оба бойца на одной сцене.", soon: true },
         { id: "world_boss", icon: "ui_world_boss", name: "Мировой босс", desc: "Общий враг всего мира." },
         { id: "raids", icon: "ui_raids", name: "Рейды", desc: "Совместные сражения отряда.", soon: true }
@@ -17384,6 +17642,10 @@ const SceneMenus = {
     }
     if (item.id === "world_boss") {
       if (typeof UI !== "undefined") UI.switchView("worldboss");
+      return;
+    }
+    if (item.id === "arena") {
+      if (typeof UI !== "undefined") UI.switchView("arena");
       return;
     }
     if (item.id === "chat") {
@@ -19660,6 +19922,7 @@ const UI = {
       if (btn.id !== "btn-music") Sound.play("click");
     }, true);
     if (typeof DailyUi !== "undefined") DailyUi.bind();
+    if (typeof Arena !== "undefined") Arena.bind();
     if (typeof RewardPopup !== "undefined") RewardPopup.bind();
   },
 
@@ -20099,14 +20362,14 @@ const UI = {
     if (!combatView) return;
     const first = !this._combatPageOpen;
     if (first) {
-      const views = ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "merchant", "hunt", "forge", "dailies", "dungeons", "worldboss"];
+      const views = ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "merchant", "hunt", "forge", "dailies", "dungeons", "worldboss", "arena"];
       this._returnView = views.find(id => document.getElementById("view-" + id)?.classList.contains("active")) || "home";
       const sheet = document.getElementById("home-sheet");
       this._returnSheet = !!(sheet && !sheet.hidden && sheet.classList.contains("open"));
     }
     this._combatPageOpen = true;
     this.closeHomeSheet();
-    ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "merchant", "hunt", "forge", "dailies", "dungeons", "worldboss"].forEach(id => {
+    ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "merchant", "hunt", "forge", "dailies", "dungeons", "worldboss", "arena"].forEach(id => {
       document.getElementById("view-" + id)?.classList.remove("active");
     });
     combatView.classList.add("active");
@@ -20311,7 +20574,11 @@ const UI = {
     if (enName) enName.textContent = enemy.name;
     if (heroName) heroName.textContent = p.name || "Герой";
     const enemyArtId = enemy.huntFrom || String(enemy.id || "").replace(/^(hunt_|story_)/, "");
-    Art.setImg(document.getElementById("enemy-portrait"), Art.file("enemy", enemyArtId), Art.file("enemy", "training_dummy"));
+    if (enemy.isArena && enemy.classId && enemy.classId !== "npc") {
+      Art.setImg(document.getElementById("enemy-portrait"), Art.classFile(enemy.classId, enemy.gender), Art.file("enemy", "arena_guardian"));
+    } else {
+      Art.setImg(document.getElementById("enemy-portrait"), Art.file("enemy", enemyArtId), Art.file("enemy", "training_dummy"));
+    }
     Art.setImg(document.getElementById("hero-portrait"), Art.classFile(p.classId || p.class, p.gender), Art.file("class", "guardian"));
     const bg = document.getElementById("battle-bg");
     const bgArt = (huntZone && huntZone.locArt) || (dungeonScene && dungeonScene.locArt) || (storyScene && storyScene.locArt) || locId;
@@ -20885,7 +21152,7 @@ const UI = {
       this.showCombatPage();
       return;
     }
-    const views = ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "merchant", "hunt", "forge", "dailies", "dungeons", "worldboss"];
+    const views = ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "merchant", "hunt", "forge", "dailies", "dungeons", "worldboss", "arena"];
     if (!views.includes(name)) name = "home";
     views.forEach(id => {
       document.getElementById(`view-${id}`)?.classList.toggle("active", id === name);
@@ -20911,6 +21178,7 @@ const UI = {
       DailyUi.renderDungeons();
     }
     if (name === "pantheon" && typeof Pantheon !== "undefined") Pantheon.open();
+    if (name === "arena" && typeof Arena !== "undefined") Arena.open();
     if (name === "worldboss" && typeof DailyUi !== "undefined") {
       DailyUi.renderWorldBoss();
       if (typeof WorldBoss !== "undefined") WorldBoss.refresh();
