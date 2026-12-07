@@ -5635,7 +5635,7 @@ async function reserveNick() {
     const body = await res.json().catch(() => ({}));
     if (res.ok && body && /^Игрок_\d{1,14}$/.test(body.nick || "")) return body.nick;
   } catch { /* нет связи */ }
-  return "Игрок_" + Math.floor(Math.random() * 1e9);
+  return null;
 }
 
 function cleanHeroName(name) {
@@ -16106,7 +16106,22 @@ const Game = {
     return data;
   },
 
+  // Старое имя по умолчанию заменяем на «Игрок_номер» (номер выдаёт сервер; без связи пробуем позже).
+  async migrateDefaultNick() {
+    const p = GameState.player;
+    if (!p || p.name !== "Бессмертный" || this._nickBusy) return;
+    this._nickBusy = true;
+    try {
+      const nick = await reserveNick();
+      if (nick && GameState.player === p && p.name === "Бессмертный") {
+        this.renameHero(nick);
+        if (typeof UI !== "undefined" && UI.renderAll) UI.renderAll();
+      }
+    } finally { this._nickBusy = false; }
+  },
+
   applySaveData(data, playerId, updatedAt) {
+    setTimeout(() => this.migrateDefaultNick(), 1500);
     GameState.player = data.player;
     GameState.currentLocation = data.currentLocation;
     GameState.quests = data.quests || {};
@@ -18998,6 +19013,11 @@ const UI = {
       if (!name.trim()) {
         createBtn.disabled = true;
         try { name = await reserveNick(); } finally { createBtn.disabled = false; }
+        if (!name) {
+          hint.classList.add("error");
+          hint.textContent = "Нет связи с сервером: номер игрока выдаёт сервер. Проверьте интернет и нажмите ещё раз.";
+          return;
+        }
       }
       if (Game.createCharacter(name, classId, gender)) {
         this.showScreen("game");
