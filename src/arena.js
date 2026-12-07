@@ -7,7 +7,7 @@ export const ARENA = {
   fightsPerDay: 5,
   startRating: 1000,
   kFactor: 24,
-  minFightMs: 5000,
+  minFightMs: 1500,
   staleMs: 15 * 60 * 1000,
   maxPerOpponentPerDay: 2,
   opponents: 5,
@@ -256,12 +256,18 @@ export async function finishFight(store, { playerId, fightId, won, now }) {
   if (fight.done) return fail(409, "already_done");
   const me = await store.getFighter(playerId);
   const level = me ? me.level : 1;
-  const tooFast = n.getTime() - fight.startedAt < ARENA.minFightMs;
-  const win = !!won && !tooFast;
+  const tooFast = !!won && n.getTime() - fight.startedAt < ARENA.minFightMs;
+  if (tooFast) {
+    // подозрительно быстрый «выигрыш»: бой аннулируется без рейтинга и наград, попытка тратится
+    await store.closeFight(fight.id);
+    const view = await getArena(store, { playerId, now: n });
+    return { ok: true, won: false, tooFast: true, delta: 0, rating: view.me ? view.me.rating : fight.myRating, rewards: { gold: 0, etherit: 0 }, view };
+  }
+  const win = !!won;
   const res = await resolveFight(store, fight, win, n);
   const rewards = win ? ARENA.rewardWin(level) : ARENA.rewardLoss(level);
   const view = await getArena(store, { playerId, now: n });
-  return { ok: true, won: win, tooFast, delta: res.delta, rating: res.rating, rewards, view };
+  return { ok: true, won: win, tooFast: false, delta: res.delta, rating: res.rating, rewards, view };
 }
 
 // ---------- HTTP ----------

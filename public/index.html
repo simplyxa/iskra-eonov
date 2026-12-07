@@ -14220,7 +14220,7 @@ const Arena = {
     }
     const sign = body.delta > 0 ? "+" : "";
     this._keepNote = true;
-    this.note = (body.tooFast ? "Слишком быстрый бой: победа не засчитана. " : "") + (won && body.won ? "Победа! " : "Поражение. ") + "Рейтинг " + body.rating + " (" + sign + body.delta + ").";
+    this.note = (body.tooFast ? "Бой слишком короткий, он аннулирован без изменения рейтинга. " : "") + (body.tooFast ? "" : (won && body.won ? "Победа! " : "Поражение. ")) + "Рейтинг " + body.rating + " (" + sign + body.delta + ").";
     if (typeof RewardPopup !== "undefined" && body.rewardList && body.rewardList.length) {
       RewardPopup.show({
         title: body.won ? "Победа на арене" : "Бой на арене окончен",

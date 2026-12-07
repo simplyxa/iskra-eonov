@@ -31,7 +31,7 @@ ok(r.opponents.some((o) => o.id === id(2)) || r.opponents.length === 5, "real fi
 let st = await startFight(store, { playerId: id(1), opponentId: "npc-1", now: t0 });
 ok(st.ok && st.fightId && st.opponent.snapshot && st.attemptsLeft === 4, "start fight vs npc");
 let fin = await finishFight(store, { playerId: id(1), fightId: st.fightId, won: true, now: later(1, t0) });
-ok(fin.ok && fin.tooFast && !fin.won && fin.delta < 0, "instant win is not counted");
+ok(fin.ok && fin.tooFast && !fin.won && fin.delta === 0 && !fin.rewards.gold, "instant win is not counted");
 st = await startFight(store, { playerId: id(1), opponentId: "npc-1", now: later(10, t0) });
 fin = await finishFight(store, { playerId: id(1), fightId: st.fightId, won: true, now: later(40, t0) });
 ok(fin.ok && fin.won && fin.delta > 0 && fin.rewards.gold > 0 && fin.rewards.etherit === 1, "win gives rating and rewards");
