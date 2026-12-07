@@ -3478,26 +3478,6 @@ html.reduce-motion .eq-slot img.eq-sil,
 @media (max-width: 379px) {
   .avatar-opt { width: 76px; height: 76px; }
 }
-.hud-left {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  min-width: 0;
-}
-.hud-avatar {
-  flex: none;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: none;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.hud-avatar .ava { --ava: 40px; box-shadow: 0 0 0 2px #c9a24a, 0 0 10px rgba(80, 210, 220, 0.45); }
-.hud-avatar .ava img { transform: scale(1.18); }
-.hud-avatar:active .ava { transform: scale(0.95); }
 .char-id h2 { font-size: 1.15rem; margin: 0; }
 .char-id .char-class { color: var(--accent); font-size: 0.85rem; }
 .char-id .char-level {
@@ -4163,6 +4143,56 @@ html.reduce-motion .home-sheet { transition: none !important; }
 
 
 .nav-btn { position: relative; }
+/* Портрет игрока вместо значка «Персонаж» в нижнем меню: крупнее соседних иконок,
+   выступает над верхней кромкой меню, как приподнятая центральная кнопка.
+   Слот занимает место прежнего значка 22px, поэтому подпись «Персонаж» стоит на одной линии с остальными. */
+.hud-bottom { overflow: visible; position: relative; }
+.nav-btn.nav-hero { overflow: visible; z-index: 1; }
+.nav-avatar-slot {
+  position: relative;
+  display: block;
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+.nav-avatar-slot { --nav-ava-lift: 5px; }
+.nav-avatar {
+  --ava: 50px;
+  position: absolute;
+  left: 50%;
+  bottom: var(--nav-ava-lift);
+  margin-left: calc(var(--ava) / -2);
+  display: block;
+  z-index: 1;
+  box-shadow:
+    0 0 0 2px #b8943f,
+    0 0 0 4.5px var(--bg2),
+    0 3px 9px rgba(0, 0, 0, 0.65);
+  transition: box-shadow 0.18s ease, transform 0.12s ease;
+}
+.nav-avatar img { transform: scale(1.22); transform-origin: 50% 34%; }
+.nav-btn.nav-hero.active .nav-avatar {
+  box-shadow:
+    0 0 0 2px #f0d27a,
+    0 0 0 4.5px var(--bg2),
+    0 0 16px 4px rgba(80, 215, 225, 0.6);
+}
+.nav-btn.nav-hero:active .nav-avatar { transform: scale(0.95); }
+/* Уровень — слева сверху на портрете, очки талантов — справа сверху.
+   Оба значка лежат в слоте портрета, поэтому держатся на его кромке при любом размере. */
+.nav-avatar-slot .nav-level,
+.nav-avatar-slot .nav-badge {
+  top: calc(22px - var(--nav-ava-lift) - var(--nav-ava, 50px));
+  z-index: 2;
+}
+.nav-avatar-slot .nav-level { left: -25px; }
+.nav-avatar-slot .nav-badge { right: -25px; }
+@media (max-width: 379px) {
+  .nav-avatar { --ava: 48px; }
+  .nav-avatar-slot { --nav-ava: 48px; }
+  .nav-avatar-slot .nav-level { left: -24px; }
+  .nav-avatar-slot .nav-badge { right: -24px; }
+}
 .nav-badge {
   position: absolute;
   top: 2px;
@@ -5116,8 +5146,6 @@ html.reduce-motion #chat-sheet .cs-back, html.reduce-motion #chat-sheet .cs-pane
         <div id="bar-xp" class="xp-bar" style="width: 0%"></div>
       </div>
       <div class="hud-row">
-        <div class="hud-left">
-        <button type="button" class="hud-avatar" id="hud-avatar" aria-label="Мой герой" title="Мой герой"><span class="ava ava-empty" id="hud-avatar-img" aria-hidden="true"></span></button>
         <div class="etherit-block" title="Эфирит — премиум-валюта">
           <div class="etherit-frame" aria-hidden="true"></div>
           <img class="etherit-icon art" id="etherit-icon" src="/art/item_premium_currency.webp?v=__ART_VERSION__" alt="Эфирит" onerror="this.classList.add('art-failed')" />
@@ -5125,7 +5153,6 @@ html.reduce-motion #chat-sheet .cs-back, html.reduce-motion #chat-sheet .cs-pane
           <button type="button" id="btn-etherit-plus" aria-label="Купить эфирит" title="Купить эфирит">
             <img class="etherit-plus-mark art" src="/art/ui_etherit_plus.webp?v=__ART_VERSION__" alt="" onerror="this.classList.add('art-failed')" />
           </button>
-        </div>
         </div>
         <div class="hud-tools">
           <button type="button" id="btn-music" class="icon-btn muted" aria-pressed="false" aria-label="Музыка" title="Музыка">
@@ -5374,11 +5401,9 @@ html.reduce-motion #chat-sheet .cs-back, html.reduce-motion #chat-sheet .cs-pane
         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 20h16v-2H4v2zm1-4h2V9H5v7zm4 0h2V9H9v7zm4 0h2V9h-2v7zm4 0h2V9h-2v7zM3 8h18L12 3 3 8z"/></svg>
         Пантеон
       </button>
-      <button type="button" class="nav-btn" data-view="character">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-3.3 0-10 1.7-10 5v2h20v-2c0-3.3-6.7-5-10-5z"/></svg>
+      <button type="button" class="nav-btn nav-hero" data-view="character">
+        <span class="nav-avatar-slot" aria-hidden="true"><span class="nav-avatar ava ava-empty" id="nav-avatar"></span><span class="nav-level" id="nav-level" aria-label="Уровень персонажа" hidden></span><span class="nav-badge" id="talent-nav-badge" hidden></span></span>
         Персонаж
-        <span class="nav-level" id="nav-level" aria-label="Уровень персонажа" hidden></span>
-        <span class="nav-badge" id="talent-nav-badge" hidden></span>
       </button>
       <button type="button" class="nav-btn" data-view="backpack">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 7V6a4 4 0 0 1 8 0v1h3v14H5V7h3zm2 0h4V6a2 2 0 0 0-4 0v1z"/></svg>
@@ -19435,9 +19460,6 @@ const UI = {
         }
         return;
       }
-      if (e.target.closest && e.target.closest("#hud-avatar")) {
-        document.querySelector('.nav-btn[data-view="character"]')?.click();
-      }
     });
     // Карусель классов
     ClassCarousel.bind();
@@ -20385,12 +20407,16 @@ const UI = {
   },
 
   renderHudAvatar() {
-    const box = document.getElementById("hud-avatar");
+    const box = document.getElementById("nav-avatar");
     if (!box) return;
     const id = Avatars.mine();
     if (box.dataset.ava === (id || "")) return;
     box.dataset.ava = id || "";
-    box.innerHTML = Avatars.html(id);
+    const url = Avatars.src(id);
+    box.classList.toggle("ava-empty", !url);
+    box.innerHTML = url
+      ? '<img alt="" decoding="async" src="' + url + '" onerror="this.parentNode.classList.add(\'ava-empty\');this.remove()">'
+      : "";
   },
 
   formatEtherit(n) {
