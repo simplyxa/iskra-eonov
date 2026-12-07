@@ -8,7 +8,7 @@
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",
     "build": "node -e \"console.log('build ok')\"",
-    "test": "node scripts/test-auth.js && node scripts/test-heroes.js && node scripts/test-admin.js && node scripts/test-world-boss.js && node scripts/test-pantheon.js && node scripts/test-world-chat.js && node scripts/test-blog.js && node scripts/test-forum.js && node scripts/test-html-syntax.js && node scripts/test-arena.js",
+    "test": "node scripts/test-auth.js && node scripts/test-heroes.js && node scripts/test-admin.js && node scripts/test-world-boss.js && node scripts/test-pantheon.js && node scripts/test-world-chat.js && node scripts/test-blog.js && node scripts/test-forum.js && node scripts/test-avatars.js && node scripts/test-html-syntax.js && node scripts/test-arena.js",
     "test:db": "node scripts/test-db.js"
   },
   "dependencies": {

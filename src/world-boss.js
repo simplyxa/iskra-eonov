@@ -1,3 +1,4 @@
+import { rowAvatar } from "./avatars.js";
 const TZ = "Asia/Jerusalem";
 export const WORLD_BOSS = {
   id: "world_ether_tyrant",
@@ -231,12 +232,14 @@ export function createSqlStore(sql) {
     },
     async loadHits(cycle) {
       const rows = await sql`
-        SELECT player_id, player_name, damage, hits, claimed, updated_at
-        FROM world_boss_hits WHERE cycle = ${cycle}
-        ORDER BY damage DESC, updated_at ASC
+        SELECT h.player_id, h.player_name, h.damage, h.hits, h.claimed, h.updated_at, p.avatar AS av, p.class_id AS av_class, p.data->'player'->>'gender' AS av_gender
+        FROM world_boss_hits h LEFT JOIN players p ON p.id = h.player_id
+        WHERE h.cycle = ${cycle}
+        ORDER BY h.damage DESC, h.updated_at ASC
       `;
       return rows.map((r) => ({
         cycle,
+        avatar: rowAvatar(r),
         playerId: r.player_id,
         name: r.player_name,
         damage: Number(r.damage) || 0,
@@ -363,6 +366,7 @@ function publicView(state, hits, me, now) {
     leaderboard: board.slice(0, 10).map((h, i) => ({
       rank: i + 1,
       name: h.name,
+      avatar: h.avatar || null,
       damage: h.damage,
       hits: h.hits,
     })),

@@ -1,3 +1,4 @@
+import { rowAvatar, playerAvatar } from "./avatars.js";
 // Форум Aeonira. Читать можно без входа (страницы рендерит сервер, их видят поисковики), писать — героем с облачным сохранением.
 import { hasBadWords } from "./pantheon.js";
 import { esc, layout, sendPage, baseUrl } from "./site.js";
@@ -37,7 +38,7 @@ export function createMemoryStore(seed) {
     async stats() { const o = {}; for (const c of CATEGORIES) { const ts = visThreads(c.id); o[c.id] = { threads: ts.length, posts: ts.reduce((s, t) => s + t.posts, 0) }; } return o; },
     async latest(limit) { return visThreads().sort((a, b) => b.lastPostAt - a.lastPostAt).slice(0, limit).map((t) => ({ ...t })); },
     async getThread(id) { const t = d.threads.find((x) => x.id === Number(id)); return t ? { ...t } : null; },
-    async listPosts(threadId, offset, limit) { return d.posts.filter((p) => p.threadId === Number(threadId) && !p.hidden).slice(offset, offset + limit).map((p) => ({ ...p })); },
+    async listPosts(threadId, offset, limit) { return d.posts.filter((p) => p.threadId === Number(threadId) && !p.hidden).slice(offset, offset + limit).map((p) => ({ ...p, avatar: playerAvatar(d.players.get(p.playerId)) })); },
     async countPosts(threadId) { return d.posts.filter((p) => p.threadId === Number(threadId) && !p.hidden).length; },
     async getPost(id) { const p = d.posts.find((x) => x.id === Number(id)); return p ? { ...p } : null; },
     async hide(type, id) { const r = (type === "thread" ? d.threads : d.posts).find((x) => x.id === Number(id)); if (r) r.hidden = true; },
@@ -92,7 +93,7 @@ export function createSqlStore(sql) {
     },
     async latest(limit) { const r = await sql`SELECT * FROM forum_threads WHERE hidden = FALSE ORDER BY last_post_at DESC LIMIT ${limit}`; return r.map(tRow); },
     async getThread(id) { const r = await sql`SELECT * FROM forum_threads WHERE id = ${Number(id) || 0}`; return r[0] ? tRow(r[0]) : null; },
-    async listPosts(threadId, offset, limit) { const r = await sql`SELECT * FROM forum_posts WHERE thread_id = ${Number(threadId)} AND hidden = FALSE ORDER BY id LIMIT ${limit} OFFSET ${offset}`; return r.map(pRow); },
+    async listPosts(threadId, offset, limit) { const r = await sql`SELECT f.*, p.avatar AS av, p.class_id AS av_class, p.data->'player'->>'gender' AS av_gender FROM forum_posts f LEFT JOIN players p ON p.id = f.player_id WHERE f.thread_id = ${Number(threadId)} AND f.hidden = FALSE ORDER BY f.id LIMIT ${limit} OFFSET ${offset}`; return r.map((x) => ({ ...pRow(x), avatar: rowAvatar(x) })); },
     async countPosts(threadId) { const r = await sql`SELECT COUNT(*)::int AS n FROM forum_posts WHERE thread_id = ${Number(threadId)} AND hidden = FALSE`; return r[0]?.n || 0; },
     async getPost(id) { const r = await sql`SELECT * FROM forum_posts WHERE id = ${Number(id) || 0}`; return r[0] ? pRow(r[0]) : null; },
     async hide(type, id) { if (type === "thread") await sql`UPDATE forum_threads SET hidden = TRUE WHERE id = ${Number(id)}`; else await sql`UPDATE forum_posts SET hidden = TRUE WHERE id = ${Number(id)}`; },
@@ -229,7 +230,7 @@ export function renderThread(req, th, posts, page, pages) {
   const base = `/forum/t/${th.id}`;
   const first = posts[0];
   const body = `${crumbs([{ t: cat ? cat.name : "Тема", href: `/forum/c/${th.category}` }, { t: th.title }])}<h1>${esc(th.title)}</h1>
-${posts.map((p) => `<div class="post" id="p${p.id}"><div class="who">${esc(p.name)} <span class="meta">· ${fmt(p.createdAt)}</span></div><div class="body">${esc(p.body)}</div><button class="link" data-report="post:${p.id}" data-form hidden>Пожаловаться</button></div>`).join("")}
+${posts.map((p) => `<div class="post" id="p${p.id}"><div class="who">${p.avatar ? `<span class="ava"><img src="/art/avatar_${esc(p.avatar)}.webp" alt="" width="30" height="30" loading="lazy"></span>` : ""}${esc(p.name)} <span class="meta">· ${fmt(p.createdAt)}</span></div><div class="body">${esc(p.body)}</div><button class="link" data-report="post:${p.id}" data-form hidden>Пожаловаться</button></div>`).join("")}
 ${pager(base, page, pages)}
 ${th.locked || (cat && cat.adminOnly) ? `<p class="note">Тема закрыта для ответов.</p>` : `<div data-form hidden><h3>Ответить</h3><form data-kind="post" data-thread="${th.id}"><textarea name="text" maxlength="${FORUM.bodyMax}" required placeholder="Ваш ответ"></textarea><p><button class="btn" type="submit">Отправить</button> <span class="status note"></span></p></form></div>${loginNote}`}
 ${CLIENT}`;

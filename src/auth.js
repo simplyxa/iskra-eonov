@@ -1,3 +1,4 @@
+import { resolveAvatar } from "./avatars.js";
 import { randomUUID } from "crypto";
 import {
   SESSION_TTL_MS,
@@ -161,7 +162,8 @@ export async function listHeroes(sql, userId) {
   const rows = await sql`
     SELECT id, name, class_id, updated_at,
            data->'player'->>'level' AS level,
-           data->'player'->>'className' AS class_name
+           data->'player'->>'className' AS class_name,
+           avatar, data->'player'->>'gender' AS gender
     FROM players
     WHERE user_id = ${userId}
     ORDER BY created_at ASC, id ASC
@@ -173,6 +175,7 @@ export async function listHeroes(sql, userId) {
       name: r.name,
       classId: r.class_id,
       className: r.class_name || null,
+      avatar: resolveAvatar(r.avatar, r.class_id, r.gender),
       level: Number.isFinite(level) && level > 0 ? level : 1,
       updatedAt: r.updated_at,
     };

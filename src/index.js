@@ -1,3 +1,4 @@
+import { resolveAvatar } from "./avatars.js";
 import { handleWorldChat, initWorldChatTables, createSqlStore as createChatStore } from "./world-chat.js";
 import { handleArena, initArenaTables, createSqlStore as createArenaStore } from "./arena.js";
 import { handleBlog, renderRobots, renderSitemap } from "./blog.js";
@@ -198,6 +199,8 @@ async function initDb() {
     )
   `;
   await sql`ALTER TABLE players ADD COLUMN IF NOT EXISTS token_hash TEXT`;
+  // Выбранный портрет героя (id из src/avatars.js); пусто = первый портрет класса и пола.
+  await sql`ALTER TABLE players ADD COLUMN IF NOT EXISTS avatar TEXT`;
   // Номера для ников по умолчанию «Игрок_N»: общий счётчик, номера не повторяются.
   await sql`CREATE SEQUENCE IF NOT EXISTS player_nick_seq START 1000`;
   await initAuthTables(sql);
@@ -648,6 +651,10 @@ const server = http.createServer(async (req, res) => {
       data.updatedAt = updatedAt;
       data.playerId = id;
       sanitizeTalents(data);
+      // Аватар: только из набора своего класса и пола, иначе первый портрет набора.
+      const heroInfo = data.player && typeof data.player === "object" ? data.player : null;
+      const avatar = resolveAvatar(heroInfo && heroInfo.avatar, classId, heroInfo && heroInfo.gender);
+      if (heroInfo) heroInfo.avatar = avatar;
       if (session?.bannedAt) {
         return send(req, res, 403, { error: "banned", message: BAN_MESSAGE });
       }
@@ -681,11 +688,11 @@ const server = http.createServer(async (req, res) => {
         }
         const userId = session ? session.userId : null;
         await sql`
-          INSERT INTO players (id, name, class_id, data, updated_at, token_hash, user_id)
-          VALUES (${id}, ${name}, ${classId}, ${data}, ${updatedAt}, ${hashToken(token)}, ${userId})
+          INSERT INTO players (id, name, class_id, data, updated_at, token_hash, user_id, avatar)
+          VALUES (${id}, ${name}, ${classId}, ${data}, ${updatedAt}, ${hashToken(token)}, ${userId}, ${avatar})
           ON CONFLICT (id) DO NOTHING
         `;
-        return send(req, res, 200, { success: true, playerId: id, updatedAt, token });
+        return send(req, res, 200, { success: true, playerId: id, updatedAt, token, avatar });
       }
       const row = existing[0];
       if (await accessIsBanned(sql, { session, playerRow: row })) {
@@ -717,10 +724,10 @@ const server = http.createServer(async (req, res) => {
         }
         await sql`
           UPDATE players
-          SET name = ${name}, class_id = ${classId}, data = ${data}, updated_at = ${updatedAt}
+          SET name = ${name}, class_id = ${classId}, data = ${data}, updated_at = ${updatedAt}, avatar = ${avatar}
           WHERE id = ${id}
         `;
-        return send(req, res, 200, { success: true, playerId: id, updatedAt, token });
+        return send(req, res, 200, { success: true, playerId: id, updatedAt, token, avatar });
       }
       const allowed = await authorizePlayerAccess(sql, presented, row);
       if (!allowed) {
@@ -742,17 +749,17 @@ const server = http.createServer(async (req, res) => {
       }
       await sql`
         UPDATE players
-        SET name = ${name}, class_id = ${classId}, data = ${data}, updated_at = ${updatedAt}
+        SET name = ${name}, class_id = ${classId}, data = ${data}, updated_at = ${updatedAt}, avatar = ${avatar}
         WHERE id = ${id}
       `;
-      return send(req, res, 200, { success: true, playerId: id, updatedAt });
+      return send(req, res, 200, { success: true, playerId: id, updatedAt, avatar });
     }
 
     if (method === "GET" && reqPath.startsWith("/api/load/")) {
       const playerId = reqPath.slice("/api/load/".length);
       if (!isUuid(playerId)) return send(req, res, 404, { error: "Not found" });
       const rows = await sql`
-        SELECT id, name, class_id, data, updated_at, token_hash, user_id, banned_at
+        SELECT id, name, class_id, data, updated_at, token_hash, user_id, banned_at, avatar
         FROM players WHERE id = ${playerId}
       `;
       if (!rows.length || !rows[0].token_hash) {
@@ -767,10 +774,12 @@ const server = http.createServer(async (req, res) => {
         return send(req, res, 403, { error: "banned", message: BAN_MESSAGE });
       }
       const stored = row.data || {};
+      const storedHero = stored.player && typeof stored.player === "object" ? stored.player : null;
       return send(req, res, 200, {
         playerId: row.id,
         name: row.name,
         classId: row.class_id,
+        avatar: resolveAvatar(row.avatar || (storedHero && storedHero.avatar), row.class_id, storedHero && storedHero.gender),
         data: stored,
         updatedAt: stored.updatedAt || row.updated_at,
       });
