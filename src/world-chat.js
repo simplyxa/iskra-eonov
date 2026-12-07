@@ -1,3 +1,4 @@
+import { rowAvatar, playerAvatar } from "./avatars.js";
 // Общий чат мира. Хранилище: createMemoryStore() для тестов, createSqlStore(sql) для сервера.
 import { cleanText, hasBadWords } from "./pantheon.js";
 
@@ -16,7 +17,7 @@ export function createMemoryStore(seed) {
       if (d.rows.length > WORLD_CHAT.keep * 2) d.rows = d.rows.slice(-WORLD_CHAT.keep);
       return d.seq;
     },
-    async list(sinceId) { return d.rows.filter((r) => r.id > (sinceId || 0) && !r.hidden).slice(-WORLD_CHAT.show).map((r) => ({ ...r })); },
+    async list(sinceId) { return d.rows.filter((r) => r.id > (sinceId || 0) && !r.hidden).slice(-WORLD_CHAT.show).map((r) => ({ ...r, avatar: playerAvatar(d.players.get(r.playerId)) })); },
     async get(id) { const r = d.rows.find((x) => x.id === Number(id)); return r ? { ...r } : null; },
     async hide(id) { const r = d.rows.find((x) => x.id === Number(id)); if (r) r.hidden = true; },
     async addReport(id, reporterId) {
@@ -63,9 +64,10 @@ export function createSqlStore(sql) {
     },
     async list(sinceId) {
       const r = await sql`
-        SELECT id, player_id, player_name, body, created_at FROM world_chat
-        WHERE id > ${Number(sinceId) || 0} AND hidden = FALSE ORDER BY id DESC LIMIT ${WORLD_CHAT.show}`;
-      return r.reverse().map((x) => ({ id: Number(x.id), playerId: x.player_id, name: x.player_name, text: x.body, createdAt: x.created_at }));
+        SELECT w.id, w.player_id, w.player_name, w.body, w.created_at, p.avatar AS av, p.class_id AS av_class, p.data->'player'->>'gender' AS av_gender
+        FROM world_chat w LEFT JOIN players p ON p.id = w.player_id
+        WHERE w.id > ${Number(sinceId) || 0} AND w.hidden = FALSE ORDER BY w.id DESC LIMIT ${WORLD_CHAT.show}`;
+      return r.reverse().map((x) => ({ id: Number(x.id), playerId: x.player_id, name: x.player_name, text: x.body, createdAt: x.created_at, avatar: rowAvatar(x) }));
     },
     async get(id) { const r = await sql`SELECT id, player_id FROM world_chat WHERE id = ${Number(id)}`; return r[0] ? { id: Number(r[0].id), playerId: r[0].player_id } : null; },
     async hide(id) { await sql`UPDATE world_chat SET hidden = TRUE WHERE id = ${Number(id)}`; },
@@ -81,7 +83,7 @@ const fail = (status, error) => ({ ok: false, status, error });
 
 export async function getWorldChat(store, { playerId, since }) {
   const rows = await store.list(Number(since) || 0);
-  return { ok: true, messages: rows.map((r) => ({ id: r.id, name: r.name, text: r.text, mine: !!playerId && r.playerId === playerId, at: r.createdAt })) };
+  return { ok: true, messages: rows.map((r) => ({ id: r.id, name: r.name, avatar: r.avatar || null, text: r.text, mine: !!playerId && r.playerId === playerId, at: r.createdAt })) };
 }
 
 export async function postWorldChat(store, { playerId, text, now }) {

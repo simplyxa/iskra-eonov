@@ -42,7 +42,7 @@ p{margin:.8em 0}ul,ol{padding-left:22px}li{margin:.3em 0}
 footer{border-top:1px solid var(--line);padding:22px 0;color:var(--dim);font-size:14px}
 .crumbs{font-size:14px;color:var(--dim);margin-bottom:8px}
 table.list{width:100%;border-collapse:collapse}table.list td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
-.post{border-bottom:1px solid var(--line);padding:12px 0}.post .who{font-weight:700}.post .body{white-space:pre-wrap;word-wrap:break-word;margin:.4em 0}
+.post{border-bottom:1px solid var(--line);padding:12px 0}.post .who{font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.post .who .meta{font-weight:400}.ava{width:30px;height:30px;flex:none;display:inline-block;overflow:hidden;border-radius:50%;box-shadow:0 0 0 1.5px #c9a24a,0 0 7px rgba(90,210,220,.35);background:#0a1418}.ava img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.32);transform-origin:50% 36%}.post .body{white-space:pre-wrap;word-wrap:break-word;margin:.4em 0}
 textarea,input[type=text]{width:100%;background:#08141a;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
 textarea{min-height:110px}
 button.btn{background:#123038;border:1px solid #2a5058;color:var(--accent);border-radius:10px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer}

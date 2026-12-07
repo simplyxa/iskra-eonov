@@ -3128,8 +3128,8 @@ html.reduce-motion .scene-menu-card { transition: none; }
 }
 .wb-board li {
   display: grid;
-  grid-template-columns: 1.4rem 1fr auto;
-  gap: 0.4rem;
+  grid-template-columns: 1.4rem auto 1fr auto;
+  gap: 0.45rem;
   align-items: center;
   min-width: 0;
   padding: 0.35rem 0.45rem;
@@ -3140,6 +3140,7 @@ html.reduce-motion .scene-menu-card { transition: none; }
 .wb-board .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #e8efe8; }
 .wb-board .dm { color: #9aa7ab; font-variant-numeric: tabular-nums; }
 .wb-board .empty { display: block; color: #9aa7ab; }
+.wb-board .ava.ava-sm { --ava: 24px; }
 .reward-list {
   list-style: none;
   margin: 0.7rem 0 0;
@@ -3355,6 +3356,130 @@ html.reduce-motion .eq-slot img.eq-sil,
   text-align: center;
   margin-bottom: 0.4rem;
 }
+/* ---- Портреты игроков ---- */
+.ava {
+  --ava: 28px;
+  position: relative;
+  flex: none;
+  display: inline-block;
+  width: var(--ava);
+  height: var(--ava);
+  border-radius: 50%;
+  overflow: hidden;
+  vertical-align: middle;
+  background: radial-gradient(circle at 50% 38%, #12303a, #070d10 72%);
+  box-shadow: 0 0 0 1.5px #c9a24a, 0 0 7px rgba(80, 210, 220, 0.35);
+}
+.ava img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  /* Портрет по плечи: в мелком круге приближаем лицо */
+  transform: scale(1.32);
+  transform-origin: 50% 36%;
+}
+.ava-empty::after {
+  content: "";
+  position: absolute;
+  inset: 26% 30% 18%;
+  border-radius: 50% 50% 40% 40%;
+  background: rgba(201, 162, 74, 0.35);
+}
+.avatar-pick {
+  margin: 0.2rem auto 1rem;
+  text-align: center;
+}
+.avatar-pick-title {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #7ec9c3;
+  margin-bottom: 0.45rem;
+}
+.avatar-opts {
+  display: flex;
+  justify-content: center;
+  gap: clamp(12px, 4.5vw, 22px);
+}
+.avatar-opt {
+  position: relative;
+  width: 82px;
+  height: 82px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #070d10;
+  overflow: visible;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 0 0 2px rgba(201, 162, 74, 0.45), 0 4px 12px rgba(0, 0, 0, 0.5);
+  transition: box-shadow 0.18s ease, transform 0.18s ease, filter 0.18s ease;
+  filter: saturate(0.75) brightness(0.8);
+}
+.avatar-opt img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.avatar-opt::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1px solid rgba(201, 162, 74, 0);
+  pointer-events: none;
+  transition: border-color 0.18s ease;
+}
+.avatar-opt.on {
+  filter: none;
+  transform: scale(1.06);
+  box-shadow: 0 0 0 2.5px #e2b860, 0 0 0 5px rgba(10, 18, 22, 0.95), 0 0 18px 4px rgba(80, 215, 225, 0.45);
+}
+.avatar-opt.on::after { border-color: rgba(226, 184, 96, 0.55); }
+.avatar-opt:focus-visible { outline: 2px solid #5fe3f0; outline-offset: 6px; }
+.avatar-opt .avatar-check {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #0a1216;
+  background: linear-gradient(#f3d27f, #c9973f);
+  box-shadow: 0 0 0 2px #0a1216;
+}
+.avatar-opt.on .avatar-check { display: flex; }
+@media (max-width: 379px) {
+  .avatar-opt { width: 76px; height: 76px; }
+}
+.hud-left {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+.hud-avatar {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.hud-avatar .ava { --ava: 40px; box-shadow: 0 0 0 2px #c9a24a, 0 0 10px rgba(80, 210, 220, 0.45); }
+.hud-avatar .ava img { transform: scale(1.18); }
+.hud-avatar:active .ava { transform: scale(0.95); }
 .char-id h2 { font-size: 1.15rem; margin: 0; }
 .char-id .char-class { color: var(--accent); font-size: 0.85rem; }
 .char-id .char-level {
@@ -4836,6 +4961,7 @@ html.reduce-motion .auto-btn.is-on svg { animation: none; }
 .pn-row { display: flex; align-items: center; gap: 10px; }
 .pn-emblem { flex: none; width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; color: #f0c56a; background: radial-gradient(circle at 50% 35%, rgba(240,197,106,.22), rgba(10,16,19,.9) 70%); border: 1px solid rgba(240,197,106,.45); }
 .pn-grow { flex: 1; min-width: 0; }
+.ava.ava-md { --ava: 38px; }
 .pn-name { font-weight: 700; font-size: .98rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pn-meta { font-size: .76rem; color: var(--text-muted); }
 .pn-btn { margin: 0; padding: 8px 14px; border-radius: 12px; border: 1px solid #f0c56a; background: rgba(240,197,106,.14); color: #ffe9b0; font-size: .82rem; white-space: nowrap; }
@@ -4874,7 +5000,9 @@ html.reduce-motion #chat-sheet .cs-back, html.reduce-motion #chat-sheet .cs-pane
 .cs-tabs .cs-dot { position: absolute; top: -3px; right: -1px; width: 10px; height: 10px; border-radius: 50%; background: #d23a36; }
 .cs-close { margin: 8px 0 0; width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 1px solid rgba(255,255,255,.2); background: rgba(10,16,19,.8); color: #cfd8db; font-size: 1.1rem; line-height: 1; }
 .cs-list { flex: 1; overflow-y: auto; padding: 6px 14px; overscroll-behavior: contain; }
-.cs-list .m { margin: 0 0 8px; font-size: .88rem; word-break: break-word; color: #e8eef0; }
+.cs-list .m { margin: 0 0 9px; font-size: .88rem; word-break: break-word; color: #e8eef0; display: flex; align-items: flex-start; gap: 9px; }
+.cs-list .m .ava { margin-top: -1px; }
+.cs-list .m .mb { flex: 1; min-width: 0; padding-top: 4px; }
 .cs-list .m b { color: #f0c56a; font-weight: 600; }
 .cs-list .m.mine b { color: #5fe3f0; }
 .cs-list .m button { margin: 0 0 0 6px; padding: 0 6px; border: 0; background: none; color: rgba(255,255,255,.35); font-size: .72rem; }
@@ -4970,6 +5098,8 @@ html.reduce-motion #chat-sheet .cs-back, html.reduce-motion #chat-sheet .cs-pane
         <div id="bar-xp" class="xp-bar" style="width: 0%"></div>
       </div>
       <div class="hud-row">
+        <div class="hud-left">
+        <button type="button" class="hud-avatar" id="hud-avatar" aria-label="Мой герой" title="Мой герой"><span class="ava ava-empty" id="hud-avatar-img" aria-hidden="true"></span></button>
         <div class="etherit-block" title="Эфирит — премиум-валюта">
           <div class="etherit-frame" aria-hidden="true"></div>
           <img class="etherit-icon art" id="etherit-icon" src="/art/item_premium_currency.webp?v=__ART_VERSION__" alt="Эфирит" onerror="this.classList.add('art-failed')" />
@@ -4977,6 +5107,7 @@ html.reduce-motion #chat-sheet .cs-back, html.reduce-motion #chat-sheet .cs-pane
           <button type="button" id="btn-etherit-plus" aria-label="Купить эфирит" title="Купить эфирит">
             <img class="etherit-plus-mark art" src="/art/ui_etherit_plus.webp?v=__ART_VERSION__" alt="" onerror="this.classList.add('art-failed')" />
           </button>
+        </div>
         </div>
         <div class="hud-tools">
           <button type="button" id="btn-music" class="icon-btn muted" aria-pressed="false" aria-label="Музыка" title="Музыка">
@@ -14312,7 +14443,7 @@ const DailyUi = {
     const canClaim = boss.status === "dead" && me.damage > 0 && !me.claimed;
     const artSrc = (typeof Art !== "undefined") ? Art.file("enemy", "world_ether_tyrant") : "/art/enemy_world_ether_tyrant.webp";
     const rows = board.length
-      ? board.map((h) => "<li><span class='rk'>" + h.rank + "</span><span class='nm'></span><span class='dm'>" + h.damage + "</span></li>").join("")
+      ? board.map((h) => "<li><span class='rk'>" + h.rank + "</span>" + Avatars.html(h.avatar, "ava-sm") + "<span class='nm'></span><span class='dm'>" + h.damage + "</span></li>").join("")
       : "<li class='empty'>Пока никто не нанёс урон</li>";
     root.innerHTML = `
       <div class="wb-hero">
@@ -14449,6 +14580,34 @@ function classDisplayName(classId, gender) {
   if (g === "male" && c.nameMale) return c.nameMale;
   return c.name;
 }
+
+// Портреты игроков: 3 на класс и пол. Id "<класс>_<m|f>_<1..3>" (сервер проверяет тот же набор).
+const Avatars = {
+  VARIANTS: 3,
+  key(gender) { return gender === "female" || gender === "f" ? "f" : "m"; },
+  options(classId, gender) {
+    if (!CLASSES[classId]) return [];
+    const g = this.key(gender);
+    return Array.from({ length: this.VARIANTS }, (_, i) => classId + "_" + g + "_" + (i + 1));
+  },
+  resolve(id, classId, gender) {
+    const opts = this.options(classId, gender);
+    return opts.includes(id) ? id : (opts[0] || null);
+  },
+  variantOf(id) { const m = /_(\d)$/.exec(id || ""); return m ? Number(m[1]) : 1; },
+  mine() {
+    const p = GameState.player;
+    return p ? this.resolve(p.avatar, p.classId, p.gender) : null;
+  },
+  src(id) { return id && /^[a-z_]+_[mf]_\d$/.test(id) ? Art.named("avatar_" + id + ".webp") : ""; },
+  // Маленький круглый портрет для чата, списков и рейтингов.
+  html(id, cls) {
+    const url = this.src(id);
+    const c = "ava" + (cls ? " " + cls : "");
+    if (!url) return '<span class="' + c + ' ava-empty" aria-hidden="true"></span>';
+    return '<span class="' + c + '" aria-hidden="true"><img alt="" loading="lazy" decoding="async" src="' + url + '" onerror="this.parentNode.classList.add(\'ava-empty\');this.remove()"></span>';
+  }
+};
 
 function youForm(male, female) {
   return isFemale() ? female : male;
@@ -15117,6 +15276,7 @@ const Game = {
       className: classDisplayName(classId, sex),
       gender: sex,
       genderChosen: true,
+      avatar: Avatars.resolve(null, classId, sex),
       level: 1,
       experience: 0,
       experienceToNext: 100,
@@ -16061,6 +16221,7 @@ const Game = {
     const player = GameState.player;
     if (!player) return;
     if (player.gender !== "male" && player.gender !== "female") player.gender = "male";
+    player.avatar = Avatars.resolve(player.avatar, player.classId, player.gender);
     if (player.genderChosen) {
       player.className = classDisplayName(player.classId, player.gender);
     }
@@ -16070,9 +16231,20 @@ const Game = {
     const player = GameState.player;
     if (!player) return false;
     if (once && player.genderChosen) return false;
+    const variant = Avatars.variantOf(player.avatar);
     player.gender = gender === "female" ? "female" : "male";
     player.genderChosen = true;
     player.className = classDisplayName(player.classId, player.gender);
+    player.avatar = Avatars.resolve(player.classId + "_" + Avatars.key(player.gender) + "_" + variant, player.classId, player.gender);
+    this.save();
+    return true;
+  },
+
+  setAvatar(id) {
+    const player = GameState.player;
+    if (!player || !Avatars.options(player.classId, player.gender).includes(id)) return false;
+    if (player.avatar === id) return true;
+    player.avatar = id;
     this.save();
     return true;
   },
@@ -16970,7 +17142,7 @@ const Pantheon = {
           act += ' <button class="pn-btn alt sm" data-manage="transfer" data-mid="' + x.mid + '">Передать</button>';
         }
       }
-      return '<div class="pn-card"><div class="pn-row"><div class="pn-grow"><div class="pn-name">' + this.esc(x.name) + (x.me ? " (вы)" : "") + ' <span class="pn-role ' + x.role + '">' + this.roles[x.role] + '</span></div><div class="pn-meta">Ур. ' + x.level + " · опыта: " + this.fmt(x.xpGiven) + " · золота: " + this.fmt(x.contributed) + "</div></div></div>" + (act ? '<div style="margin-top:6px">' + act + "</div>" : "") + "</div>";
+      return '<div class="pn-card"><div class="pn-row">' + Avatars.html(x.avatar, "ava-md") + '<div class="pn-grow"><div class="pn-name">' + this.esc(x.name) + (x.me ? " (вы)" : "") + ' <span class="pn-role ' + x.role + '">' + this.roles[x.role] + '</span></div><div class="pn-meta">Ур. ' + x.level + " · опыта: " + this.fmt(x.xpGiven) + " · золота: " + this.fmt(x.contributed) + "</div></div></div>" + (act ? '<div style="margin-top:6px">' + act + "</div>" : "") + "</div>";
     }).join("");
     if (canManage) {
       h += '<div class="pn-card"><label>Описание</label><textarea id="pn-desc" maxlength="' + this.cfg().descMax + '">' + this.esc(m.description) + '</textarea><label><input type="checkbox" id="pn-open"' + (m.open ? " checked" : "") + '> Свободное вступление</label><div style="margin-top:8px"><button class="pn-btn sm" data-act="settings">Сохранить</button></div></div>';
@@ -17175,7 +17347,7 @@ const ChatSheet = {
     form.style.display = "";
     const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 50 || !box.childElementCount;
     box.innerHTML = d.msgs.length
-      ? d.msgs.map((c) => '<div class="m' + (c.mine ? " mine" : "") + '"><b>' + this.esc(c.name) + ":</b> " + this.esc(c.text) + (c.mine ? "" : '<button type="button" data-report="' + c.id + '" title="Пожаловаться">⚑</button>') + "</div>").join("")
+      ? d.msgs.map((c) => '<div class="m' + (c.mine ? " mine" : "") + '">' + Avatars.html(c.avatar) + '<div class="mb"><b>' + this.esc(c.name) + ":</b> " + this.esc(c.text) + (c.mine ? "" : '<button type="button" data-report="' + c.id + '" title="Пожаловаться">⚑</button>') + "</div></div>").join("")
       : '<div class="cs-empty">Пока тихо. Напишите первым.</div>';
     if (atEnd) box.scrollTop = box.scrollHeight;
   },
@@ -18987,6 +19159,24 @@ const UI = {
   },
 
   bindEvents() {
+    document.addEventListener("click", (e) => {
+      const opt = e.target.closest && e.target.closest("[data-avatar]");
+      if (opt) {
+        if (Game.setAvatar(opt.dataset.avatar)) {
+          document.querySelectorAll(".avatar-opt").forEach((b) => {
+            const on = b.dataset.avatar === opt.dataset.avatar;
+            b.classList.toggle("on", on);
+            b.setAttribute("aria-checked", String(on));
+          });
+          this.renderHudAvatar();
+          if (typeof Sound !== "undefined" && Sound.play) try { Sound.play("click"); } catch (_) {}
+        }
+        return;
+      }
+      if (e.target.closest && e.target.closest("#hud-avatar")) {
+        document.querySelector('.nav-btn[data-view="character"]')?.click();
+      }
+    });
     // Карусель классов
     ClassCarousel.bind();
     if (typeof CreateDust !== "undefined") CreateDust.bind();
@@ -19931,6 +20121,15 @@ const UI = {
     }
   },
 
+  renderHudAvatar() {
+    const box = document.getElementById("hud-avatar");
+    if (!box) return;
+    const id = Avatars.mine();
+    if (box.dataset.ava === (id || "")) return;
+    box.dataset.ava = id || "";
+    box.innerHTML = Avatars.html(id);
+  },
+
   formatEtherit(n) {
     const v = Math.max(0, Math.floor(Number(n) || 0));
     return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
@@ -19949,6 +20148,7 @@ const UI = {
     setText("stat-level", String(p.level));
     setText("stat-exp", `${p.experience} / ${p.experienceToNext}`);
     setText("stat-etherit", this.formatEtherit(GameState.etherit));
+    this.renderHudAvatar();
     setText("stat-name", p.name);
     setText("stat-class", p.className);
     setText("stat-rank", p.rank);
@@ -21753,6 +21953,7 @@ const UI = {
           <div class="rank-track"><div class="rank-bar" style="width:${rankPct}%"></div></div>
         </div>
       </div>
+      ${this.avatarPickerHtml(p)}
       <div class="stat-grid">
         ${statRow("power", "Сила", p.power)}
         ${statRow("accuracy", "Точность", p.accuracy)}
@@ -21785,6 +21986,18 @@ const UI = {
     `;
     Art.setImg(document.getElementById("hero-avatar"), Art.classFull(p.classId, p.gender));
     this.updateTalentBadge();
+  },
+
+  avatarPickerHtml(p) {
+    const opts = Avatars.options(p.classId, p.gender);
+    if (!opts.length) return "";
+    const cur = Avatars.resolve(p.avatar, p.classId, p.gender);
+    return `<div class="avatar-pick">
+        <div class="avatar-pick-title" id="avatar-pick-title">Портрет</div>
+        <div class="avatar-opts" role="radiogroup" aria-labelledby="avatar-pick-title">
+          ${opts.map((id, i) => `<button type="button" class="avatar-opt${id === cur ? " on" : ""}" data-avatar="${id}" role="radio" aria-checked="${id === cur}" aria-label="Портрет ${i + 1}"><img alt="" decoding="async" src="${Avatars.src(id)}"><span class="avatar-check" aria-hidden="true">✓</span></button>`).join("")}
+        </div>
+      </div>`;
   },
 
   switchTab(tabName) {
