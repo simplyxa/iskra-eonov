@@ -5448,7 +5448,7 @@ html.reduce-motion #chat-sheet .cs-back, html.reduce-motion #chat-sheet .cs-pane
         <p id="hero-name-error" hidden></p>
       </div>
       <div id="gender-settings" hidden>
-        <p class="account-note">Пол персонажа (один раз, для портрета и обращения)</p>
+        <p class="account-note">Пол персонажа (портрет и обращение). Можно менять в любой момент.</p>
         <div class="gender-pick">
           <button type="button" class="gender-btn" id="set-gender-male" data-set-gender="male">Мужской</button>
           <button type="button" class="gender-btn" id="set-gender-female" data-set-gender="female">Женский</button>
@@ -20233,11 +20233,11 @@ const UI = {
     document.querySelectorAll("[data-set-gender]").forEach(btn => {
       btn.addEventListener("click", () => {
         const g = btn.dataset.setGender === "female" ? "female" : "male";
-        if (Game.setGender(g)) {
+        const before = GameState.player && GameState.player.gender;
+        if (Game.setGender(g, { once: false })) {
           this.syncGenderSettings();
-          this.renderPlayerPanel();
-          this.renderCharacter();
-          this.addLog("Пол персонажа сохранён.");
+          this.renderAll();
+          if (before !== g) this.addLog("Пол персонажа изменён.");
         }
       });
     });
@@ -22089,7 +22089,7 @@ const UI = {
     const box = document.getElementById("gender-settings");
     if (!box) return;
     const p = GameState.player;
-    const show = !!(p && !p.genderChosen);
+    const show = !!p;
     box.hidden = !show;
     if (show) {
       const g = p.gender === "female" ? "female" : "male";
