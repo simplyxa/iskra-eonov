@@ -196,10 +196,38 @@ async function initDb() {
     )
   `;
   await sql`ALTER TABLE players ADD COLUMN IF NOT EXISTS token_hash TEXT`;
+  // Номера для ников по умолчанию «Игрок_N»: общий счётчик, номера не повторяются.
+  await sql`CREATE SEQUENCE IF NOT EXISTS player_nick_seq START 1000`;
   await initAuthTables(sql);
   await initPantheonTables(sql);
   await initWorldChatTables(sql);
   await initForumTables(sql);
+  // Разовая замена старого имени по умолчанию «Бессмертный» на «Игрок_номер».
+  await sql`CREATE TABLE IF NOT EXISTS app_migrations (id TEXT PRIMARY KEY, done_at TIMESTAMPTZ DEFAULT NOW())`;
+  const nickDone = await sql`SELECT 1 FROM app_migrations WHERE id = 'default_nick_v1'`;
+  if (!nickDone.length) try {
+    const renamed = await sql`
+      WITH t AS (
+        SELECT id, 'Игрок_' || nextval('player_nick_seq')::text AS nn
+        FROM players WHERE name = 'Бессмертный' ORDER BY created_at
+      )
+      UPDATE players p
+      SET name = t.nn,
+          data = jsonb_set(jsonb_set(p.data, '{player,name}', to_jsonb(t.nn::text)), '{updatedAt}',
+                 to_jsonb(to_char(NOW() AT TIME ZONE 'utc', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'))),
+          updated_at = NOW()
+      FROM t WHERE p.id = t.id
+      RETURNING p.id
+    `;
+    await sql`
+      UPDATE pantheon_members m SET player_name = p.name
+      FROM players p WHERE p.id = m.player_id AND m.player_name = 'Бессмертный'
+    `;
+    await sql`INSERT INTO app_migrations (id) VALUES ('default_nick_v1') ON CONFLICT DO NOTHING`;
+    console.log(`Ники по умолчанию: переименовано героев — ${renamed.length}`);
+  } catch (e) {
+    console.error("Миграция ников не выполнена, повторим при следующем запуске:", e);
+  }
   // Старые гонки сохранений плодили несколько UUID на одно имя и класс у гостей.
   // Оставляем самую свежую строку. Героев аккаунтов не трогаем: у них могут
   // быть одинаковые имя и класс.
@@ -563,6 +591,12 @@ const server = http.createServer(async (req, res) => {
         cache: CACHE_VERSION,
         dev: APP_VERSION.dev,
       });
+    }
+
+    if (method === "POST" && reqPath === "/api/nick") {
+      if (!allowWrite(clientIp(req))) return send(req, res, 429, { error: "Too many requests" });
+      const r = await sql`SELECT nextval('player_nick_seq') AS n`;
+      return send(req, res, 200, { nick: "Игрок_" + String(r[0].n) });
     }
 
     if (method === "GET" && reqPath === "/health") {

@@ -4922,7 +4922,7 @@ html.reduce-motion #chat-sheet .cs-back, html.reduce-motion #chat-sheet .cs-pane
 
     <div class="create-form">
       <label for="char-name">Имя</label>
-      <input type="text" id="char-name" placeholder="Введите имя..." maxlength="20" />
+      <input type="text" id="char-name" placeholder="Имя (пусто — будет Игрок_номер)" maxlength="20" />
       <input type="hidden" id="selected-class" value="guardian" />
       <input type="hidden" id="selected-gender" value="male" />
       <div class="gender-pick" role="group" aria-label="Пол персонажа">
@@ -5621,6 +5621,21 @@ function playerHeaders(json) {
   const token = localStorage.getItem(TOKEN_KEY);
   if (token) headers.Authorization = `Bearer ${token}`;
   return headers;
+}
+
+// «Игрок_123» выдаёт только сервер, вручную такие имена занимать нельзя.
+function isReservedNick(name) {
+  return /^игрок_\d+$/i.test(String(name || "").trim());
+}
+
+// Ник по умолчанию: номер выдаёт сервер, поэтому ники не повторяются.
+async function reserveNick() {
+  try {
+    const res = await fetch(API_BASE + "/api/nick", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    const body = await res.json().catch(() => ({}));
+    if (res.ok && body && /^Игрок_\d{1,14}$/.test(body.nick || "")) return body.nick;
+  } catch { /* нет связи */ }
+  return null;
 }
 
 function cleanHeroName(name) {
@@ -16091,7 +16106,22 @@ const Game = {
     return data;
   },
 
+  // Старое имя по умолчанию заменяем на «Игрок_номер» (номер выдаёт сервер; без связи пробуем позже).
+  async migrateDefaultNick() {
+    const p = GameState.player;
+    if (!p || p.name !== "Бессмертный" || this._nickBusy) return;
+    this._nickBusy = true;
+    try {
+      const nick = await reserveNick();
+      if (nick && GameState.player === p && p.name === "Бессмертный") {
+        this.renameHero(nick);
+        if (typeof UI !== "undefined" && UI.renderAll) UI.renderAll();
+      }
+    } finally { this._nickBusy = false; }
+  },
+
   applySaveData(data, playerId, updatedAt) {
+    setTimeout(() => this.migrateDefaultNick(), 1500);
     GameState.player = data.player;
     GameState.currentLocation = data.currentLocation;
     GameState.quests = data.quests || {};
@@ -18961,8 +18991,9 @@ const UI = {
     ClassCarousel.bind();
     if (typeof CreateDust !== "undefined") CreateDust.bind();
 
-    document.getElementById("btn-create").addEventListener("click", () => {
-      const name = document.getElementById("char-name").value;
+    document.getElementById("btn-create").addEventListener("click", async (ev) => {
+      const createBtn = ev.currentTarget;
+      let name = document.getElementById("char-name").value;
       const classId = document.getElementById("selected-class").value;
       if (!classId) {
         const hint = document.getElementById("class-hint");
@@ -18974,6 +19005,20 @@ const UI = {
       hint.classList.remove("error");
       hint.textContent = "Выбрано: " + (classDisplayName(classId) || "");
       const gender = document.getElementById("selected-gender")?.value === "female" ? "female" : "male";
+      if (isReservedNick(name)) {
+        hint.classList.add("error");
+        hint.textContent = "Имена вида Игрок_число выдаются автоматически. Выберите другое имя или оставьте поле пустым.";
+        return;
+      }
+      if (!name.trim()) {
+        createBtn.disabled = true;
+        try { name = await reserveNick(); } finally { createBtn.disabled = false; }
+        if (!name) {
+          hint.classList.add("error");
+          hint.textContent = "Нет связи с сервером: номер игрока выдаёт сервер. Проверьте интернет и нажмите ещё раз.";
+          return;
+        }
+      }
       if (Game.createCharacter(name, classId, gender)) {
         this.showScreen("game");
         this.renderAll();
@@ -19389,7 +19434,12 @@ const UI = {
     document.getElementById("btn-save-hero-name")?.addEventListener("click", () => {
       const err = document.getElementById("hero-name-error");
       const show = (msg) => { if (err) { err.hidden = !msg; err.textContent = msg || ""; } };
-      const cleaned = Game.renameHero(document.getElementById("hero-name-input")?.value);
+      const wanted = document.getElementById("hero-name-input")?.value;
+      if (isReservedNick(wanted) && String(wanted).trim() !== (GameState.player && GameState.player.name)) {
+        show("Имена вида Игрок_число выдаются автоматически.");
+        return;
+      }
+      const cleaned = Game.renameHero(wanted);
       if (!cleaned) {
         show("Имя: 1–20 символов, буквы, цифры, пробел и - _ . '");
         return;
