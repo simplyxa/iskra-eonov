@@ -16,6 +16,12 @@ const s = sanitizeSnapshot({ ...snap, power: 99999, abilities: [{ id: "x<", name
 ok(s.power === 40 + 3 * 12 && s.abilities[0].damageMultiplier === 4 && s.abilities[0].energyCost === 0 && s.abilities[0].cooldown === 1, "snapshot clamped by level");
 ok(s.abilities[0].effect.shield === 400 && s.abilities[0].effect.evil === undefined && !s.abilities[0].name.includes("<"), "snapshot effects whitelisted");
 ok(sanitizeSnapshot(null, 5) === null, "bad snapshot rejected");
+{
+  const m = sanitizeSnapshot({ ...snap, mods: { dodge: 5, damagePct: 0.2, hpPct: 0.5, evil: 3, thornsPct: -1 }, abilities: [{ id: "a", name: "A", damageMultiplier: 1, energyCost: 10, cooldown: 7.5, cls: true }] }, 5);
+  ok(m.mods.dodge === 0.35 && m.mods.damagePct === 0.2, "mods clamped");
+  ok(m.mods.hpPct === undefined && m.mods.evil === undefined && m.mods.thornsPct === undefined, "unknown/negative mods dropped");
+  ok(m.abilities[0].cls === true && m.abilities[0].cooldown === 7.5, "ability cls flag and fractional cooldown kept");
+}
 ok(eloDelta(1000, 1000, true) === 12 && eloDelta(1000, 1000, false) === -12 && eloDelta(1200, 1000, true) < 12, "elo");
 
 let r = await enterArena(store, { playerId: id(1), snapshot: snap, now: t0 });

@@ -20,6 +20,25 @@ const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, Number.isFinite(Number(v)
 const EFFECT_KEYS = ["weaken", "slow", "blind", "dot", "shield", "mark", "markDamage", "stun", "evade", "heal", "critBonus", "energy", "bleed", "resist", "nextDamageBonus", "hits"];
 
 // Ограничения по уровню: клиент присылает свои боевые показатели, но выше разумного сервер их не принимает.
+// Таланты копии: только боевые модификаторы, у каждого свой потолок.
+// Здоровье, энергия и крит уже учтены в статах снимка, поэтому их здесь нет.
+const MOD_CAPS = {
+  damagePct: 0.6, hastePct: 0.5, critDmgPct: 0.8, predatoryPct: 0.3, startShield: 400, dodge: 0.35,
+  dmgTakenPct: 0.4, secondWindPct: 0.5, energyRegenPct: 1.2, healPct: 1, statusDurPct: 0.8, siphon: 0.3,
+  armorPenPct: 0.3, hitPct: 0.15, critBleed: 0.6, lifestealPct: 0.15, executePct: 0.5, thornsPct: 0.3,
+  regenPct: 0.02, lastStandPct: 0.25, shieldPct: 0.8, cheatDeath: 0.3, dotDmgPct: 1, dotLeechPct: 0.6,
+  resonance: 10, critEnergy: 20, shieldHpPct: 0.2, healShieldPct: 0.5, echoPct: 0.3, openerCrit: 0.8,
+};
+export function sanitizeMods(raw) {
+  const out = {};
+  if (!raw || typeof raw !== "object") return out;
+  for (const [k, cap] of Object.entries(MOD_CAPS)) {
+    const v = Number(raw[k]);
+    if (Number.isFinite(v) && v > 0) out[k] = Math.round(Math.min(cap, v) * 10000) / 10000;
+  }
+  return out;
+}
+
 export function sanitizeSnapshot(raw, level) {
   if (!raw || typeof raw !== "object") return null;
   const L = clamp(level, 1, 200);
@@ -34,6 +53,7 @@ export function sanitizeSnapshot(raw, level) {
     maxHealth: Math.round(clamp(raw.maxHealth, 30, 200 + L * 80)),
     maxEnergy: Math.round(clamp(raw.maxEnergy, 20, 150 + L * 30)),
     abilities: [],
+    mods: sanitizeMods(raw.mods),
   };
   for (const a of (Array.isArray(raw.abilities) ? raw.abilities : []).slice(0, 6)) {
     if (!a || typeof a !== "object") continue;
@@ -42,9 +62,10 @@ export function sanitizeSnapshot(raw, level) {
       name: String(a.name || "Умение").replace(/[\u0000-\u001f<>]/g, " ").slice(0, 40),
       damageMultiplier: Math.round(clamp(a.damageMultiplier, 0, 4) * 100) / 100,
       energyCost: Math.round(clamp(a.energyCost, 0, 100)),
-      cooldown: Math.round(clamp(a.cooldown, 1, 60)),
+      cooldown: Math.round(clamp(a.cooldown, 1, 60) * 10) / 10,
     };
     if (a.hits != null) ab.hits = Math.round(clamp(a.hits, 1, 5));
+    if (a.cls === true) ab.cls = true;
     if (a.effect && typeof a.effect === "object") {
       const eff = {};
       for (const k of EFFECT_KEYS) if (a.effect[k] != null && Number.isFinite(Number(a.effect[k]))) eff[k] = clamp(a.effect[k], 0, k === "shield" || k === "heal" || k === "markDamage" ? 400 : 60);

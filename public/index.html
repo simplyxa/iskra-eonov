@@ -4567,6 +4567,36 @@ html.reduce-motion .home-sheet { transition: none !important; }
   .talent-node.is-available img { animation: none; }
 }
 
+.talent-sets { display: flex; align-items: center; gap: 0.35rem; margin: 0.2rem 0 0.5rem; font-size: 0.78rem; color: var(--text-muted); }
+.talent-sets span { margin-right: auto; }
+.talent-set { width: 2.1rem; height: 2.1rem; border-radius: 8px; border: 1px solid var(--border); background: var(--bg3); color: var(--text); font-weight: 700; }
+.talent-set.is-on { border-color: var(--gold); color: var(--gold); box-shadow: 0 0 8px rgba(212,162,74,0.35); }
+.talent-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.3rem; padding: 0.2rem 0 0.6rem; }
+.talent-tabs::-webkit-scrollbar { display: none; }
+.talent-tab { position: relative; min-width: 0; display: flex; flex-direction: column; align-items: center; padding: 0.35rem 0.6rem; border-radius: 9px; border: 1px solid var(--border); background: var(--bg3); color: var(--text-muted); font-size: 0.74rem; }
+.talent-tab small { font-size: 0.62rem; color: var(--gold); }
+.talent-tab.is-on { border-color: var(--gold); color: var(--text); background: rgba(212,162,74,0.12); }
+.talent-tab.has-avail::after { content: ""; position: absolute; top: 3px; right: 3px; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); }
+.talent-ladder { display: flex; flex-direction: column; align-items: center; padding-bottom: 7.5rem; }
+.talent-tier-label { font-size: 0.66rem; color: var(--text-muted); letter-spacing: 0.03em; margin: 0.15rem 0 0.35rem; }
+.talent-tier-label.is-met { color: var(--gold); }
+.talent-tier { display: flex; justify-content: center; align-items: flex-start; gap: 0.45rem; width: 100%; flex-wrap: wrap; }
+.talent-cell { width: 88px; display: flex; flex-direction: column; align-items: center; }
+.talent-or { align-self: center; margin-top: -1.2rem; font-size: 0.66rem; color: var(--gold); font-style: italic; }
+.talent-need { font-size: 0.6rem; color: var(--text-muted); text-align: center; margin-top: 0.15rem; }
+.talent-note { font-size: 0.78rem; color: var(--text-muted); margin: 0.1rem 0 0.7rem; text-align: center; }
+.talent-node.is-excluded img { filter: grayscale(1) brightness(0.35); opacity: 0.5; }
+.talent-node.is-excluded .n-name { text-decoration: line-through; }
+.talent-node.is-capstone img { width: 64px; height: 64px; border-radius: 50%; }
+.talent-node.is-capstone.is-learned img { border-color: var(--gold); box-shadow: 0 0 14px rgba(212,162,74,0.6); }
+.mastery-row { display: grid; grid-template-columns: 48px 1fr auto; gap: 0.6rem; align-items: center; width: 100%; background: rgba(12,18,24,0.85); border: 1px solid var(--border); border-radius: 12px; padding: 0.5rem; margin-bottom: 0.45rem; }
+.mastery-row img { width: 48px; height: 48px; border-radius: 10px; object-fit: cover; }
+.mastery-row .name { font-weight: 700; font-size: 0.86rem; }
+.mastery-row .name span { color: var(--gold); font-weight: 400; font-size: 0.74rem; margin-left: 0.3rem; }
+.mastery-row .desc { font-size: 0.74rem; color: var(--text-muted); }
+.mastery-row .btn-primary { width: auto; min-width: 3.2rem; padding: 0.45rem 0.7rem; }
+.mastery-row img.art-failed, .talent-node img.art-failed { visibility: hidden; display: block; }
+
 .talent-sheet, .shop-card {
   background: rgba(10, 14, 18, 0.96);
   border: 1px solid var(--gold);
@@ -7461,6 +7491,89 @@ const TALENT_TREE = {
   ]
 };
 
+// ---- Новые ярусы веток (ярусы 12/15/19) ----
+const TALENT_TREE_EXT = {
+  might: [
+    { id: "might_pierce", name: "Бронебой", desc: "Удары пробивают часть защиты врага.", ranks: 3, req: 12, group: "might_g1", key: "armorPenPct", bonuses: [0.08, 0.15, 0.22] },
+    { id: "might_eye", name: "Верный глаз", desc: "Удары реже проходят мимо.", ranks: 3, req: 12, group: "might_g1", key: "hitPct", bonuses: [0.03, 0.06, 0.09] },
+    { id: "might_bleedcrit", name: "Кровавый крит", desc: "Критический удар открывает кровотечение.", ranks: 2, req: 15, key: "critBleed", bonuses: [0.25, 0.45] },
+    { id: "might_thirst", name: "Жажда крови", desc: "Часть нанесённого урона лечит вас.", ranks: 2, req: 15, group: "might_g2", key: "lifestealPct", bonuses: [0.04, 0.08] },
+    { id: "might_gash", name: "Рваные раны", desc: "Критические удары наносят ещё больше урона.", ranks: 2, req: 15, group: "might_g2", key: "critDmgPct", bonuses: [0.10, 0.20] },
+    { id: "might_execute", name: "Палач", desc: "Вершина ветви. По врагу ниже 25% здоровья урон сильно растёт.", ranks: 1, req: 19, capstone: true, key: "executePct", bonuses: [0.35] }
+  ],
+  stout: [
+    { id: "stout_thorns", name: "Шипы", desc: "Часть полученного урона возвращается врагу.", ranks: 3, req: 12, group: "stout_g1", key: "thornsPct", bonuses: [0.08, 0.14, 0.20] },
+    { id: "stout_regen", name: "Живая сталь", desc: "В бою здоровье понемногу восстанавливается.", ranks: 3, req: 12, group: "stout_g1", key: "regenPct", bonuses: [0.004, 0.008, 0.012] },
+    { id: "stout_laststand", name: "Последний рубеж", desc: "Ниже половины здоровья вы получаете меньше урона.", ranks: 2, req: 15, key: "lastStandPct", bonuses: [0.08, 0.15] },
+    { id: "stout_aegis", name: "Эгида", desc: "Все ваши щиты крепче.", ranks: 2, req: 15, group: "stout_g2", key: "shieldPct", bonuses: [0.15, 0.30] },
+    { id: "stout_hide", name: "Каменная кожа", desc: "Получаемый урон снижается ещё сильнее.", ranks: 2, req: 15, group: "stout_g2", key: "dmgTakenPct", bonuses: [0.04, 0.08] },
+    { id: "stout_undying", name: "Бессмертный миг", desc: "Вершина ветви. Раз за бой смертельный удар оставляет вас с 1 здоровья и даёт щит.", ranks: 1, req: 19, capstone: true, key: "cheatDeath", bonuses: [0.2] }
+  ],
+  ether: [
+    { id: "ether_thrift", name: "Скупость эфира", desc: "Умения стоят меньше энергии.", ranks: 3, req: 11, group: "ether_g1", key: "energyCostPct", bonuses: [0.06, 0.12, 0.18] },
+    { id: "ether_flow", name: "Поток времени", desc: "Умения перезаряжаются быстрее.", ranks: 3, req: 11, group: "ether_g1", key: "cdCutPct", bonuses: [0.05, 0.10, 0.15] },
+    { id: "ether_plague", name: "Чума эфира", desc: "Ваши кровотечения наносят больше урона.", ranks: 2, req: 14, key: "dotDmgPct", bonuses: [0.20, 0.40] },
+    { id: "ether_leech", name: "Пиявка", desc: "Урон кровотечений частично лечит вас.", ranks: 2, req: 14, group: "ether_g2", key: "dotLeechPct", bonuses: [0.15, 0.30] },
+    { id: "ether_spring", name: "Родник", desc: "Энергия восстанавливается ещё быстрее.", ranks: 2, req: 14, group: "ether_g2", key: "energyRegenPct", bonuses: [0.10, 0.20] },
+    { id: "ether_resonance", name: "Резонанс", desc: "Вершина ветви. Каждое пятое умение не тратит энергию.", ranks: 1, req: 18, capstone: true, key: "resonance", bonuses: [5] }
+  ]
+};
+
+// ---- Сплетения: узлы на стыке двух веток ----
+const TALENT_HYBRID = [
+  { id: "hyb_bloodsteel", name: "Кровь и сталь", desc: "Мощь и Стойкость: часть урона лечит вас.", ranks: 2, needs: { might: 8, stout: 8 }, key: "lifestealPct", bonuses: [0.03, 0.06] },
+  { id: "hyb_storm", name: "Клинок бури", desc: "Мощь и Эфир: криты возвращают энергию.", ranks: 2, needs: { might: 8, ether: 8 }, key: "critEnergy", bonuses: [5, 10] },
+  { id: "hyb_warden", name: "Хранитель эфира", desc: "Стойкость и Эфир: все щиты крепче.", ranks: 2, needs: { stout: 8, ether: 8 }, key: "shieldPct", bonuses: [0.15, 0.30] }
+];
+
+// ---- Четвёртая ветка: своя у каждого класса ----
+const CLASS_TALENTS = {
+  guardian: { name: "Путь Стража", specialty: { id: "guardian_c4", name: "Литой щит", desc: "Все ваши щиты крепче.", key: "shieldPct", bonuses: [0.15, 0.30] }, capstone: { id: "guardian_c5", name: "Несокрушимый", desc: "Вершина ветви. В начале боя щит на 12% здоровья.", key: "shieldHpPct", bonuses: [0.12] } },
+  star_priest: { name: "Путь Жреца", specialty: { id: "star_priest_c4", name: "Свет созвездий", desc: "Ваше лечение сильнее.", key: "healPct", bonuses: [0.15, 0.30] }, capstone: { id: "star_priest_c5", name: "Благословение звёзд", desc: "Вершина ветви. Лечение также даёт щит на 35% вылеченного.", key: "healShieldPct", bonuses: [0.35] } },
+  void_herald: { name: "Путь Глашатая", specialty: { id: "void_herald_c4", name: "Шёпот бездны", desc: "Ваши кровотечения наносят больше урона.", key: "dotDmgPct", bonuses: [0.15, 0.30] }, capstone: { id: "void_herald_c5", name: "Поглощение пустоты", desc: "Вершина ветви. Урон кровотечений лечит вас на 35%.", key: "dotLeechPct", bonuses: [0.35] } },
+  dawn_blade: { name: "Путь Клинка", specialty: { id: "dawn_blade_c4", name: "Блеск зари", desc: "Критические удары наносят больше урона.", key: "critDmgPct", bonuses: [0.10, 0.20] }, capstone: { id: "dawn_blade_c5", name: "Эхо рассвета", desc: "Вершина ветви. Умения класса с шансом 20% бьют ещё раз вполсилы.", key: "echoPct", bonuses: [0.20] } },
+  ether_shadow: { name: "Путь Тени", specialty: { id: "ether_shadow_c4", name: "Тень за тенью", desc: "Шанс уклониться выше.", key: "dodge", bonuses: [0.03, 0.06] }, capstone: { id: "ether_shadow_c5", name: "Удар из ниоткуда", desc: "Вершина ветви. Первый удар в бою всегда критический и сильнее на 50%.", key: "openerCrit", bonuses: [0.5] } }
+};
+
+function classTalentNodes(classId) {
+  const c = CLASS_TALENTS[classId];
+  if (!c) return [];
+  return [
+    { id: classId + "_c1", art: "cls_c1", name: "Школа класса", desc: "Умения вашего класса сильнее.", ranks: 3, req: 0, key: "classSkillPct", bonuses: [0.06, 0.12, 0.18] },
+    { id: classId + "_c2", art: "cls_c2", name: "Отточенный ритм", desc: "Умения класса перезаряжаются быстрее.", ranks: 2, req: 3, group: classId + "_cg", key: "classCdPct", bonuses: [0.08, 0.15] },
+    { id: classId + "_c3", art: "cls_c3", name: "Ровное дыхание", desc: "Умения класса стоят меньше энергии.", ranks: 2, req: 3, group: classId + "_cg", key: "classEnergyPct", bonuses: [0.08, 0.15] },
+    { ...c.specialty, art: classId + "_c4", ranks: 2, req: 5 },
+    { ...c.capstone, art: classId + "_c5", ranks: 1, req: 7, capstone: true }
+  ];
+}
+
+// ---- Мастерство: очки сверх дерева ----
+const TALENT_MASTERY = [
+  { id: "m_power", name: "Мощь мастера", key: "damagePct", per: 0.004, max: 25 },
+  { id: "m_life", name: "Живучесть", key: "hpPct", per: 0.008, max: 25 },
+  { id: "m_temper", name: "Закалка", key: "dmgTakenPct", per: 0.003, max: 25 },
+  { id: "m_flow", name: "Поток", key: "energyRegenPct", per: 0.01, max: 25 }
+];
+const TALENT_SETS = 3;
+
+const TALENT_KEY_TEXT = {
+  armorPenPct: ["Пробивание защиты", "pct"], hitPct: ["Точность ударов", "pct"],
+  critBleed: ["Кровотечение от крита, доля силы в секунду", "pct"], lifestealPct: ["Вампиризм", "pct"],
+  executePct: ["Урон по врагу ниже 25% здоровья", "pct"], thornsPct: ["Возврат урона", "pct"],
+  regenPct: ["Восстановление здоровья в секунду", "pct1"], lastStandPct: ["Урон ниже 50% здоровья: −", "pct"],
+  shieldPct: ["Сила щитов", "pct"], cheatDeath: ["Щит при спасении от смерти, доля здоровья", "pct"],
+  energyCostPct: ["Цена умений: −", "pct"], cdCutPct: ["Перезарядка умений: −", "pct"],
+  dotDmgPct: ["Урон кровотечений", "pct"], dotLeechPct: ["Лечение от кровотечений", "pct"],
+  resonance: ["Бесплатное умение: каждое", "n"], critEnergy: ["Энергия за крит", "n"],
+  classSkillPct: ["Сила умений класса", "pct"], classCdPct: ["Перезарядка умений класса: −", "pct"],
+  classEnergyPct: ["Цена умений класса: −", "pct"], shieldHpPct: ["Щит в начале боя, доля здоровья", "pct"],
+  healShieldPct: ["Щит от лечения", "pct"], echoPct: ["Шанс эха умения класса", "pct"],
+  openerCrit: ["Первый удар: крит и урон", "pct"]
+};
+
+Object.keys(TALENT_TREE_EXT).forEach(b => { TALENT_TREE[b].push(...TALENT_TREE_EXT[b]); });
+const TALENT_SPENT_KEYS = ["might", "stout", "ether", "cls", "hybrid", "mastery"];
+
 const SKILL_SHOP = {
   respecBase: 80,
   skills: [
@@ -7533,8 +7646,11 @@ const Talents = {
     return {
       points: 0,
       earned: 0,
-      spent: { might: 0, stout: 0, ether: 0 },
+      spent: { might: 0, stout: 0, ether: 0, cls: 0, hybrid: 0, mastery: 0 },
       nodes: {},
+      mastery: {},
+      sets: [],
+      activeSet: 0,
       equipped: [null, null, null, null],
       respecs: 0,
       shopSkills: [],
@@ -7558,7 +7674,12 @@ const Talents = {
       energyFlat: 0,
       healPct: 0,
       statusDurPct: 0,
-      siphon: 0
+      siphon: 0,
+      armorPenPct: 0, hitPct: 0, critBleed: 0, lifestealPct: 0, executePct: 0,
+      thornsPct: 0, regenPct: 0, lastStandPct: 0, shieldPct: 0, cheatDeath: 0,
+      energyCostPct: 0, cdCutPct: 0, dotDmgPct: 0, dotLeechPct: 0, resonance: 0, critEnergy: 0,
+      classSkillPct: 0, classCdPct: 0, classEnergyPct: 0, shieldHpPct: 0, healShieldPct: 0,
+      echoPct: 0, openerCrit: 0
     };
   },
 
@@ -7568,7 +7689,91 @@ const Talents = {
   },
 
   allNodes() {
-    return TALENT_BRANCHES.flatMap(b => (TALENT_TREE[b.id] || []).map(n => ({ ...n, branch: b.id })));
+    const player = typeof GameState !== "undefined" ? GameState.player : null;
+    const classId = player && player.classId;
+    if (this._nodesCache && this._nodesCache.classId === classId) return this._nodesCache.list;
+    const list = TALENT_BRANCHES.flatMap(b => (TALENT_TREE[b.id] || []).map(n => ({ ...n, branch: b.id })))
+      .concat(classTalentNodes(classId).map(n => ({ ...n, branch: "cls" })))
+      .concat(TALENT_HYBRID.map(n => ({ ...n, branch: "hybrid" })));
+    this._nodesCache = { classId, list };
+    return list;
+  },
+
+  branchNodes(branchId) {
+    return this.allNodes().filter(n => n.branch === branchId);
+  },
+
+  spentTotal(t) {
+    const sp = (t && t.spent) || {};
+    return TALENT_SPENT_KEYS.reduce((a, k) => a + (Number(sp[k]) || 0), 0);
+  },
+
+  // узел недоступен, если в его паре «один из двух» уже выбран другой
+  excludedBy(node, t) {
+    if (!node || !node.group) return null;
+    const nodes = (t || this.state()).nodes || {};
+    return this.allNodes().find(n => n.group === node.group && n.id !== node.id && (nodes[n.id] || 0) > 0) || null;
+  },
+
+  reqMet(node, t) {
+    const sp = (t || this.state()).spent || {};
+    if (node.needs) return Object.entries(node.needs).every(([b, v]) => (sp[b] || 0) >= v);
+    return (sp[node.branch] || 0) >= (node.req || 0);
+  },
+
+  treeFull(t) {
+    const st = t || this.state();
+    return this.allNodes().every(n => (st.nodes[n.id] || 0) >= n.ranks || !!this.excludedBy(n, st));
+  },
+
+  masteryRank(id) {
+    const t = this.state();
+    return Math.max(0, Number(t.mastery && t.mastery[id]) || 0);
+  },
+
+  canLearnMastery(id) {
+    const row = TALENT_MASTERY.find(m => m.id === id);
+    if (!row || !GameState.player) return false;
+    const t = this.state();
+    if ((t.points || 0) < 1 || !this.treeFull(t)) return false;
+    return this.masteryRank(id) < row.max;
+  },
+
+  learnMastery(id) {
+    const row = TALENT_MASTERY.find(m => m.id === id);
+    if (!this.canLearnMastery(id)) return { success: false, message: "Сейчас это нельзя изучить" };
+    const next = this.masteryRank(id) + 1;
+    const t = this.state();
+    t.mastery[id] = next;
+    t.points -= 1;
+    t.spent.mastery = (t.spent.mastery || 0) + 1;
+    this.recompute();
+    if (typeof Game !== "undefined") Game.save();
+    return { success: true, message: `Мастерство «${row.name}»: ${t.mastery[id]}/${row.max}` };
+  },
+
+  // наборы талантов: у каждого свой расклад очков и умений в бою
+  switchSet(i) {
+    const t = this.state();
+    const idx = Math.max(0, Math.min(TALENT_SETS - 1, Math.trunc(Number(i) || 0)));
+    if (idx === (t.activeSet || 0)) return { success: true, message: "Этот набор уже активен" };
+    if (typeof Combat !== "undefined" && Combat.isActive) return { success: false, message: "Во время боя набор не сменить" };
+    while (t.sets.length < TALENT_SETS) t.sets.push(null);
+    t.sets[t.activeSet || 0] = { nodes: { ...t.nodes }, mastery: { ...(t.mastery || {}) }, equipped: [...(t.equipped || [])] };
+    const next = t.sets[idx] || { nodes: {}, mastery: {}, equipped: [...(t.equipped || [])] };
+    t.sets[idx] = null;
+    t.nodes = { ...(next.nodes || {}) };
+    t.mastery = { ...(next.mastery || {}) };
+    t.equipped = [...(next.equipped || [])];
+    t.activeSet = idx;
+    this.recountSpent(t);
+    t.points = Math.max(0, t.earned - this.spentTotal(t));
+    this.recompute();
+    this.syncKnownSkills();
+    this.normalizeLoadout();
+    if (typeof Game !== "undefined") Game.save();
+    if (typeof Story !== "undefined" && Story.onLoadoutChange) Story.onLoadoutChange();
+    return { success: true, message: "Активен набор " + (idx + 1) };
   },
 
   node(id) {
@@ -7614,8 +7819,11 @@ const Talents = {
     if (!player.talents || typeof player.talents !== "object") player.talents = this.empty();
     const t = player.talents;
     if (!t.nodes || typeof t.nodes !== "object") t.nodes = {};
-    if (!t.spent || typeof t.spent !== "object") t.spent = { might: 0, stout: 0, ether: 0 };
-    ["might", "stout", "ether"].forEach(k => { t.spent[k] = Number(t.spent[k]) || 0; });
+    if (!t.spent || typeof t.spent !== "object") t.spent = {};
+    TALENT_SPENT_KEYS.forEach(k => { t.spent[k] = Number(t.spent[k]) || 0; });
+    if (!t.mastery || typeof t.mastery !== "object" || Array.isArray(t.mastery)) t.mastery = {};
+    if (!Array.isArray(t.sets)) t.sets = [];
+    t.activeSet = Math.max(0, Math.min(TALENT_SETS - 1, Math.trunc(Number(t.activeSet) || 0)));
     if (!Array.isArray(t.equipped)) t.equipped = [null, null, null, null];
     if (!Array.isArray(t.shopSkills)) t.shopSkills = [];
     if (!t.skillLevels || typeof t.skillLevels !== "object" || Array.isArray(t.skillLevels)) t.skillLevels = {};
@@ -7628,9 +7836,7 @@ const Talents = {
       t.earned = earned;
     }
     this.recountSpent(t);
-    const spentTotal = t.spent.might + t.spent.stout + t.spent.ether;
-    if (t.points + spentTotal < t.earned) t.points = t.earned - spentTotal;
-    if (t.points < 0) t.points = 0;
+    t.points = Math.max(0, t.earned - this.spentTotal(t));
     if (!player.talentBonus) player.talentBonus = { maxHealth: 0, maxEnergy: 0, crit: 0 };
     if (!player.talentMods) player.talentMods = this.emptyMods();
     this.normalizeLoadout();
@@ -7638,8 +7844,14 @@ const Talents = {
   },
 
   recountSpent(t) {
-    const spent = { might: 0, stout: 0, ether: 0 };
+    const spent = { might: 0, stout: 0, ether: 0, cls: 0, hybrid: 0, mastery: 0 };
     const clean = {};
+    const mclean = {};
+    TALENT_MASTERY.forEach(m => {
+      const r = Math.max(0, Math.min(m.max, Math.trunc(Number(t.mastery && t.mastery[m.id]) || 0)));
+      if (r > 0) { mclean[m.id] = r; spent.mastery += r; }
+    });
+    t.mastery = mclean;
     Object.entries(t.nodes || {}).forEach(([id, rank]) => {
       const node = this.node(id);
       if (!node) return;
@@ -7681,7 +7893,8 @@ const Talents = {
     const have = t.nodes[id] || 0;
     if (have >= node.ranks) return false;
     if ((t.points || 0) < 1) return false;
-    if ((t.spent[node.branch] || 0) < (node.req || 0)) return false;
+    if (!this.reqMet(node, t)) return false;
+    if (this.excludedBy(node, t)) return false;
     return true;
   },
 
@@ -7691,7 +7904,8 @@ const Talents = {
     const t = this.state();
     const have = t.nodes[id] || 0;
     if (have >= node.ranks) return "learned";
-    if ((t.spent[node.branch] || 0) >= (node.req || 0) && (t.points || 0) > 0) return "available";
+    if (have < 1 && this.excludedBy(node, t)) return "excluded";
+    if (this.reqMet(node, t) && (t.points || 0) > 0) return "available";
     if (have > 0) return "learned";
     return "locked";
   },
@@ -7729,14 +7943,15 @@ const Talents = {
     const player = GameState.player;
     if (!player) return { success: false, message: "Нет героя" };
     const t = this.state();
-    const spentTotal = t.spent.might + t.spent.stout + t.spent.ether;
+    const spentTotal = this.spentTotal(t);
     if (spentTotal < 1) return { success: false, message: "В дереве ещё нечего сбрасывать" };
     const price = this.respecPrice();
     if ((GameState.gold || 0) < price) return { success: false, message: `Нужно ${price} золота` };
     GameState.gold -= price;
     t.respecs = (t.respecs || 0) + 1;
     t.nodes = {};
-    t.spent = { might: 0, stout: 0, ether: 0 };
+    t.mastery = {};
+    t.spent = { might: 0, stout: 0, ether: 0, cls: 0, hybrid: 0, mastery: 0 };
     t.points = t.earned;
     const classIds = new Set(this.unlockedClassSkills().map(s => s.id));
     const shop = t.shopSkills || [];
@@ -7986,6 +8201,13 @@ const Talents = {
     if (node.key === "healPct") return "Сила лечения: +" + pct(v);
     if (node.key === "statusDurPct") return "Длительность эффектов: +" + pct(v);
     if (node.key === "siphon") return "Часть урона в энергию: " + pct(v);
+    const row = TALENT_KEY_TEXT[node.key];
+    if (row) {
+      const val = row[1] === "pct" ? pct(v) : row[1] === "pct1" ? (Math.round(v * 1000) / 10) + "%" : String(v);
+      const label = row[0];
+      if (node.key === "resonance") return "Каждое " + v + "-е умение бесплатно";
+      return label.endsWith("−") ? label + val : label + ": +" + val;
+    }
     return node.desc;
   },
 
@@ -8004,6 +8226,10 @@ const Talents = {
       if (node.skill || !node.key) return;
       const v = node.bonuses[Math.min(r, node.ranks) - 1] || 0;
       mods[node.key] = (mods[node.key] || 0) + v;
+    });
+    TALENT_MASTERY.forEach(m => {
+      const r = Math.max(0, Number(t.mastery && t.mastery[m.id]) || 0);
+      if (r) mods[m.key] = (mods[m.key] || 0) + Math.round(m.per * r * 10000) / 10000;
     });
     const next = {
       maxHealth: Math.round(Math.max(0, player.maxHealth) * (mods.hpPct || 0)),
@@ -8128,6 +8354,7 @@ const Talents = {
     const base = (def.id && this.skillDef(def.id)) || def;
     const plus = this.skillPlus(base.id || def.id);
     const copy = JSON.parse(JSON.stringify(base));
+    this.applyTalentToSkill(copy);
     if (!plus) return copy;
     const mul = 1 + SKILL_ACTIVE_SCALE * plus;
     const scaleNum = (v) => {
@@ -8141,6 +8368,33 @@ const Talents = {
       ["heal", "shield", "dot", "markDamage", "nextDamageBonus", "evadeBonus", "critBonus"].forEach(k => {
         if (copy.effect[k] != null) copy.effect[k] = scaleNum(copy.effect[k]);
       });
+    }
+    return copy;
+  },
+
+  isClassSkill(id) {
+    const player = GameState.player;
+    if (!player || !id) return false;
+    const cls = CLASSES[player.classId];
+    return !!((cls && cls.abilities || []).some(a => a.id === id) || (CLASS_GROWTH[player.classId] || []).some(a => a.id === id));
+  },
+
+  // таланты меняют цену, перезарядку и силу умения; результат идёт и в бой, и в копию на арене
+  applyTalentToSkill(copy) {
+    if (!copy || !GameState.player) return copy;
+    const m = this.mods();
+    const cls = this.isClassSkill(copy.id);
+    if (cls) copy.cls = true;
+    const costCut = Math.min(0.4, (m.energyCostPct || 0) + (cls ? (m.classEnergyPct || 0) : 0));
+    const cdCut = Math.min(0.4, (m.cdCutPct || 0) + (cls ? (m.classCdPct || 0) : 0));
+    if (costCut && copy.energyCost) copy.energyCost = Math.max(0, Math.round(copy.energyCost * (1 - costCut)));
+    if (cdCut && copy.cooldown) copy.cooldown = Math.max(1, Math.round(copy.cooldown * (1 - cdCut) * 10) / 10);
+    const pow = cls ? (m.classSkillPct || 0) : 0;
+    if (pow) {
+      if (copy.damageMultiplier) copy.damageMultiplier = Math.round(copy.damageMultiplier * (1 + pow) * 1000) / 1000;
+      if (copy.effect && typeof copy.effect === "object") {
+        ["heal", "shield", "dot"].forEach(k => { if (copy.effect[k]) copy.effect[k] = Math.round(copy.effect[k] * (1 + pow)); });
+      }
     }
     return copy;
   },
@@ -12016,24 +12270,39 @@ const Combat = {
   STEP: 0.05,
   POTION_CD: 10,
 
+  // таланты бойца: у героя свои, у копии на арене приходят со снимком
+  unitMods(unit) {
+    if (!unit) return null;
+    if (typeof GameState !== "undefined" && unit === GameState.player) return typeof Talents !== "undefined" ? Talents.mods() : null;
+    return unit.mods || null;
+  },
+
+  unitFlags(unit) {
+    const player = typeof GameState !== "undefined" ? GameState.player : null;
+    if (unit === player) { this._pf = this._pf || {}; return this._pf; }
+    this._ef = this._ef || {};
+    return this._ef;
+  },
+
+  opponentOf(unit) {
+    return unit === GameState.player ? this.enemy : GameState.player;
+  },
+
   attackPeriod(unit, isEnemy) {
     const speed = Math.max(1, Number(unit && unit.speed) || 10);
     const base = isEnemy ? 9 : 8;
     let period = base / (1 + speed / 10);
     if (this.findEffect(unit, "slow")) period *= 1.45;
-    if (!isEnemy && unit === GameState.player) {
-      const haste = (typeof Talents !== "undefined" && Talents.mods().hastePct) || 0;
-      period /= (1 + haste);
-    }
+    const hm = this.unitMods(unit);
+    if (hm && hm.hastePct) period /= (1 + hm.hastePct);
     return Math.max(2.2, period);
   },
 
   energyRegen(unit) {
     const will = Number(unit && unit.will) || 10;
     let regen = 3 + will * 0.25;
-    if (unit === GameState.player && typeof Talents !== "undefined") {
-      regen *= 1 + (Talents.mods().energyRegenPct || 0);
-    }
+    const rm = this.unitMods(unit);
+    if (rm && rm.energyRegenPct) regen *= 1 + rm.energyRegenPct;
     return regen;
   },
 
@@ -12168,10 +12437,16 @@ const Combat = {
     }
     if (!this.waveHold) this.waveHold = 0.4;
     if (GameState.player && !this._keepVitals && (!this.hunt || (this.huntSession && this.huntSession.waves === 1))) {
-      const sh = (typeof Talents !== "undefined" && Talents.mods().startShield) || 0;
+      const pm = (typeof Talents !== "undefined" && Talents.mods()) || {};
+      const sh = Math.round((pm.startShield || 0) * (1 + (pm.shieldPct || 0)) + (pm.shieldHpPct || 0) * (GameState.player.maxHealth || 0));
       if (sh) GameState.player.shield = (GameState.player.shield || 0) + sh;
       this._secondWindUsed = false;
+      this._pf = {};
     }
+    this._pf = this._pf || {};
+    this._pf.opener = false;
+    this._ef = {};
+    this._regAcc = { player: 0, enemy: 0 };
     this._dotAcc = { player: 0, enemy: 0 };
     this._acc = 0;
     this.lastResult = null;
@@ -12283,6 +12558,17 @@ const Combat = {
         if (ab.cdLeft > 0) ab.cdLeft = Math.max(0, ab.cdLeft - dt);
       });
     }
+    this._regAcc = this._regAcc || { player: 0, enemy: 0 };
+    [[player, "player"], [enemy, "enemy"]].forEach(([u, key]) => {
+      const um = u && u.health > 0 ? this.unitMods(u) : null;
+      if (!um || !um.regenPct || u.health >= u.maxHealth) return;
+      this._regAcc[key] += u.maxHealth * um.regenPct * dt;
+      if (this._regAcc[key] >= 1) {
+        const add = Math.floor(this._regAcc[key]);
+        this._regAcc[key] -= add;
+        u.health = Math.min(u.maxHealth, u.health + add);
+      }
+    });
     if (this.potionCd > 0) this.potionCd = Math.max(0, this.potionCd - dt);
     if (this.abilityGcd > 0) this.abilityGcd = Math.max(0, this.abilityGcd - dt);
   },
@@ -12436,9 +12722,16 @@ const Combat = {
     if (ability) {
       enemy.energy -= ability.energyCost || 0;
       ability.cdLeft = this.abilityCooldown(ability) || 8;
+      this.resonate(enemy, ability);
     }
     this.strike(enemy, player, ability, ability?.hits || 1);
     if (ability?.effect) this.applyStatuses(enemy, player, ability.effect);
+    if (enemy.health <= 0 && player.health > 0) {
+      enemy.health = 0;
+      this.endCombat(true);
+      if (typeof UI !== "undefined") UI.afterRealtimeAction("hero");
+      return;
+    }
     if (player.health <= 0) {
       player.health = 0;
       this.endCombat(false);
@@ -12506,10 +12799,11 @@ const Combat = {
     this.addLog(`${who}: ${this.statusName(spec.type)} на ${secs} сек.`);
   },
 
-  takeDamage(target, amount) {
+  takeDamage(target, amount, source) {
     let dmg = Math.max(0, amount);
-    if (target === GameState.player && typeof Talents !== "undefined") {
-      const cut = Talents.mods().dmgTakenPct || 0;
+    const tm = this.unitMods(target);
+    if (tm) {
+      const cut = Math.min(0.6, (tm.dmgTakenPct || 0) + ((tm.lastStandPct && target.health / Math.max(1, target.maxHealth) < 0.5) ? tm.lastStandPct : 0));
       if (cut) dmg = Math.max(0, Math.floor(dmg * (1 - cut)));
     }
     const resist = this.findEffect(target, "resist");
@@ -12520,21 +12814,36 @@ const Combat = {
       dmg -= absorbed;
       if (absorbed > 0) this.addLog(`Щит поглотил ${absorbed} урона`);
     }
+    const raw = dmg;
+    if (tm && tm.cheatDeath && dmg >= target.health && target.health > 0) {
+      const fl = this.unitFlags(target);
+      if (!fl.cheat) {
+        fl.cheat = true;
+        dmg = Math.max(0, target.health - 1);
+        target.shield = (target.shield || 0) + Math.round(target.maxHealth * tm.cheatDeath);
+        this.addLog(`${target === GameState.player ? "Вы" : target.name}: бессмертный миг спасает от гибели`, { ui: true });
+      }
+    }
     target.health -= dmg;
+    if (source && source !== target && tm && tm.thornsPct && raw > 0 && source.health > 0) {
+      const back = Math.max(1, Math.round(raw * tm.thornsPct));
+      source.health = Math.max(0, source.health - back);
+      this.addLog(`Шипы возвращают ${back} урона`);
+    }
     if (target !== GameState.player && dmg > 0 && (this.dungeon || this.worldBoss)) {
       this.strikeDamage = (this.strikeDamage || 0) + dmg;
     }
-    if (target === GameState.player && !this._secondWindUsed && typeof Talents !== "undefined") {
-      const pct = Talents.mods().secondWindPct || 0;
+    const swUsed = target === GameState.player ? this._secondWindUsed : this.unitFlags(target).sw;
+    if (tm && !swUsed) {
+      const pct = tm.secondWindPct || 0;
       if (pct && target.health > 0 && target.health / Math.max(1, target.maxHealth) < 0.4) {
-        this._secondWindUsed = true;
+        if (target === GameState.player) this._secondWindUsed = true; else this.unitFlags(target).sw = true;
         const heal = Math.max(1, Math.round(target.maxHealth * pct));
-        const plus = (Talents.mods().healPct || 0);
-        const healed = Math.round(heal * (1 + plus));
+        const healed = Math.round(heal * (1 + (tm.healPct || 0)));
         target.health = Math.min(target.maxHealth, target.health + healed);
-        this.addLog(`Второе дыхание восстанавливает ${healed} здоровья`, { ui: true });
+        this.addLog(`${target === GameState.player ? "Второе дыхание восстанавливает" : target.name + ": второе дыхание,"} ${healed} здоровья`, { ui: true });
         this.lastHeal = (this.lastHeal || 0) + healed;
-        this.lastHealSide = "hero";
+        this.lastHealSide = target === GameState.player ? "hero" : "enemy";
       }
     }
     return dmg;
@@ -12546,8 +12855,13 @@ const Combat = {
     if (!dots.length) return false;
     const who = unit === GameState.player ? "Вы" : (unit.name || "Враг");
     const side = unit === GameState.player ? "hero" : "enemy";
+    const owner = this.opponentOf(unit);
+    const om = this.unitMods(owner);
     dots.forEach(e => {
       const dealt = this.takeDamage(unit, e.damage);
+      if (owner && om && om.dotLeechPct && dealt > 0 && owner.health > 0) {
+        owner.health = Math.min(owner.maxHealth, owner.health + Math.max(1, Math.round(dealt * om.dotLeechPct)));
+      }
       this.addLog(`${who} получает ${dealt} урона от кровотечения`);
       this.lastDots.push({ side, dealt, type: "dot" });
       if (typeof BattleFX !== "undefined" && dealt) {
@@ -12574,14 +12888,15 @@ const Combat = {
   applyStatuses(caster, target, effect) {
     if (!effect) return;
     const fromPlayer = caster === GameState.player;
-    const durMul = fromPlayer && typeof Talents !== "undefined" ? (1 + (Talents.mods().statusDurPct || 0)) : 1;
+    const cm = this.unitMods(caster) || {};
+    const durMul = 1 + (cm.statusDurPct || 0);
     const scaleTurns = (turns) => Math.max(1, Math.round((Number(turns) || 1) * durMul));
     if (effect.slow) this.addStatus(target, { type: "slow", turns: scaleTurns(effect.slow) });
     if (effect.weaken) this.addStatus(target, { type: "weaken", turns: scaleTurns(effect.weaken) });
     if (effect.stun) this.addStatus(target, { type: "stun", turns: scaleTurns(effect.stun) });
     if (effect.dot) {
       const turns = effect.weaken || effect.slow || effect.blind || effect.mark || 2;
-      this.addStatus(target, { type: "dot", turns: scaleTurns(turns), damage: effect.dot });
+      this.addStatus(target, { type: "dot", turns: scaleTurns(turns), damage: Math.round(effect.dot * (1 + (cm.dotDmgPct || 0))) });
     }
     if (effect.blind) this.addStatus(target, { type: "blind", turns: scaleTurns(effect.blind) });
     if (effect.mark) this.addStatus(target, { type: "mark", turns: scaleTurns(effect.mark), damage: effect.markDamage || 0 });
@@ -12595,8 +12910,9 @@ const Combat = {
     }
     if (effect.heal) {
       let healed = effect.heal;
-      if (fromPlayer && typeof Talents !== "undefined") healed = Math.round(healed * (1 + (Talents.mods().healPct || 0)));
+      healed = Math.round(healed * (1 + (cm.healPct || 0)));
       caster.health = Math.min(caster.maxHealth, caster.health + healed);
+      if (cm.healShieldPct) caster.shield = (caster.shield || 0) + Math.round(healed * cm.healShieldPct);
       const who = caster === GameState.player ? "Вы восстанавливаете" : `${caster.name} восстанавливает`;
       this.addLog(`${who} ${healed} здоровья`);
       this.lastHeal = (this.lastHeal || 0) + healed;
@@ -12604,9 +12920,10 @@ const Combat = {
       if (caster === GameState.player && typeof Sound !== "undefined" && !this.silentSfx) Sound.play("heal");
     }
     if (effect.shield) {
-      caster.shield = (caster.shield || 0) + effect.shield;
+      const amount = Math.round(effect.shield * (1 + (cm.shieldPct || 0)));
+      caster.shield = (caster.shield || 0) + amount;
       const who = caster === GameState.player ? "Вы получаете" : `${caster.name} получает`;
-      this.addLog(`${who} щит на ${effect.shield}`);
+      this.addLog(`${who} щит на ${amount}`);
     }
   },
 
@@ -12614,8 +12931,11 @@ const Combat = {
     let multiplier = ability?.damageMultiplier || 1.0;
     let critChance = 0.1 + (attacker.crit || 0);
     let isCrit = false;
-    const atkMods = (attacker === GameState.player && typeof Talents !== "undefined") ? Talents.mods() : null;
-    const defMods = (defender === GameState.player && typeof Talents !== "undefined") ? Talents.mods() : null;
+    const atkMods = this.unitMods(attacker);
+    const defMods = this.unitMods(defender);
+    const atkFlags = this.unitFlags(attacker);
+    const opener = !!(atkMods && atkMods.openerCrit && !atkFlags.opener);
+    if (atkMods && atkMods.openerCrit) atkFlags.opener = true;
 
     if (ability?.effect?.critBonus) critChance += ability.effect.critBonus;
 
@@ -12626,13 +12946,18 @@ const Combat = {
     const evade = this.findEffect(defender, "evade");
     if (evade) hitChance -= evade.value || 0.3;
     if (defMods && defMods.dodge) hitChance -= defMods.dodge;
+    if (atkMods && atkMods.hitPct) hitChance += atkMods.hitPct;
     hitChance = Math.max(0.08, Math.min(0.95, hitChance));
-    if (Math.random() > hitChance) {
+    if (!opener && Math.random() > hitChance) {
       return { damage: 0, missed: true, isCrit: false, markBonus: 0 };
     }
 
     let damage = Math.floor((attacker.power || 10) * multiplier);
     if (atkMods && atkMods.damagePct) damage = Math.floor(damage * (1 + atkMods.damagePct));
+    if (atkMods && atkMods.executePct && defender.health / Math.max(1, defender.maxHealth) < 0.25) {
+      damage = Math.floor(damage * (1 + atkMods.executePct));
+    }
+    if (opener) damage = Math.floor(damage * (1 + atkMods.openerCrit));
     if (this.findEffect(attacker, "weaken")) damage = Math.floor(damage * 0.7);
     const pred = this.findEffect(attacker, "predatory");
     if (pred) damage = Math.floor(damage * (1 + (pred.value || 0.12)));
@@ -12644,15 +12969,22 @@ const Combat = {
       attacker.effects = attacker.effects.filter(e => this.effectDuration(e) > 0);
       this.addLog("Усиление удара сработало");
     }
-    if (Math.random() < critChance) {
+    if (opener || Math.random() < critChance) {
       const critMul = 1.7 * (1 + ((atkMods && atkMods.critDmgPct) || 0));
       damage = Math.floor(damage * critMul);
       isCrit = true;
       if (atkMods && atkMods.predatoryPct) {
         this.addStatus(attacker, { type: "predatory", duration: 4, value: atkMods.predatoryPct });
       }
+      if (atkMods && atkMods.critBleed) {
+        const bleed = Math.max(1, Math.round((attacker.power || 10) * atkMods.critBleed * (1 + (atkMods.dotDmgPct || 0))));
+        this.addStatus(defender, { type: "dot", duration: 3, damage: bleed });
+      }
+      if (atkMods && atkMods.critEnergy) {
+        attacker.energy = Math.min(attacker.maxEnergy || 0, (attacker.energy || 0) + atkMods.critEnergy);
+      }
     }
-    const defense = Math.floor((defender.vitality || 10) * 0.4);
+    const defense = Math.floor((defender.vitality || 10) * 0.4 * (1 - Math.min(0.5, (atkMods && atkMods.armorPenPct) || 0)));
     damage = Math.max(1, damage - defense);
     const mark = this.findEffect(defender, "mark");
     let markBonus = 0;
@@ -12677,7 +13009,7 @@ const Combat = {
           : `${who} промахивается`);
         list.push({ missed: true, isCrit: false, dealt: 0, ability: name, n, count, attackerIsPlayer: attacker === GameState.player });
       } else {
-        const dealt = this.takeDamage(defender, result.damage);
+        const dealt = this.takeDamage(defender, result.damage, attacker);
         let msg = attacker === GameState.player
           ? (name ? `${prefix}${name} наносит ${dealt} урона` : `${prefix}Вы атакуете и наносите ${dealt} урона`)
           : `${prefix}${attacker.name} наносит вам ${dealt} урона`;
@@ -12685,12 +13017,13 @@ const Combat = {
         if (result.markBonus) msg += ` (+${result.markBonus} метка)`;
         this.addLog(msg);
         if (typeof Sound !== "undefined" && !this.silentSfx) Sound.play(result.isCrit ? "crit" : "hit");
-        if (attacker === GameState.player && dealt && typeof Talents !== "undefined") {
-          const siphon = Talents.mods().siphon || 0;
-          if (siphon) {
-            const gained = Math.max(1, Math.round(dealt * siphon));
-            attacker.energy = Math.min(attacker.maxEnergy, (attacker.energy || 0) + gained);
-          }
+        const sm = dealt ? this.unitMods(attacker) : null;
+        if (sm && sm.siphon) {
+          const gained = Math.max(1, Math.round(dealt * sm.siphon));
+          attacker.energy = Math.min(attacker.maxEnergy, (attacker.energy || 0) + gained);
+        }
+        if (sm && sm.lifestealPct && attacker.health > 0) {
+          attacker.health = Math.min(attacker.maxHealth, attacker.health + Math.max(1, Math.round(dealt * sm.lifestealPct)));
         }
         list.push({ missed: false, isCrit: result.isCrit, dealt, markBonus: result.markBonus, ability: name, n, count, attackerIsPlayer: attacker === GameState.player });
       }
@@ -12698,9 +13031,29 @@ const Combat = {
         defender.health = 0;
         break;
       }
+      if (attacker.health <= 0) break;
+    }
+    // эхо: умение класса с шансом бьёт ещё раз вполсилы
+    const em = ability && ability.cls && ability.damageMultiplier && !ability._echo ? this.unitMods(attacker) : null;
+    if (em && em.echoPct && defender.health > 0 && attacker.health > 0 && Math.random() < em.echoPct) {
+      const echo = { ...ability, _echo: true, name: ability.name + ": эхо", damageMultiplier: ability.damageMultiplier * 0.5 };
+      const more = this.strike(attacker, defender, echo, 1);
+      list.push(...more);
     }
     this.lastHits = list;
     return list;
+  },
+
+  // резонанс: каждое N-е умение возвращает потраченную энергию
+  resonate(unit, ability) {
+    const m = this.unitMods(unit);
+    if (!m || !m.resonance || !ability) return;
+    const fl = this.unitFlags(unit);
+    fl.reso = (fl.reso || 0) + 1;
+    if (fl.reso % Math.max(2, Math.round(m.resonance)) === 0 && ability.energyCost) {
+      unit.energy = Math.min(unit.maxEnergy || 0, (unit.energy || 0) + ability.energyCost);
+      this.addLog(`Резонанс: «${ability.name}» без затрат энергии`);
+    }
   },
 
   playerAttack(abilityId = null) {
@@ -12732,6 +13085,7 @@ const Combat = {
       }
       live.cdLeft = ability.cdLeft;
       this.abilityGcd = 2.2;
+      this.resonate(player, ability);
     } else {
       const period = this.attackPeriod(player, false);
       if ((this.playerCharge || 0) < period - 0.05) return { error: "Атака ещё заряжается" };
@@ -12749,6 +13103,10 @@ const Combat = {
     }
 
     if (this.enemy.health <= 0) return this.endCombat(true);
+    if (player.health <= 0) {
+      player.health = 0;
+      return this.endCombat(false);
+    }
     return { success: true };
   },
 
@@ -14193,7 +14551,7 @@ const Arena = {
   headers() { return typeof cloudHeaders === "function" ? cloudHeaders(true) : { "Content-Type": "application/json", Accept: "application/json" }; },
   esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); },
 
-  // Боевые показатели героя для копии. Бонусы развития, влияющие на урон, учтены в силе.
+  // Боевые показатели героя для копии вместе с талантами: копия дерётся с теми же бонусами.
   snapshot() {
     const p = GameState.player;
     if (!p) return null;
@@ -14205,10 +14563,12 @@ const Arena = {
       energyCost: Number(a.energyCost) || 0,
       cooldown: Number(a.cooldown) || 8,
       hits: a.hits || undefined,
-      effect: a.effect || undefined
+      effect: a.effect || undefined,
+      cls: a.cls ? true : undefined
     }));
     return {
-      power: Math.round((p.power || 10) * (1 + (mods.damagePct || 0))),
+      power: p.power || 10,
+      mods,
       accuracy: p.accuracy || 10, will: p.will || 8, vitality: p.vitality || 10, speed: p.speed || 8,
       crit: Number(p.crit) || 0,
       maxHealth: p.maxHealth, maxEnergy: p.maxEnergy,
@@ -14277,6 +14637,8 @@ const Arena = {
       energy: Math.round(s.maxEnergy * 0.35), maxEnergy: s.maxEnergy,
       abilities: (s.abilities || []).map((a) => ({ ...a })),
       experience: 0, goldReward: 0,
+      mods: s.mods || {},
+      shield: Math.round(((s.mods && s.mods.startShield) || 0) * (1 + ((s.mods && s.mods.shieldPct) || 0)) + ((s.mods && s.mods.shieldHpPct) || 0) * s.maxHealth),
       isHunt: true, isArena: true,
       classId: opp.classId, gender: s.gender,
       huntFrom: "arena_guardian"
@@ -19991,6 +20353,28 @@ const UI = {
         if (sheet) sheet.hidden = true;
         return;
       }
+      const tabBtn = e.target.closest("[data-talent-tab]");
+      if (tabBtn) {
+        this.talentTab = tabBtn.dataset.talentTab;
+        this.renderTalents();
+        return;
+      }
+      const setBtn = e.target.closest("[data-talent-set]");
+      if (setBtn) {
+        const res = Talents.switchSet(Number(setBtn.dataset.talentSet));
+        this.addLog(res.message);
+        this.renderTalents();
+        this.renderPlayerPanel();
+        return;
+      }
+      const mBtn = e.target.closest("[data-learn-mastery]");
+      if (mBtn) {
+        const res = Talents.learnMastery(mBtn.dataset.learnMastery);
+        this.addLog(res.message);
+        this.renderTalents();
+        this.renderPlayerPanel();
+        return;
+      }
       const learn = e.target.closest("[data-learn-node]");
       if (learn) {
         const res = Talents.learn(learn.dataset.learnNode);
@@ -21764,34 +22148,83 @@ const UI = {
     badge.textContent = n > 0 ? ("+" + n) : "";
   },
 
+  talentTab: "might",
+
+  talentNodeHtml(node) {
+    const st = Talents.nodeState(node.id);
+    const have = Talents.nodeRank(node.id);
+    return `<button type="button" class="talent-node is-${st}${node.capstone ? " is-capstone" : ""}" data-node="${node.id}">
+      <img alt="" src="${Art.file("talent", node.art || node.id)}" onerror="this.classList.add('art-failed')">
+      <span class="n-name">${this.escapeHtml(node.name)}</span>
+      <span class="n-rank">${have}/${node.ranks}</span>
+    </button>`;
+  },
+
   renderTalents() {
     const root = document.getElementById("talents-root");
     const p = GameState.player;
     if (!root || !p || typeof Talents === "undefined") return;
     const t = Talents.ensure();
-    const spentTotal = t.spent.might + t.spent.stout + t.spent.ether;
-    const loadoutLink = `<button type="button" class="talent-loadout-link" data-open-loadout>Умения в бою настраиваются на странице умений. Можно взять 4 умения.</button>`;
-    const cols = TALENT_BRANCHES.map(branch => {
-      const nodes = TALENT_TREE[branch.id] || [];
-      const items = nodes.map((node, idx) => {
-        const st = Talents.nodeState(node.id);
-        const have = Talents.nodeRank(node.id);
-        const rail = idx === 0 ? "" : `<div class="talent-rail"></div>`;
-        return `${rail}<div class="talent-node-wrap"><button type="button" class="talent-node is-${st}" data-node="${node.id}">
-          <img alt="" src="${Art.file("talent", node.id)}" onerror="this.classList.add('art-failed')">
-          <span class="n-name">${this.escapeHtml(node.name)}</span>
-          <span class="n-rank">${have}/${node.ranks}</span>
-        </button></div>`;
+    const spentTotal = Talents.spentTotal(t);
+    const cls = CLASS_TALENTS[p.classId];
+    const tabs = [
+      ...TALENT_BRANCHES.map(b => ({ id: b.id, name: b.name, n: t.spent[b.id] || 0 })),
+      ...(cls ? [{ id: "cls", name: "Класс", n: t.spent.cls || 0 }] : []),
+      { id: "hybrid", name: "Сплетения", n: t.spent.hybrid || 0 },
+      { id: "mastery", name: "Мастерство", n: t.spent.mastery || 0 }
+    ];
+    if (!tabs.some(x => x.id === this.talentTab)) this.talentTab = "might";
+    const tab = this.talentTab;
+    const avail = (id) => {
+      if (id === "mastery") return Talents.treeFull(t) && t.points > 0;
+      return Talents.branchNodes(id).some(n => Talents.canLearn(n.id));
+    };
+    const tabsHtml = tabs.map(x => `<button type="button" class="talent-tab${x.id === tab ? " is-on" : ""}${avail(x.id) ? " has-avail" : ""}" data-talent-tab="${x.id}">${this.escapeHtml(x.name)}<small>${x.n}</small></button>`).join("");
+    const sets = Array.from({ length: TALENT_SETS }, (_, i) => `<button type="button" class="talent-set${i === (t.activeSet || 0) ? " is-on" : ""}" data-talent-set="${i}">${i + 1}</button>`).join("");
+    let body = "";
+    if (tab === "mastery") {
+      const open = Talents.treeFull(t);
+      body = `<p class="talent-note">${open
+        ? "Дерево заполнено. Лишние очки вкладываются сюда, у каждого пути свой потолок."
+        : "Откроется, когда в дереве не останется что изучать. Пары «одно из двух» считаются выбранными, если взят один узел."}</p>` +
+        TALENT_MASTERY.map(m => {
+          const r = Talents.masteryRank(m.id);
+          const val = m.key === "dmgTakenPct" ? "−" + (Math.round(m.per * r * 1000) / 10) + "% получаемого урона"
+            : "+" + (Math.round(m.per * r * 1000) / 10) + "% " + ({ damagePct: "урона", hpPct: "здоровья", energyRegenPct: "регена энергии" }[m.key] || "");
+          const can = Talents.canLearnMastery(m.id);
+          return `<div class="mastery-row">
+            <img alt="" src="${Art.file("talent", m.id)}" onerror="this.classList.add('art-failed')">
+            <div class="copy"><div class="name">${this.escapeHtml(m.name)} <span>${r}/${m.max}</span></div><div class="desc">${this.escapeHtml(val)}</div></div>
+            <button type="button" class="btn-primary" data-learn-mastery="${m.id}" ${can ? "" : "disabled"}>+1</button>
+          </div>`;
+        }).join("");
+    } else if (tab === "hybrid") {
+      const names = { might: "Мощь", stout: "Стойкость", ether: "Эфир" };
+      body = `<p class="talent-note">Узлы на стыке двух ветвей. Открываются, когда в обе вложено по 8 очков.</p>
+        <div class="talent-tier">${Talents.branchNodes("hybrid").map(n => `<div class="talent-cell">${this.talentNodeHtml(n)}<span class="talent-need">${Object.entries(n.needs).map(([b, v]) => names[b] + " " + Math.min(t.spent[b] || 0, v) + "/" + v).join(" · ")}</span></div>`).join("")}</div>`;
+    } else {
+      const nodes = Talents.branchNodes(tab);
+      const tiers = [];
+      nodes.forEach(n => {
+        let row = tiers.find(r => r.req === (n.req || 0));
+        if (!row) { row = { req: n.req || 0, list: [] }; tiers.push(row); }
+        row.list.push(n);
+      });
+      tiers.sort((a, b) => a.req - b.req);
+      const spent = t.spent[tab] || 0;
+      const head = tab === "cls" && cls ? `<p class="talent-note">${this.escapeHtml(cls.name)}: эта ветвь усиливает умения вашего класса.</p>` : "";
+      body = head + tiers.map((row, i) => {
+        const cells = [];
+        row.list.forEach((n, j) => {
+          const prev = row.list[j - 1];
+          if (prev && prev.group && prev.group === n.group) cells.push(`<span class="talent-or">или</span>`);
+          cells.push(`<div class="talent-cell">${this.talentNodeHtml(n)}</div>`);
+        });
+        const met = spent >= row.req;
+        return `${i ? `<div class="talent-rail"></div>` : ""}<div class="talent-tier-label${met ? " is-met" : ""}">${row.req ? "Нужно " + row.req + " оч. в ветви" : "Начало ветви"}</div>
+          <div class="talent-tier">${cells.join("")}</div>`;
       }).join("");
-      return `<div class="talent-col">
-        <div class="talent-col-title">
-          <img alt="" src="${Art.named(branch.icon)}">
-          <span>${this.escapeHtml(branch.name)}</span>
-          <span class="talent-col-spent">${t.spent[branch.id] || 0} оч.</span>
-        </div>
-        ${items}
-      </div>`;
-    }).join("");
+    }
     root.innerHTML = `
       <div class="talent-head">
         <button type="button" class="btn-back-view" data-talent-back>Назад</button>
@@ -21801,8 +22234,10 @@ const UI = {
         <span>Доступно: <strong>${t.points}</strong></span>
         <span>Вложено: ${spentTotal} / ${t.earned}</span>
       </div>
-      ${loadoutLink}
-      <div class="talent-branches">${cols}</div>
+      <div class="talent-sets"><span>Набор талантов</span>${sets}</div>
+      <button type="button" class="talent-loadout-link" data-open-loadout>Умения в бою настраиваются на странице умений. Можно взять 4 умения.</button>
+      <div class="talent-tabs">${tabsHtml}</div>
+      <div class="talent-ladder">${body}</div>
       <div id="talent-sheet" class="talent-sheet" hidden></div>
     `;
     this.updateTalentBadge();
@@ -21812,20 +22247,30 @@ const UI = {
     const sheet = document.getElementById("talent-sheet");
     const node = typeof Talents !== "undefined" && Talents.node(id);
     if (!sheet || !node) return;
+    const t = Talents.state();
     const have = Talents.nodeRank(id);
     const can = Talents.canLearn(id);
     const nextRank = Math.min(node.ranks, have + 1);
-    const req = node.req || 0;
-    const spent = Talents.state().spent[node.branch] || 0;
-    const lock = spent < req ? `Нужно вложить ещё ${req - spent} оч. в эту ветвь.` : "";
+    let lock = "";
+    const other = Talents.excludedBy(node, t);
+    if (have < 1 && other) lock = `Выбран другой узел пары: «${other.name}». Сменить можно сбросом дерева.`;
+    else if (node.needs && !Talents.reqMet(node, t)) {
+      const names = { might: "Мощь", stout: "Стойкость", ether: "Эфир" };
+      lock = "Нужно: " + Object.entries(node.needs).map(([b, v]) => names[b] + " " + v + " оч.").join(", ") + ".";
+    } else if (!node.needs) {
+      const spent = t.spent[node.branch] || 0;
+      if (spent < (node.req || 0)) lock = `Нужно вложить ещё ${(node.req || 0) - spent} оч. в эту ветвь.`;
+    }
+    const pairNote = node.group && !other && have < 1 ? `<p>Можно взять только один узел из пары.</p>` : "";
     const bonus = node.skill
       ? this.escapeHtml(node.desc) + (node.skill.energyCost != null ? ` Энергия: ${node.skill.energyCost}, перезарядка: ${node.skill.cooldown} с.` : "")
-      : this.escapeHtml(Talents.bonusText(node, have > 0 ? have : 1)) + (have < node.ranks ? "<br>Следующий ранг: " + this.escapeHtml(Talents.bonusText(node, nextRank)) : "");
+      : this.escapeHtml(node.desc) + "<br>" + this.escapeHtml(Talents.bonusText(node, have > 0 ? have : 1)) + (have > 0 && have < node.ranks ? "<br>Следующий ранг: " + this.escapeHtml(Talents.bonusText(node, nextRank)) : "");
     sheet.hidden = false;
     sheet.innerHTML = `
       <h3>${this.escapeHtml(node.name)}</h3>
       <p>${bonus}</p>
-      <div class="sheet-meta">Ранг ${have}/${node.ranks}${lock ? " · " + lock : ""}</div>
+      ${pairNote}
+      <div class="sheet-meta">Ранг ${have}/${node.ranks}${lock ? " · " + this.escapeHtml(lock) : ""}</div>
       <div class="actions">
         <button type="button" class="btn-primary" data-learn-node="${id}" ${can ? "" : "disabled"}>${have >= node.ranks ? "Изучено" : "Изучить"}</button>
         <button type="button" class="btn-flee" data-close-sheet>Закрыть</button>
@@ -22005,7 +22450,7 @@ const UI = {
     const t = GameState.player ? Talents.ensure() : Talents.empty();
     const gold = GameState.gold || 0;
     const price = GameState.player ? Talents.respecPrice() : SKILL_SHOP.respecBase;
-    const spentTotal = t.spent.might + t.spent.stout + t.spent.ether;
+    const spentTotal = Talents.spentTotal(t);
     const rows = [
       `<div class="shop-row">
         <img alt="" src="${Art.named("item_respec_scroll.webp")}">
