@@ -1566,6 +1566,31 @@ html.reduce-motion .fighter-enemy.is-telegraph .fighter-art-wrap { animation: no
 .set-row .set-bits { color: #9ec9c4; }
 .set-row.is-off { opacity: 0.42; }
 .set-empty { font-size: 0.78rem; color: #9aa7ab; line-height: 1.4; margin: 0; }
+.inv-item.r-mythic, .equip-slot.r-mythic, .eq-slot.r-mythic, .forge-item.r-mythic { box-shadow: inset 3px 0 0 #ff5a3c, inset 0 0 0 1px rgba(255,90,60,0.75), 0 0 16px rgba(255,90,60,0.28); }
+.loot-item.r-mythic { box-shadow: 0 0 0 1px #ff5a3c, 0 0 20px rgba(255,90,60,0.55); }
+.bag-cell.r-mythic { box-shadow: inset 0 0 0 2px rgba(255,90,60,0.95), 0 0 12px rgba(255,90,60,0.4); }
+.rare-tag.r-mythic { color: #ffb19e; background: rgba(255,90,60,0.22); }
+.reward-row.r-mythic .reward-name { color: #ff7a5c; }
+.forge-rare.r-mythic.is-on { border-color: #ff5a3c; color: #ffb19e; }
+.forge-lvl { margin: 0 0 10px; padding: 9px 11px; border-radius: 12px; background: linear-gradient(180deg, rgba(36,24,12,0.9), rgba(12,12,12,0.9)); border: 1px solid rgba(212,162,74,0.45); }
+.forge-lvl .top { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.82rem; color: #c5d0d2; }
+.forge-lvl .top b { color: #f0d48a; font-size: 1rem; }
+.forge-lvl .bar { height: 6px; border-radius: 4px; background: rgba(255,255,255,0.08); margin: 6px 0 5px; overflow: hidden; }
+.forge-lvl .bar i { display: block; height: 100%; background: linear-gradient(90deg, #8c6a2a, #ffb84a); }
+.forge-lvl .next { font-size: 0.72rem; color: #9aa7ab; }
+.forge-rare.is-lock { opacity: 0.5; }
+.forge-rare small { display: block; font-size: 0.6rem; color: #9aa7ab; }
+.forge-recipe { display: grid; grid-template-columns: 46px 1fr; gap: 9px; align-items: center; padding: 8px 10px; margin-bottom: 8px; border-radius: 12px; background: rgba(8,12,14,0.6); border: 1px solid rgba(255,255,255,0.08); }
+.forge-recipe.is-alloy { border-color: rgba(255,90,60,0.35); }
+.forge-recipe.is-lock { opacity: 0.55; }
+.forge-recipe img { width: 46px; height: 46px; border-radius: 10px; object-fit: cover; }
+.forge-recipe .name { font-size: 0.86rem; color: #e8eef0; font-weight: 600; }
+.forge-recipe .need { font-size: 0.72rem; color: #9aa7ab; margin-top: 2px; line-height: 1.35; }
+.forge-recipe .need .lack { color: #ff8a70; }
+.forge-recipe .need .ok { color: #9ee0b8; }
+.forge-recipe .acts { grid-column: 1 / -1; display: flex; gap: 6px; }
+.forge-recipe .acts .forge-act { flex: 1; }
+.forge-sub { font-size: 0.8rem; color: #e8d5a3; margin: 12px 0 6px; letter-spacing: 0.03em; }
 .forge-flash {
   margin: 0 0 10px;
   padding: 8px 10px;
@@ -11080,13 +11105,14 @@ const BAG_BASE_SLOTS = 20;
 const BAG_MAX_UPGRADES = 80; // до 100 ячеек, по одной
 const HUNT_BOSS_EVERY = 10;
 const HUNT_DEATH_GOLD_PENALTY = 0.15;
-const HUNT_RARITIES = ["common", "uncommon", "rare", "epic", "legendary"];
+const HUNT_RARITIES = ["common", "uncommon", "rare", "epic", "legendary", "mythic"];
 const HUNT_RARITY_NAME = {
   common: "Обычный",
   uncommon: "Необычный",
   rare: "Редкий",
   epic: "Эпический",
-  legendary: "Легендарный"
+  legendary: "Легендарный",
+  mythic: "Мифический"
 };
 const HUNT_PLUS_RES = [0, 2, 3, 4, 6, 9];
 const HUNT_LOC_MAP = {
@@ -11378,10 +11404,144 @@ const Forge = {
   selectedId: null,
   flash: null,
   FAIL_PCT: [0, 0, 0, 0, 8, 15, 25, 35, 45, 55, 65],
-  CRAFT_MATS: { common: 3, uncommon: 5, rare: 8, epic: 12, legendary: 18 },
-  CRAFT_ETHER: { common: 0, uncommon: 0, rare: 1, epic: 2, legendary: 5 },
-  CRAFT_GOLD_MUL: { common: 6, uncommon: 12, rare: 22, epic: 40, legendary: 70 },
+  CRAFT_MATS: { common: 3, uncommon: 5, rare: 8, epic: 12, legendary: 18, mythic: 24 },
+  CRAFT_ETHER: { common: 0, uncommon: 0, rare: 1, epic: 2, legendary: 5, mythic: 10 },
+  CRAFT_GOLD_MUL: { common: 6, uncommon: 12, rare: 22, epic: 40, legendary: 70, mythic: 120 },
   PLUS_CAP: 10,
+
+  // ---- уровень кузни (у каждого героя свой) ----
+  state() {
+    const p = GameState.player;
+    if (!p) return { lvl: 1, xp: 0 };
+    if (!p.forge || typeof p.forge !== "object") p.forge = { lvl: 1, xp: 0 };
+    p.forge.lvl = Math.max(1, Math.min(FORGE_MAX_LEVEL, Math.trunc(Number(p.forge.lvl) || 1)));
+    p.forge.xp = Math.max(0, Math.trunc(Number(p.forge.xp) || 0));
+    return p.forge;
+  },
+
+  xpNeed(lvl) {
+    return 25 * lvl + 2 * lvl * lvl;
+  },
+
+  level() {
+    return this.state().lvl;
+  },
+
+  // начисляет опыт; возвращает текст о новых уровнях и открытиях
+  gainXp(n) {
+    const st = this.state();
+    let note = "";
+    if (st.lvl >= FORGE_MAX_LEVEL) return note;
+    st.xp += Math.max(0, Math.round(n));
+    const ups = [];
+    while (st.lvl < FORGE_MAX_LEVEL && st.xp >= this.xpNeed(st.lvl)) {
+      st.xp -= this.xpNeed(st.lvl);
+      st.lvl += 1;
+      ups.push(st.lvl);
+    }
+    if (st.lvl >= FORGE_MAX_LEVEL) st.xp = 0;
+    if (ups.length) {
+      const opened = [];
+      ups.forEach((L) => {
+        Object.entries(FORGE_RARITY_LEVEL).forEach(([r, need]) => { if (need === L) opened.push(FORGE_GEAR_NAME[r].toLowerCase() + " снаряжение"); });
+        if (L === FORGE_ALLOY_LEVEL) opened.push("сплавы");
+      });
+      note = " Кузня достигла " + st.lvl + " уровня!" + (opened.length ? " Открыто: " + opened.join(", ") + "." : "");
+    }
+    return note;
+  },
+
+  nextUnlock() {
+    const L = this.level();
+    const list = [];
+    Object.entries(FORGE_RARITY_LEVEL).forEach(([r, need]) => { if (need > L) list.push({ lvl: need, text: FORGE_GEAR_NAME[r] + " снаряжение" }); });
+    if (FORGE_ALLOY_LEVEL > L) list.push({ lvl: FORGE_ALLOY_LEVEL, text: "Сплавы" });
+    list.sort((a, b) => a.lvl - b.lvl);
+    return list[0] || null;
+  },
+
+  have(id) {
+    return Math.max(0, Math.trunc(Number(GameState.inventory[id]) || 0));
+  },
+
+  take(id, n) {
+    GameState.inventory[id] = this.have(id) - n;
+    if (GameState.inventory[id] <= 0) delete GameState.inventory[id];
+  },
+
+  // ---- ступень 1: закалка ----
+  refineCheck(matId, times) {
+    const m = FORGE_MATS[matId];
+    const k = Math.max(1, Math.trunc(times || 1));
+    if (!m) return { ok: false, message: "Неизвестный материал" };
+    const cost = { res: FORGE_REFINE.res * k, scrap: FORGE_REFINE.scrap * k, gold: FORGE_REFINE.gold * k };
+    if (this.have(m.from) < cost.res) return { ok: false, message: "Не хватает: " + ((ITEMS[m.from] || {}).name || m.from) + " ×" + cost.res, cost };
+    if (this.have("res_scrap_ether") < cost.scrap) return { ok: false, message: "Не хватает обломков эфира ×" + cost.scrap, cost };
+    if ((GameState.gold || 0) < cost.gold) return { ok: false, message: "Не хватает золота (" + cost.gold + ")", cost };
+    return { ok: true, cost };
+  },
+
+  refineMax(matId) {
+    const m = FORGE_MATS[matId];
+    if (!m) return 0;
+    return Math.max(0, Math.min(
+      Math.floor(this.have(m.from) / FORGE_REFINE.res),
+      Math.floor(this.have("res_scrap_ether") / FORGE_REFINE.scrap),
+      Math.floor((GameState.gold || 0) / FORGE_REFINE.gold)
+    ));
+  },
+
+  refine(matId, times) {
+    const k = Math.max(1, Math.trunc(times || 1));
+    const chk = this.refineCheck(matId, k);
+    if (!chk.ok) return { success: false, message: chk.message };
+    const m = FORGE_MATS[matId];
+    this.take(m.from, chk.cost.res);
+    this.take("res_scrap_ether", chk.cost.scrap);
+    GameState.gold -= chk.cost.gold;
+    Game.addItem(matId, k);
+    const xp = FORGE_XP.refine * k;
+    const note = this.gainXp(xp);
+    Game.save();
+    return { success: true, xp, message: "Получено: " + m.name + " ×" + k + ". +" + xp + " опыта кузни." + note };
+  },
+
+  // ---- ступень 2: сплав ----
+  alloyCheck(alloyId) {
+    const a = FORGE_ALLOYS[alloyId];
+    if (!a) return { ok: false, message: "Неизвестный сплав" };
+    if (this.level() < FORGE_ALLOY_LEVEL) return { ok: false, message: "Сплавы открываются на " + FORGE_ALLOY_LEVEL + " уровне кузни" };
+    for (const [id, n] of Object.entries(a.needs)) {
+      if (this.have(id) < n) return { ok: false, message: "Не хватает: " + ((ITEMS[id] || {}).name || id) + " ×" + n };
+    }
+    if ((GameState.gold || 0) < FORGE_ALLOY_COST.gold) return { ok: false, message: "Не хватает золота (" + FORGE_ALLOY_COST.gold + ")" };
+    if ((GameState.etherit || 0) < FORGE_ALLOY_COST.etherit) return { ok: false, message: "Не хватает эфирита (" + FORGE_ALLOY_COST.etherit + ")" };
+    return { ok: true };
+  },
+
+  makeAlloy(alloyId) {
+    const chk = this.alloyCheck(alloyId);
+    if (!chk.ok) return { success: false, message: chk.message };
+    const a = FORGE_ALLOYS[alloyId];
+    Object.entries(a.needs).forEach(([id, n]) => this.take(id, n));
+    GameState.gold -= FORGE_ALLOY_COST.gold;
+    GameState.etherit = Math.max(0, (GameState.etherit || 0) - FORGE_ALLOY_COST.etherit);
+    Game.addItem(alloyId, 1);
+    const note = this.gainXp(FORGE_XP.alloy);
+    Game.save();
+    return { success: true, xp: FORGE_XP.alloy, message: "Выплавлен «" + a.name + "». +" + FORGE_XP.alloy + " опыта кузни." + note };
+  },
+
+  zoneMat(zoneId) {
+    const z = Hunt.get(zoneId);
+    if (!z) return null;
+    return Object.keys(FORGE_MATS).find(id => FORGE_MATS[id].from === z.resource) || null;
+  },
+
+  zoneAlloy(zoneId) {
+    return Object.keys(FORGE_ALLOYS).find(id => FORGE_ALLOYS[id].set === zoneId) || null;
+  },
+
 
   setOf(zoneId) {
     return GEAR_SETS[zoneId] || null;
@@ -11433,7 +11593,11 @@ const Forge = {
       resN: this.CRAFT_MATS[rarity] || 5,
       etherit: this.CRAFT_ETHER[rarity] || 0,
       gold: Math.round(lv * (this.CRAFT_GOLD_MUL[rarity] || 12)),
-      level: lv
+      level: lv,
+      matId: FORGE_RARITY_MATS[rarity] ? this.zoneMat(zoneId) : null,
+      matN: FORGE_RARITY_MATS[rarity] || 0,
+      alloyId: rarity === "mythic" ? this.zoneAlloy(zoneId) : null,
+      alloyN: rarity === "mythic" ? 3 : 0
     };
   },
 
@@ -11444,13 +11608,17 @@ const Forge = {
     if (!EQUIP_SLOTS.includes(slot)) return { ok: false, message: "Неизвестный слот." };
     if (!HUNT_RARITY_NAME[rarity]) return { ok: false, message: "Неизвестная редкость." };
     const cost = this.craftCost(zoneId, rarity);
+    const needLvl = FORGE_RARITY_LEVEL[rarity] || 1;
+    if (this.level() < needLvl) return { ok: false, message: FORGE_GEAR_NAME[rarity] + " снаряжение открывается на " + needLvl + " уровне кузни.", cost };
     if ((GameState.gold || 0) < cost.gold) return { ok: false, message: "Не хватает золота (" + cost.gold + ").", cost };
     if (cost.etherit && (GameState.etherit || 0) < cost.etherit) return { ok: false, message: "Не хватает эфирита (" + cost.etherit + ").", cost };
     if (cost.resId && (GameState.inventory[cost.resId] || 0) < cost.resN) {
       const rname = (Game.itemDef(cost.resId) || {}).name || cost.resId;
       return { ok: false, message: "Не хватает: " + rname + " ×" + cost.resN, cost };
     }
-    if (Hunt.inventoryFull()) return { ok: false, message: "Сумка полна. Разберите ненужное.", cost };
+    if (cost.matId && this.have(cost.matId) < cost.matN) return { ok: false, message: "Не хватает: " + ITEMS[cost.matId].name + " ×" + cost.matN, cost };
+    if (cost.alloyId && this.have(cost.alloyId) < cost.alloyN) return { ok: false, message: "Не хватает: " + ITEMS[cost.alloyId].name + " ×" + cost.alloyN, cost };
+    if (Hunt.inventoryFull()) return { ok: false, message: "Рюкзак полон. Разберите ненужное или купите ячейку.", cost };
     return { ok: true, cost, zone: z };
   },
 
@@ -11464,6 +11632,8 @@ const Forge = {
       GameState.inventory[cost.resId] -= cost.resN;
       if (GameState.inventory[cost.resId] <= 0) delete GameState.inventory[cost.resId];
     }
+    if (cost.matId) this.take(cost.matId, cost.matN);
+    if (cost.alloyId) this.take(cost.alloyId, cost.alloyN);
     const bonus = Hunt.bonusFor(slot, rarity, cost.level);
     const id = Hunt.newItemId();
     const rec = { s: slot, r: rarity, l: cost.level, b: bonus, p: 0, z: zoneId, c: 1 };
@@ -11473,7 +11643,10 @@ const Forge = {
     if (typeof Game !== "undefined") Game.save();
     const def = Game.itemDef(id);
     if (typeof Dailies !== "undefined") Dailies.note("craft", { n: 1 });
-    return { success: true, message: "Выковано «" + def.name + "».", itemId: id };
+    const xp = FORGE_XP[rarity] || 10;
+    const note = this.gainXp(xp);
+    Game.save();
+    return { success: true, xp, message: "Выковано «" + def.name + "». +" + xp + " опыта кузни." + note, itemId: id };
   },
 
   enhanceCost(def, nextPlus) {
@@ -11816,7 +11989,7 @@ const Hunt = {
       const def = Game.itemDef(id);
       if (!def || !(inv[id] > 0)) return;
       if (def.slot) n += Math.max(0, Math.trunc(Number(inv[id]) || 0));
-      else if (def.type === "resource") n += 1;
+      else if (def.type === "resource" && !def.forgeMat) n += 1;
     });
     return n;
   },
@@ -12059,7 +12232,7 @@ const Hunt = {
   },
 
   bonusFor(slot, rarity, level) {
-    const mul = { common: 1, uncommon: 1.25, rare: 1.55, epic: 1.95, legendary: 2.5 }[rarity] || 1;
+    const mul = { common: 1, uncommon: 1.25, rare: 1.55, epic: 1.95, legendary: 2.5, mythic: 3.2 }[rarity] || 1;
     const lv = 0.55 + level * 0.28;
     const n = (base) => Math.max(1, Math.round(base * lv * mul));
     const tables = {
@@ -12209,7 +12382,8 @@ const Hunt = {
       uncommon: { scrap: 1, zone: 1 },
       rare: { scrap: 2, zone: 2 },
       epic: { scrap: 3, zone: 3 },
-      legendary: { scrap: 5, zone: 4 }
+      legendary: { scrap: 5, zone: 4 },
+      mythic: { scrap: 8, zone: 6 }
     };
     const row = table[rarity] || table.common;
     const out = {};
@@ -12439,6 +12613,45 @@ const Hunt = {
 
 Object.keys(HUNT_RESOURCES).forEach(id => {
   if (!ITEMS[id]) ITEMS[id] = HUNT_RESOURCES[id];
+});
+// ---- Кузня: закалка ресурсов и сплавы ----
+// Ступень 1: 5 ресурсов зоны + обломки эфира -> закалённый материал.
+// Ступень 2: закалённые материалы двух-трёх зон -> сплав для мифического снаряжения своего набора.
+const FORGE_MATS = {
+  mat_ether_dust: { from: "res_ether_dust", name: "Сгущённая пыль", desc: "Эфирная пыль, спрессованная жаром горна." },
+  mat_crystal_shard: { from: "res_crystal_shard", name: "Огранённый кристалл", desc: "Латунный кристалл, огранённый до чистого блеска." },
+  mat_rune_ingot: { from: "res_rune_ingot", name: "Рунная заготовка", desc: "Рунические слитки, сведённые в одну заготовку." },
+  mat_void_thread: { from: "res_void_thread", name: "Пустотное полотно", desc: "Нити пустоты, сплетённые в плотную ткань." },
+  mat_sky_glass: { from: "res_sky_glass", name: "Небесная линза", desc: "Небесное стекло, отшлифованное в линзу." },
+  mat_spark_core: { from: "res_spark_core", name: "Сплетённая искра", desc: "Несколько ядер искры, сжатых в одно." },
+  mat_slag_ingot: { from: "res_slag_ingot", name: "Закалённый шлак", desc: "Шлаковые слитки, перекованные в прочную полосу." },
+  mat_memory_plate: { from: "res_memory_plate", name: "Сплавленная память", desc: "Пластины памяти, сплавленные в одну." },
+  mat_keel_iron: { from: "res_keel_iron", name: "Кованое килевое железо", desc: "Килевое железо, выбитое молотом от соли пустоты." },
+  mat_mirror_glass: { from: "res_mirror_glass", name: "Зеркальный сердечник", desc: "Зеркальные грани, собранные в сердечник." },
+  mat_night_core: { from: "res_night_core", name: "Ночной кристалл", desc: "Ночные ядра, застывшие в кристалл." }
+};
+const FORGE_ALLOYS = {
+  alloy_abyss: { set: "abyss_foundries", name: "Сплав Горна", desc: "Шлак и искра в одном слитке. Основа мифических вещей Горна Бездны.", needs: { mat_slag_ingot: 3, mat_spark_core: 3 } },
+  alloy_archives: { set: "mute_archives", name: "Сплав Канона", desc: "Память и руны в одном слитке. Основа мифических вещей Немого Канона.", needs: { mat_memory_plate: 3, mat_rune_ingot: 3 } },
+  alloy_keel: { set: "rift_keel", name: "Сплав Киля", desc: "Килевое железо, прошитое пустотой. Основа мифических вещей Клятвы Киля.", needs: { mat_keel_iron: 3, mat_void_thread: 3 } },
+  alloy_cortex: { set: "mirror_cortex", name: "Сплав Кортекса", desc: "Зеркало и небесное стекло в одном слитке. Основа мифических вещей Лика Кортекса.", needs: { mat_mirror_glass: 3, mat_sky_glass: 3 } },
+  alloy_meridian: { set: "black_meridian", name: "Сплав Меридиана", desc: "Ночь, кристалл и пыль улиц. Основа мифических вещей Обета Меридиана.", needs: { mat_night_core: 3, mat_crystal_shard: 3, mat_ether_dust: 3 } }
+};
+const FORGE_REFINE = { res: 5, scrap: 1, gold: 40 };
+const FORGE_ALLOY_COST = { gold: 300, etherit: 1 };
+// уровень кузни, с которого открывается редкость
+const FORGE_RARITY_LEVEL = { common: 1, uncommon: 1, rare: 2, epic: 5, legendary: 9, mythic: 13 };
+const FORGE_ALLOY_LEVEL = 4;
+const FORGE_GEAR_NAME = { common: "Обычное", uncommon: "Необычное", rare: "Редкое", epic: "Эпическое", legendary: "Легендарное", mythic: "Мифическое" };
+const FORGE_MAX_LEVEL = 15;
+const FORGE_XP = { refine: 4, alloy: 12, common: 8, uncommon: 12, rare: 20, epic: 35, legendary: 60, mythic: 120 };
+// закалённые материалы для редких вещей: сверх ресурсов зоны
+const FORGE_RARITY_MATS = { epic: 2, legendary: 4, mythic: 6 };
+Object.entries(FORGE_MATS).forEach(([id, m]) => {
+  ITEMS[id] = { id, name: m.name, description: m.desc + " Ступень 1 кузни.", type: "resource", stackable: true, forgeMat: 1 };
+});
+Object.entries(FORGE_ALLOYS).forEach(([id, a]) => {
+  ITEMS[id] = { id, name: a.name, description: a.desc, type: "resource", stackable: true, forgeMat: 2 };
 });
 
 
@@ -20242,6 +20455,26 @@ const UI = {
         this.renderForge();
         return;
       }
+      const ref = e.target.closest("[data-action='forge-refine']");
+      if (ref) {
+        const result = Forge.refine(ref.dataset.target, Number(ref.dataset.n) || 1);
+        Forge.flash = { ok: result.success, text: result.message };
+        this.addLog(result.message);
+        this.renderPlayerPanel();
+        this.renderInventory();
+        this.renderForge();
+        return;
+      }
+      const alloy = e.target.closest("[data-action='forge-alloy']");
+      if (alloy) {
+        const result = Forge.makeAlloy(alloy.dataset.target);
+        Forge.flash = { ok: result.success, text: result.message };
+        this.addLog(result.message);
+        this.renderPlayerPanel();
+        this.renderInventory();
+        this.renderForge();
+        return;
+      }
       const enh = e.target.closest("[data-action='forge-enhance']");
       if (enh) {
         const result = Hunt.enhanceItem(enh.dataset.target);
@@ -21764,11 +21997,12 @@ const UI = {
     const flash = Forge.flash
       ? `<div class="forge-flash ${Forge.flash.ok ? "is-ok" : (Forge.flash.fail ? "is-fail" : "is-err")}">${this.escapeHtml(Forge.flash.text)}</div>`
       : "";
-    const tabs = [["craft", "Крафт"], ["enhance", "Усиление"], ["salvage", "Разбор"]].map(([id, label]) => {
+    const tabs = [["craft", "Ковка"], ["mats", "Материалы"], ["enhance", "Усиление"], ["salvage", "Разбор"]].map(([id, label]) => {
       return `<button type="button" class="inv-tab forge-tab${tab === id ? " is-on" : ""}" data-forge-tab="${id}">${label}</button>`;
     }).join("");
     let body = "";
     if (tab === "craft") body = this.renderForgeCraft();
+    else if (tab === "mats") body = this.renderForgeMats();
     else if (tab === "enhance") body = this.renderForgeEnhance();
     else body = this.renderForgeSalvage();
     root.innerHTML = `
@@ -21776,11 +22010,60 @@ const UI = {
         <button type="button" id="btn-forge-back" class="forge-back">Назад</button>
         <h2>Кузня</h2>
       </div>
-      <p class="forge-lead">Здесь из эфирита и трофеев новых зон куют наборные вещи, точат клинок и разбирают лишнее. Усиление никогда не уничтожает предмет.</p>
+      ${this.forgeLevelHtml()}
       ${flash}
       <div class="inv-tabs">${tabs}</div>
       ${body}
     `;
+  },
+
+  forgeLevelHtml() {
+    const st = Forge.state();
+    const max = st.lvl >= FORGE_MAX_LEVEL;
+    const need = Forge.xpNeed(st.lvl);
+    const next = Forge.nextUnlock();
+    return `<div class="forge-lvl">
+      <div class="top"><span>Уровень кузни</span><b>${st.lvl}${max ? " · макс." : ""}</b></div>
+      ${max ? "" : `<div class="bar"><i style="width:${Math.min(100, Math.round(st.xp / need * 100))}%"></i></div>`}
+      <div class="next">${max ? "Кузня прокачана до предела." : `Опыт: ${st.xp} / ${need}. Опыт дают закалка, сплавы и каждая выкованная вещь.`}${next ? ` Дальше: ${this.escapeHtml(next.text)} на ${next.lvl} ур.` : ""}</div>
+    </div>`;
+  },
+
+  forgeNeedHtml(id, n) {
+    const have = Forge.have(id);
+    const name = (ITEMS[id] || {}).name || id;
+    return `<span class="${have >= n ? "ok" : "lack"}">${this.escapeHtml(name)} ${have}/${n}</span>`;
+  },
+
+  renderForgeMats() {
+    const art = (id) => `<img class="art" alt="" src="${Art.file("item", id)}" data-fallback="${Art.named("item_minor_shard.webp")}" onerror="if(this.dataset.fallback&&this.src.indexOf('item_minor_shard')<0){this.src=this.dataset.fallback}else{this.classList.add('art-failed')}">`;
+    let html = `<p class="forge-hint">Материалы и сплавы хранятся в кузне и не занимают ячейки рюкзака.</p><p class="forge-hint">Ступень 1: закалите ресурсы зон в материалы. Материалы нужны для эпических и легендарных вещей, а из них плавят сплавы.</p>`;
+    html += Object.entries(FORGE_MATS).map(([id, m]) => {
+      const chk = Forge.refineCheck(id, 1);
+      const max = Forge.refineMax(id);
+      const five = Math.min(5, max);
+      return `<div class="forge-recipe">
+        ${art(id)}
+        <div><div class="name">${this.escapeHtml(m.name)} <span class="loot-cmp">×${Forge.have(id)}</span></div>
+        <div class="need">${this.forgeNeedHtml(m.from, FORGE_REFINE.res)} · ${this.forgeNeedHtml("res_scrap_ether", FORGE_REFINE.scrap)} · ${FORGE_REFINE.gold} зол.</div></div>
+        <div class="acts"><button type="button" class="forge-act" data-action="forge-refine" data-target="${id}" data-n="1" ${chk.ok ? "" : "disabled"}>Закалить</button>
+        <button type="button" class="forge-act" data-action="forge-refine" data-target="${id}" data-n="${Math.max(1, five)}" ${five >= 2 ? "" : "disabled"}>×${Math.max(2, five)}</button></div>
+      </div>`;
+    }).join("");
+    const lockA = Forge.level() < FORGE_ALLOY_LEVEL;
+    html += `<p class="forge-sub">Ступень 2: сплавы${lockA ? ` · откроются на ${FORGE_ALLOY_LEVEL} уровне кузни` : ""}</p>
+      <p class="forge-hint">Сплав нужен для мифического снаряжения своего набора. Каждый сплав: ${FORGE_ALLOY_COST.gold} зол. и ${FORGE_ALLOY_COST.etherit} эфирит.</p>`;
+    html += Object.entries(FORGE_ALLOYS).map(([id, a]) => {
+      const chk = Forge.alloyCheck(id);
+      const setName = (GEAR_SETS[a.set] || {}).name || "";
+      return `<div class="forge-recipe is-alloy${lockA ? " is-lock" : ""}">
+        ${art(id)}
+        <div><div class="name">${this.escapeHtml(a.name)} <span class="loot-cmp">×${Forge.have(id)}</span></div>
+        <div class="need">Для набора «${this.escapeHtml(setName)}». ${Object.entries(a.needs).map(([mid, n]) => this.forgeNeedHtml(mid, n)).join(" · ")}</div></div>
+        <div class="acts"><button type="button" class="forge-act" data-action="forge-alloy" data-target="${id}" ${chk.ok ? "" : "disabled"}>Выплавить</button></div>
+      </div>`;
+    }).join("");
+    return html;
   },
 
   renderForgeCraft() {
@@ -21799,8 +22082,11 @@ const UI = {
     const slots = EQUIP_SLOTS.map((s) => {
       return `<button type="button" class="forge-slot${slot === s ? " is-on" : ""}" data-craft-slot="${s}">${this.escapeHtml(shortSlot[s] || SLOT_NAMES[s] || s)}</button>`;
     }).join("");
+    const flvl = Forge.level();
     const rares = HUNT_RARITIES.map((r) => {
-      return `<button type="button" class="forge-rare r-${r}${rarity === r ? " is-on" : ""}" data-craft-rare="${r}">${this.escapeHtml(HUNT_RARITY_NAME[r])}</button>`;
+      const need = FORGE_RARITY_LEVEL[r] || 1;
+      const lock = flvl < need;
+      return `<button type="button" class="forge-rare r-${r}${rarity === r ? " is-on" : ""}${lock ? " is-lock" : ""}" data-craft-rare="${r}">${this.escapeHtml(HUNT_RARITY_NAME[r])}${lock ? `<small>кузня ${need} ур.</small>` : ""}</button>`;
     }).join("");
     const chk = Forge.canCraft(zoneId, slot, rarity);
     const cost = chk.cost || Forge.craftCost(zoneId, rarity);
@@ -21816,9 +22102,12 @@ const UI = {
     Art.preload(Art.file("item", artId));
     const costHtml = `<div><span class="k">Золото</span><span class="v"><strong>${cost.gold}</strong> / ${GameState.gold || 0}</span></div>
       <div><span class="k">Эфирит</span><span class="v">${cost.etherit ? `<strong>${cost.etherit}</strong> / ${GameState.etherit || 0}` : "не нужен"}</span></div>
-      <div><span class="k">${this.escapeHtml(rname)}</span><span class="v"><strong>×${cost.resN}</strong> / ${haveRes}</span></div>`;
+      <div><span class="k">${this.escapeHtml(rname)}</span><span class="v"><strong>×${cost.resN}</strong> / ${haveRes}</span></div>
+      ${cost.matId ? `<div><span class="k">${this.escapeHtml(ITEMS[cost.matId].name)}</span><span class="v"><strong>×${cost.matN}</strong> / ${Forge.have(cost.matId)}</span></div>` : ""}
+      ${cost.alloyId ? `<div><span class="k">${this.escapeHtml(ITEMS[cost.alloyId].name)}</span><span class="v"><strong>×${cost.alloyN}</strong> / ${Forge.have(cost.alloyId)}</span></div>` : ""}
+      <div><span class="k">Опыт кузни</span><span class="v">+${FORGE_XP[rarity] || 10}</span></div>`;
     return `
-      <p class="forge-hint">${this.escapeHtml((set && set.name) || "")} · ${(z && this.escapeHtml(z.name)) || ""}. Крафт открывается вместе с зоной.</p>
+      <p class="forge-hint">${this.escapeHtml((set && set.name) || "")} · ${(z && this.escapeHtml(z.name)) || ""}. Ковка набора открывается вместе с зоной. Эпическим и лучшим вещам нужны материалы, мифическим ещё и сплав.</p>
       <div class="forge-zones">${zones}</div>
       <div class="forge-slots">${slots}</div>
       <div class="forge-rares">${rares}</div>
@@ -21924,7 +22213,7 @@ const UI = {
         <button type="button" class="bag-btn bag-salvage${this._bagConfirm ? " is-confirm" : ""}" data-action="salvage-worse" ${worse ? "" : "disabled"}>${this._bagConfirm ? "Точно разобрать " + worse + " шт.?" : "Разобрать всё хуже надетого" + (worse ? " (" + worse + ")" : "")}</button>
       </div>`;
       const cells = [];
-      const order = { legendary: 0, epic: 1, rare: 2, uncommon: 3, common: 4 };
+      const order = { mythic: -1, legendary: 0, epic: 1, rare: 2, uncommon: 3, common: 4 };
       const gear = items.filter(([id, n]) => { const d = Game.itemDef(id); return d && d.slot && n > 0 && /^[a-z0-9_]+$/.test(id); })
         .sort((a, b) => (order[itemRarity(a[0])] ?? 5) - (order[itemRarity(b[0])] ?? 5));
       gear.forEach(([id, n]) => {
@@ -21935,7 +22224,7 @@ const UI = {
           cells.push(`<button type="button" class="bag-cell r-${rare}" data-bag-item="${id}">${icon(id, def)}${def.plus ? `<span class="bc-plus">+${def.plus}</span>` : ""}${mark ? `<span class="bc-mark is-${mark}">${mark === "up" ? "▲" : "▼"}</span>` : ""}</button>`);
         }
       });
-      items.filter(([id, n]) => { const d = Game.itemDef(id); return d && d.type === "resource" && n > 0 && /^[a-z0-9_]+$/.test(id); })
+      items.filter(([id, n]) => { const d = Game.itemDef(id); return d && d.type === "resource" && !d.forgeMat && n > 0 && /^[a-z0-9_]+$/.test(id); })
         .forEach(([id, n]) => {
           const def = Game.itemDef(id);
           cells.push(`<button type="button" class="bag-cell is-res" data-bag-item="${id}">${icon(id, def)}<span class="bc-count">${Number(n) || 0}</span></button>`);
