@@ -1347,6 +1347,24 @@ html.reduce-motion .fighter-enemy.is-telegraph .fighter-art-wrap { animation: no
   color: #c5d0d2;
 }
 .inv-tab.is-on { background: rgba(90,168,255,0.16); border-color: rgba(90,168,255,0.4); color: #e8eef0; }
+.bag-box { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: rgba(8,12,14,0.6); border: 1px solid rgba(212,162,74,0.28); }
+.bag-box.is-full { border-color: rgba(220,90,70,0.55); }
+.bag-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.82rem; color: #c5d0d2; }
+.bag-top b { color: #e8d5a3; font-size: 0.95rem; }
+.bag-box.is-full .bag-top b { color: #ff8a70; }
+.bag-meter { height: 6px; border-radius: 4px; background: rgba(255,255,255,0.08); margin: 6px 0 8px; overflow: hidden; }
+.bag-meter i { display: block; height: 100%; background: linear-gradient(90deg, #8c6a2a, #d4a24a); }
+.bag-box.is-full .bag-meter i { background: linear-gradient(90deg, #8a3326, #dc5a46); }
+.bag-full { margin: 0 0 8px; font-size: 0.76rem; color: #ffb2a1; }
+.bag-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.bag-btn { padding: 8px 6px; border-radius: 10px; font-size: 0.78rem; line-height: 1.2; border: 1px solid rgba(255,255,255,0.14); background: rgba(20,28,32,0.9); color: #e8eef0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.bag-btn small { font-size: 0.66rem; color: #c9b27a; }
+.bag-btn:disabled { opacity: 0.45; }
+.bag-salvage { border-color: rgba(220,90,70,0.45); }
+.bag-salvage.is-confirm { background: rgba(160,50,36,0.85); border-color: #dc5a46; }
+.bag-up { border-color: rgba(212,162,74,0.5); }
+.bag-max { font-size: 0.74rem; color: #9aa6a8; align-self: center; text-align: center; }
+.bag-hint { margin: 8px 0 0; font-size: 0.68rem; color: #8b9799; }
 .inv-warn {
   margin: 0 0 10px;
   padding: 8px 10px;
@@ -11014,6 +11032,10 @@ const HUNT_STAMINA_MAX = 100;
 const HUNT_STAMINA_MS = 3 * 60 * 1000;
 const HUNT_GEAR_CAP = 60;
 const HUNT_GEAR_WARN = 50;
+// Рюкзак: слоты занимает только снятое снаряжение. Расширение по 5 слотов, каждое дороже прошлого.
+const BAG_BASE_SLOTS = 20;
+const BAG_STEP = 5;
+const BAG_MAX_UPGRADES = 16;
 const HUNT_BOSS_EVERY = 10;
 const HUNT_DEATH_GOLD_PENALTY = 0.15;
 const HUNT_RARITIES = ["common", "uncommon", "rare", "epic", "legendary"];
@@ -11741,7 +11763,83 @@ const Hunt = {
   },
 
   inventoryFull() {
-    return this.uniqueGearCount() >= HUNT_GEAR_CAP;
+    return this.bagCount() >= this.bagCap();
+  },
+
+  bagCount() {
+    const inv = GameState.inventory || {};
+    let n = 0;
+    Object.keys(inv).forEach(id => {
+      const def = Game.itemDef(id);
+      if (def && def.slot && inv[id] > 0) n += Math.max(0, Math.trunc(Number(inv[id]) || 0));
+    });
+    return n;
+  },
+
+  bagUpgrades() {
+    const p = GameState.player;
+    return Math.max(0, Math.min(BAG_MAX_UPGRADES, Math.trunc(Number(p && p.bagUpgrades) || 0)));
+  },
+
+  bagCap() {
+    return BAG_BASE_SLOTS + BAG_STEP * this.bagUpgrades();
+  },
+
+  // цена n-го расширения (с нуля) растёт квадратично
+  bagUpgradeCost(n) {
+    const k = Math.max(0, Math.trunc(n));
+    return { gold: 400 * (k + 1) * (k + 1), scrap: 10 * (k + 1) + 5 * k * k };
+  },
+
+  upgradeBag() {
+    const p = GameState.player;
+    if (!p) return { success: false, message: "Нет героя" };
+    const n = this.bagUpgrades();
+    if (n >= BAG_MAX_UPGRADES) return { success: false, message: "Рюкзак уже расширен до предела" };
+    const cost = this.bagUpgradeCost(n);
+    if ((GameState.gold || 0) < cost.gold) return { success: false, message: "Не хватает золота: нужно " + cost.gold };
+    if ((GameState.inventory.res_scrap_ether || 0) < cost.scrap) return { success: false, message: "Не хватает обломков эфира: нужно " + cost.scrap };
+    GameState.gold -= cost.gold;
+    GameState.inventory.res_scrap_ether -= cost.scrap;
+    if (GameState.inventory.res_scrap_ether <= 0) delete GameState.inventory.res_scrap_ether;
+    p.bagUpgrades = n + 1;
+    Game.save();
+    return { success: true, message: "Рюкзак расширен до " + this.bagCap() + " слотов" };
+  },
+
+  // снаряжение в сумке, которое хуже надетого в том же слоте или не подходит классу
+  worseGear() {
+    const inv = GameState.inventory || {};
+    const eq = (GameState.player && GameState.player.equipment) || {};
+    const out = [];
+    Object.keys(inv).forEach(id => {
+      const def = Game.itemDef(id);
+      if (!def || !def.slot || !(inv[id] > 0)) return;
+      if (!canEquipHuntWeapon(def).ok) { out.push(id); return; }
+      const wornId = eq[def.slot];
+      const worn = wornId && Game.itemDef(wornId);
+      if (!worn) return;
+      if (this.score(def.bonus) < this.score(worn.bonus) - 0.15) out.push(id);
+    });
+    return out;
+  },
+
+  salvageWorse() {
+    const ids = this.worseGear();
+    if (!ids.length) return { success: false, message: "Нечего разбирать: в сумке нет снаряжения хуже надетого" };
+    const total = {};
+    let count = 0;
+    ids.forEach(id => {
+      let left = Math.max(0, Math.trunc(Number(GameState.inventory[id]) || 0));
+      while (left-- > 0) {
+        const r = this.salvageItem(id, { noSave: true });
+        if (!r.success) break;
+        count += 1;
+        Object.entries(r.yield || {}).forEach(([rid, n]) => { total[rid] = (total[rid] || 0) + n; });
+      }
+    });
+    Game.save();
+    return { success: true, count, yield: total, message: "Разобрано предметов: " + count };
   },
 
   start(zoneId) {
@@ -12065,7 +12163,7 @@ const Hunt = {
     return out;
   },
 
-  salvageItem(itemId) {
+  salvageItem(itemId, opts) {
     const def = Game.itemDef(itemId);
     if (!def || !def.slot) return { success: false, message: "Это нельзя разобрать" };
     if (!GameState.inventory[itemId]) return { success: false, message: "Предмета нет в сумке" };
@@ -12079,7 +12177,7 @@ const Hunt = {
       delete GameState.itemCatalog[itemId];
     }
     Object.entries(yieldMap).forEach(([id, n]) => Game.addItem(id, n));
-    if (typeof Game !== "undefined") Game.save();
+    if (typeof Game !== "undefined" && !(opts && opts.noSave)) Game.save();
     const bits = Object.entries(yieldMap).map(([id, n]) => (Game.itemDef(id).name + " ×" + n));
     return { success: true, message: "Разобрано: " + bits.join(", "), yield: yieldMap };
   },
@@ -16363,6 +16461,7 @@ const Game = {
     this.ensureEquipment();
     const id = GameState.player.equipment[slot];
     if (!id) return { success: false, message: "Слот пуст" };
+    if (typeof Hunt !== "undefined" && Hunt.inventoryFull()) return { success: false, message: "Рюкзак полон. Разберите ненужное или расширьте рюкзак." };
     GameState.player.equipment[slot] = null;
     this.addItem(id, 1);
     this.recomputeGear();
@@ -16394,6 +16493,7 @@ const Game = {
       return { success: false, message: "Этот товар сейчас недоступен." };
     }
     if (offer.owned) return { success: false, message: "Этот предмет уже надет." };
+    if (typeof Hunt !== "undefined" && Hunt.inventoryFull()) return { success: false, message: "Рюкзак полон. Разберите ненужное или расширьте рюкзак." };
     const currency = "minor_divine_shard";
     if (!(GameState.inventory[currency] >= offer.price)) {
       return { success: false, message: "Не хватает Малых Божественных Осколков." };
@@ -19961,6 +20061,37 @@ const UI = {
         this.renderInventory();
         this.renderCharacter();
       }
+      if (btn.dataset.action === "salvage-worse") {
+        if (!this._bagConfirm) {
+          this._bagConfirm = true;
+          clearTimeout(this._bagConfirmTimer);
+          this._bagConfirmTimer = setTimeout(() => { this._bagConfirm = false; this.renderInventory(); }, 4000);
+          this.renderInventory();
+          return;
+        }
+        this._bagConfirm = false;
+        clearTimeout(this._bagConfirmTimer);
+        const result = Hunt.salvageWorse();
+        this.addLog(result.message);
+        this.renderPlayerPanel();
+        this.renderInventory();
+        if (result.success && typeof RewardPopup !== "undefined") {
+          RewardPopup.show({
+            title: "Разбор снаряжения",
+            lead: "Разобрано предметов: " + result.count,
+            items: Object.entries(result.yield).map(([id, n]) => ({ kind: "item", id, amount: n }))
+          });
+        }
+        return;
+      }
+      if (btn.dataset.action === "bag-upgrade") {
+        const result = Hunt.upgradeBag();
+        this.addLog(result.message);
+        if (typeof Toast !== "undefined" && Toast.show) Toast.show(result.message);
+        this.renderPlayerPanel();
+        this.renderInventory();
+        return;
+      }
       if (btn.dataset.action === "salvage") {
         const result = Hunt.salvageItem(btn.dataset.target);
         this.addLog(result.message);
@@ -21708,8 +21839,25 @@ const UI = {
     };
     const bitsOf = (def) => (typeof Hunt !== "undefined" ? Hunt.bonusBits(def && def.bonus || {}) : []);
     let html = "";
-    if (typeof Hunt !== "undefined" && Hunt.uniqueGearCount() >= HUNT_GEAR_WARN) {
-      html += `<div class="inv-warn">Снаряжения уже ${Hunt.uniqueGearCount()} из ${HUNT_GEAR_CAP}. Лишние находки будут разобраны на ресурсы. Разберите ненужное.</div>`;
+    if (tab === "gear" && typeof Hunt !== "undefined") {
+      const used = Hunt.bagCount();
+      const cap = Hunt.bagCap();
+      const n = Hunt.bagUpgrades();
+      const cost = Hunt.bagUpgradeCost(n);
+      const worse = Hunt.worseGear().reduce((a, id) => a + (Number(GameState.inventory[id]) || 0), 0);
+      const pct = Math.min(100, Math.round(used / Math.max(1, cap) * 100));
+      html += `<div class="bag-box${used >= cap ? " is-full" : ""}">
+        <div class="bag-top"><span>Слоты рюкзака</span><b>${used} / ${cap}</b></div>
+        <div class="bag-meter"><i style="width:${pct}%"></i></div>
+        ${used >= cap ? `<p class="bag-full">Рюкзак полон. Новые находки в охоте будут сразу разобраны на ресурсы.</p>` : ""}
+        <div class="bag-acts">
+          <button type="button" class="bag-btn bag-salvage${this._bagConfirm ? " is-confirm" : ""}" data-action="salvage-worse" ${worse ? "" : "disabled"}>${this._bagConfirm ? "Точно разобрать " + worse + "?" : "Разобрать всё хуже надетого" + (worse ? " (" + worse + ")" : "")}</button>
+          ${n < BAG_MAX_UPGRADES
+            ? `<button type="button" class="bag-btn bag-up" data-action="bag-upgrade">+${BAG_STEP} слотов<small>${cost.gold} зол. · ${cost.scrap} обл. эфира</small></button>`
+            : `<span class="bag-max">Рюкзак расширен до предела</span>`}
+        </div>
+        <p class="bag-hint">Слоты занимает только снятое снаряжение. Ресурсы и зелья места не занимают.</p>
+      </div>`;
     }
     if (tab === "gear") {
       const gear = items.filter(([id]) => {
