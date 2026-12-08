@@ -22,7 +22,11 @@ const PRECACHE_ART = [
   "/art/home_plaza.webp?v=" + ART_VERSION,
   "/art/create_sanctum.webp?v=" + ART_VERSION,
   "/art/create_pedestal.webp?v=" + ART_VERSION,
-  "/art/hero_wardrobe.webp?v=" + ART_VERSION
+  "/art/hero_wardrobe.webp?v=" + ART_VERSION,
+  "/art/nav_home.webp?v=" + ART_VERSION,
+  "/art/nav_pantheon.webp?v=" + ART_VERSION,
+  "/art/nav_backpack.webp?v=" + ART_VERSION,
+  "/art/nav_chat.webp?v=" + ART_VERSION
 ];
 
 self.addEventListener("install", (event) => {

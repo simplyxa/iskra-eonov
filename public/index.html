@@ -2275,6 +2275,39 @@ html.reduce-motion #btn-etherit-plus:active:not(:disabled) {
   border-color: transparent;
 }
 
+/* Иконки нижнего меню: сгенерированные эмблемы (тёмный металл, золотая инкрустация).
+   Неактивные — приглушены и обесцвечены; активная — полный цвет и бирюзовое свечение.
+   Иконка 28px рисуется поверх слота 22px (размер прежнего значка), поэтому подписи
+   всех пяти вкладок, включая «Персонаж», остаются на одной линии, а высота меню не меняется. */
+.nav-btn .nav-ico-slot {
+  position: relative;
+  display: block;
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+.nav-btn .nav-ico {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  display: block;
+  object-fit: contain;
+  pointer-events: none;
+  opacity: 0.78;
+  filter: saturate(0.62) brightness(0.95);
+  transition: opacity 0.18s ease, filter 0.18s ease;
+}
+.nav-btn.active .nav-ico {
+  opacity: 1;
+  filter: saturate(1.08) brightness(1.08)
+    drop-shadow(0 0 3px rgba(80, 215, 225, 0.6))
+    drop-shadow(0 0 8px rgba(62, 200, 192, 0.35));
+}
+
+
 /* Home: location fills the view, no side panel */
 #view-home .left-panel {
   border-right: none;
@@ -5394,11 +5427,11 @@ html.reduce-motion #chat-sheet .cs-back, html.reduce-motion #chat-sheet .cs-pane
 
     <nav class="hud-bottom" id="bottom-nav" aria-label="Главное меню">
       <button type="button" class="nav-btn active" data-view="home">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3.2 3 11h2v9h6v-6h2v6h6v-9h2L12 3.2z"/></svg>
+        <span class="nav-ico-slot" aria-hidden="true"><img class="nav-ico" src="/art/nav_home.webp?v=__ART_VERSION__" alt="" aria-hidden="true" draggable="false"></span>
         Главная
       </button>
       <button type="button" class="nav-btn" data-view="pantheon">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 20h16v-2H4v2zm1-4h2V9H5v7zm4 0h2V9H9v7zm4 0h2V9h-2v7zm4 0h2V9h-2v7zM3 8h18L12 3 3 8z"/></svg>
+        <span class="nav-ico-slot" aria-hidden="true"><img class="nav-ico" src="/art/nav_pantheon.webp?v=__ART_VERSION__" alt="" aria-hidden="true" draggable="false"></span>
         Пантеон
       </button>
       <button type="button" class="nav-btn nav-hero" data-view="character">
@@ -5406,11 +5439,11 @@ html.reduce-motion #chat-sheet .cs-back, html.reduce-motion #chat-sheet .cs-pane
         Персонаж
       </button>
       <button type="button" class="nav-btn" data-view="backpack">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 7V6a4 4 0 0 1 8 0v1h3v14H5V7h3zm2 0h4V6a2 2 0 0 0-4 0v1z"/></svg>
+        <span class="nav-ico-slot" aria-hidden="true"><img class="nav-ico" src="/art/nav_backpack.webp?v=__ART_VERSION__" alt="" aria-hidden="true" draggable="false"></span>
         Рюкзак
       </button>
       <button type="button" class="nav-btn" data-view="chat">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 4h16v11H7l-3 3V4zm3 3v2h10V7H7zm0 4v2h7v-2H7z"/></svg>
+        <span class="nav-ico-slot" aria-hidden="true"><img class="nav-ico" src="/art/nav_chat.webp?v=__ART_VERSION__" alt="" aria-hidden="true" draggable="false"></span>
         Чат
       </button>
     </nav>
