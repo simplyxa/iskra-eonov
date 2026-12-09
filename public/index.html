@@ -1579,6 +1579,8 @@ html.reduce-motion .fighter-enemy.is-telegraph .fighter-art-wrap { animation: no
 .forge-lvl .bar i { display: block; height: 100%; background: linear-gradient(90deg, #8c6a2a, #ffb84a); }
 .forge-lvl .next { font-size: 0.72rem; color: #9aa7ab; }
 .forge-rare.is-lock { opacity: 0.5; }
+.forge-zone small { display: block; font-size: 0.6rem; color: #9aa7ab; }
+.forge-zone.is-set small { color: #d4a24a; }
 .forge-rare small { display: block; font-size: 0.6rem; color: #9aa7ab; }
 .forge-recipe { display: grid; grid-template-columns: 46px 1fr; gap: 9px; align-items: center; padding: 8px 10px; margin-bottom: 8px; border-radius: 12px; background: rgba(8,12,14,0.6); border: 1px solid rgba(255,255,255,0.08); }
 .forge-recipe.is-alloy { border-color: rgba(255,90,60,0.35); }
@@ -11398,9 +11400,9 @@ const GEAR_SETS = {
 
 const Forge = {
   tab: "craft",
-  craftZone: "abyss_foundries",
+  craftZone: null,
   craftSlot: "mainhand",
-  craftRarity: "rare",
+  craftRarity: "common",
   selectedId: null,
   flash: null,
   FAIL_PCT: [0, 0, 0, 0, 8, 15, 25, 35, 45, 55, 65],
@@ -11585,6 +11587,14 @@ const Forge = {
     return { bonus: next, active, counts };
   },
 
+  // зона по уровню героя: самая высокая из открытых
+  defaultZone() {
+    const lvl = (GameState.player && GameState.player.level) || 1;
+    let best = HUNT_ZONES[0] && HUNT_ZONES[0].id;
+    HUNT_ZONES.forEach(z => { if (Hunt.unlocked(z) && (z.levelMin || 1) <= lvl) best = z.id; });
+    return best;
+  },
+
   craftCost(zoneId, rarity) {
     const z = typeof Hunt !== "undefined" ? Hunt.get(zoneId) : null;
     const lv = (z && (z.itemLevel || z.levelMin)) || 30;
@@ -11603,7 +11613,8 @@ const Forge = {
 
   canCraft(zoneId, slot, rarity) {
     const z = typeof Hunt !== "undefined" ? Hunt.get(zoneId) : null;
-    if (!z || !GEAR_SETS[zoneId]) return { ok: false, message: "Этот набор нельзя выковать." };
+    if (!z) return { ok: false, message: "Эту зону нельзя выбрать для ковки." };
+    if (rarity === "mythic" && !GEAR_SETS[zoneId]) return { ok: false, message: "Мифические вещи куются только для наборов зон с 30 уровня: в них нужен сплав.", cost: this.craftCost(zoneId, rarity) };
     if (!Hunt.unlocked(z)) return { ok: false, message: "Сначала откройте зону «" + z.name + "».", cost: this.craftCost(zoneId, rarity) };
     if (!EQUIP_SLOTS.includes(slot)) return { ok: false, message: "Неизвестный слот." };
     if (!HUNT_RARITY_NAME[rarity]) return { ok: false, message: "Неизвестная редкость." };
@@ -22067,14 +22078,15 @@ const UI = {
   },
 
   renderForgeCraft() {
-    const zoneId = Forge.craftZone || "abyss_foundries";
+    if (!Forge.craftZone || !Hunt.get(Forge.craftZone)) Forge.craftZone = Forge.defaultZone();
+    const zoneId = Forge.craftZone;
     const slot = Forge.craftSlot || "mainhand";
     const rarity = Forge.craftRarity || "rare";
-    const zones = Object.keys(GEAR_SETS).map((id) => {
-      const set = GEAR_SETS[id];
-      const z = Hunt.get(id);
-      const open = z && Hunt.unlocked(z);
-      return `<button type="button" class="forge-zone${zoneId === id ? " is-on" : ""}${open ? "" : " is-lock"}" data-craft-zone="${id}">${this.escapeHtml(set.name)}</button>`;
+    const zones = HUNT_ZONES.map((z) => {
+      const id = z.id;
+      const open = Hunt.unlocked(z);
+      const label = GEAR_SETS[id] ? GEAR_SETS[id].name : z.name;
+      return `<button type="button" class="forge-zone${zoneId === id ? " is-on" : ""}${open ? "" : " is-lock"}${GEAR_SETS[id] ? " is-set" : ""}" data-craft-zone="${id}">${this.escapeHtml(label)}<small>${z.itemLevel || z.levelMin} ур.</small></button>`;
     }).join("");
     const cid = currentClassId();
     const shortWeapon = { guardian: { mainhand: "Клинок", offhand: "Щит" }, void_herald: { mainhand: "Посох", offhand: "Сфера" }, dawn_blade: { mainhand: "Меч", offhand: "Парный" }, star_priest: { mainhand: "Скипетр", offhand: "Реликт" }, ether_shadow: { mainhand: "Кинжал", offhand: "Парный" } };
@@ -22107,7 +22119,7 @@ const UI = {
       ${cost.alloyId ? `<div><span class="k">${this.escapeHtml(ITEMS[cost.alloyId].name)}</span><span class="v"><strong>×${cost.alloyN}</strong> / ${Forge.have(cost.alloyId)}</span></div>` : ""}
       <div><span class="k">Опыт кузни</span><span class="v">+${FORGE_XP[rarity] || 10}</span></div>`;
     return `
-      <p class="forge-hint">${this.escapeHtml((set && set.name) || "")} · ${(z && this.escapeHtml(z.name)) || ""}. Ковка набора открывается вместе с зоной. Эпическим и лучшим вещам нужны материалы, мифическим ещё и сплав.</p>
+      <p class="forge-hint">${(z && this.escapeHtml(z.name)) || ""}${set ? " · набор «" + this.escapeHtml(set.name) + "»" : ""} · вещи ${cost.level} уровня из ресурса этой зоны. Зона открывается вместе с охотой в ней. Эпическим и лучшим вещам нужны закалённые материалы, мифическим ещё и сплав (только наборы с 30 уровня).</p>
       <div class="forge-zones">${zones}</div>
       <div class="forge-slots">${slots}</div>
       <div class="forge-rares">${rares}</div>
