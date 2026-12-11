@@ -59,5 +59,5 @@ const evil = await postThread(store, { playerId: id(5), category: "general", tit
 const eth = await store.getThread(evil.id);
 const html = renderThread(req, eth, await store.listPosts(eth.id, 0, 10), 1, 1);
 ok(!html.includes("<script>alert") && html.includes("&lt;script&gt;"), "thread html escaped");
-ok(renderHome(req, await store.stats(), await store.latest(5)).includes("Форум Aeonira"), "home renders");
+ok(renderHome(req, await store.stats(), await store.latest(5)).includes("Форум Skyumbra"), "home renders");
 if (failed) process.exit(1);

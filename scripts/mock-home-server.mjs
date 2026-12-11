@@ -38,7 +38,7 @@ const server = http.createServer((req, res) => {
     res.writeHead(code, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
     res.end(JSON.stringify(body));
   };
-  if (pth === "/api/version") return json(200, { label: "Aeonira v1.dev", art: "dev", version: "dev" });
+  if (pth === "/api/version") return json(200, { label: "Skyumbra v1.dev", art: "dev", version: "dev" });
   if (pth === "/api/events") return json(200, events);
   if (pth === "/api/announcements") return json(200, { message: null, createdAt: null });
   if (pth === "/api/auth/providers") return json(200, { providers: [] });

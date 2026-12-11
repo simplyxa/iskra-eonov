@@ -1,5 +1,5 @@
 // Общая обёртка страниц блога и форума: тёмная тема игры, SEO-теги, без JS-библиотек.
-export const SITE = { name: "Aeonira", tagline: "Текстовая RPG в браузере", locale: "ru_RU" };
+export const SITE = { name: "Skyumbra", tagline: "Текстовая RPG в браузере", locale: "ru_RU" };
 
 export function esc(v) {
   return String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -55,7 +55,7 @@ export function layout(req, { title, description, path, body, type, jsonld, noin
   const base = baseUrl(req);
   const url = base + (path || "/");
   const t = title ? `${title} — ${SITE.name}` : `${SITE.name} — ${SITE.tagline}`;
-  const d = description || "Aeonira — текстовая RPG в браузере: пробуждение бессмертного, бои, снаряжение, Пантеоны и мировой босс. Играть бесплатно.";
+  const d = description || "Skyumbra — текстовая RPG в браузере: пробуждение бессмертного, бои, снаряжение, Пантеоны и мировой босс. Играть бесплатно.";
   const img = image ? base + image : base + "/art/title.webp";
   return `<!doctype html>
 <html lang="ru"><head>
@@ -74,20 +74,20 @@ ${noindex ? '<meta name="robots" content="noindex,follow">' : '<meta name="robot
 <meta property="og:image" content="${esc(img)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#071014">
-<link rel="alternate" type="application/rss+xml" title="Блог Aeonira" href="/blog/feed.xml">
+<link rel="alternate" type="application/rss+xml" title="Блог Skyumbra" href="/blog/feed.xml">
 <style>${CSS}</style>
 ${extraHead || ""}
 ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, "\\u003c")}</script>` : ""}
 </head><body>
 <header class="top"><div class="wrap">
-<a class="brand" href="/blog">Aeonira</a>
+<a class="brand" href="/blog">Skyumbra</a>
 <nav class="main"><a href="/blog">Блог</a><a href="/forum">Форум</a></nav>
 <a class="play-btn small" href="${playUrl("header", "site")}">Играть</a>
 </div></header>
 <main><div class="wrap">
 ${body}
 </div></main>
-<footer><div class="wrap">Aeonira — текстовая RPG в браузере. <a href="${playUrl("footer", "site")}">Играть бесплатно</a> · <a href="/blog">Блог</a> · <a href="/forum">Форум</a></div></footer>
+<footer><div class="wrap">Skyumbra — текстовая RPG в браузере. <a href="${playUrl("footer", "site")}">Играть бесплатно</a> · <a href="/blog">Блог</a> · <a href="/forum">Форум</a></div></footer>
 </body></html>`;
 }
 

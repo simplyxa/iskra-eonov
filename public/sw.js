@@ -1,4 +1,4 @@
-/* Aeonira service worker.
+/* Skyumbra service worker.
    Art lives in a cache keyed only by ART_VERSION, so a game update does not
    wipe downloaded images. The shell cache is small and may change per build. */
 const ART_VERSION = "__ART_VERSION__";

@@ -36,7 +36,7 @@ function decorate(buf, ext) {
   return Buffer.from(buf.toString("utf8")
     .replaceAll("__ART_VERSION__", "dev")
     .replaceAll("__CACHE_VERSION__", "dev")
-    .replaceAll("__GAME_LABEL__", "Aeonira")
+    .replaceAll("__GAME_LABEL__", "Skyumbra")
     .replaceAll("__GAME_SHA__", "dev")
     .replaceAll("__GAME_VERSION__", "dev"), "utf8");
 }

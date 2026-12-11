@@ -1,5 +1,5 @@
 import { rowAvatar, playerAvatar } from "./avatars.js";
-// Форум Aeonira. Читать можно без входа (страницы рендерит сервер, их видят поисковики), писать — героем с облачным сохранением.
+// Форум Skyumbra. Читать можно без входа (страницы рендерит сервер, их видят поисковики), писать — героем с облачным сохранением.
 import { hasBadWords } from "./pantheon.js";
 import { esc, layout, sendPage, baseUrl } from "./site.js";
 
@@ -9,7 +9,7 @@ export const FORUM = {
 };
 export const CATEGORIES = [
   { id: "news", name: "Новости и анонсы", desc: "Обновления игры и объявления команды.", adminOnly: true },
-  { id: "general", name: "Общий разговор", desc: "Всё об Aeonira: впечатления, вопросы, истории героев." },
+  { id: "general", name: "Общий разговор", desc: "Всё об Skyumbra: впечатления, вопросы, истории героев." },
   { id: "guides", name: "Гайды и билды", desc: "Классы, умения, снаряжение, прохождение зон и боссов." },
   { id: "pantheons", name: "Пантеоны", desc: "Набор в гильдии, поиск Пантеона, договорённости." },
   { id: "bugs", name: "Ошибки и предложения", desc: "Нашли ошибку или есть идея — расскажите здесь." },
@@ -208,12 +208,12 @@ document.querySelectorAll("[data-report]").forEach(function(a){a.addEventListene
 const loginNote = `<p class="note" data-needs-login>Читать можно без входа. Чтобы писать, <a href="/">откройте игру</a> и сохраните героя: пишете вы под его именем.</p>`;
 
 export function renderHome(req, stats, latest) {
-  const body = `<h1>Форум Aeonira</h1>
+  const body = `<h1>Форум Skyumbra</h1>
 <p class="meta">Обсуждайте игру, делитесь билдами, ищите Пантеон и сообщайте об ошибках.</p>
 ${CATEGORIES.map((c) => `<div class="card"><h2><a href="/forum/c/${c.id}">${esc(c.name)}</a></h2><div class="meta">${esc(c.desc)}</div><div class="meta">Тем: ${stats[c.id]?.threads || 0} · Сообщений: ${stats[c.id]?.posts || 0}</div></div>`).join("")}
 ${latest.length ? `<h2>Свежие обсуждения</h2><table class="list">${latest.map((t) => `<tr><td><a href="/forum/t/${t.id}">${esc(t.title)}</a><div class="meta">${esc(CAT[t.category]?.name || "")} · ${esc(t.name)}</div></td><td class="meta" style="text-align:right">${t.posts}</td></tr>`).join("")}</table>` : ""}
 ${loginNote}`;
-  return layout(req, { title: "Форум", path: "/forum", body, description: "Форум Aeonira: обсуждение игры, гайды и билды, поиск Пантеона, ошибки и предложения." });
+  return layout(req, { title: "Форум", path: "/forum", body, description: "Форум Skyumbra: обсуждение игры, гайды и билды, поиск Пантеона, ошибки и предложения." });
 }
 
 export function renderCategory(req, cat, threads, page, pages) {
