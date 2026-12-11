@@ -1,7 +1,7 @@
 {
-  "name": "aeonira",
+  "name": "skyumbra",
   "version": "0.1.0",
-  "description": "Aeonira — текстовая RPG и API сохранений",
+  "description": "Skyumbra — текстовая RPG и API сохранений",
   "main": "src/index.js",
   "type": "module",
   "scripts": {

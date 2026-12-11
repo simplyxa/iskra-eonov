@@ -59,19 +59,19 @@ export function loadPosts(force) {
 const fmtDate = (d) => { try { return new Date(d + "T00:00:00Z").toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }); } catch { return d; } };
 
 function cta(slug) {
-  return `<div class="cta"><p><strong>Aeonira</strong> — текстовая RPG в браузере. Бесплатно, без установки.</p><p><a class="play-btn" href="${playUrl(slug, "blog")}">Играть в Aeonira</a></p></div>`;
+  return `<div class="cta"><p><strong>Skyumbra</strong> — текстовая RPG в браузере. Бесплатно, без установки.</p><p><a class="play-btn" href="${playUrl(slug, "blog")}">Играть в Skyumbra</a></p></div>`;
 }
 
 export function renderIndex(req) {
   const posts = loadPosts();
-  const body = `<h1>Блог Aeonira</h1>
+  const body = `<h1>Блог Skyumbra</h1>
 <p class="meta">Гайды, разборы классов и новости текстовой RPG про бессмертных и парящий город.</p>
 ${posts.map((p) => `<article class="card"><h2><a href="/blog/${p.slug}">${esc(p.title)}</a></h2><div class="meta">${fmtDate(p.date)} · ${p.minutes} мин</div><p>${esc(p.description)}</p><div class="tags">${p.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div></article>`).join("\n")}
 ${cta("blog-index")}`;
   return layout(req, {
     title: "Блог", path: "/blog", body,
-    description: "Гайды и разборы по Aeonira — текстовой RPG в браузере: классы, ранги, Пантеоны, снаряжение, мировой босс.",
-    jsonld: { "@context": "https://schema.org", "@type": "Blog", name: "Блог Aeonira", url: baseUrl(req) + "/blog", inLanguage: "ru" },
+    description: "Гайды и разборы по Skyumbra — текстовой RPG в браузере: классы, ранги, Пантеоны, снаряжение, мировой босс.",
+    jsonld: { "@context": "https://schema.org", "@type": "Blog", name: "Блог Skyumbra", url: baseUrl(req) + "/blog", inLanguage: "ru" },
   });
 }
 
@@ -89,12 +89,12 @@ ${p.html}
 </article>
 ${cta(p.slug)}
 ${related.length ? `<h2>Читайте также</h2>${related.map((r) => `<div class="card"><h3><a href="/blog/${r.slug}">${esc(r.title)}</a></h3><div class="meta">${esc(r.description)}</div></div>`).join("")}` : ""}
-<p class="note">Есть вопрос или своя находка? Обсудите на <a href="/forum">форуме Aeonira</a>.</p>`;
+<p class="note">Есть вопрос или своя находка? Обсудите на <a href="/forum">форуме Skyumbra</a>.</p>`;
   return layout(req, {
     title: p.title, description: p.description, path: `/blog/${p.slug}`, type: "article", body,
     jsonld: [
       { "@context": "https://schema.org", "@type": "Article", headline: p.title, description: p.description, inLanguage: "ru", datePublished: p.date, dateModified: p.updated,
-        mainEntityOfPage: `${base}/blog/${p.slug}`, author: { "@type": "Organization", name: "Aeonira" }, publisher: { "@type": "Organization", name: "Aeonira" }, keywords: p.tags.join(", ") },
+        mainEntityOfPage: `${base}/blog/${p.slug}`, author: { "@type": "Organization", name: "Skyumbra" }, publisher: { "@type": "Organization", name: "Skyumbra" }, keywords: p.tags.join(", ") },
       { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
         { "@type": "ListItem", position: 1, name: "Блог", item: base + "/blog" }, { "@type": "ListItem", position: 2, name: p.title, item: `${base}/blog/${p.slug}` }] },
     ],
@@ -104,7 +104,7 @@ ${related.length ? `<h2>Читайте также</h2>${related.map((r) => `<div
 export function renderFeed(req) {
   const base = baseUrl(req);
   const items = loadPosts().slice(0, 30).map((p) => `<item><title>${esc(p.title)}</title><link>${base}/blog/${p.slug}</link><guid>${base}/blog/${p.slug}</guid><pubDate>${new Date(p.date + "T09:00:00Z").toUTCString()}</pubDate><description>${esc(p.description)}</description></item>`).join("");
-  return `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Блог Aeonira</title><link>${base}/blog</link><description>Гайды и новости Aeonira</description><language>ru</language>${items}</channel></rss>`;
+  return `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Блог Skyumbra</title><link>${base}/blog</link><description>Гайды и новости Skyumbra</description><language>ru</language>${items}</channel></rss>`;
 }
 
 export function renderRobots(req) {
@@ -120,11 +120,23 @@ export function renderSitemap(req, extra) {
   return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((u) => `<url><loc>${base}${esc(u.loc)}</loc>${u.last ? `<lastmod>${esc(String(u.last).slice(0, 10))}</lastmod>` : ""}<priority>${u.pr || "0.5"}</priority></url>`).join("")}</urlset>`;
 }
 
+// Адреса статей до переименования игры (Aeonira → Skyumbra): старые ссылки ведут на новые.
+const OLD_SLUGS = {
+  "chto-takoe-aeonira": "chto-takoe-skyumbra",
+  "klassy-aeonira": "klassy-skyumbra",
+  "panteony-aeonira": "panteony-skyumbra",
+};
+
 export function handleBlog(req, res, reqPath) {
   const p = reqPath.replace(/\/+$/, "") || "/";
   if (p === "/blog") { sendPage(req, res, 200, renderIndex(req)); return true; }
   if (p === "/blog/feed.xml") { sendText(req, res, 200, "application/rss+xml; charset=utf-8", renderFeed(req)); return true; }
   const m = /^\/blog\/([a-z0-9-]+)$/.exec(p);
+  if (m && Object.hasOwn(OLD_SLUGS, m[1])) {
+    res.writeHead(301, { Location: "/blog/" + OLD_SLUGS[m[1]], "Cache-Control": "public, max-age=86400" });
+    res.end();
+    return true;
+  }
   if (m) {
     const html = renderPost(req, m[1]);
     if (html) { sendPage(req, res, 200, html); return true; }

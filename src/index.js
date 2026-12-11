@@ -83,7 +83,7 @@ function readAppVersion() {
   const builtAt = String(process.env.GAME_BUILD_TIME || "").trim() || null;
   if (/^\d+$/.test(raw)) {
     return {
-      label: "Aeonira v1." + raw,
+      label: "Skyumbra v1." + raw,
       app: "1." + raw,
       major: 1,
       minor: Number(raw),
@@ -93,7 +93,7 @@ function readAppVersion() {
     };
   }
   return {
-    label: "Aeonira v1.dev",
+    label: "Skyumbra v1.dev",
     app: "dev",
     major: 1,
     minor: null,
@@ -116,7 +116,7 @@ async function resolveAppVersion() {
   const url = "https://api.github.com/repos/simplyxa/iskra-eonov/actions/workflows/fly.yml/runs?per_page=10";
   try {
     const res = await fetch(url, {
-      headers: { Accept: "application/vnd.github+json", "User-Agent": "aeonira" },
+      headers: { Accept: "application/vnd.github+json", "User-Agent": "skyumbra" },
     });
     if (!res.ok) return;
     const data = await res.json();
@@ -129,7 +129,7 @@ async function resolveAppVersion() {
     if (!APP_VERSION.dev && APP_VERSION.minor != null && n <= APP_VERSION.minor) return;
     const sha = String(run.head_sha || "").slice(0, 7) || APP_VERSION.sha;
     APP_VERSION = {
-      label: "Aeonira v1." + n,
+      label: "Skyumbra v1." + n,
       app: "1." + n,
       major: 1,
       minor: n,
@@ -544,7 +544,7 @@ const server = http.createServer(async (req, res) => {
 
     if (method === "GET" && reqPath === "/api") {
       return send(req, res, 200, {
-        name: "Aeonira API",
+        name: "Skyumbra API",
         status: "ok",
         version: APP_VERSION.label,
         art: ART_VERSION,

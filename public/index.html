@@ -7,11 +7,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
-  <meta name="apple-mobile-web-app-title" content="Aeonira" />
+  <meta name="apple-mobile-web-app-title" content="Skyumbra" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
-  <title>Aeonira — Текстовая RPG</title>
+  <title>Skyumbra — Текстовая RPG</title>
   <style>
 :root {
   --bg: #0b1214;
@@ -5216,7 +5216,7 @@ html.reduce-motion #chat-sheet .cs-back, html.reduce-motion #chat-sheet .cs-pane
   <div id="slot-hint" class="slot-hint" hidden role="tooltip"></div>
   <div id="boot-loader" class="boot-loader" role="status" aria-live="polite">
     <img class="boot-emblem art" src="/art/emblem.webp?v=__ART_VERSION__" alt="" onerror="this.classList.add('art-failed')" />
-    <div class="boot-name">Aeonira</div>
+    <div class="boot-name">Skyumbra</div>
     <div class="boot-bar" aria-hidden="true"><div class="boot-bar-fill" id="boot-bar-fill"></div></div>
     <p class="boot-tip" id="boot-tip">Искра в тебе ещё слаба, но она уже горит.</p>
   </div>
@@ -5224,7 +5224,7 @@ html.reduce-motion #chat-sheet .cs-back, html.reduce-motion #chat-sheet .cs-pane
   <!-- ===== Титульный экран ===== -->
   <div id="screen-title" class="screen active">
     <img class="title-emblem art" src="/art/emblem.webp?v=__ART_VERSION__" alt="" onerror="this.classList.add('art-failed')" />
-    <div class="title-logo">AEONIRA</div>
+    <div class="title-logo">SKYUMBRA</div>
     <div class="title-sub">Текстовая RPG в мире бессмертных</div>
     <p class="title-lead">Ходите по локациям, говорите с людьми и сражайтесь.</p>
     <p class="title-note">Прогресс сохраняется сам.</p>
@@ -6504,7 +6504,7 @@ const BOSS_PREVIEW_KEY = "skyforge_text_rpg_boss_preview";
 
 function clientLabel() {
   if (typeof CLIENT_LABEL === "string" && CLIENT_LABEL && CLIENT_LABEL.indexOf("__") !== 0) return CLIENT_LABEL;
-  return "Aeonira v1.dev";
+  return "Skyumbra v1.dev";
 }
 function clientApp() {
   if (typeof CLIENT_APP === "string" && CLIENT_APP && CLIENT_APP.indexOf("__") !== 0) return CLIENT_APP;
@@ -17713,7 +17713,7 @@ const UpdateNotice = {
 
   onWaiting(worker) {
     this.waitingWorker = worker;
-    this.latest = this.latest || { label: "Aeonira", app: "", sha: "" };
+    this.latest = this.latest || { label: "Skyumbra", app: "", sha: "" };
     this.offer();
   },
 
@@ -17798,7 +17798,7 @@ const UpdateNotice = {
 
   show() {
     const lead = document.getElementById("update-lead");
-    const label = (this.latest && this.latest.label) || "Aeonira";
+    const label = (this.latest && this.latest.label) || "Skyumbra";
     if (lead) lead.textContent = "Доступна новая версия " + label;
     this.snoozeUntil = 0;
     this.snoozedOnScreen = false;
