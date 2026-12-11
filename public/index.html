@@ -12,6 +12,21 @@
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
   <title>Skyumbra — Текстовая RPG</title>
+  <script>
+    // В режиме приложения игра открывается только внутри оболочки "/":
+    // без неё на iPhone под нижним меню остаётся пустая полоса.
+    (function () {
+      try {
+        var app = window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+        if (app && window.parent === window) {
+          var q = new URLSearchParams(location.search);
+          q.delete("embed"); q.delete("_r");
+          var s = q.toString();
+          location.replace("/" + (s ? "?" + s : "") + location.hash);
+        }
+      } catch (e) {}
+    })();
+  </script>
   <style>
 :root {
   --bg: #0b1214;
