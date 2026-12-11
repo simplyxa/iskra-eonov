@@ -65,23 +65,36 @@
         }
       });
       // iPhone в режиме приложения иногда отдаёт окно короче экрана на высоту строки состояния
-      // (62 px на больших моделях), и под нижним меню остаётся пустая полоса.
-      // Тогда растягиваем игру до полной высоты экрана.
+      // (62 px на больших моделях), и под нижним меню остаётся пустая полоса. Бывает это не всегда:
+      // после возврата из фона, после обновления игры, после переустановки. Поэтому в режиме приложения
+      // высоту игры всегда задаём явно в пикселях (не через inset: 0, который iOS иногда считает
+      // от укороченного окна) и перепроверяем её при любом событии и раз в секунду.
       function standalone() {
         try {
           return window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
         } catch (e) { return false; }
       }
-      function fitHeight() {
-        var h = "";
+      var lastH = null;
+      function targetHeight() {
+        if (!standalone()) return "";
+        var ih = window.innerHeight || 0;
+        var iw = window.innerWidth || 0;
+        var h = Math.max(ih, document.documentElement.clientHeight || 0, (window.visualViewport && window.visualViewport.height) || 0);
         try {
-          if (standalone() && window.screen) {
-            var portrait = window.innerHeight >= window.innerWidth;
+          if (window.screen) {
+            var portrait = ih >= iw;
             var full = portrait ? Math.max(screen.height, screen.width) : Math.min(screen.height, screen.width);
-            var gap = full - window.innerHeight;
-            if (gap > 0 && gap <= 120) h = full + "px";
+            // Окно короче экрана не больше чем на 160 px: это та самая ошибка iOS, растягиваем на весь экран.
+            // Больше 160 px бывает только на iPad в разделённом экране, там окно действительно меньше.
+            if (full > h && full - h <= 160) h = full;
           }
         } catch (e) {}
+        return h > 0 ? Math.round(h) + "px" : "";
+      }
+      function fitHeight() {
+        var h = targetHeight();
+        if (h === lastH) return;
+        lastH = h;
         document.documentElement.style.height = h;
         document.body.style.height = h;
         frame.style.height = h;
@@ -91,9 +104,16 @@
       fitHeight();
       window.addEventListener("resize", onResize);
       window.addEventListener("pageshow", onResize);
+      window.addEventListener("focus", onResize);
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") { onResize(); setTimeout(onResize, 300); setTimeout(onResize, 1000); }
+      });
+      if (window.visualViewport) window.visualViewport.addEventListener("resize", onResize);
       window.addEventListener("orientationchange", function () { setTimeout(onResize, 300); });
+      frame.addEventListener("load", function () { onResize(); setTimeout(onResize, 500); });
       setTimeout(onResize, 500);
       setTimeout(onResize, 1500);
+      if (standalone()) setInterval(fitHeight, 1000);
 
       // Запрет зума, как раньше в самой игре (только в режиме приложения).
       try {
