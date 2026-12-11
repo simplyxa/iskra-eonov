@@ -443,6 +443,52 @@ function servePublicAsset(req, res, reqPath) {
   return true;
 }
 
+const musicDir = path.resolve(path.dirname(artDir), "music");
+
+// Музыка: /music/<имя>.m4a, с поддержкой Range (Safari без неё не играет <audio>).
+function serveMusic(req, res, reqPath, url) {
+  if (!reqPath.startsWith("/music/")) return false;
+  const name = path.basename(reqPath);
+  if (reqPath !== "/music/" + name || !/^[a-z0-9_]+\.m4a$/.test(name)) {
+    send(req, res, 404, { error: "Not found" });
+    return true;
+  }
+  const filePath = path.resolve(musicDir, name);
+  let stat;
+  try { stat = fs.statSync(filePath); } catch { stat = null; }
+  if (!stat || filePath !== musicDir + path.sep + name) {
+    send(req, res, 404, { error: "Not found" });
+    return true;
+  }
+  const size = stat.size;
+  const versioned = !!(url && url.searchParams && url.searchParams.get("v"));
+  const base = {
+    "Content-Type": "audio/mp4",
+    "Accept-Ranges": "bytes",
+    "Cache-Control": versioned ? "public, max-age=31536000, immutable" : "public, max-age=86400",
+    "X-Content-Type-Options": "nosniff",
+  };
+  const range = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range || ""));
+  if (range && (range[1] || range[2])) {
+    let start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
+    let end = range[1] && range[2] ? Number(range[2]) : size - 1;
+    end = Math.min(end, size - 1);
+    if (!(start >= 0 && start <= end)) {
+      res.writeHead(416, { ...base, "Content-Range": "bytes */" + size });
+      res.end();
+      return true;
+    }
+    res.writeHead(206, { ...base, "Content-Range": `bytes ${start}-${end}/${size}`, "Content-Length": end - start + 1 });
+    if (req.method === "HEAD") { res.end(); return true; }
+    fs.createReadStream(filePath, { start, end }).pipe(res);
+    return true;
+  }
+  res.writeHead(200, { ...base, "Content-Length": size });
+  if (req.method === "HEAD") { res.end(); return true; }
+  fs.createReadStream(filePath).pipe(res);
+  return true;
+}
+
 function serveArt(req, res, reqPath, url) {
   if (reqPath !== "/art" && !reqPath.startsWith("/art/")) return false;
   const name = path.basename(reqPath);
@@ -844,6 +890,7 @@ const server = http.createServer(async (req, res) => {
 
     if (method === "GET" && servePublicAsset(req, res, reqPath)) return;
     if (method === "GET" && serveArt(req, res, reqPath, url)) return;
+    if ((method === "GET" || method === "HEAD") && serveMusic(req, res, reqPath, url)) return;
 
     send(req, res, 404, { error: "Not found" });
   } catch (err) {

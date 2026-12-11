@@ -6713,6 +6713,24 @@ const Art = {
   }
 };
 
+// Музыка сцен. loop: длина петли в секундах (короткие петли играются из буфера без щелчка),
+// без loop дорожка длинная и играет потоком, чтобы не держать её целиком в памяти.
+const MUSIC_VERSION = 1;
+const MUSIC_TRACK_GAIN = 3.5;
+const MUSIC_TRACKS = {
+  menu: { file: "menu", loop: 34.90909 },
+  home: { file: "home", loop: 34.28571 },
+  tavern: { file: "tavern", loop: 49.95138 },
+  feast: { file: "feast" },
+  forest: { file: "forest" },
+  battle: { file: "battle" }
+};
+const MUSIC_VIEW_SCENE = {
+  pantheon: "feast", arena: "feast",
+  hunt: "forest", dungeons: "forest", worldboss: "forest",
+  dailies: "tavern", chat: "tavern", merchant: "tavern", skillshop: "tavern", forge: "tavern"
+};
+
 const Sound = {
   ctx: null,
   master: null,
@@ -6801,6 +6819,16 @@ const Sound = {
   unlockFromGesture() {
     this.primeHtmlAudio();
     if (!this.ensure()) return null;
+    if (!this._streamsPrimed) {
+      this._streamsPrimed = true;
+      this.streams().forEach(el => {
+        try {
+          el.src = this.silentUri();
+          const pr = el.play();
+          if (pr && pr.then) pr.then(() => el.pause()).catch(() => {});
+        } catch { /* ignore */ }
+      });
+    }
     if (this.ctx.state === "suspended" || this.ctx.state === "interrupted") {
       try { this.ctx.resume(); } catch { /* ignore */ }
     }
@@ -7184,6 +7212,149 @@ const Sound = {
     ender.stop(t0 + 2.6);
   },
   // Фоновая тема: тёмные пады в ре миноре, бас и редкие колокольчики с эхом. Всё синтезируется, файлов нет.
+  // ---- Музыка из файлов: своя дорожка у каждой сцены, плавный переход между ними ----
+  musicScene() {
+    const scr = document.querySelector(".screen.active");
+    if (!scr || scr.id !== "screen-game") return "menu";
+    if ((typeof Combat !== "undefined" && Combat.isActive) || document.getElementById("view-combat")?.classList.contains("active")) return "battle";
+    if (typeof SceneMenus !== "undefined" && SceneMenus.current === "tavern") return "tavern";
+    const view = document.querySelector(".game-view.active");
+    const id = view ? view.id.replace("view-", "") : "home";
+    return MUSIC_VIEW_SCENE[id] || "home";
+  },
+
+  syncScene() {
+    if (!this._playingMusic || !this.ctx || this.ctx.state !== "running") return;
+    const scene = this.musicScene();
+    if (scene === this._scene) return;
+    this._scene = scene;
+    this.playScene(scene);
+  },
+
+  trackUrl(t) {
+    return "/music/" + t.file + ".m4a?v=" + MUSIC_VERSION;
+  },
+
+  loadBuffer(t) {
+    this._bufCache = this._bufCache || new Map();
+    if (this._bufCache.has(t.file)) {
+      const p = this._bufCache.get(t.file);
+      this._bufCache.delete(t.file);
+      this._bufCache.set(t.file, p);
+      return p;
+    }
+    const ctx = this.ctx;
+    const p = fetch(this.trackUrl(t))
+      .then(r => { if (!r.ok) throw new Error("music " + r.status); return r.arrayBuffer(); })
+      .then(ab => new Promise((ok, fail) => { const pr = ctx.decodeAudioData(ab, ok, fail); if (pr && pr.catch) pr.catch(fail); }));
+    p.catch(() => this._bufCache.delete(t.file));
+    this._bufCache.set(t.file, p);
+    // держим в памяти не больше двух расшифрованных дорожек
+    while (this._bufCache.size > 2) this._bufCache.delete(this._bufCache.keys().next().value);
+    return p;
+  },
+
+  // начало звука: часть браузеров оставляет в начале AAC пару тысяч тихих сэмплов
+  leadIn(buf) {
+    const d = buf.getChannelData(0);
+    const cap = Math.min(d.length, 4096);
+    for (let i = 0; i < cap; i++) if (Math.abs(d[i]) > 0.0005) return i;
+    return 0;
+  },
+
+  // два плеера для длинных дорожек: пока один затихает, второй уже играет
+  streams() {
+    this._streams = this._streams || [];
+    while (this._streams.length < 2) {
+      const el = new Audio();
+      el.preload = "auto";
+      el.setAttribute("playsinline", "true");
+      this._streams.push(el);
+    }
+    this._streams.forEach(el => {
+      if (this.ctx && el._ctx !== this.ctx) {
+        try { el._node = this.ctx.createMediaElementSource(el); el._ctx = this.ctx; } catch { el._node = el._node || null; }
+      }
+    });
+    return this._streams;
+  },
+
+  streamEl() {
+    const busy = this._track && this._track.el;
+    const list = this.streams();
+    return list[0] === busy ? list[1] : list[0];
+  },
+
+  stopSynth() {
+    if (this._musicTimer) { clearInterval(this._musicTimer); this._musicTimer = null; }
+    const bus = this._bus;
+    const extra = this._busNodes || [];
+    this._bus = null;
+    this._busNodes = [];
+    if (bus && this.ctx) {
+      try { bus.gain.cancelScheduledValues(this.ctx.currentTime); bus.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.4); } catch { /* ignore */ }
+      setTimeout(() => {
+        try { bus.disconnect(); } catch { /* already */ }
+        extra.forEach((n) => { try { n.disconnect(); } catch { /* already */ } });
+      }, 2000);
+    }
+  },
+
+  async playScene(scene) {
+    const t = MUSIC_TRACKS[scene];
+    const token = (this._sceneToken = (this._sceneToken || 0) + 1);
+    this.fadeOutTrack(this._track);
+    this._track = null;
+    if (!t || !this.ctx) return;
+    const ctx = this.ctx;
+    const g = ctx.createGain();
+    g.gain.value = 0.0001;
+    g.connect(this.musicGain);
+    try {
+      if (t.loop) {
+        const buf = await this.loadBuffer(t);
+        if (token !== this._sceneToken || !this._playingMusic) { g.disconnect(); return; }
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const start = this.leadIn(buf) / buf.sampleRate;
+        src.loop = true;
+        src.loopStart = start;
+        src.loopEnd = Math.min(buf.duration, start + t.loop);
+        src.connect(g);
+        src.start(0, start);
+        this._track = { src, g };
+      } else {
+        const el = this.streamEl();
+        if (!el._node) throw new Error("no media node");
+        el._node.disconnect();
+        el._node.connect(g);
+        el.loop = true;
+        el.src = this.trackUrl(t);
+        el.currentTime = 0;
+        const pr = el.play();
+        if (pr && pr.catch) pr.catch(() => {});
+        if (token !== this._sceneToken || !this._playingMusic) { el.pause(); g.disconnect(); return; }
+        this._track = { el, g };
+      }
+      g.gain.setTargetAtTime(MUSIC_TRACK_GAIN, ctx.currentTime, 0.5);
+      if (this._bus) this.stopSynth();
+    } catch (e) {
+      try { g.disconnect(); } catch { /* ignore */ }
+      // файл не загрузился: остаётся прежняя синтезированная музыка
+      if (token === this._sceneToken && this._playingMusic && !this._bus) this.startSynth();
+    }
+  },
+
+  fadeOutTrack(track) {
+    if (!track || !this.ctx) return;
+    try { track.g.gain.cancelScheduledValues(this.ctx.currentTime); track.g.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.35); } catch { /* ignore */ }
+    setTimeout(() => {
+      try { if (track.src) track.src.stop(); } catch { /* already */ }
+      try { if (track.el && (!this._track || this._track.el !== track.el)) track.el.pause(); } catch { /* ignore */ }
+      try { track.g.disconnect(); } catch { /* already */ }
+    }, 1800);
+  },
+
   startMusic() {
     if (this._playingMusic || this.muted || !this.musicOn) return;
     if (!this.ensure()) return;
@@ -7191,9 +7362,17 @@ const Sound = {
       try { this.ctx.resume(); } catch { /* ignore */ }
     }
     if (this.ctx.state !== "running") return;
-    if (this._playingMusic) return;
     this._playingMusic = true;
     this.applyGains();
+    this._scene = null;
+    clearInterval(this._sceneTimer);
+    this._sceneTimer = setInterval(() => this.syncScene(), 700);
+    this.syncScene();
+  },
+
+  // запасная музыка, если файл дорожки не загрузился
+  startSynth() {
+    if (this._bus || this.muted || !this.musicOn || !this.ctx) return;
     const ctx = this.ctx;
     const bus = ctx.createGain();
     bus.gain.value = 0.0001;
@@ -7281,6 +7460,12 @@ const Sound = {
     this._musicTimer = setInterval(schedule, 1500);
   },
   stopMusic() {
+    clearInterval(this._sceneTimer);
+    this._sceneTimer = null;
+    this._sceneToken = (this._sceneToken || 0) + 1;
+    this._scene = null;
+    this.fadeOutTrack(this._track);
+    this._track = null;
     if (this._musicTimer) { clearInterval(this._musicTimer); this._musicTimer = null; }
     const bus = this._bus;
     const extra = this._busNodes || [];
