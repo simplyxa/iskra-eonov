@@ -21128,7 +21128,12 @@ const UI = {
     });
     document.querySelectorAll(".modal-overlay").forEach(el => {
       el.addEventListener("click", (e) => {
-        if (e.target === el) this.closeModal(el.id.replace("modal-", ""));
+        if (e.target !== el) return;
+        // окна итога боя и охоты ждут свою кнопку: нажатие мимо окна работает как эта кнопка,
+        // иначе игра остаётся в ожидании и зависает
+        const cont = el.querySelector("#btn-loot-continue, #btn-defeat-continue, #btn-hunt-continue");
+        if (cont) { cont.click(); return; }
+        this.closeModal(el.id.replace("modal-", ""));
       });
     });
     document.getElementById("talents-root")?.addEventListener("click", (e) => {
