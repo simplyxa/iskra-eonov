@@ -4347,6 +4347,29 @@ html.reduce-motion .home-sheet { transition: none !important; }
   box-shadow: 0 0 0 2px var(--bg);
 }
 .nav-badge[hidden] { display: none !important; }
+/* «Есть новое»: вместо счётчика мигающая красная точка, внутри кнопки, чтобы край экрана её не срезал */
+.scene-badge, .nav-badge, .pn-dot, .cs-tabs .cs-dot {
+  width: 14px;
+  height: 14px;
+  min-width: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: #ff3b30;
+  font-size: 0;
+  line-height: 0;
+  color: transparent;
+  box-shadow: 0 0 0 2px #0b1214, 0 0 8px rgba(255,59,48,0.85);
+  animation: new-dot-blink 1.2s ease-in-out infinite;
+  z-index: 3;
+  pointer-events: none;
+}
+.scene-badge { top: 6px; right: 6px; }
+.pn-dot { top: -2px; right: 0; }
+@keyframes new-dot-blink {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+html.reduce-motion .scene-badge, html.reduce-motion .nav-badge, html.reduce-motion .pn-dot, html.reduce-motion .cs-tabs .cs-dot { animation: none; }
 
 /* Уровень персонажа: золотое кольцо у значка в нижнем меню */
 .nav-level {
