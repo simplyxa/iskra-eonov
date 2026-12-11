@@ -53,6 +53,12 @@ npm run build      # ничего не собирает, печатает build 
 
 `npm run test:db` создаёт таблицу `players`, если её ещё нет, пишет строку `BuildTest` и удаляет её.
 
+## Фоновая музыка
+
+Треки лежат в `public/music/` (`menu`, `day`, `winter`, `night`, `tavern`, `battle`), все с OpenGameArt.org под CC0; авторы перечислены в `MUSIC_TRACKS` в `public/index.html` и на экране «Авторы» в настройках.
+Новый трек готовит `node scripts/prepare-music.mjs <id>=<исходник>` (нужен ffmpeg): выравнивает громкость, кодирует MP3 для iPhone и пишет в `manifest.json` точную длину петли.
+Если файлов нет, игра играет прежнюю синтезированную тему.
+
 ## Переменные окружения
 
 | Переменная | Где | Зачем |

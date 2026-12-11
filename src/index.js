@@ -39,6 +39,7 @@ dotenv.config();
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(__dirname, "..", "public");
 const artDir = path.resolve(publicDir, "art");
+const musicDir = path.resolve(publicDir, "music");
 const gameFile = path.join(publicDir, "index.html");
 
 function computeArtVersion() {
@@ -60,6 +61,24 @@ function computeArtVersion() {
   }
 }
 const ART_VERSION = computeArtVersion();
+
+// Версия музыки: имена и размеры файлов в public/music. Новый трек меняет адреса, и кэш берёт свежий файл.
+function computeMusicVersion() {
+  if (process.env.MUSIC_VERSION) return String(process.env.MUSIC_VERSION).slice(0, 16);
+  try {
+    const names = fs.readdirSync(musicDir).filter((n) => /\.(mp3|json)$/.test(n)).sort();
+    if (!names.length) return "none";
+    const h = crypto.createHash("sha1");
+    for (const n of names) {
+      h.update(n);
+      h.update(String(fs.statSync(path.join(musicDir, n)).size));
+    }
+    return h.digest("hex").slice(0, 8);
+  } catch {
+    return "none";
+  }
+}
+const MUSIC_VERSION = computeMusicVersion();
 
 function computeCacheVersion() {
   const h = crypto.createHash("sha1");
@@ -160,6 +179,7 @@ function scheduleVersionRefresh() {
 function injectVersions(text) {
   return String(text)
     .replaceAll("__ART_VERSION__", ART_VERSION)
+    .replaceAll("__MUSIC_VERSION__", MUSIC_VERSION)
     .replaceAll("__CACHE_VERSION__", CACHE_VERSION)
     .replaceAll("__GAME_VERSION__", APP_VERSION.app)
     .replaceAll("__GAME_LABEL__", APP_VERSION.label)
@@ -473,6 +493,38 @@ function serveArt(req, res, reqPath, url) {
     "Content-Type": isWebp ? "image/webp" : "application/json; charset=utf-8",
     "Content-Length": data.length,
     "Cache-Control": cache,
+    "X-Content-Type-Options": "nosniff",
+  });
+  res.end(data);
+  return true;
+}
+
+// Фоновая музыка: /music/<id>.mp3 и /music/manifest.json.
+function serveMusic(req, res, reqPath, url) {
+  if (reqPath !== "/music" && !reqPath.startsWith("/music/")) return false;
+  const name = path.basename(reqPath);
+  if (reqPath !== "/music/" + name || !/^[a-z0-9_]+\.(mp3|json)$/.test(name)) {
+    send(req, res, 404, { error: "Not found" });
+    return true;
+  }
+  const filePath = path.resolve(musicDir, name);
+  if (filePath !== musicDir + path.sep + name) {
+    send(req, res, 404, { error: "Not found" });
+    return true;
+  }
+  let data;
+  try {
+    data = fs.readFileSync(filePath);
+  } catch {
+    send(req, res, 404, { error: "Not found" });
+    return true;
+  }
+  const isMp3 = name.endsWith(".mp3");
+  const versioned = !!(url && url.searchParams && url.searchParams.get("v"));
+  res.writeHead(200, {
+    "Content-Type": isMp3 ? "audio/mpeg" : "application/json; charset=utf-8",
+    "Content-Length": data.length,
+    "Cache-Control": versioned ? "public, max-age=31536000, immutable" : "public, max-age=300",
     "X-Content-Type-Options": "nosniff",
   });
   res.end(data);
@@ -844,6 +896,7 @@ const server = http.createServer(async (req, res) => {
 
     if (method === "GET" && servePublicAsset(req, res, reqPath)) return;
     if (method === "GET" && serveArt(req, res, reqPath, url)) return;
+    if (method === "GET" && serveMusic(req, res, reqPath, url)) return;
 
     send(req, res, 404, { error: "Not found" });
   } catch (err) {

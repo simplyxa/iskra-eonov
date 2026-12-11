@@ -4118,6 +4118,12 @@ html.reduce-motion .home-sheet { transition: none !important; }
   padding-top: 0.8rem;
 }
 .account-note { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 0.6rem; }
+.credits-list { list-style: none; margin: 0 0 0.8rem; padding: 0; display: flex; flex-direction: column; gap: 0.7rem; }
+.credits-list li { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.6rem 0.7rem; border: 1px solid var(--border); border-radius: 10px; }
+.credits-where { color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.credits-title { font-weight: 600; }
+.credits-meta { color: var(--text-muted); font-size: 0.85rem; }
+.credits-link { font-size: 0.85rem; align-self: flex-start; }
 .account-login { color: var(--gold); }
 .account-meta { font-size: 14px; }
 .account-meta span { color: var(--text-muted); margin-right: 6px; }
@@ -5842,6 +5848,10 @@ html.reduce-motion #chat-sheet .cs-back, html.reduce-motion #chat-sheet .cs-pane
         <button type="button" id="btn-test-sound" class="btn-primary">Проверить звук</button>
       </div>
       <div class="setting-row">
+        <span>Авторы музыки</span>
+        <button type="button" id="btn-credits" class="btn-quiet">Авторы</button>
+      </div>
+      <div class="setting-row">
         <label for="set-text-speed">Скорость текста</label>
         <select id="set-text-speed">
           <option value="slow">Медленно</option>
@@ -5901,6 +5911,17 @@ html.reduce-motion #chat-sheet .cs-back, html.reduce-motion #chat-sheet .cs-pane
         <button type="button" class="btn-quiet" id="btn-logout">На титульный экран</button>
         <button type="button" class="btn-flee" id="btn-reset-save">Сбросить сохранение</button>
         <button type="button" class="btn-primary" data-close-modal="settings">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-credits" class="modal-overlay" hidden>
+    <div class="modal-card" role="dialog" aria-labelledby="credits-title">
+      <h2 id="credits-title">Авторы</h2>
+      <p class="account-note">Музыка в игре: бесплатные треки с OpenGameArt.org. Спасибо авторам!</p>
+      <ul id="credits-list" class="credits-list"></ul>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" data-close-modal="credits">Закрыть</button>
       </div>
     </div>
   </div>
@@ -7183,7 +7204,7 @@ const Sound = {
     ender.start(t0);
     ender.stop(t0 + 2.6);
   },
-  // Фоновая тема: тёмные пады в ре миноре, бас и редкие колокольчики с эхом. Всё синтезируется, файлов нет.
+  // Фоновая музыка: треки из /music по настроению экрана (см. Music). Если файлы не скачались, играет синтезированная тема.
   startMusic() {
     if (this._playingMusic || this.muted || !this.musicOn) return;
     if (!this.ensure()) return;
@@ -7194,6 +7215,16 @@ const Sound = {
     if (this._playingMusic) return;
     this._playingMusic = true;
     this.applyGains();
+    Music.start();
+  },
+  stopMusic() {
+    Music.stop();
+    this.stopSynth();
+    this._playingMusic = false;
+  },
+  // Запасная тема: тёмные пады в ре миноре, бас и редкие колокольчики с эхом. Всё синтезируется, файлов нет.
+  startSynth() {
+    if (this._bus || !this._playingMusic || !this.ctx || this.ctx.state !== "running") return;
     const ctx = this.ctx;
     const bus = ctx.createGain();
     bus.gain.value = 0.0001;
@@ -7280,7 +7311,7 @@ const Sound = {
     schedule();
     this._musicTimer = setInterval(schedule, 1500);
   },
-  stopMusic() {
+  stopSynth() {
     if (this._musicTimer) { clearInterval(this._musicTimer); this._musicTimer = null; }
     const bus = this._bus;
     const extra = this._busNodes || [];
@@ -7298,7 +7329,6 @@ const Sound = {
       try { n.disconnect(); } catch { /* already */ }
     });
     this._nodes = [];
-    this._playingMusic = false;
   },
   syncUI() {
     const musicBtn = document.getElementById("btn-music");
@@ -7319,6 +7349,217 @@ const Sound = {
 };
 
 if (typeof window !== "undefined") window.Sound = Sound;
+
+// Фоновая музыка. Все треки бесплатные, с OpenGameArt.org, лицензия CC0. Порядок здесь = порядок на экране «Авторы».
+// Файлы готовит scripts/prepare-music.mjs: он кладёт public/music/<id>.mp3 и manifest.json с точной длиной петли.
+const MUSIC_VERSION = "__MUSIC_VERSION__";
+const MUSIC_TRACKS = [
+  { id: "menu", where: "Главное меню", title: "Übermensch (Epic Main Menu Theme)", author: "Cleyton Kauffman", license: "CC0", url: "https://opengameart.org/content/epic-main-menu-theme-loop" },
+  { id: "day", where: "Площадь днём", title: "Medieval: King's Feast", author: "RandomMind", license: "CC0", url: "https://opengameart.org/content/medieval-kings-feast" },
+  { id: "winter", where: "Площадь зимой", title: "Through the Snow (Snow Theme)", author: "Cleyton Kauffman", license: "CC0", url: "https://opengameart.org/content/snow-theme" },
+  { id: "night", where: "Площадь ночью", title: "Cathedral in the forest", author: "congusbongus", license: "CC0", url: "https://opengameart.org/content/cathedral-in-the-forest-ambient-loop" },
+  { id: "tavern", where: "Таверна, рынок, кузня, поручения", title: "Medieval: The Old Tower Inn", author: "RandomMind", license: "CC0", url: "https://opengameart.org/content/medieval-the-old-tower-inn" },
+  { id: "battle", where: "Бой", title: "Heartfelt Battle", author: "request", license: "CC0", url: "https://opengameart.org/content/heartfelt-battle-loopable-fantasy-stringspianohorn" }
+];
+// Если трека для настроения нет, берём следующий по списку.
+const MUSIC_FALLBACK = { menu: ["day"], day: ["winter", "menu"], winter: ["day", "menu"], night: ["day", "winter", "menu"], tavern: ["day", "winter", "menu"], battle: ["day", "menu"] };
+
+const Music = {
+  manifest: undefined, // undefined: ещё не читали; null: файлов музыки нет, играет запасная тема
+  _manifestP: null,
+  raw: new Map(), // id -> Promise<ArrayBuffer>: сжатые файлы, около мегабайта каждый
+  decoded: new Map(), // id -> AudioBuffer: разобранный звук тяжёлый, держим не больше двух
+  failed: new Map(), // id -> время сбоя загрузки, чтобы не дёргать сеть каждые полторы секунды
+  current: null, // { id, src, gain, ctx }
+  target: null,
+  active: false,
+  _timer: null,
+  _token: 0,
+  LEVEL: 4, // файлы громче синтезированной темы, а громкость в настройках общая (musicVolume * 0.22)
+
+  loadManifest() {
+    if (!this._manifestP) {
+      this._manifestP = fetch("/music/manifest.json?v=" + MUSIC_VERSION)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j) => (j && j.tracks && Object.keys(j.tracks).length ? j : null))
+        .catch(() => { this._manifestP = null; return null; })
+        .then((m) => { this.manifest = m; return m; });
+    }
+    return this._manifestP;
+  },
+
+  // Настроение по тому, что сейчас на экране.
+  mood() {
+    const on = (id) => !!document.getElementById(id)?.classList.contains("active");
+    if (!on("screen-game")) return "menu";
+    if (on("view-combat")) return "battle";
+    if (typeof SceneMenus !== "undefined" && SceneMenus.current === "tavern") return "tavern";
+    if (["merchant", "skillshop", "forge", "dailies"].some((v) => on("view-" + v))) return "tavern";
+    let h = 12;
+    try { h = HomeScene.hourOfDay(); } catch { /* ignore */ }
+    if (h >= 21 || h < 5) return "night";
+    let season = "";
+    try { season = HomeScene.season(); } catch { /* ignore */ }
+    return season === "winter" ? "winter" : "day";
+  },
+
+  trackFor(mood) {
+    const tracks = (this.manifest && this.manifest.tracks) || {};
+    const now = Date.now();
+    const ok = (id) => tracks[id] && !(this.failed.has(id) && now - this.failed.get(id) < 30000);
+    return [mood, ...(MUSIC_FALLBACK[mood] || [])].find(ok) || null;
+  },
+
+  start() {
+    this.active = true;
+    if (!this._timer) this._timer = setInterval(() => this.sync(), 1500);
+    this.sync();
+  },
+
+  stop() {
+    this.active = false;
+    if (this._timer) { clearInterval(this._timer); this._timer = null; }
+    this._token += 1;
+    this.target = null;
+    this.fadeOut(this.current, 0.35);
+    this.current = null;
+  },
+
+  // Смена экрана: сразу проверить, не пора ли сменить трек (иначе это сделает таймер).
+  // Откладываем на миг: смена вида часто идёт в несколько шагов (закрыть меню, потом открыть раздел).
+  nudge() {
+    if (!this.active || this._nudge) return;
+    this._nudge = setTimeout(() => { this._nudge = null; this.sync(); }, 60);
+  },
+
+  async sync() {
+    if (!this.active) return;
+    const m = this.manifest === undefined ? await this.loadManifest() : this.manifest;
+    if (!this.active) return;
+    if (this.current && this.current.ctx !== Sound.ctx) { this.current = null; this.target = null; }
+    const id = m ? this.trackFor(this.mood()) : null;
+    if (!id) {
+      if (!this.current) Sound.startSynth();
+      return;
+    }
+    if (this.target === id) return;
+    this.target = id;
+    const token = ++this._token;
+    let buf = null;
+    try { buf = await this.buffer(id); } catch { buf = null; }
+    if (token !== this._token || !this.active) return;
+    if (!buf) {
+      this.failed.set(id, Date.now());
+      this.target = this.current ? this.current.id : null;
+      if (!this.current) Sound.startSynth();
+      return;
+    }
+    Sound.stopSynth();
+    this.play(id, buf);
+  },
+
+  async buffer(id) {
+    if (this.decoded.has(id)) return this.decoded.get(id);
+    const info = this.manifest.tracks[id];
+    if (!this.raw.has(id)) {
+      const p = fetch("/music/" + info.file + "?v=" + MUSIC_VERSION).then((r) => {
+        if (!r.ok) throw new Error("music " + r.status);
+        return r.arrayBuffer();
+      });
+      this.raw.set(id, p);
+      p.catch(() => this.raw.delete(id));
+    }
+    const data = await this.raw.get(id);
+    const ctx = Sound.ctx;
+    if (!ctx) throw new Error("no audio context");
+    const buf = await new Promise((resolve, reject) => {
+      // decodeAudioData забирает буфер себе, поэтому отдаём копию. Старый Safari понимает только колбэки.
+      const p = ctx.decodeAudioData(data.slice(0), resolve, reject);
+      if (p && typeof p.then === "function") p.then(resolve, reject);
+    });
+    this.decoded.set(id, buf);
+    for (const k of [...this.decoded.keys()]) {
+      if (this.decoded.size <= 2) break;
+      if (k !== id && !(this.current && this.current.id === k)) this.decoded.delete(k);
+    }
+    return buf;
+  },
+
+  // Где в разобранном звуке начало и конец петли. MP3 начинается с тишины кодера; одни браузеры её
+  // срезают, другие нет, а некоторые ещё и читают служебный кадр как тишину. По длине буфера видно,
+  // какой случай, а точную задержку кодера знает manifest.json.
+  loopPoints(buf, info) {
+    const sr = (this.manifest && this.manifest.sampleRate) || 44100;
+    const n = buf.duration * sr;
+    const skip = info.encDelay + 529;
+    const total = info.samples + info.encDelay + info.padding;
+    const cases = [[info.samples, 0], [total, skip], [total + 1152, skip + 1152]];
+    let best = cases[0];
+    for (const c of cases) if (Math.abs(n - c[0]) < Math.abs(n - best[0])) best = c;
+    const start = best[1] / sr;
+    const end = Math.min(buf.duration, (best[1] + info.samples) / sr);
+    return end - start > 1 ? { start, end } : { start: 0, end: buf.duration };
+  },
+
+  play(id, buf) {
+    const ctx = Sound.ctx;
+    if (!ctx || !Sound.musicGain) return;
+    if (this.current && this.current.id === id && this.current.ctx === ctx) return;
+    const prev = this.current;
+    const fade = id === "battle" || (prev && prev.id === "battle") ? 0.7 : 1.8;
+    const { start, end } = this.loopPoints(buf, this.manifest.tracks[id]);
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+    src.loopStart = start;
+    src.loopEnd = end;
+    const gain = ctx.createGain();
+    const now = ctx.currentTime;
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(this.LEVEL, now + fade);
+    src.connect(gain);
+    gain.connect(Sound.musicGain);
+    src.start(now, start);
+    this.current = { id, src, gain, ctx };
+    this.fadeOut(prev, fade);
+  },
+
+  fadeOut(track, secs) {
+    if (!track) return;
+    const ctx = track.ctx;
+    const done = () => {
+      try { track.src.disconnect(); } catch { /* already */ }
+      try { track.gain.disconnect(); } catch { /* already */ }
+    };
+    try {
+      const now = ctx.currentTime;
+      track.gain.gain.cancelScheduledValues(now);
+      track.gain.gain.setValueAtTime(track.gain.gain.value, now);
+      track.gain.gain.linearRampToValueAtTime(0.0001, now + secs);
+      track.src.onended = done;
+      track.src.stop(now + secs + 0.05);
+    } catch {
+      done();
+    }
+  },
+
+  renderCredits() {
+    const list = document.getElementById("credits-list");
+    if (!list) return;
+    list.innerHTML = "";
+    MUSIC_TRACKS.forEach((t) => {
+      const li = document.createElement("li");
+      li.innerHTML = '<span class="credits-where"></span><span class="credits-title"></span><span class="credits-meta"></span><a class="credits-link" target="_blank" rel="noopener">Страница трека</a>';
+      li.querySelector(".credits-where").textContent = t.where;
+      li.querySelector(".credits-title").textContent = "«" + t.title + "»";
+      li.querySelector(".credits-meta").textContent = t.author + " · лицензия " + t.license;
+      li.querySelector(".credits-link").href = t.url;
+      list.append(li);
+    });
+  }
+};
+
+if (typeof window !== "undefined") window.Music = Music;
 
 const NPCS = {
   mentor_elara: { name: "Наставница Элара" },
@@ -18607,6 +18848,7 @@ const SceneMenus = {
       list.append(btn);
     });
     root.hidden = false;
+    if (typeof Music !== "undefined") Music.nudge();
     if (typeof Prefs !== "undefined" && Prefs.reducedMotion) {
       root.classList.add("open");
       return;
@@ -18620,6 +18862,7 @@ const SceneMenus = {
     if (!root) return;
     root.classList.remove("open");
     this.current = null;
+    if (typeof Music !== "undefined") Music.nudge();
     if (typeof Prefs !== "undefined" && Prefs.reducedMotion) {
       root.hidden = true;
       return;
@@ -20652,6 +20895,10 @@ const UI = {
     document.getElementById("btn-etherit-plus")?.addEventListener("click", () => this.openModal("shop"));
     document.getElementById("btn-mute")?.addEventListener("click", () => Sound.setMuted(!Sound.muted));
     document.getElementById("btn-test-sound")?.addEventListener("click", () => Sound.test());
+    document.getElementById("btn-credits")?.addEventListener("click", () => {
+      Music.renderCredits();
+      this.openModal("credits");
+    });
     document.getElementById("set-sfx")?.addEventListener("input", (e) => Sound.setSfxVolume(Number(e.target.value) / 100));
     document.getElementById("set-music")?.addEventListener("input", (e) => Sound.setMusicVolume(Number(e.target.value) / 100));
     document.querySelectorAll("[data-gender]").forEach(btn => {
@@ -21074,6 +21321,7 @@ const UI = {
     }
     if (typeof UpdateNotice !== "undefined") UpdateNotice.onScreenChange();
     if (typeof CreateDust !== "undefined") CreateDust.sync();
+    if (typeof Music !== "undefined") Music.nudge();
   },
 
   addLog(text, npcId, itemIds) {
@@ -21514,9 +21762,11 @@ const UI = {
     });
     this.renderCombat({ snap: first });
     if (typeof HomeScene !== "undefined") HomeScene.sync();
+    if (typeof Music !== "undefined") Music.nudge();
   },
 
   leaveCombatPage() {
+    if (typeof Music !== "undefined") Music.nudge();
     if (!this._combatPageOpen && !document.getElementById("view-combat")?.classList.contains("active")) {
       this.renderAll();
       Game.save();

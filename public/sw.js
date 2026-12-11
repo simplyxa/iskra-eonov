@@ -88,6 +88,11 @@ function isArt(url) {
   return url.pathname === "/art" || url.pathname.startsWith("/art/");
 }
 
+// Музыка с ?v= не меняется по одному адресу, поэтому живёт в кэше картинок и не качается заново.
+function isMusic(url) {
+  return url.pathname.startsWith("/music/") && url.pathname.endsWith(".mp3") && url.searchParams.has("v");
+}
+
 async function networkFirst(request, cacheName, { cacheable = true } = {}) {
   const cache = await caches.open(cacheName);
   try {
@@ -135,7 +140,7 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(networkFirst(request, SHELL_CACHE, { cacheable: false }));
     return;
   }
-  if (isArt(url)) {
+  if (isArt(url) || isMusic(url)) {
     event.respondWith(cacheFirst(request, ART_CACHE));
     return;
   }
