@@ -3507,6 +3507,67 @@ html.reduce-motion .eq-slot img.eq-sil,
   max-height: calc(1.15em * 2);
 }
 .eq-slot.empty .eq-label { color: var(--text-muted); font-weight: 500; }
+/* Слот героя: картинка вещи на весь квадрат, название поверх неё внизу */
+.hero-stage .eq-slot {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  min-height: 0;
+  padding: 0;
+  gap: 0;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 40%, rgba(40, 52, 58, 0.9), rgba(10, 14, 17, 0.95));
+}
+.hero-stage .eq-slot.filled img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+.hero-stage .eq-slot.filled::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inherit;
+  pointer-events: none;
+}
+.hero-stage .eq-slot .eq-name,
+.hero-stage .eq-slot .eq-label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  padding: 14px 4px 4px;
+  font-size: 0.56rem;
+  color: #f3ead6;
+  text-shadow: 0 1px 2px #000, 0 0 4px #000;
+  background: linear-gradient(180deg, rgba(5, 7, 9, 0) 0%, rgba(5, 7, 9, 0.72) 45%, rgba(5, 7, 9, 0.9) 100%);
+  border-radius: 0 0 inherit inherit;
+  max-height: none;
+}
+.hero-stage .eq-slot.empty .eq-sil-wrap { margin-bottom: 14px; }
+.hero-stage .eq-slot.empty .eq-label { color: var(--text-muted); background: none; text-shadow: none; }
+/* Древо и умения: две плитки рядом под героем */
+.dev-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0.2rem 0 0.9rem; }
+.dev-row .talent-entry {
+  position: relative;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.7rem 0.5rem 0.65rem;
+  text-align: center;
+  background: linear-gradient(180deg, rgba(30, 24, 14, 0.85), rgba(10, 12, 14, 0.92));
+  border-color: rgba(212, 162, 74, 0.55);
+}
+.dev-row .talent-entry img { width: 52px; height: 52px; border-radius: 12px; }
+.dev-row .talent-entry .copy { flex: none; width: 100%; }
+.dev-row .talent-entry .name { font-size: 0.9rem; }
+.dev-row .talent-entry .desc { font-size: 0.68rem; line-height: 1.25; }
+.dev-row .talent-entry .pts { position: absolute; top: 8px; right: 8px; margin: 0; }
 .char-id {
   text-align: center;
   margin-bottom: 0.4rem;
@@ -23518,8 +23579,6 @@ const UI = {
       </button>`;
     root.innerHTML = `
       ${savePlaque}
-      ${talentBtn}
-      ${skillsBtn}
       <div class="hero-stage">
         ${PAPER_LEFT.map(slotButton).join("")}
         <div class="hero-avatar-wrap">
@@ -23546,6 +23605,7 @@ const UI = {
           <div><div class="purse-k">Эфирит</div><div class="purse-v is-eth">${this.formatEtherit(GameState.etherit)}</div></div>
         </div>
       </div>
+      <div class="dev-row">${talentBtn}${skillsBtn}</div>
       ${this.avatarPickerHtml(p)}
       <div class="stat-grid">
         ${statRow("power", "Сила", p.power)}
