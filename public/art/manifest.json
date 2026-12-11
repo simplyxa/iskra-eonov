@@ -990,11 +990,11 @@
   },
   "emblem": {
     "id": "emblem",
-    "name": "Golden spark emblem",
+    "name": "Skyumbra wings emblem",
     "file": "emblem.webp",
     "width": 768,
     "height": 768,
-    "bytes": 132412,
+    "bytes": 64126,
     "reused_concept": false,
     "original": "/cursor/stores/user/grok-bot/agents/68D5F0EC-F592-48DC-A399-E2A9905C75BC/assets/f4386e45f5907553dd626193ef8f29fde250e7f952061e8aef192a19ec05572d.jpg",
     "original_px": [
