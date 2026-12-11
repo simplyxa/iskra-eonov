@@ -6870,11 +6870,20 @@ const Sound = {
     document.addEventListener("touchend", kick, { passive: true, capture: true });
     document.addEventListener("click", kick, { passive: true, capture: true });
     document.addEventListener("keydown", kick);
-    window.addEventListener("focus", () => { this.revive(); });
+    window.addEventListener("focus", () => { if (document.visibilityState !== "hidden") this.revive(); });
     window.addEventListener("pageshow", () => { this.revive(); });
+    // вкладка скрыта или закрыта: музыка замолкает сразу, иначе она продолжит играть
+    // поверх игры, открытой заново (например, кнопкой «Играть» на форуме)
+    window.addEventListener("pagehide", () => { this.silence(); });
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") this.revive();
+      else this.silence();
     });
+    // играет только одна вкладка: новая заставляет остальные замолчать
+    try {
+      this._chan = new BroadcastChannel("skyumbra-music");
+      this._chan.onmessage = (e) => { if (e && e.data === "playing" && this._playingMusic) this.silence(); };
+    } catch { this._chan = null; }
   },
   unlock() {
     this.unlockFromGesture();
@@ -7355,7 +7364,18 @@ const Sound = {
     }, 1800);
   },
 
+  // немедленная тишина без плавного затухания: таймеры скрытой вкладки могут не сработать
+  silence() {
+    const track = this._track;
+    this.stopMusic();
+    try { if (track && track.src) track.src.stop(); } catch { /* already */ }
+    (this._streams || []).forEach(el => { try { el.pause(); } catch { /* ignore */ } });
+    try { if (track && track.g) track.g.disconnect(); } catch { /* already */ }
+    try { if (this.ctx && this.ctx.state === "running") this.ctx.suspend(); } catch { /* ignore */ }
+  },
+
   startMusic() {
+    if (document.visibilityState === "hidden") return;
     if (this._playingMusic || this.muted || !this.musicOn) return;
     if (!this.ensure()) return;
     if (this.ctx.state === "suspended" || this.ctx.state === "interrupted") {
@@ -7364,6 +7384,7 @@ const Sound = {
     if (this.ctx.state !== "running") return;
     this._playingMusic = true;
     this.applyGains();
+    try { if (this._chan) this._chan.postMessage("playing"); } catch { /* ignore */ }
     this._scene = null;
     clearInterval(this._sceneTimer);
     this._sceneTimer = setInterval(() => this.syncScene(), 700);
