@@ -1633,6 +1633,15 @@ html.reduce-motion .fighter-enemy.is-telegraph .fighter-art-wrap { animation: no
 @keyframes gift-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
 html.reduce-motion .gift-cell.is-today { animation: none; }
 .gift-pick { min-height: 1.2em; margin: 0.6rem 0 0; font-size: 0.82rem; color: #f0d48a; text-align: center; }
+.forge-job { display: grid; grid-template-columns: 52px 1fr auto; gap: 10px; align-items: center; margin: 0 0 12px; padding: 10px; border-radius: 12px; background: linear-gradient(180deg, rgba(36,24,12,0.9), rgba(12,12,12,0.92)); border: 1px solid rgba(212,162,74,0.5); }
+.forge-job.is-ready { border-color: #7ee0a8; box-shadow: 0 0 12px rgba(126,224,168,0.35); }
+.forge-job img { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; }
+.forge-job .name { font-size: 0.82rem; font-weight: 600; color: #e8eef0; }
+.forge-job .bar { height: 6px; margin: 6px 0 4px; border-radius: 4px; overflow: hidden; background: rgba(255,255,255,0.08); }
+.forge-job .bar i { display: block; height: 100%; background: linear-gradient(90deg, #8c6a2a, #ffb84a); transition: width 0.9s linear; }
+.forge-job.is-ready .bar i { background: linear-gradient(90deg, #2f8f62, #7ee0a8); }
+.forge-job .left { font-size: 0.72rem; color: #9aa7ab; }
+.forge-job .forge-act { padding: 0.5rem 0.8rem; }
 .forge-flash {
   margin: 0 0 10px;
   padding: 8px 10px;
@@ -2809,6 +2818,7 @@ html.reduce-motion .scene-btn-reward { animation: none; }
 .scene-float-5 { --float-y: -3px; --float-rot: 1.6deg; --float-dur: 9s; --float-delay: -4.2s; }
 .scene-float-6 { --float-y: -4px; --float-rot: -2.3deg; --float-dur: 8s; --float-delay: -5.5s; }
 .scene-float-7 { --float-y: -3.5px; --float-rot: 1.8deg; --float-dur: 10s; --float-delay: -6.8s; }
+.scene-float-8 { --float-y: -3px; --float-rot: -1.6deg; --float-dur: 8.6s; --float-delay: -2.9s; }
 .scene-float-story { --float-y: -3px; --float-rot: 1.5deg; --float-dur: 8.8s; --float-delay: -0.4s; }
 .story-panel { width: 100%; }
 .story-panel-body {
@@ -5494,6 +5504,11 @@ html.reduce-motion #chat-sheet .cs-back, html.reduce-motion #chat-sheet .cs-pane
             <div class="scene-float scene-float-7">
               <button type="button" class="scene-btn scene-btn-square" id="btn-scene-market" aria-label="Рынок" title="Рынок">
                 <img class="scene-btn-icon art" src="/art/ui_market.webp?v=__ART_VERSION__" alt="" />
+              </button>
+            </div>
+            <div class="scene-float scene-float-8">
+              <button type="button" class="scene-btn scene-btn-square" id="btn-scene-professions" aria-label="Профессии" title="Профессии">
+                <img class="scene-btn-icon art" src="/art/ui_professions.webp?v=__ART_VERSION__" alt="" />
               </button>
             </div>
           </div>
@@ -11948,6 +11963,7 @@ const Forge = {
     if (rarity === "mythic" && !GEAR_SETS[zoneId]) return { ok: false, message: "Мифические вещи куются только для наборов зон с 30 уровня: в них нужен сплав.", cost: this.craftCost(zoneId, rarity) };
     if (!Hunt.unlocked(z)) return { ok: false, message: "Сначала откройте зону «" + z.name + "».", cost: this.craftCost(zoneId, rarity) };
     if (!EQUIP_SLOTS.includes(slot)) return { ok: false, message: "Неизвестный слот." };
+    if (this.job()) return { ok: false, message: "Горн занят: дождитесь, пока выкуется текущая вещь.", cost: this.craftCost(zoneId, rarity) };
     if (!HUNT_RARITY_NAME[rarity]) return { ok: false, message: "Неизвестная редкость." };
     const cost = this.craftCost(zoneId, rarity);
     const needLvl = FORGE_RARITY_LEVEL[rarity] || 1;
@@ -11976,18 +11992,56 @@ const Forge = {
     }
     if (cost.matId) this.take(cost.matId, cost.matN);
     if (cost.alloyId) this.take(cost.alloyId, cost.alloyN);
-    const bonus = Hunt.bonusFor(slot, rarity, cost.level);
+    const now = Date.now();
+    const sec = FORGE_CRAFT_SEC[rarity] || 60;
+    this.state().job = { zoneId, slot, rarity, level: cost.level, cls: currentClassId(), start: now, end: now + sec * 1000 };
+    Game.save();
+    if (typeof SceneMenus !== "undefined") SceneMenus.syncBadge();
+    return { success: true, message: "Вещь на наковальне. Будет готова через " + this.fmtTime(sec) + "." };
+  },
+
+  // текущая ковка героя (одна за раз), или null
+  job() {
+    const j = this.state().job;
+    return j && j.slot && j.end ? j : null;
+  },
+
+  jobLeft() {
+    const j = this.job();
+    return j ? Math.max(0, Math.ceil((j.end - Date.now()) / 1000)) : 0;
+  },
+
+  jobReady() {
+    return !!this.job() && this.jobLeft() <= 0;
+  },
+
+  fmtTime(sec) {
+    const s = Math.max(0, Math.round(sec));
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const r = s % 60;
+    if (h) return h + " ч " + String(m).padStart(2, "0") + " мин";
+    if (m) return m + " мин" + (r ? " " + String(r).padStart(2, "0") + " с" : "");
+    return r + " с";
+  },
+
+  claimJob() {
+    const j = this.job();
+    if (!j) return { success: false, message: "На наковальне пусто." };
+    if (this.jobLeft() > 0) return { success: false, message: "Вещь ещё куётся: осталось " + this.fmtTime(this.jobLeft()) + "." };
+    if (Hunt.inventoryFull()) return { success: false, message: "Рюкзак полон. Освободите ячейку, чтобы забрать вещь." };
     const id = Hunt.newItemId();
-    const rec = { s: slot, r: rarity, l: cost.level, b: bonus, p: 0, z: zoneId, c: 1 };
-    if (isHuntWeaponSlot(slot)) rec.k = currentClassId();
+    const rec = { s: j.slot, r: j.rarity, l: j.level, b: Hunt.bonusFor(j.slot, j.rarity, j.level), p: 0, z: j.zoneId, c: 1 };
+    if (isHuntWeaponSlot(j.slot)) rec.k = j.cls || currentClassId();
     GameState.itemCatalog[id] = rec;
     Game.addItem(id, 1);
-    if (typeof Game !== "undefined") Game.save();
+    this.state().job = null;
     const def = Game.itemDef(id);
     if (typeof Dailies !== "undefined") Dailies.note("craft", { n: 1 });
-    const xp = FORGE_XP[rarity] || 10;
+    const xp = FORGE_XP[j.rarity] || 10;
     const note = this.gainXp(xp);
     Game.save();
+    if (typeof SceneMenus !== "undefined") SceneMenus.syncBadge();
     return { success: true, xp, message: "Выковано «" + def.name + "». +" + xp + " опыта кузни." + note, itemId: id };
   },
 
@@ -12989,6 +13043,8 @@ const FORGE_MAX_LEVEL = 15;
 const FORGE_XP = { refine: 4, alloy: 12, common: 8, uncommon: 12, rare: 20, epic: 35, legendary: 60, mythic: 120 };
 // закалённые материалы для редких вещей: сверх ресурсов зоны
 const FORGE_RARITY_MATS = { epic: 2, legendary: 4, mythic: 6 };
+// время ковки вещи, секунды
+const FORGE_CRAFT_SEC = { common: 60, uncommon: 180, rare: 600, epic: 1800, legendary: 3600, mythic: 10800 };
 Object.entries(FORGE_MATS).forEach(([id, m]) => {
   ITEMS[id] = { id, name: m.name, description: m.desc + " Ступень 1 кузни.", type: "resource", stackable: true, forgeMat: 1 };
 });
@@ -18947,13 +19003,21 @@ const SceneMenus = {
       items: [
         { id: "merchant", icon: "ui_merchant", name: "Торговец", desc: "Снаряжение за осколки." },
         { id: "skill_shop", icon: "ui_skill_shop", name: "Лавка умений", desc: "Свиток сброса и редкие умения." },
-        { id: "auction", icon: "ui_auction", name: "Аукцион", desc: "Редкие лоты бессмертных.", soon: true },
-        { id: "forge", icon: "ui_forge", name: "Кузня", desc: "Крафт, усиление и разбор снаряжения." }
+        { id: "auction", icon: "ui_auction", name: "Аукцион", desc: "Редкие лоты бессмертных.", soon: true }
+      ]
+    },
+    professions: {
+      title: "Профессии",
+      items: [
+        { id: "forge", icon: "ui_forge", name: "Кузнец", desc: "Ковка, усиление и разбор снаряжения, закалка и сплавы." },
+        { id: "alchemy", icon: "item_health_potion", name: "Алхимик", desc: "Зелья и эликсиры.", soon: true },
+        { id: "jeweler", icon: "item_minor_divine_shard", name: "Ювелир", desc: "Камни и огранка для снаряжения.", soon: true }
       ]
     }
   },
   syncBadge() {
     this.syncSocialBadge();
+    this.syncProfBadge();
     const btn = document.getElementById("btn-scene-tavern");
     if (!btn) return;
     let n = 0;
@@ -18970,6 +19034,16 @@ const SceneMenus = {
       btn.append(badge);
     }
     badge.textContent = String(n);
+  },
+  syncProfBadge() {
+    const btn = document.getElementById("btn-scene-professions");
+    if (!btn) return;
+    let on = false;
+    try { on = !!(GameState.player && typeof Forge !== "undefined" && Forge.jobReady()); } catch { on = false; }
+    let badge = btn.querySelector(".scene-badge");
+    if (!on) { if (badge) badge.remove(); return; }
+    if (!badge) { badge = document.createElement("span"); badge.className = "scene-badge"; btn.style.position = "relative"; btn.append(badge); }
+    badge.textContent = "1";
   },
   syncSocialBadge() {
     const btn = document.getElementById("btn-scene-social");
@@ -20913,6 +20987,19 @@ const UI = {
         this.renderForge();
         return;
       }
+      const claimBtn = e.target.closest("[data-action='forge-claim']");
+      if (claimBtn) {
+        const result = Forge.claimJob();
+        Forge.flash = { ok: result.success, text: result.message };
+        this.addLog(result.message);
+        this.renderPlayerPanel();
+        this.renderInventory();
+        this.renderForge();
+        if (result.success && typeof RewardPopup !== "undefined") {
+          RewardPopup.show({ title: "Кузня", lead: "Вещь выкована", items: [{ kind: "item", id: result.itemId, amount: 1 }] });
+        }
+        return;
+      }
       const ref = e.target.closest("[data-action='forge-refine']");
       if (ref) {
         const result = Forge.refine(ref.dataset.target, Number(ref.dataset.n) || 1);
@@ -21181,6 +21268,11 @@ const UI = {
     setTimeout(() => { if (typeof Pantheon !== "undefined" && GameState.player) Pantheon.refresh(true); }, 4000);
     setInterval(() => { if (typeof Pantheon !== "undefined" && GameState.player && !document.hidden) { Pantheon.flushXp().then(() => Pantheon.refresh(true)); } }, 60000);
     sceneClick("btn-scene-market", () => SceneMenus.open("market"));
+    sceneClick("btn-scene-professions", () => SceneMenus.open("professions"));
+    setInterval(() => {
+      if (document.getElementById("view-forge")?.classList.contains("active")) this.tickForgeJob();
+      SceneMenus.syncProfBadge();
+    }, 1000);
     document.getElementById("story-panel-body")?.addEventListener("click", (e) => {
       const btn = e.target.closest("#btn-story-continue");
       if (!btn) return;
@@ -22488,6 +22580,38 @@ const UI = {
     `;
   },
 
+  forgeJobHtml() {
+    const j = Forge.job();
+    if (!j) return "";
+    const z = Hunt.get(j.zoneId);
+    const art = Art.file("item", huntIconId(j.zoneId, j.slot, j.cls));
+    const left = Forge.jobLeft();
+    const total = Math.max(1, (j.end - j.start) / 1000);
+    const pct = Math.min(100, Math.round((1 - left / total) * 100));
+    return `<div class="forge-job${left ? "" : " is-ready"} r-${j.rarity}">
+      <img class="art" alt="" src="${art}" onerror="this.classList.add('art-failed')">
+      <div class="copy">
+        <div class="name">${this.escapeHtml(SLOT_NAMES[j.slot] || j.slot)} · ${this.escapeHtml(HUNT_RARITY_NAME[j.rarity] || "")} · ${j.level} ур.</div>
+        <div class="bar"><i id="forge-job-bar" style="width:${pct}%"></i></div>
+        <div class="left" id="forge-job-left">${left ? "Осталось " + Forge.fmtTime(left) : "Готово!"}${z ? " · " + this.escapeHtml(z.name) : ""}</div>
+      </div>
+      <button type="button" class="forge-act" data-action="forge-claim" ${left ? "disabled" : ""}>Забрать</button>
+    </div>`;
+  },
+
+  // каждую секунду обновляет полоску ковки, пока открыта кузня
+  tickForgeJob() {
+    const j = Forge.job();
+    const bar = document.getElementById("forge-job-bar");
+    const label = document.getElementById("forge-job-left");
+    if (!j || !bar || !label) return;
+    const left = Forge.jobLeft();
+    if (!left) { this.renderForge(); return; }
+    const total = Math.max(1, (j.end - j.start) / 1000);
+    bar.style.width = Math.min(100, Math.round((1 - left / total) * 100)) + "%";
+    label.firstChild && (label.firstChild.nodeValue = "Осталось " + Forge.fmtTime(left));
+  },
+
   forgeLevelHtml() {
     const st = Forge.state();
     const max = st.lvl >= FORGE_MAX_LEVEL;
@@ -22579,6 +22703,7 @@ const UI = {
       ${cost.alloyId ? `<div><span class="k">${this.escapeHtml(ITEMS[cost.alloyId].name)}</span><span class="v"><strong>×${cost.alloyN}</strong> / ${Forge.have(cost.alloyId)}</span></div>` : ""}
       <div><span class="k">Опыт кузни</span><span class="v">+${FORGE_XP[rarity] || 10}</span></div>`;
     return `
+      ${this.forgeJobHtml()}
       <p class="forge-hint">${(z && this.escapeHtml(z.name)) || ""}${set ? " · набор «" + this.escapeHtml(set.name) + "»" : ""} · вещи ${cost.level} уровня из ресурса этой зоны. Зона открывается вместе с охотой в ней. Эпическим и лучшим вещам нужны закалённые материалы, мифическим ещё и сплав (только наборы с 30 уровня).</p>
       <div class="forge-zones">${zones}</div>
       <div class="forge-slots">${slots}</div>
@@ -22590,7 +22715,7 @@ const UI = {
           <div class="bits">${this.escapeHtml(bits || "бонусы появятся после ковки")}</div>
         </div>
       </div>
-      <div class="forge-cost">${costHtml}</div>
+      <div class="forge-cost">${costHtml}<div><span class="k">Время ковки</span><span class="v">${Forge.fmtTime(FORGE_CRAFT_SEC[rarity] || 60)}</span></div></div>
       ${chk.ok ? "" : `<div class="forge-hint">${this.escapeHtml(chk.message || "")}</div>`}
       <button type="button" class="forge-craft-btn" data-action="forge-craft"${chk.ok ? "" : " disabled"}>Выковать</button>
     `;
