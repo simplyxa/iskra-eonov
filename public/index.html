@@ -14778,7 +14778,7 @@ const Dailies = {
     const cur = GameState.dailies;
     if (cur && cur.day === day && Array.isArray(cur.tasks) && cur.tasks.length) { this.upgradeXp(cur); return cur; }
     this.roll(day, cur);
-    GameState.dailies.xpV = 4;
+    GameState.dailies.xpV = 5;
     return GameState.dailies;
   },
 
@@ -14940,6 +14940,12 @@ const Dailies = {
   },
   TYPE_DIFF: { craft: "easy", enhance: "easy", hunt_kills: "medium", hunt_waves: "medium", hunt_elite: "hard", dungeon_floor: "hard" },
 
+  // после 10-го уровня награда поручений растёт медленнее: к 60-му это 35% от «врагов своего уровня»
+  levelFactor(level) {
+    const L = Math.max(1, Number(level) || 1);
+    return L <= 10 ? 1 : Math.max(0.35, 1 - (L - 10) * 0.013);
+  },
+
   taskDiff(type) {
     return this.TYPE_DIFF[type] || "medium";
   },
@@ -14948,19 +14954,19 @@ const Dailies = {
     const p = GameState.player || {};
     const level = Math.max(1, Number(p.level) || 1);
     const d = this.DIFF[this.taskDiff(type)] || this.DIFF.medium;
-    return Math.round(xpHpUnit(level) * d.mul) + (extra || 0);
+    return Math.round(xpHpUnit(level) * d.mul * this.levelFactor(level)) + (extra || 0);
   },
 
   // поручения, выданные до повышения награды, получают новый опыт
   upgradeXp(data) {
-    if (!data || !Array.isArray(data.tasks) || data.xpV === 4) return;
+    if (!data || !Array.isArray(data.tasks) || data.xpV === 5) return;
     data.tasks.forEach((t) => {
       t.diff = this.taskDiff(t.type);
       if (t.claimed || !Array.isArray(t.rewards)) return;
       const r = t.rewards.find(x => x.kind === "xp");
       if (r) r.amount = this.taskXp(Math.floor(Math.random() * 30), t.type);
     });
-    data.xpV = 4;
+    data.xpV = 5;
   },
 
   streakBonus(streak) {
@@ -14968,7 +14974,8 @@ const Dailies = {
     const gold = 40 * Math.min(n, 7);
     const etherit = n >= 7 ? 3 : (n >= 3 ? 2 : 1);
     const p = GameState.player || {};
-    const xp = Math.round(xpHpUnit(Math.max(1, Number(p.level) || 1)) * 2);
+    const lv = Math.max(1, Number(p.level) || 1);
+    const xp = Math.round(xpHpUnit(lv) * 2 * this.levelFactor(lv));
     return [
       { kind: "gold", amount: gold },
       { kind: "xp", amount: xp },
