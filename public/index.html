@@ -10952,7 +10952,7 @@ const Story = {
     const beforeFlag = step.flag && GameState.flags && GameState.flags[step.flag];
     const rw = q.rewards || {};
     const bits = [];
-    if (rw.experience) bits.push(rw.experience + " опыта");
+    if (rw.experience) bits.push(questXp(rw.experience) + " опыта");
     if (rw.gold) bits.push(rw.gold + " золота");
     if (rw.etherit) bits.push(rw.etherit + " эфирита");
     if (rw.rankProgress) bits.push("новый шаг ранга");
@@ -11058,7 +11058,7 @@ const Story = {
     GameState.flags.quest1Done = true;
     if (typeof Game !== "undefined" && Game.startQuest) Game.startQuest("act1");
     const items = rewards.item ? [rewards.item] : [];
-    const text = `Элара улыбается:\n\n«Хорошо. Ты ${youForm("сделал", "сделала")} первый шаг. Прими золото, эфирит и зелье — они помогут на пути. Под городом машина пьёт искру. Пора идти в Ржавые шестерни, к Каэлу.»\n\nПолучено: ${rewards.experience || 0} опыта, ${rewards.gold || 0} золота, ${rewards.etherit || 0} эфирита, зелье жизни.`;
+    const text = `Элара улыбается:\n\n«Хорошо. Ты ${youForm("сделал", "сделала")} первый шаг. Прими золото, эфирит и зелье — они помогут на пути. Под городом машина пьёт искру. Пора идти в Ржавые шестерни, к Каэлу.»\n\nПолучено: ${questXp(rewards.experience)} опыта, ${rewards.gold || 0} золота, ${rewards.etherit || 0} эфирита, зелье жизни.`;
     const result = {
       npc: "mentor_elara",
       items,
@@ -11446,6 +11446,20 @@ function slotGlyph(slot, classId) {
 
 const HUNT_STAMINA_MAX = 100;
 const HUNT_STAMINA_MS = 3 * 60 * 1000;
+// ---- Опыт: даётся за нанесённый урон, порог уровня = здоровье врага своей зоны × число убийств ----
+function xpHpUnit(level) {
+  return Math.max(115, 55 * Math.max(1, level || 1));
+}
+function xpNeed(level) {
+  const L = Math.max(1, Math.trunc(level || 1));
+  return Math.round(xpHpUnit(L) * (10 + 3 * L));
+}
+// опыт квестов и сюжета вырос вместе с новым порогом уровня
+const QUEST_XP_MUL = 5;
+function questXp(n) {
+  return Math.round((Number(n) || 0) * QUEST_XP_MUL);
+}
+
 const HUNT_GEAR_CAP = 60;
 const HUNT_GEAR_WARN = 50;
 // Рюкзак: слоты занимает только снятое снаряжение. Расширение по 5 слотов, каждое дороже прошлого.
@@ -13214,6 +13228,7 @@ const Combat = {
   },
 
   beginFight(enemy) {
+    this.dmgXp = 0;
     this.enemy = enemy;
     this.displayEnemy = enemy;
     this.isActive = true;
@@ -13808,6 +13823,10 @@ const Combat = {
         list.push({ missed: true, isCrit: false, dealt: 0, ability: name, n, count, attackerIsPlayer: attacker === GameState.player });
       } else {
         const dealt = this.takeDamage(defender, result.damage, attacker);
+        if (attacker === GameState.player && defender === this.enemy && !this.arena && dealt > 0) {
+          const cap = this.worldBoss ? xpHpUnit(GameState.player.level) * 5 : Math.max(1, defender.maxHealth || dealt);
+          this.dmgXp = Math.min(cap, (this.dmgXp || 0) + dealt);
+        }
         let msg = attacker === GameState.player
           ? (name ? `${prefix}${name} наносит ${dealt} урона` : `${prefix}Вы атакуете и наносите ${dealt} урона`)
           : `${prefix}${attacker.name} наносит вам ${dealt} урона`;
@@ -14040,8 +14059,11 @@ const Combat = {
       return arenaResult;
     }
     const pnMult = (typeof Pantheon !== "undefined" && Pantheon.xpMult) ? Pantheon.xpMult() : 1;
-    const exp = Math.round((enemy.experience || 0) * pnMult);
-    if (playerWon && typeof Pantheon !== "undefined" && Pantheon.queueXp) Pantheon.queueXp(exp);
+    // опыт равен нанесённому урону (не больше здоровья врага), даётся и при поражении
+    const exp = Math.round((this.dmgXp || 0) * pnMult);
+    this.dmgXp = 0;
+    // опыт за урон примерно в 6 раз больше прежнего опыта за убийство: Пантеону идёт прежняя доля
+    if (exp && typeof Pantheon !== "undefined" && Pantheon.queueXp) Pantheon.queueXp(Math.max(1, Math.round(exp / 6)));
     const gold = playerWon ? Math.round(goldFor(enemy) * pnMult) : 0;
     const items = [];
     this.displayEnemy = { ...enemy, health: Math.max(0, enemy.health) };
@@ -14088,6 +14110,11 @@ const Combat = {
       }
     } else {
       this.addLog(`Вы потерпели поражение...`, { ui: true });
+      if (exp) {
+        GameState.player.experience += exp;
+        this.addLog(`Получено опыта: ${exp}`, { ui: true });
+        Game.checkLevelUp();
+      }
       GameState.player.health = Math.floor(GameState.player.maxHealth * 0.3);
       if (this.hunt && typeof Hunt !== "undefined") Hunt.finish("death");
       if (this.dungeon && typeof Dungeon !== "undefined") Dungeon.onDefeatOrFlee();
@@ -14103,7 +14130,7 @@ const Combat = {
       dungeon: !!this.dungeon,
       worldBoss: !!this.worldBoss,
       enemy: { id: enemyId, name: enemyName, huntFrom: enemy.huntFrom },
-      exp: playerWon ? exp : 0,
+      exp,
       gold: gold,
       items
     };
@@ -14133,6 +14160,14 @@ const Combat = {
     const chance = 0.55 + (GameState.player.speed - this.enemy.speed) * 0.03;
     if (guaranteed || Math.random() < chance) {
       this.addLog("Вы успешно сбежали!", { ui: true });
+      const fleeXp = Math.round((this.dmgXp || 0) * ((typeof Pantheon !== "undefined" && Pantheon.xpMult) ? Pantheon.xpMult() : 1));
+      this.dmgXp = 0;
+      if (fleeXp) {
+        GameState.player.experience += fleeXp;
+        this.addLog(`Получено опыта: ${fleeXp}`, { ui: true });
+        if (this.hunt && this.huntSession) this.huntSession.exp += fleeXp;
+        Game.checkLevelUp();
+      }
       this.isActive = false;
       this.telegraph = null;
       this.stopLoop();
@@ -16871,7 +16906,7 @@ const Game = {
       avatar: Avatars.resolve(null, classId, sex),
       level: 1,
       experience: 0,
-      experienceToNext: 100,
+      experienceToNext: xpNeed(1),
       rank: "Искра",
       rankProgress: 0,
 
@@ -17012,13 +17047,13 @@ const Game = {
       guard += 1;
       const need = Number(player.experienceToNext);
       if (!Number.isFinite(need) || need <= 0) {
-        player.experienceToNext = Math.max(100, Math.floor((player.level || 1) * 100));
+        player.experienceToNext = xpNeed(player.level || 1);
         break;
       }
       player.experience -= need;
       player.level += 1;
       levels += 1;
-      player.experienceToNext = Math.max(1, Math.floor(need * 1.45));
+      player.experienceToNext = xpNeed(player.level);
 
       // Рост характеристик
       player.maxHealth += 12;
@@ -17161,6 +17196,12 @@ const Game = {
   ensureEquipment() {
     const player = GameState.player;
     if (!player) return;
+    // переход на новую кривую опыта: уровень сохраняется, пересчитывается порог
+    if (player.xpCurve !== 2) {
+      player.xpCurve = 2;
+      player.experienceToNext = xpNeed(player.level || 1);
+      player.experience = Math.max(0, Math.min(Number(player.experience) || 0, player.experienceToNext - 1));
+    }
     if (!player.equipment) player.equipment = {};
     const eq = player.equipment;
     Object.entries(SLOT_MIGRATE).forEach(([from, to]) => {
@@ -17361,13 +17402,13 @@ const Game = {
       const sr = step.rewards;
       if (sr && !(quest.currentStage + 1 >= quest.stages.length && quest.rewards)) {
         const player = GameState.player;
-        if (sr.experience) player.experience += sr.experience;
+        if (sr.experience) player.experience += questXp(sr.experience);
         if (sr.gold) GameState.gold = (GameState.gold || 0) + sr.gold;
         if (sr.etherit) GameState.etherit = (GameState.etherit || 0) + sr.etherit;
         if (sr.item) this.addItem(sr.item, 1);
         if (typeof UI !== "undefined" && (sr.experience || sr.gold || sr.etherit)) {
           const bits = [];
-          if (sr.experience) bits.push("+" + sr.experience + " опыта");
+          if (sr.experience) bits.push("+" + questXp(sr.experience) + " опыта");
           if (sr.gold) bits.push("+" + sr.gold + " золота");
           if (sr.etherit) bits.push("+" + sr.etherit + " эфирита");
           UI.addLog("Сюжет: " + (step.hint || step.text || "шаг") + " · " + bits.join(" · "));
@@ -17379,7 +17420,7 @@ const Game = {
       quest.completed = true;
       const player = GameState.player;
       const rw = quest.rewards || {};
-      player.experience += rw.experience || 0;
+      player.experience += questXp(rw.experience);
       player.rankProgress = (player.rankProgress || 0) + (rw.rankProgress || 0);
       if (rw.gold) GameState.gold = (GameState.gold || 0) + rw.gold;
       if (rw.etherit) GameState.etherit = (GameState.etherit || 0) + rw.etherit;
@@ -17389,7 +17430,7 @@ const Game = {
         const extra = [];
         if (rw.gold) extra.push("+" + rw.gold + " золота");
         if (rw.etherit) extra.push("+" + rw.etherit + " эфирита");
-        UI.addLog(`Квест «${quest.title}» выполнен! +${rw.experience || 0} опыта` + (extra.length ? " · " + extra.join(" · ") : ""), null, rw.item ? [rw.item] : []);
+        UI.addLog(`Квест «${quest.title}» выполнен! +${questXp(rw.experience)} опыта` + (extra.length ? " · " + extra.join(" · ") : ""), null, rw.item ? [rw.item] : []);
         if (typeof Sound !== "undefined") Sound.play("quest");
         if (UI.renderStoryPanel) UI.renderStoryPanel();
         if (UI.renderPlayerPanel) UI.renderPlayerPanel();
@@ -17461,8 +17502,8 @@ const Game = {
       }
       q2.stages[1].completed = true;
       q2.completed = true;
-      GameState.player.experience += q2.rewards.experience;
-      UI.addLog(`Квест «${q2.title}» выполнен! +${q2.rewards.experience} опыта`);
+      GameState.player.experience += questXp(q2.rewards.experience);
+      UI.addLog(`Квест «${q2.title}» выполнен! +${questXp(q2.rewards.experience)} опыта`);
       if (typeof Sound !== "undefined") Sound.play("quest");
       this.checkLevelUp();
     }
@@ -17472,9 +17513,9 @@ const Game = {
       q3.stages[0].completed = true;
       q3.stages[1].completed = true;
       q3.completed = true;
-      GameState.player.experience += q3.rewards.experience;
+      GameState.player.experience += questXp(q3.rewards.experience);
       if (q3.rewards.item) this.addItem(q3.rewards.item, 1);
-      UI.addLog(`Квест «${q3.title}» выполнен! +${q3.rewards.experience} опыта`, null, q3.rewards.item ? [q3.rewards.item] : []);
+      UI.addLog(`Квест «${q3.title}» выполнен! +${questXp(q3.rewards.experience)} опыта`, null, q3.rewards.item ? [q3.rewards.item] : []);
       if (typeof Sound !== "undefined") Sound.play("quest");
       this.checkLevelUp();
     }
@@ -17484,11 +17525,11 @@ const Game = {
       q4.stages[0].completed = true;
       q4.stages[1].completed = true;
       q4.completed = true;
-      GameState.player.experience += q4.rewards.experience;
+      GameState.player.experience += questXp(q4.rewards.experience);
       GameState.player.rankProgress = (GameState.player.rankProgress || 0) + (q4.rewards.rankProgress || 0);
       this.checkRank();
       if (q4.rewards.item) this.addItem(q4.rewards.item, 1);
-      UI.addLog(`Квест «${q4.title}» выполнен! +${q4.rewards.experience} опыта`, null, q4.rewards.item ? [q4.rewards.item] : []);
+      UI.addLog(`Квест «${q4.title}» выполнен! +${questXp(q4.rewards.experience)} опыта`, null, q4.rewards.item ? [q4.rewards.item] : []);
       if (typeof Sound !== "undefined") Sound.play("quest");
       this.checkLevelUp();
     }
