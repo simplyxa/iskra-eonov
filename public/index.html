@@ -14737,8 +14737,9 @@ const Dailies = {
     if (typeof Clock !== "undefined") Clock.fallback && !Clock._ready ? Clock.fallback() : null;
     const day = Clock.dayKey();
     const cur = GameState.dailies;
-    if (cur && cur.day === day && Array.isArray(cur.tasks) && cur.tasks.length) return cur;
+    if (cur && cur.day === day && Array.isArray(cur.tasks) && cur.tasks.length) { this.upgradeXp(cur); return cur; }
     this.roll(day, cur);
+    GameState.dailies.xpV = 2;
     return GameState.dailies;
   },
 
@@ -14835,7 +14836,7 @@ const Dailies = {
     }
     return picked.map((row, i) => {
       const gold = 40 + level * 4 + Math.floor(rng() * 20);
-      const xp = 60 + level * 8 + Math.floor(rng() * 30);
+      const xp = this.taskXp(Math.floor(rng() * 30));
       const rewards = [
         { kind: "gold", amount: gold },
         { kind: "xp", amount: xp },
@@ -14891,12 +14892,35 @@ const Dailies = {
     if (changed && typeof Board !== "undefined" && Board.render) Board.render();
   },
 
+  // опыт за поручение: 8% от опыта до следующего уровня, так награда не тает с ростом героя
+  taskXp(extra) {
+    const p = GameState.player || {};
+    const need = Math.max(100, Number(p.experienceToNext) || 100);
+    const level = Math.max(1, Number(p.level) || 1);
+    return Math.round(need * 0.08) + level * 8 + (extra || 0);
+  },
+
+  // поручения, выданные до повышения награды, получают новый опыт
+  upgradeXp(data) {
+    if (!data || !Array.isArray(data.tasks) || data.xpV === 2) return;
+    data.tasks.forEach((t) => {
+      if (t.claimed || !Array.isArray(t.rewards)) return;
+      const r = t.rewards.find(x => x.kind === "xp");
+      const want = this.taskXp(0);
+      if (r && r.amount < want) r.amount = want;
+    });
+    data.xpV = 2;
+  },
+
   streakBonus(streak) {
     const n = Math.max(1, Number(streak) || 1);
     const gold = 40 * Math.min(n, 7);
     const etherit = n >= 7 ? 3 : (n >= 3 ? 2 : 1);
+    const p = GameState.player || {};
+    const xp = Math.round(Math.max(100, Number(p.experienceToNext) || 100) * 0.1);
     return [
       { kind: "gold", amount: gold },
+      { kind: "xp", amount: xp },
       { kind: "etherit", amount: etherit }
     ];
   },
