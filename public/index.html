@@ -14774,7 +14774,7 @@ const Dailies = {
     const cur = GameState.dailies;
     if (cur && cur.day === day && Array.isArray(cur.tasks) && cur.tasks.length) { this.upgradeXp(cur); return cur; }
     this.roll(day, cur);
-    GameState.dailies.xpV = 2;
+    GameState.dailies.xpV = 3;
     return GameState.dailies;
   },
 
@@ -14927,24 +14927,27 @@ const Dailies = {
     if (changed && typeof Board !== "undefined" && Board.render) Board.render();
   },
 
-  // опыт за поручение: 8% от опыта до следующего уровня, так награда не тает с ростом героя
+  // доля уровня за поручение: 8% в начале, на 0,1% меньше с каждым уровнем, не меньше 2%
+  taskShare(level) {
+    return Math.max(0.02, 0.08 - 0.001 * Math.max(1, Number(level) || 1));
+  },
+
   taskXp(extra) {
     const p = GameState.player || {};
     const need = Math.max(100, Number(p.experienceToNext) || 100);
     const level = Math.max(1, Number(p.level) || 1);
-    return Math.round(need * 0.08) + level * 8 + (extra || 0);
+    return Math.round(need * this.taskShare(level)) + (extra || 0);
   },
 
   // поручения, выданные до повышения награды, получают новый опыт
   upgradeXp(data) {
-    if (!data || !Array.isArray(data.tasks) || data.xpV === 2) return;
+    if (!data || !Array.isArray(data.tasks) || data.xpV === 3) return;
     data.tasks.forEach((t) => {
       if (t.claimed || !Array.isArray(t.rewards)) return;
       const r = t.rewards.find(x => x.kind === "xp");
-      const want = this.taskXp(0);
-      if (r && r.amount < want) r.amount = want;
+      if (r) r.amount = this.taskXp(Math.floor(Math.random() * 30));
     });
-    data.xpV = 2;
+    data.xpV = 3;
   },
 
   streakBonus(streak) {
@@ -14952,7 +14955,7 @@ const Dailies = {
     const gold = 40 * Math.min(n, 7);
     const etherit = n >= 7 ? 3 : (n >= 3 ? 2 : 1);
     const p = GameState.player || {};
-    const xp = Math.round(Math.max(100, Number(p.experienceToNext) || 100) * 0.1);
+    const xp = Math.round(Math.max(100, Number(p.experienceToNext) || 100) * this.taskShare(p.level) * 1.25);
     return [
       { kind: "gold", amount: gold },
       { kind: "xp", amount: xp },
