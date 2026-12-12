@@ -28,6 +28,10 @@
     })();
   </script>
   <style>
+/* Долгое нажатие на картинку не открывает меню «Сохранить в Фото» и не выделяет текст кнопок */
+img, svg, button { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+img { -webkit-user-drag: none; }
+
 :root {
   --bg: #0b1214;
   --bg2: #121c1f;
@@ -21134,6 +21138,10 @@ const UI = {
     document.getElementById("btn-combat-pause")?.addEventListener("click", () => {
       Combat.togglePause();
       this.updateCombatLive();
+    });
+    // Android и часть браузеров: меню по долгому нажатию на картинку
+    document.addEventListener("contextmenu", (e) => {
+      if (e.target && e.target.closest && e.target.closest("img, button, svg")) e.preventDefault();
     });
     document.getElementById("gift-grid")?.addEventListener("click", (e) => {
       const cell = e.target.closest("[data-gift-day]");
