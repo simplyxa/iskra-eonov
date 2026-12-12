@@ -1642,6 +1642,10 @@ html.reduce-motion .gift-cell.is-today { animation: none; }
 .forge-job.is-ready .bar i { background: linear-gradient(90deg, #2f8f62, #7ee0a8); }
 .forge-job .left { font-size: 0.72rem; color: #9aa7ab; }
 .forge-job .forge-act { padding: 0.5rem 0.8rem; }
+.daily-diff { display: inline-block; vertical-align: middle; margin-left: 4px; padding: 1px 7px; border-radius: 999px; font-size: 0.62rem; font-weight: 600; letter-spacing: 0.02em; }
+.daily-diff.d-easy { color: #9ee0b8; background: rgba(63,185,128,0.16); border: 1px solid rgba(63,185,128,0.4); }
+.daily-diff.d-medium { color: #f0d48a; background: rgba(212,162,74,0.14); border: 1px solid rgba(212,162,74,0.4); }
+.daily-diff.d-hard { color: #ffb19e; background: rgba(255,90,60,0.14); border: 1px solid rgba(255,90,60,0.45); }
 .forge-flash {
   margin: 0 0 10px;
   padding: 8px 10px;
@@ -14774,7 +14778,7 @@ const Dailies = {
     const cur = GameState.dailies;
     if (cur && cur.day === day && Array.isArray(cur.tasks) && cur.tasks.length) { this.upgradeXp(cur); return cur; }
     this.roll(day, cur);
-    GameState.dailies.xpV = 3;
+    GameState.dailies.xpV = 4;
     return GameState.dailies;
   },
 
@@ -14871,7 +14875,7 @@ const Dailies = {
     }
     return picked.map((row, i) => {
       const gold = 40 + level * 4 + Math.floor(rng() * 20);
-      const xp = this.taskXp(Math.floor(rng() * 30));
+      const xp = this.taskXp(Math.floor(rng() * 30), row.type);
       const rewards = [
         { kind: "gold", amount: gold },
         { kind: "xp", amount: xp },
@@ -14888,6 +14892,7 @@ const Dailies = {
         floor: row.floor || 0,
         title: row.title,
         hint: row.hint,
+        diff: this.taskDiff(row.type),
         goal: row.goal,
         progress: 0,
         done: false,
@@ -14927,27 +14932,35 @@ const Dailies = {
     if (changed && typeof Board !== "undefined" && Board.render) Board.render();
   },
 
-  // доля уровня за поручение: 8% в начале, на 0,1% меньше с каждым уровнем, не меньше 2%
-  taskShare(level) {
-    return Math.max(0.02, 0.08 - 0.001 * Math.max(1, Number(level) || 1));
+  // сложность поручения по его типу; опыт = столько «врагов своего уровня» (здоровье врага зоны)
+  DIFF: {
+    easy: { name: "Лёгкое", mul: 1 },
+    medium: { name: "Среднее", mul: 2 },
+    hard: { name: "Сложное", mul: 3 }
+  },
+  TYPE_DIFF: { craft: "easy", enhance: "easy", hunt_kills: "medium", hunt_waves: "medium", hunt_elite: "hard", dungeon_floor: "hard" },
+
+  taskDiff(type) {
+    return this.TYPE_DIFF[type] || "medium";
   },
 
-  taskXp(extra) {
+  taskXp(extra, type) {
     const p = GameState.player || {};
-    const need = Math.max(100, Number(p.experienceToNext) || 100);
     const level = Math.max(1, Number(p.level) || 1);
-    return Math.round(need * this.taskShare(level)) + (extra || 0);
+    const d = this.DIFF[this.taskDiff(type)] || this.DIFF.medium;
+    return Math.round(xpHpUnit(level) * d.mul) + (extra || 0);
   },
 
   // поручения, выданные до повышения награды, получают новый опыт
   upgradeXp(data) {
-    if (!data || !Array.isArray(data.tasks) || data.xpV === 3) return;
+    if (!data || !Array.isArray(data.tasks) || data.xpV === 4) return;
     data.tasks.forEach((t) => {
+      t.diff = this.taskDiff(t.type);
       if (t.claimed || !Array.isArray(t.rewards)) return;
       const r = t.rewards.find(x => x.kind === "xp");
-      if (r) r.amount = this.taskXp(Math.floor(Math.random() * 30));
+      if (r) r.amount = this.taskXp(Math.floor(Math.random() * 30), t.type);
     });
-    data.xpV = 3;
+    data.xpV = 4;
   },
 
   streakBonus(streak) {
@@ -14955,7 +14968,7 @@ const Dailies = {
     const gold = 40 * Math.min(n, 7);
     const etherit = n >= 7 ? 3 : (n >= 3 ? 2 : 1);
     const p = GameState.player || {};
-    const xp = Math.round(Math.max(100, Number(p.experienceToNext) || 100) * this.taskShare(p.level) * 1.25);
+    const xp = Math.round(xpHpUnit(Math.max(1, Number(p.level) || 1)) * 2);
     return [
       { kind: "gold", amount: gold },
       { kind: "xp", amount: xp },
@@ -15930,6 +15943,11 @@ const DailyUi = {
       head.className = "daily-card-head";
       const h = document.createElement("h3");
       h.textContent = task.title;
+      const dk = task.diff || Dailies.taskDiff(task.type);
+      const dtag = document.createElement("span");
+      dtag.className = "daily-diff d-" + dk;
+      dtag.textContent = (Dailies.DIFF[dk] || Dailies.DIFF.medium).name;
+      h.append(" ", dtag);
       const prog = document.createElement("span");
       prog.className = "daily-prog";
       prog.textContent = Math.min(task.goal, task.progress || 0) + " / " + task.goal;
