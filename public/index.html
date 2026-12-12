@@ -1609,6 +1609,26 @@ html.reduce-motion .fighter-enemy.is-telegraph .fighter-art-wrap { animation: no
 .forge-recipe .acts { grid-column: 1 / -1; display: flex; gap: 6px; }
 .forge-recipe .acts .forge-act { flex: 1; }
 .forge-sub { font-size: 0.8rem; color: #e8d5a3; margin: 12px 0 6px; letter-spacing: 0.03em; }
+.gift-card { max-width: 420px; }
+.gift-lead { font-size: 0.8rem; color: var(--text-muted); margin: 0.2rem 0 0.6rem; }
+.gift-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+.gift-cell { position: relative; aspect-ratio: 1 / 1; padding: 0; border-radius: 9px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); background: radial-gradient(circle at 50% 40%, rgba(40,52,58,0.9), rgba(10,14,17,0.95)); }
+.gift-cell::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; box-shadow: inherit; pointer-events: none; }
+.gift-cell img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.gift-cell .gd { position: absolute; top: 1px; left: 3px; z-index: 1; font-size: 0.58rem; font-weight: 700; color: #f3ead6; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+.gift-cell .ga { position: absolute; right: 3px; bottom: 1px; z-index: 1; font-size: 0.6rem; font-weight: 700; color: #fff; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+.gift-cell .gc { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; color: #7ee0a8; background: rgba(5,8,10,0.62); }
+.gift-cell.is-done img { filter: grayscale(0.7) brightness(0.6); }
+.gift-cell.is-premium { border-color: rgba(90,220,210,0.7); box-shadow: 0 0 8px rgba(90,220,210,0.3); }
+.gift-cell.r-uncommon { box-shadow: inset 0 0 0 2px rgba(63,185,128,0.75); }
+.gift-cell.r-rare { box-shadow: inset 0 0 0 2px rgba(90,168,255,0.8); }
+.gift-cell.r-epic { box-shadow: inset 0 0 0 2px rgba(181,124,255,0.85); }
+.gift-cell.r-legendary { box-shadow: inset 0 0 0 2px rgba(212,162,74,0.9), 0 0 8px rgba(212,162,74,0.3); }
+.gift-cell.r-mythic { box-shadow: inset 0 0 0 2px rgba(255,90,60,0.95), 0 0 12px rgba(255,90,60,0.45); }
+.gift-cell.is-today { border-color: #f0d48a; box-shadow: 0 0 0 2px #f0d48a, 0 0 14px rgba(240,212,138,0.6); animation: gift-pulse 1.6s ease-in-out infinite; }
+@keyframes gift-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+html.reduce-motion .gift-cell.is-today { animation: none; }
+.gift-pick { min-height: 1.2em; margin: 0.6rem 0 0; font-size: 0.82rem; color: #f0d48a; text-align: center; }
 .forge-flash {
   margin: 0 0 10px;
   padding: 8px 10px;
@@ -5679,12 +5699,14 @@ html.reduce-motion #chat-sheet .cs-back, html.reduce-motion #chat-sheet .cs-pane
   </div>
 
   <div id="modal-daily" class="modal-overlay" hidden>
-    <div class="modal-card" role="dialog" aria-labelledby="daily-title">
-      <h2 id="daily-title">Ежедневная награда</h2>
-      <p id="daily-text">Заберите сегодняшний дар Искры: 5 Эфирита и зелье жизни.</p>
+    <div class="modal-card gift-card" role="dialog" aria-labelledby="daily-title">
+      <h2 id="daily-title">Дар Искры</h2>
+      <p id="daily-text" class="gift-lead"></p>
+      <div id="gift-grid" class="gift-grid"></div>
+      <p id="gift-pick" class="gift-pick"></p>
       <div class="modal-actions">
         <button type="button" class="btn-primary" id="btn-claim-daily">Забрать</button>
-        <button type="button" class="btn-quiet" data-close-modal="daily">Позже</button>
+        <button type="button" class="btn-quiet" data-close-modal="daily">Закрыть</button>
       </div>
     </div>
   </div>
@@ -15472,6 +15494,131 @@ const Arena = {
   }
 };
 
+// ---- Дар Искры: календарь на 30 дней ----
+// День засчитывается за каждый день, когда герой забрал дар (пропуск не сбрасывает прогресс).
+// Эфирит только раз в 7 дней. На 30-й день первого круга мифическое оружие, дальше легендарное.
+const GIFT_DAYS = [
+  { kind: "gold", k: 1 },
+  { kind: "item", id: "health_potion", n: 2 },
+  { kind: "res", n: 5 },
+  { kind: "item", id: "minor_shard", n: 3 },
+  { kind: "gold", k: 2 },
+  { kind: "item", id: "res_scrap_ether", n: 5 },
+  { kind: "etherit", n: 10 },
+  { kind: "gold", k: 2 },
+  { kind: "res", n: 8 },
+  { kind: "gear", rarity: "uncommon" },
+  { kind: "item", id: "minor_divine_shard", n: 2 },
+  { kind: "gold", k: 3 },
+  { kind: "item", id: "res_scrap_ether", n: 10 },
+  { kind: "etherit", n: 15 },
+  { kind: "gear", rarity: "rare" },
+  { kind: "item", id: "health_potion", n: 5 },
+  { kind: "res", n: 12 },
+  { kind: "gold", k: 4 },
+  { kind: "mat", n: 2 },
+  { kind: "item", id: "minor_divine_shard", n: 3 },
+  { kind: "etherit", n: 20 },
+  { kind: "gold", k: 5 },
+  { kind: "gear", rarity: "epic" },
+  { kind: "item", id: "res_scrap_ether", n: 15 },
+  { kind: "mat", n: 4 },
+  { kind: "gold", k: 6 },
+  { kind: "res", n: 20 },
+  { kind: "etherit", n: 30 },
+  { kind: "gear", rarity: "legendary" },
+  { kind: "weapon", rarity: "mythic", later: "legendary" }
+];
+
+const Gift = {
+  state() {
+    if (!GameState.flags) GameState.flags = {};
+    const f = GameState.flags;
+    f.giftDay = Math.max(0, Math.min(29, Math.trunc(Number(f.giftDay) || 0)));
+    f.giftCycle = Math.max(0, Math.trunc(Number(f.giftCycle) || 0));
+    return f;
+  },
+
+  ready() {
+    return Game.dailyReady();
+  },
+
+  // номер дня (0..29), который сейчас можно забрать или заберут следующим
+  dayIndex() {
+    return this.state().giftDay;
+  },
+
+  goldUnit() {
+    const lvl = (GameState.player && GameState.player.level) || 1;
+    return 40 + lvl * 10;
+  },
+
+  zone() {
+    const id = (typeof Forge !== "undefined" && Forge.defaultZone) ? Forge.defaultZone() : (HUNT_ZONES[0] && HUNT_ZONES[0].id);
+    return Hunt.get(id) || HUNT_ZONES[0];
+  },
+
+  // что именно лежит в ячейке дня: для показа и выдачи
+  preview(i) {
+    const d = GIFT_DAYS[i];
+    const z = this.zone();
+    const cls = currentClassId();
+    if (!d) return null;
+    if (d.kind === "gold") return { kind: "gold", amount: this.goldUnit() * d.k, icon: Art.named("ui_gold.webp"), name: "Золото" };
+    if (d.kind === "etherit") return { kind: "etherit", amount: d.n, icon: Art.named("item_premium_currency.webp"), name: "Эфирит", premium: true };
+    if (d.kind === "item") return { kind: "item", id: d.id, amount: d.n, icon: Art.file("item", d.id), name: (ITEMS[d.id] || {}).name || d.id };
+    if (d.kind === "res") return { kind: "item", id: z.resource, amount: d.n, icon: Art.file("item", z.resource), name: (ITEMS[z.resource] || {}).name || "Ресурс зоны" };
+    if (d.kind === "mat") {
+      const mid = (typeof Forge !== "undefined" && Forge.zoneMat) ? Forge.zoneMat(z.id) : null;
+      if (mid) return { kind: "item", id: mid, amount: d.n, icon: Art.file("item", mid), name: ITEMS[mid].name };
+      return { kind: "item", id: "res_scrap_ether", amount: d.n * 5, icon: Art.file("item", "res_scrap_ether"), name: ITEMS.res_scrap_ether.name };
+    }
+    if (d.kind === "gear") return { kind: "gear", rarity: d.rarity, amount: 1, icon: Art.file("item", huntIconId(z.id, "chest", cls)), name: FORGE_GEAR_NAME[d.rarity] + " снаряжение" };
+    if (d.kind === "weapon") {
+      const rarity = this.state().giftCycle === 0 ? d.rarity : d.later;
+      return { kind: "weapon", rarity, amount: 1, icon: Art.file("item", huntIconId(z.id, "mainhand", cls)), name: (rarity === "mythic" ? "Мифическое" : "Легендарное") + " оружие", big: true };
+    }
+    return null;
+  },
+
+  makeGear(slot, rarity) {
+    const z = this.zone();
+    const level = Math.max(1, z.itemLevel || z.levelMin || 1);
+    const id = Hunt.newItemId();
+    const rec = { s: slot, r: rarity, l: level, b: Hunt.bonusFor(slot, rarity, level), p: 0, z: z.id, g: 1 };
+    if (isHuntWeaponSlot(slot)) rec.k = currentClassId();
+    GameState.itemCatalog[id] = rec;
+    Game.addItem(id, 1);
+    return id;
+  },
+
+  claim() {
+    if (!this.ready()) return null;
+    const f = this.state();
+    const i = f.giftDay;
+    const pv = this.preview(i);
+    if (!pv) return null;
+    f.dailyRewardOn = localDayKey();
+    const out = [];
+    if (pv.kind === "gold") { GameState.gold = (GameState.gold || 0) + pv.amount; out.push({ kind: "gold", amount: pv.amount }); }
+    else if (pv.kind === "etherit") { GameState.etherit = (GameState.etherit || 0) + pv.amount; out.push({ kind: "etherit", amount: pv.amount }); }
+    else if (pv.kind === "item") { Game.addItem(pv.id, pv.amount); out.push({ kind: "item", id: pv.id, amount: pv.amount }); }
+    else if (pv.kind === "gear") {
+      const slots = EQUIP_SLOTS.filter(s => !isHuntWeaponSlot(s));
+      const id = this.makeGear(slots[Math.floor(Math.random() * slots.length)], pv.rarity);
+      out.push({ kind: "item", id, amount: 1 });
+    } else if (pv.kind === "weapon") {
+      const id = this.makeGear("mainhand", pv.rarity);
+      out.push({ kind: "item", id, amount: 1 });
+    }
+    if (i >= 29) { f.giftDay = 0; f.giftCycle = (f.giftCycle || 0) + 1; }
+    else f.giftDay = i + 1;
+    Game.save();
+    if (typeof HomeScene !== "undefined") HomeScene.syncReward();
+    return { day: i + 1, rewards: out };
+  }
+};
+
 const RewardPopup = {
   queue: [],
   open: false,
@@ -17543,17 +17690,8 @@ const Game = {
   },
 
   claimDaily() {
-    if (!this.dailyReady()) return false;
-    if (!GameState.flags) GameState.flags = {};
-    GameState.flags.dailyRewardOn = localDayKey();
-    GameState.etherit = (GameState.etherit || 0) + 5;
-    this.addItem("health_potion", 1);
-    this.save();
-    if (typeof HomeScene !== "undefined") HomeScene.syncReward();
-    return [
-      { kind: "etherit", amount: 5 },
-      { kind: "item", id: "health_potion", amount: 1 }
-    ];
+    const res = Gift.claim();
+    return res ? res.rewards : false;
   },
 
   arenaLocation() {
@@ -18299,8 +18437,8 @@ const Board = {
       kind: "promo",
       title: Game.dailyReady && Game.dailyReady() ? "Дар Искры" : "Дар получен",
       body: Game.dailyReady && Game.dailyReady()
-        ? "Заберите сегодняшний дар: 5 Эфирита и зелье жизни."
-        : "Сегодняшняя награда уже получена. Возвращайтесь завтра.",
+        ? "Заберите дар дня " + (Gift.state().giftDay + 1) + " из 30."
+        : "Сегодняшний дар получен. Возвращайтесь завтра.",
       icon: "ui_daily",
       action: "daily",
       ready: !!(Game.dailyReady && Game.dailyReady())
@@ -20997,12 +21135,16 @@ const UI = {
       Combat.togglePause();
       this.updateCombatLive();
     });
+    document.getElementById("gift-grid")?.addEventListener("click", (e) => {
+      const cell = e.target.closest("[data-gift-day]");
+      if (cell) this.renderGift(Number(cell.dataset.giftDay));
+    });
     document.getElementById("btn-claim-daily")?.addEventListener("click", () => {
       const rewards = Game.claimDaily();
       if (rewards) {
         if (typeof UI !== "undefined") {
           UI.renderAll();
-          UI.addLog("Вы забрали ежедневную награду: 5 Эфирита и зелье жизни.");
+          UI.addLog("Вы забрали Дар Искры.");
         }
         this.closeModal("daily");
         HomeScene.syncReward();
@@ -22910,14 +23052,45 @@ const UI = {
   },
 
   openDaily() {
+    this.renderGift();
+    this.openModal("daily");
+  },
+
+  giftCellText(pv) {
+    return pv.name + (pv.amount > 1 ? " ×" + pv.amount : "");
+  },
+
+  renderGift(pickIndex) {
     const ready = Game.dailyReady();
+    const f = Gift.state();
+    const cur = f.giftDay;
     const p = document.getElementById("daily-text");
     const btn = document.getElementById("btn-claim-daily");
-    if (p) p.textContent = ready
-      ? "Заберите сегодняшний дар Искры: 5 Эфирита и зелье жизни."
-      : "Сегодняшняя награда уже получена. Возвращайтесь завтра.";
+    const grid = document.getElementById("gift-grid");
+    const pick = document.getElementById("gift-pick");
+    if (p) p.textContent = (ready ? "Сегодня день " + (cur + 1) + " из 30." : "Сегодняшний дар получен. Завтра день " + (cur + 1) + ".")
+      + " Пропуск не сбрасывает прогресс." + (f.giftCycle ? " Круг " + (f.giftCycle + 1) + "." : "");
     if (btn) btn.hidden = !ready;
-    this.openModal("daily");
+    if (grid) {
+      grid.innerHTML = GIFT_DAYS.map((_, i) => {
+        const pv = Gift.preview(i);
+        const done = i < cur;
+        const today = i === cur && ready;
+        const amt = pv.kind === "gear" || pv.kind === "weapon" ? "" : (pv.amount >= 1000 ? (Math.round(pv.amount / 100) / 10).toString().replace(".", ",") + "к" : String(pv.amount));
+        const rare = pv.rarity ? " r-" + pv.rarity : "";
+        return `<button type="button" class="gift-cell${done ? " is-done" : ""}${today ? " is-today" : ""}${pv.premium ? " is-premium" : ""}${pv.big ? " is-big" : ""}${rare}" data-gift-day="${i}">
+          <span class="gd">${i + 1}</span>
+          <img alt="" src="${pv.icon}" onerror="this.classList.add('art-failed')">
+          ${amt ? `<span class="ga">${amt}</span>` : ""}
+          ${done ? `<span class="gc">✓</span>` : ""}
+        </button>`;
+      }).join("");
+    }
+    if (pick) {
+      const i = pickIndex == null ? cur : pickIndex;
+      const pv = Gift.preview(i);
+      pick.textContent = "День " + (i + 1) + ": " + this.giftCellText(pv) + (i < cur ? " (получено)" : "");
+    }
   },
 
   formatPlayTime(ms) {
