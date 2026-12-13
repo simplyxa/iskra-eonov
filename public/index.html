@@ -1511,6 +1511,44 @@ html.reduce-motion .plus-glow, html.reduce-motion .pg-fx::before, html.reduce-mo
 .forge-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
 .forge-head h2 { font-size: 1.05rem; margin: 0; flex: 1; min-width: 0; }
 .forge-lead { margin: 0 0 10px; font-size: 0.8rem; color: #c5d0d2; line-height: 1.4; overflow-wrap: break-word; }
+.fc-step { display: flex; align-items: center; gap: 7px; margin: 12px 0 6px; font-size: 0.86rem; color: #e8d5a3; }
+.fc-step i { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; font-style: normal; font-size: 0.72rem; color: #1a1206; background: #d4a24a; }
+.fc-zones { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+.fc-zones::-webkit-scrollbar { display: none; }
+.fc-zone { flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 7px 11px; border-radius: 11px; background: rgba(8,12,14,0.6); border: 1px solid rgba(255,255,255,0.12); color: #c5d0d2; text-align: left; }
+.fc-zone b { font-size: 0.78rem; font-weight: 600; white-space: nowrap; }
+.fc-zone small { font-size: 0.64rem; color: #8b9799; }
+.fc-zone.is-on { border-color: #d4a24a; background: rgba(212,162,74,0.14); color: #f0d48a; }
+.fc-small { margin: 4px 0 0; font-size: 0.7rem; color: #8b9799; line-height: 1.35; }
+.fc-slots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.fc-slot { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 2px 5px; border-radius: 10px; background: rgba(8,12,14,0.6); border: 1px solid rgba(255,255,255,0.1); color: #aab5b8; font-size: 0.64rem; min-width: 0; }
+.fc-slot img { width: 100%; max-width: 46px; aspect-ratio: 1; border-radius: 8px; object-fit: cover; opacity: 0.7; }
+.fc-slot span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fc-slot.is-on { border-color: #d4a24a; color: #f0d48a; background: rgba(212,162,74,0.12); }
+.fc-slot.is-on img { opacity: 1; }
+.fc-rares { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.fc-rare { padding: 7px 4px; border-radius: 10px; font-size: 0.74rem; font-weight: 600; background: rgba(8,12,14,0.6); border: 1px solid rgba(255,255,255,0.12); }
+.fc-rare.r-common { color: #c9d1d3; } .fc-rare.r-uncommon { color: #7ee0a8; } .fc-rare.r-rare { color: #6fb3ff; }
+.fc-rare.r-epic { color: #c08cff; } .fc-rare.r-legendary { color: #f0c060; } .fc-rare.r-mythic { color: #ff7a5c; }
+.fc-rare.is-on { border-color: currentColor; background: rgba(255,255,255,0.07); box-shadow: 0 0 8px rgba(255,255,255,0.08), inset 0 0 0 1px currentColor; }
+.fc-rare.is-off { opacity: 0.45; }
+.fc-result { margin: 14px 0 6rem; padding: 10px; border-radius: 14px; background: linear-gradient(180deg, rgba(30,22,12,0.9), rgba(10,10,10,0.92)); border: 1px solid rgba(212,162,74,0.4); }
+.fc-res-head { display: flex; gap: 10px; align-items: center; }
+.fc-res-head img { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; flex: none; }
+.fc-res-name { font-size: 0.92rem; font-weight: 700; }
+.fc-res-name.r-common { color: #e8eef0; } .fc-res-name.r-uncommon { color: #7ee0a8; } .fc-res-name.r-rare { color: #6fb3ff; }
+.fc-res-name.r-epic { color: #c08cff; } .fc-res-name.r-legendary { color: #f0c060; } .fc-res-name.r-mythic { color: #ff7a5c; }
+.fc-res-sub { font-size: 0.68rem; color: #8b9799; margin: 2px 0; }
+.fc-res-bits { font-size: 0.76rem; color: #9ee0b8; }
+.fc-needs { display: grid; gap: 4px; margin-top: 10px; }
+.fc-need { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: baseline; padding: 5px 8px; border-radius: 8px; background: rgba(0,0,0,0.3); font-size: 0.78rem; color: #c5d0d2; }
+.fc-need b { color: #e8eef0; }
+.fc-need em { font-style: normal; font-size: 0.68rem; min-width: 64px; text-align: right; }
+.fc-need.ok em { color: #7ee0a8; }
+.fc-need.lack em { color: #ff8a7a; }
+.fc-need.lack b { color: #ff8a7a; }
+.fc-why { margin: 8px 0 0; font-size: 0.74rem; color: #ff9a8a; }
+.fc-btn { width: 100%; margin-top: 10px; padding: 11px; font-size: 0.9rem; }
 .forge-zones, .forge-rares {
   display: flex;
   flex-wrap: wrap;
@@ -13306,7 +13344,8 @@ const FORGE_ALLOYS = {
 const FORGE_REFINE = { res: 5, scrap: 1, gold: 40 };
 const FORGE_ALLOY_COST = { gold: 300, etherit: 1 };
 // уровень кузни, с которого открывается редкость
-const FORGE_RARITY_LEVEL = { common: 1, uncommon: 1, rare: 2, epic: 5, legendary: 9, mythic: 13 };
+// все редкости открыты сразу; уровень кузни открывает сплавы и перенос заточки
+const FORGE_RARITY_LEVEL = { common: 1, uncommon: 1, rare: 1, epic: 1, legendary: 1, mythic: 1 };
 const FORGE_ALLOY_LEVEL = 4;
 const FORGE_GEAR_NAME = { common: "Обычное", uncommon: "Необычное", rare: "Редкое", epic: "Эпическое", legendary: "Легендарное", mythic: "Мифическое" };
 const FORGE_MAX_LEVEL = 15;
@@ -24500,61 +24539,69 @@ const UI = {
 
   renderForgeCraft() {
     if (!Forge.craftZone || !Hunt.get(Forge.craftZone)) Forge.craftZone = Forge.defaultZone();
+    const esc = (t) => this.escapeHtml(t);
     const zoneId = Forge.craftZone;
     const slot = Forge.craftSlot || "mainhand";
     const rarity = Forge.craftRarity || "rare";
-    const zones = HUNT_ZONES.map((z) => {
-      const id = z.id;
-      const open = Hunt.unlocked(z);
-      const label = GEAR_SETS[id] ? GEAR_SETS[id].name : z.name;
-      return `<button type="button" class="forge-zone${zoneId === id ? " is-on" : ""}${open ? "" : " is-lock"}${GEAR_SETS[id] ? " is-set" : ""}" data-craft-zone="${id}">${this.escapeHtml(label)}<small>${z.itemLevel || z.levelMin} ур.</small></button>`;
-    }).join("");
     const cid = currentClassId();
+    const fallback = `data-fallback="${Art.named("item_minor_shard.webp")}" onerror="if(this.dataset.fallback&&this.src.indexOf('item_minor_shard')<0){this.src=this.dataset.fallback}else{this.classList.add('art-failed')}"`;
+    // 1. зона: только открытые и одна ближайшая закрытая
+    const open = HUNT_ZONES.filter((z) => Hunt.unlocked(z));
+    const nextLocked = HUNT_ZONES.find((z) => !Hunt.unlocked(z));
+    const zones = open.slice().reverse().map((z) => {
+      const label = GEAR_SETS[z.id] ? GEAR_SETS[z.id].name : z.name;
+      return `<button type="button" class="fc-zone${zoneId === z.id ? " is-on" : ""}" data-craft-zone="${z.id}"><b>${esc(label)}</b><small>вещи ${z.itemLevel || z.levelMin} ур.</small></button>`;
+    }).join("");
+    // 2. вещь: иконки слотов
     const shortWeapon = { guardian: { mainhand: "Клинок", offhand: "Щит" }, void_herald: { mainhand: "Посох", offhand: "Сфера" }, dawn_blade: { mainhand: "Меч", offhand: "Парный" }, star_priest: { mainhand: "Скипетр", offhand: "Реликт" }, ether_shadow: { mainhand: "Кинжал", offhand: "Парный" } };
     const shortSlot = { helm: "Шлем", amulet: "Амулет", shoulders: "Наплечи", chest: "Броня", gloves: "Перчатки", belt: "Пояс", legs: "Поножи", boots: "Сапоги", mainhand: (shortWeapon[cid] || shortWeapon.guardian).mainhand, offhand: (shortWeapon[cid] || shortWeapon.guardian).offhand };
-    const slots = EQUIP_SLOTS.map((s) => {
-      return `<button type="button" class="forge-slot${slot === s ? " is-on" : ""}" data-craft-slot="${s}">${this.escapeHtml(shortSlot[s] || SLOT_NAMES[s] || s)}</button>`;
-    }).join("");
-    const flvl = Forge.level();
+    const slots = EQUIP_SLOTS.map((sl) => `<button type="button" class="fc-slot${slot === sl ? " is-on" : ""}" data-craft-slot="${sl}">
+        <img alt="" src="${Art.file("item", huntIconId(zoneId, sl, cid))}" ${fallback}><span>${esc(shortSlot[sl] || SLOT_NAMES[sl] || sl)}</span></button>`).join("");
+    // 3. редкость: все открыты
     const rares = HUNT_RARITIES.map((r) => {
-      const need = FORGE_RARITY_LEVEL[r] || 1;
-      const lock = flvl < need;
-      return `<button type="button" class="forge-rare r-${r}${rarity === r ? " is-on" : ""}${lock ? " is-lock" : ""}" data-craft-rare="${r}">${this.escapeHtml(HUNT_RARITY_NAME[r])}${lock ? `<small>кузня ${need} ур.</small>` : ""}</button>`;
+      const off = r === "mythic" && !GEAR_SETS[zoneId];
+      return `<button type="button" class="fc-rare r-${r}${rarity === r ? " is-on" : ""}${off ? " is-off" : ""}" data-craft-rare="${r}">${esc(HUNT_RARITY_NAME[r])}</button>`;
     }).join("");
     const chk = Forge.canCraft(zoneId, slot, rarity);
     const cost = chk.cost || Forge.craftCost(zoneId, rarity);
-    const set = GEAR_SETS[zoneId];
     const z = Hunt.get(zoneId);
-    const haveRes = cost.resId ? (GameState.inventory[cost.resId] || 0) : 0;
-    const rname = cost.resId ? ((Game.itemDef(cost.resId) || {}).name || cost.resId) : "—";
     const previewBonus = (z && Hunt.bonusFor(slot, rarity, cost.level)) || {};
     const bits = Hunt.bonusBits(previewBonus).join(", ");
-    const slotName = huntSlotLabel(slot, currentClassId()) || SLOT_NAMES[slot] || slot;
+    const slotName = huntSlotLabel(slot, cid) || SLOT_NAMES[slot] || slot;
     const previewName = slotName + " «" + ((z && z.setName) || "набора") + "»";
-    const artId = huntIconId(zoneId, slot, currentClassId());
+    const artId = huntIconId(zoneId, slot, cid);
     Art.preload(Art.file("item", artId));
-    const costHtml = `<div><span class="k">Золото</span><span class="v"><strong>${cost.gold}</strong> / ${GameState.gold || 0}</span></div>
-      <div><span class="k">Эфирит</span><span class="v">${cost.etherit ? `<strong>${cost.etherit}</strong> / ${GameState.etherit || 0}` : "не нужен"}</span></div>
-      <div><span class="k">${this.escapeHtml(rname)}</span><span class="v"><strong>×${cost.resN}</strong> / ${haveRes}</span></div>
-      ${cost.matId ? `<div><span class="k">${this.escapeHtml(ITEMS[cost.matId].name)}</span><span class="v"><strong>×${cost.matN}</strong> / ${Forge.have(cost.matId)}</span></div>` : ""}
-      ${cost.alloyId ? `<div><span class="k">${this.escapeHtml(ITEMS[cost.alloyId].name)}</span><span class="v"><strong>×${cost.alloyN}</strong> / ${Forge.have(cost.alloyId)}</span></div>` : ""}
-      <div><span class="k">Опыт кузни</span><span class="v">+${FORGE_XP[rarity] || 10}</span></div>`;
+    const row = (name, need, have) => `<div class="fc-need ${have >= need ? "ok" : "lack"}"><span>${esc(name)}</span><b>${need}</b><em>есть ${have}</em></div>`;
+    const needs = [
+      row("Золото", cost.gold, GameState.gold || 0),
+      cost.etherit ? row("Эфирит", cost.etherit, GameState.etherit || 0) : "",
+      cost.resId ? row((Game.itemDef(cost.resId) || {}).name || cost.resId, cost.resN, GameState.inventory[cost.resId] || 0) : "",
+      cost.matId ? row(ITEMS[cost.matId].name, cost.matN, Forge.have(cost.matId)) : "",
+      cost.alloyId ? row(ITEMS[cost.alloyId].name, cost.alloyN, Forge.have(cost.alloyId)) : ""
+    ].join("");
+    const note = rarity === "mythic" ? "Мифическим вещам нужны закалённый материал и сплав. Куются только для наборов с 30 уровня."
+      : (["epic", "legendary"].includes(rarity) ? "Эпическим и легендарным вещам нужен закалённый материал (вкладка «Материалы»)." : "");
     return `
       ${this.forgeJobHtml()}
-      <p class="forge-hint">${(z && this.escapeHtml(z.name)) || ""}${set ? " · набор «" + this.escapeHtml(set.name) + "»" : ""} · вещи ${cost.level} уровня из ресурса этой зоны. Зона открывается вместе с охотой в ней. Эпическим и лучшим вещам нужны закалённые материалы, мифическим ещё и сплав (только наборы с 30 уровня).</p>
-      <div class="forge-zones">${zones}</div>
-      <div class="forge-slots">${slots}</div>
-      <div class="forge-rares">${rares}</div>
-      <div class="forge-preview">
-        <img class="art" alt="" src="${Art.file("item", artId)}" data-fallback="${Art.named("item_minor_shard.webp")}" onerror="if(this.dataset.fallback&&this.src.indexOf('item_minor_shard')<0){this.src=this.dataset.fallback}else{this.classList.add('art-failed')}">
-        <div class="copy">
-          <div class="name">${this.escapeHtml(previewName)} · ${this.escapeHtml(HUNT_RARITY_NAME[rarity] || "")} · ${cost.level} ур.</div>
-          <div class="bits">${this.escapeHtml(bits || "бонусы появятся после ковки")}</div>
+      <h3 class="fc-step"><i>1</i>Зона</h3>
+      <div class="fc-zones">${zones}</div>
+      ${nextLocked ? `<p class="fc-small">Следующая: ${esc(GEAR_SETS[nextLocked.id] ? GEAR_SETS[nextLocked.id].name : nextLocked.name)} (вещи ${nextLocked.itemLevel || nextLocked.levelMin} ур.) откроется вместе с охотой в этой зоне.</p>` : ""}
+      <h3 class="fc-step"><i>2</i>Вещь</h3>
+      <div class="fc-slots">${slots}</div>
+      <h3 class="fc-step"><i>3</i>Редкость</h3>
+      <div class="fc-rares">${rares}</div>
+      <div class="fc-result r-${rarity}">
+        <div class="fc-res-head">
+          <img class="art" alt="" src="${Art.file("item", artId)}" ${fallback}>
+          <div><div class="fc-res-name r-${rarity}">${esc(previewName)}</div>
+            <div class="fc-res-sub">${esc(HUNT_RARITY_NAME[rarity] || "")} · ${cost.level} ур. · ${Forge.fmtTime(FORGE_CRAFT_SEC[rarity] || 60)} · +${FORGE_XP[rarity] || 10} опыта кузни</div>
+            <div class="fc-res-bits">${esc(bits || "бонусы появятся после ковки")}</div></div>
         </div>
+        <div class="fc-needs">${needs}</div>
+        ${note ? `<p class="fc-small">${esc(note)}</p>` : ""}
+        ${chk.ok ? "" : `<p class="fc-why">${esc(chk.message || "")}</p>`}
+        <button type="button" class="forge-craft-btn fc-btn" data-action="forge-craft"${chk.ok ? "" : " disabled"}>Выковать</button>
       </div>
-      <div class="forge-cost">${costHtml}<div><span class="k">Время ковки</span><span class="v">${Forge.fmtTime(FORGE_CRAFT_SEC[rarity] || 60)}</span></div></div>
-      ${chk.ok ? "" : `<div class="forge-hint">${this.escapeHtml(chk.message || "")}</div>`}
-      <button type="button" class="forge-craft-btn" data-action="forge-craft"${chk.ok ? "" : " disabled"}>Выковать</button>
     `;
   },
 
