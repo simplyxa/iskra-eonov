@@ -1515,6 +1515,7 @@ html.reduce-motion .plus-glow, html.reduce-motion .pg-fx::before, html.reduce-mo
 .ftab { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 5px 2px 6px; border-radius: 12px; min-width: 0;
   background: linear-gradient(180deg, rgba(24,20,14,0.92), rgba(8,10,12,0.95)); border: 1px solid rgba(212,162,74,0.22); color: #aab5b8; font-size: 0.64rem; }
 .ftab img { width: 100%; max-width: 48px; aspect-ratio: 1; border-radius: 9px; object-fit: cover; opacity: 0.6; filter: saturate(0.7); transition: opacity 0.2s, filter 0.2s; }
+.ftab .ftab-dot { position: absolute; top: -4px; right: -3px; }
 .ftab span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ftab:hover, .ftab:focus, .ftab:active { background: linear-gradient(180deg, rgba(24,20,14,0.92), rgba(8,10,12,0.95)) !important; color: #aab5b8; outline: none; }
 .ftab.is-on, .ftab.is-on:hover, .ftab.is-on:focus, .ftab.is-on:active { color: #f0d48a !important; border-color: #d4a24a !important; background: linear-gradient(180deg, rgba(56,40,16,0.95), rgba(18,14,8,0.95)) !important; box-shadow: 0 0 10px rgba(212,162,74,0.3); }
@@ -3277,6 +3278,10 @@ html.reduce-motion .scene-menu-card { transition: none; }
   text-align: left;
   cursor: pointer;
 }
+.scene-menu-row { position: relative; }
+.scene-menu-row .row-dot { position: absolute; left: 50px; top: 6px; }
+.scene-menu-row.has-alert { background: rgba(255, 59, 48, 0.06); }
+.scene-menu-row .desc.is-alert { color: #ffb4a8; font-weight: 600; }
 .scene-menu-row:last-child { border-bottom: 0; }
 .scene-menu-row:hover, .scene-menu-row:focus { background: rgba(62, 200, 192, 0.1); }
 .scene-menu-row.is-soon { opacity: 0.72; }
@@ -20521,6 +20526,24 @@ const SceneMenus = {
     if (!badge) { badge = document.createElement("span"); badge.className = "scene-badge"; btn.style.position = "relative"; btn.append(badge); }
     badge.textContent = "1";
   },
+  // что именно ждёт внимания в пункте меню: текст подсказки или null
+  itemAlert(id) {
+    if (!GameState.player) return null;
+    try {
+      if (id === "forge" && typeof Forge !== "undefined" && Forge.jobReady()) return "Вещь выкована: заберите её";
+      if (id === "jeweler" && typeof Jeweler !== "undefined" && Jeweler.jobReady()) return "Работа готова: заберите её";
+      if (id === "contracts" && typeof Dailies !== "undefined" && Dailies.claimableCount() > 0) return "Готовы награды: " + Dailies.claimableCount();
+      if (id === "rest" && GameState.player.rest && GameState.player.rest.done) return "Отдых окончен: силы восстановлены";
+      if (id === "rumors" && typeof Rumors !== "undefined") {
+        const bits = [];
+        if (Rumors.merchantFresh()) bits.push("торговец в таверне");
+        if (Rumors.unreadNews()) bits.push("новые вести");
+        if (bits.length) return bits.join(", ").replace(/^./, (c) => c.toUpperCase());
+      }
+      if (id === "pantheon" && typeof Pantheon !== "undefined" && Pantheon.state && Pantheon.state.me && Pantheon.state.me.requests && Pantheon.state.me.requests.length) return "Заявки в Пантеон: " + Pantheon.state.me.requests.length;
+    } catch { /* ignore */ }
+    return null;
+  },
   syncSocialBadge() {
     const btn = document.getElementById("btn-scene-social");
     if (!btn) return;
@@ -20555,6 +20578,16 @@ const SceneMenus = {
         if (ready > 0) btn.querySelector(".desc").textContent = "Готовы награды: " + ready;
         else if (left > 0) btn.querySelector(".desc").textContent = "Осталось поручений: " + left;
         else btn.querySelector(".desc").textContent = "На сегодня всё выполнено";
+      }
+      const alert = this.itemAlert(item.id);
+      if (alert) {
+        btn.classList.add("has-alert");
+        const desc = btn.querySelector(".desc");
+        desc.textContent = alert;
+        desc.classList.add("is-alert");
+        const dot = document.createElement("span");
+        dot.className = "rum-dot row-dot";
+        btn.append(dot);
       }
       if (item.soon) {
         const tag = document.createElement("span");
@@ -24125,7 +24158,8 @@ const UI = {
       ? `<div class="forge-flash ${Forge.flash.ok ? "is-ok" : (Forge.flash.fail ? "is-fail" : "is-err")}">${this.escapeHtml(Forge.flash.text)}</div>`
       : "";
     const tabs = [["craft", "Ковка", "ui_prof_forge"], ["mats", "Материалы", "ui_ftab_mats"], ["enhance", "Усиление", "ui_ftab_enhance"], ["transfer", "Перенос", "item_ess_plus"], ["salvage", "Разбор", "ui_ftab_salvage"]].map(([id, label, icon]) => {
-      return `<button type="button" class="ftab${tab === id ? " is-on" : ""}" data-forge-tab="${id}"><img alt="" src="${Art.named(icon + ".webp")}" onerror="this.classList.add('art-failed')"><span>${label}</span></button>`;
+      const dot = id === "craft" && Forge.jobReady() ? '<i class="rum-dot ftab-dot"></i>' : "";
+      return `<button type="button" class="ftab${tab === id ? " is-on" : ""}" data-forge-tab="${id}"><img alt="" src="${Art.named(icon + ".webp")}" onerror="this.classList.add('art-failed')"><span>${label}</span>${dot}</button>`;
     }).join("");
     let body = "";
     if (tab === "craft") body = this.renderForgeCraft();
@@ -24311,8 +24345,9 @@ const UI = {
     const need = J.xpNeed(st.lvl);
     const next = J.nextUnlock();
     const gemImg = (id, cls) => `<img class="${cls || "jw-gem-img"}" alt="" src="${Art.file("item", id)}" onerror="this.classList.add('art-failed')">`;
+    const readyKind = J.jobReady() ? ((J.job() || {}).kind === "amulet" ? "amulet" : "cut") : null;
     const tabs = [["cut", "Огранка"], ["sockets", "Гнёзда"], ["amulet", "Амулеты"]].map(([id, label]) =>
-      `<button type="button" class="inv-tab forge-tab${J.tab === id ? " is-on" : ""}" data-jw-tab="${id}">${label}</button>`).join("");
+      `<button type="button" class="inv-tab forge-tab${J.tab === id ? " is-on" : ""}" data-jw-tab="${id}" style="position:relative">${label}${readyKind === id ? '<i class="rum-dot ftab-dot" style="position:absolute;top:-4px;right:-3px"></i>' : ""}</button>`).join("");
     const flash = J.flash ? `<div class="forge-flash ${J.flash.ok ? "is-ok" : "is-err"}">${esc(J.flash.text)}</div>` : "";
     let job = "";
     const j = J.job();
