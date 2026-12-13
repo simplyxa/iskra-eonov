@@ -26186,7 +26186,7 @@ const UI = {
       <div class="st-grid">
         ${tile("ui_stat_power", "Сила", (p.power || 0) + add("power"), "Обычный удар ≈ " + (p.power || 0) + " урона")}
         ${tile("ui_stat_accuracy", "Точность", (p.accuracy || 0) + add("accuracy"), myHit != null ? "Попадание по врагам зоны: " + myHit + "%" : "+2% к попаданию за очко")}
-        ${tile("ui_stat_crit", "Крит", critCh + "% · ×" + fmt(critDm / 100) + (critCh - 10 ? ` <span class="bonus">(+${critCh - 10}%${critDmBonus ? ", +" + critDmBonus + "%" : ""})</span>` : ""), "Шанс крита и его урон", true)}
+        ${tile("ui_stat_crit", "Крит", critCh + "% шанс · " + critDm + "% урона" + (critCh - 10 || critDmBonus ? ` <span class="bonus">(${[critCh - 10 ? "+" + (critCh - 10) + "%" : "", critDmBonus ? "+" + critDmBonus + "%" : ""].filter(Boolean).join(", ")})</span>` : ""), "Критический удар ≈ " + Math.floor((p.power || 0) * critDm / 100) + " урона вместо " + (p.power || 0), true)}
       </div>
       <h3 class="st-group"><span>🛡</span>Защита</h3>
       <div class="st-grid">
