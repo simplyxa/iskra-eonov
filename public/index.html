@@ -16756,7 +16756,7 @@ const Jeweler = {
   canAmulet(rarity, type, grade) {
     const a = JEWEL_AMULET[rarity];
     if (!a) return { ok: false, message: "Нет такого амулета." };
-    if (this.level() < a.lvl) return { ok: false, message: HUNT_RARITY_NAME[rarity] + " амулеты откроются на " + a.lvl + " уровне ювелира." };
+    if (this.level() < a.lvl) return { ok: false, message: JEWEL_AMULET_PL[rarity] + " амулеты откроются на " + a.lvl + " уровне ювелира." };
     if (this.job()) return { ok: false, message: "Верстак занят." };
     const c = this.amuletCost(rarity);
     if ((GameState.gold || 0) < c.gold) return { ok: false, message: "Не хватает золота: нужно " + c.gold + "." };
