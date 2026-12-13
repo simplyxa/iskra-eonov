@@ -3964,6 +3964,27 @@ html.reduce-motion .eq-slot img.eq-sil,
 @media (max-width: 379px) {
   .avatar-opt { width: 76px; height: 76px; }
 }
+.hero-card { display: flex; align-items: center; gap: 14px; margin: 0.6rem 0 0.8rem; padding: 12px 14px; border-radius: 16px;
+  background: linear-gradient(135deg, rgba(36,26,14,0.92), rgba(10,16,18,0.95) 60%); border: 1px solid rgba(212,162,74,0.45);
+  box-shadow: inset 0 1px 0 rgba(255,220,150,0.08), 0 6px 18px rgba(0,0,0,0.35); }
+.hc-ava { position: relative; flex: none; width: 92px; height: 92px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.hc-ava-in { position: absolute; inset: 5px; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 50% 38%, #12303a, #070d10 72%); }
+.hc-ava-in img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.12); transform-origin: 50% 36%; }
+/* слой рамки: сейчас базовое золотое кольцо, потом картинки рамок (ранг арены, события) */
+.pf-frame { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; background-size: cover; background-position: center; }
+.pf-base .pf-frame { box-shadow: inset 0 0 0 3px #c9a24a, inset 0 0 0 5px rgba(10,16,18,0.9), 0 0 12px rgba(80,210,220,0.3), 0 0 0 1px rgba(255,220,150,0.35); }
+.hc-lvl { position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); min-width: 26px; height: 20px; padding: 0 6px; border-radius: 10px; display: grid; place-items: center;
+  font-size: 11px; font-weight: 800; color: #1a1206; background: linear-gradient(#f3d27f, #c9973f); box-shadow: 0 0 0 2px #0b1214; }
+.hc-edit { position: absolute; right: 0; top: 2px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; color: #e8d5a3; background: #0e1619; box-shadow: 0 0 0 1px rgba(212,162,74,0.6); }
+.hc-info { flex: 1; min-width: 0; text-align: left; }
+.hc-info h2 { margin: 0; font-size: 1.15rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hc-info .char-class { margin-bottom: 6px; }
+.hc-line { display: flex; justify-content: space-between; gap: 6px; font-size: 0.7rem; color: #8b9799; }
+.hc-line b { color: #e8eef0; }
+.hc-bar { height: 6px; margin: 3px 0 6px; border-radius: 3px; overflow: hidden; background: rgba(255,255,255,0.08); }
+.hc-bar i { display: block; height: 100%; background: linear-gradient(90deg, #2bb6ac, #7ee0d4); }
+.hc-bar.is-rank i { background: linear-gradient(90deg, #2bb6ac, #e0b050); }
+.hero-card + .avatar-pick { margin-top: -0.2rem; }
 .char-id h2 { font-size: 1.15rem; margin: 0; }
 .char-id .char-class { color: var(--accent); font-size: 0.85rem; }
 .char-id .char-level {
@@ -22288,6 +22309,12 @@ const UI = {
 
   bindEvents() {
     document.addEventListener("click", (e) => {
+      const heroAva = e.target.closest && e.target.closest("[data-hero-ava]");
+      if (heroAva) {
+        this._avatarOpen = !this._avatarOpen;
+        this.renderCharacter();
+        return;
+      }
       const opt = e.target.closest && e.target.closest("[data-avatar]");
       if (opt) {
         if (Game.setAvatar(opt.dataset.avatar)) {
@@ -22297,6 +22324,7 @@ const UI = {
             b.setAttribute("aria-checked", String(on));
           });
           this.renderHudAvatar();
+          if (document.querySelector(".hero-card")) { this._avatarOpen = false; this.renderCharacter(); }
           if (typeof Sound !== "undefined" && Sound.play) try { Sound.play("click"); } catch (_) {}
         }
         return;
@@ -25949,15 +25977,7 @@ const UI = {
         </div>
         ${PAPER_RIGHT.map(slotButton).join("")}
       </div>
-      <div class="char-id">
-        <h2 id="stat-name">${this.escapeHtml(p.name)}</h2>
-        <div class="char-class" id="stat-class">${this.escapeHtml(p.className)}</div>
-        <div class="char-level"><span id="stat-level">${p.level}</span> ур. · <span id="stat-exp">${p.experience} / ${p.experienceToNext}</span></div>
-        <div class="rank-wrap">
-          <div class="rank-label">Ранг: <strong id="stat-rank">${this.escapeHtml(p.rank)}</strong> · ${this.escapeHtml(rankText)}</div>
-          <div class="rank-track"><div class="rank-bar" style="width:${rankPct}%"></div></div>
-        </div>
-      </div>
+      ${this.heroCardHtml(p, rankText, rankPct)}
       <div class="purse">
         <div class="purse-cell">
           <img class="purse-ico art" alt="" src="${Art.named("ui_gold.webp")}" onerror="this.classList.add('art-failed')">
@@ -25969,7 +25989,6 @@ const UI = {
         </div>
       </div>
       <div class="dev-row">${talentBtn}${skillsBtn}</div>
-      ${this.avatarPickerHtml(p)}
       <div class="stat-grid">
         ${statRow("power", "Сила", p.power)}
         ${statRow("accuracy", "Точность", p.accuracy)}
@@ -26002,6 +26021,30 @@ const UI = {
     `;
     Art.setImg(document.getElementById("hero-avatar"), Art.classFull(p.classId, p.gender));
     this.updateTalentBadge();
+  },
+
+  // карточка героя: круглый портрет в рамке (рамки потом: ранг арены, события), имя, класс, уровень, ранг
+  heroCardHtml(p, rankText, rankPct) {
+    const ava = Avatars.src(Avatars.mine());
+    const frame = /^[a-z0-9_]+$/.test(p.frame || "") ? p.frame : "base";
+    const xpPct = Math.min(100, Math.round((p.experience || 0) / Math.max(1, p.experienceToNext || 1) * 100));
+    return `<div class="hero-card">
+        <button type="button" class="hc-ava pf pf-${frame}" data-hero-ava aria-label="Сменить портрет" title="Сменить портрет">
+          <span class="hc-ava-in">${ava ? `<img alt="" decoding="async" src="${ava}" onerror="this.remove()">` : ""}</span>
+          <span class="pf-frame" aria-hidden="true"></span>
+          <span class="hc-lvl">${p.level}</span>
+          <span class="hc-edit" aria-hidden="true">✎</span>
+        </button>
+        <div class="hc-info char-id">
+          <h2 id="stat-name">${this.escapeHtml(p.name)}</h2>
+          <div class="char-class" id="stat-class">${this.escapeHtml(p.className)}</div>
+          <div class="hc-line"><span>Уровень <b id="stat-level">${p.level}</b></span><span id="stat-exp">${p.experience} / ${p.experienceToNext}</span></div>
+          <div class="hc-bar"><i style="width:${xpPct}%"></i></div>
+          <div class="hc-line"><span>Ранг <b id="stat-rank">${this.escapeHtml(p.rank)}</b></span><span>${this.escapeHtml(rankText)}</span></div>
+          <div class="hc-bar is-rank"><i style="width:${rankPct}%"></i></div>
+        </div>
+      </div>
+      ${this._avatarOpen ? this.avatarPickerHtml(p) : ""}`;
   },
 
   avatarPickerHtml(p) {
