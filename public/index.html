@@ -4039,6 +4039,26 @@ html.reduce-motion .pf-frame { animation: none !important; }
   background: linear-gradient(90deg, var(--accent), var(--gold));
   width: 0;
 }
+.stats-panel { margin: 0.4rem 0 0.8rem; }
+.st-group { display: flex; align-items: center; gap: 7px; margin: 12px 0 6px; font-size: 0.82rem; letter-spacing: 0.06em; text-transform: uppercase; color: #e8d5a3; }
+.st-group span { font-size: 0.95rem; }
+.st-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.st-tile, .st-bar-tile { display: flex; gap: 9px; align-items: center; padding: 8px 9px; border-radius: 12px; min-width: 0;
+  background: linear-gradient(180deg, rgba(24,30,32,0.95), rgba(12,16,18,0.95)); border: 1px solid rgba(212,162,74,0.18); }
+.st-tile.is-wide, .st-bar-tile.is-wide { grid-column: 1 / -1; }
+.st-tile img { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; flex: none; box-shadow: 0 0 0 1px rgba(212,162,74,0.35); }
+.st-copy { min-width: 0; }
+.st-k { font-size: 0.7rem; color: #8b9799; }
+.st-v { font-size: 1.05rem; font-weight: 700; color: #e8eef0; line-height: 1.2; }
+.st-v .bonus { color: var(--green); font-size: 0.74rem; font-weight: 600; }
+.st-note { font-size: 0.64rem; color: #9ab0b3; line-height: 1.25; margin-top: 1px; }
+.st-bar-tile { flex-direction: column; align-items: stretch; justify-content: center; gap: 6px; }
+.st-bar-head { display: flex; justify-content: space-between; gap: 6px; font-size: 0.72rem; color: #8b9799; }
+.st-bar-head b { color: #e8eef0; font-size: 0.86rem; }
+.st-bar { height: 8px; border-radius: 4px; overflow: hidden; background: rgba(255,255,255,0.07); }
+.st-bar i { display: block; height: 100%; }
+.st-bar.is-hp i { background: linear-gradient(90deg, #a8322a, #e0604a); }
+.st-bar.is-en i { background: linear-gradient(90deg, #1f8f8a, #52d6cc); }
 .stat-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -25295,7 +25315,7 @@ const UI = {
       ["power", "Сила"],
       ["accuracy", "Точность"],
       ["will", "Воля"],
-      ["vitality", "Живучесть"],
+      ["vitality", "Защита"],
       ["speed", "Скорость"]
     ];
     labels.forEach(([key, name]) => {
@@ -26105,17 +26125,7 @@ const UI = {
         </div>
       </div>
       <div class="dev-row">${talentBtn}${skillsBtn}</div>
-      <div class="stat-grid">
-        ${statRow("power", "Сила", p.power)}
-        ${statRow("accuracy", "Точность", p.accuracy)}
-        ${statRow("will", "Воля", p.will)}
-        ${statRow("vitality", "Живучесть", p.vitality)}
-        ${statRow("speed", "Скорость", p.speed)}
-        <div class="stat-cell"><div class="k">Шанс крита</div><div class="v">${critChancePct}%${critChanceBonus ? ` <span class="bonus">(+${critChanceBonus}%)</span>` : ""}</div></div>
-        <div class="stat-cell"><div class="k">Урон крита</div><div class="v">${critDmgPct}%${critDmgBonus ? ` <span class="bonus">(+${critDmgBonus}%)</span>` : ""}</div></div>
-        <div class="stat-cell"><div class="k">Здоровье</div><div class="v" id="stat-hp">${p.health} / ${p.maxHealth}</div></div>
-        <div class="stat-cell"><div class="k">Энергия</div><div class="v" id="stat-energy">${Math.floor(p.energy || 0)} / ${Math.round(p.maxEnergy || 0)}</div></div>
-      </div>
+      ${this.statsPanelHtml(p, bonus)}
       ${this.setBonusHtml()}
       <div class="skill-passives-box">
         <div class="k">Пассивы умений</div>
@@ -26137,6 +26147,59 @@ const UI = {
     `;
     Art.setImg(document.getElementById("hero-avatar"), Art.classFull(p.classId, p.gender));
     this.updateTalentBadge();
+  },
+
+  // характеристики по группам с иконками и тем, что они дают в бою
+  statsPanelHtml(p, bonus) {
+    const esc = (t) => this.escapeHtml(t);
+    const mods = (typeof Combat !== "undefined" && Combat.unitMods) ? (Combat.unitMods(p) || {}) : {};
+    const add = (k) => {
+      const v = bonus[k] || 0;
+      if (!v) return "";
+      return ` <span class="bonus">(+${k === "crit" ? Math.round(v * 100) + "%" : v})</span>`;
+    };
+    // типичный враг открытой зоны охоты: для понятных цифр попадания и уклонения
+    let foe = null;
+    try {
+      const zones = HUNT_ZONES.filter((z) => Hunt.unlocked(z));
+      const z = zones[zones.length - 1];
+      if (z) foe = Hunt.makeEnemy(z, z.enemies[0], 3, false, false);
+    } catch { foe = null; }
+    const clampP = (x) => Math.round(Math.max(0.08, Math.min(0.95, x)) * 100);
+    const myHit = foe ? clampP(0.7 + ((p.accuracy || 10) - (foe.speed || 10)) * 0.02 + (mods.hitPct || 0)) : null;
+    const foeHit = foe ? clampP(0.7 + ((foe.accuracy || 10) - (p.speed || 10)) * 0.02 - (mods.dodge || 0)) : null;
+    const period = (typeof Combat !== "undefined" && Combat.attackPeriod) ? Combat.attackPeriod(p, false) : 0;
+    const regen = (typeof Combat !== "undefined" && Combat.energyRegen) ? Combat.energyRegen(p) : 0;
+    const perHit = (typeof Combat !== "undefined" && Combat.hitEnergy) ? Combat.hitEnergy(p) : 0;
+    const armor = Math.floor((p.vitality || 10) * 0.4);
+    const critCh = Math.round((0.1 + (p.crit || 0) + (mods.critPct || 0)) * 100);
+    const critDm = Math.round(170 * (1 + (mods.critDmgPct || 0)));
+    const critDmBonus = critDm - 170;
+    const hpPct = Math.round((p.health || 0) / Math.max(1, p.maxHealth || 1) * 100);
+    const enPct = Math.round((p.energy || 0) / Math.max(1, p.maxEnergy || 1) * 100);
+    const tile = (icon, name, value, note, wide) => `<div class="st-tile${wide ? " is-wide" : ""}">
+        <img alt="" src="${Art.named(icon + ".webp")}" onerror="this.classList.add('art-failed')">
+        <div class="st-copy"><div class="st-k">${esc(name)}</div><div class="st-v">${value}</div><div class="st-note">${note}</div></div></div>`;
+    const fmt = (n) => (Math.round(n * 10) / 10).toString().replace(".", ",");
+    return `<div class="stats-panel">
+      <h3 class="st-group"><span>⚔</span>Атака</h3>
+      <div class="st-grid">
+        ${tile("ui_stat_power", "Сила", (p.power || 0) + add("power"), "Обычный удар ≈ " + (p.power || 0) + " урона")}
+        ${tile("ui_stat_accuracy", "Точность", (p.accuracy || 0) + add("accuracy"), myHit != null ? "Попадание по врагам зоны: " + myHit + "%" : "+2% к попаданию за очко")}
+        ${tile("ui_stat_crit", "Крит", critCh + "% · ×" + fmt(critDm / 100) + (critCh - 10 ? ` <span class="bonus">(+${critCh - 10}%${critDmBonus ? ", +" + critDmBonus + "%" : ""})</span>` : ""), "Шанс крита и его урон", true)}
+      </div>
+      <h3 class="st-group"><span>🛡</span>Защита</h3>
+      <div class="st-grid">
+        ${tile("ui_stat_defense", "Защита", (p.vitality || 0) + add("vitality"), "−" + armor + " урона от каждого удара")}
+        ${tile("ui_stat_speed", "Скорость", (p.speed || 0) + add("speed"), "Удар раз в " + fmt(period) + " с" + (foeHit != null ? " · враги попадают в " + foeHit + "%" : ""))}
+        <div class="st-bar-tile is-wide"><div class="st-bar-head"><span>Здоровье</span><b id="stat-hp">${p.health} / ${p.maxHealth}</b></div><div class="st-bar is-hp"><i style="width:${hpPct}%"></i></div></div>
+      </div>
+      <h3 class="st-group"><span>✦</span>Энергия</h3>
+      <div class="st-grid">
+        ${tile("ui_stat_will", "Воля", (p.will || 0) + add("will"), "+" + fmt(regen) + " энергии в секунду, +" + fmt(perHit) + " за удар")}
+        <div class="st-bar-tile"><div class="st-bar-head"><span>Энергия</span><b id="stat-energy">${Math.floor(p.energy || 0)} / ${Math.round(p.maxEnergy || 0)}</b></div><div class="st-bar is-en"><i style="width:${enPct}%"></i></div></div>
+      </div>
+    </div>`;
   },
 
   // карточка героя: круглый портрет в рамке (рамки потом: ранг арены, события), имя, класс, уровень, ранг
