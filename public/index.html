@@ -16616,6 +16616,7 @@ const GEM_SOCKETS = { common: 0, uncommon: 1, rare: 1, epic: 2, legendary: 3, my
 const JEWEL_MAX_LEVEL = 15;
 const JEWEL_DRILL_LEVEL = 6;
 const JEWEL_DRILL_ETHER = 10;
+const JEWEL_AMULET_PL = { rare: "Редкие", epic: "Эпические", legendary: "Легендарные" };
 const JEWEL_AMULET = {
   rare: { lvl: 3, gold: 22, mat: 2, sec: 600, xp: 20 },
   epic: { lvl: 7, gold: 40, mat: 4, sec: 1800, xp: 35 },
@@ -16679,7 +16680,7 @@ const Jeweler = {
     ups.forEach((L) => {
       GEM_GRADE_LEVEL.forEach((need, i) => { if (need === L && i > 1) opened.push(GEM_GRADES_PL[i].toLowerCase() + " камни"); });
       if (L === JEWEL_DRILL_LEVEL) opened.push("сверление гнёзд");
-      Object.entries(JEWEL_AMULET).forEach(([r, a]) => { if (a.lvl === L) opened.push(HUNT_RARITY_NAME[r].toLowerCase() + " амулеты"); });
+      Object.entries(JEWEL_AMULET).forEach(([r, a]) => { if (a.lvl === L) opened.push(JEWEL_AMULET_PL[r].toLowerCase() + " амулеты"); });
     });
     return " Ювелир достиг " + st.lvl + " уровня!" + (opened.length ? " Открыто: " + opened.join(", ") + "." : "");
   },
@@ -16689,7 +16690,7 @@ const Jeweler = {
     const list = [];
     GEM_GRADE_LEVEL.forEach((need, i) => { if (need > L) list.push({ lvl: need, text: GEM_GRADES_PL[i] + " камни" }); });
     if (JEWEL_DRILL_LEVEL > L) list.push({ lvl: JEWEL_DRILL_LEVEL, text: "Сверление гнёзд" });
-    Object.entries(JEWEL_AMULET).forEach(([r, a]) => { if (a.lvl > L) list.push({ lvl: a.lvl, text: HUNT_RARITY_NAME[r] + " амулеты" }); });
+    Object.entries(JEWEL_AMULET).forEach(([r, a]) => { if (a.lvl > L) list.push({ lvl: a.lvl, text: JEWEL_AMULET_PL[r] + " амулеты" }); });
     list.sort((a, b) => a.lvl - b.lvl);
     return list[0] || null;
   },
