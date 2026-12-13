@@ -1511,6 +1511,14 @@ html.reduce-motion .plus-glow, html.reduce-motion .pg-fx::before, html.reduce-mo
 .forge-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
 .forge-head h2 { font-size: 1.05rem; margin: 0; flex: 1; min-width: 0; }
 .forge-lead { margin: 0 0 10px; font-size: 0.8rem; color: #c5d0d2; line-height: 1.4; overflow-wrap: break-word; }
+.ftabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 4px 0 10px; }
+.ftab { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 5px 2px 6px; border-radius: 12px; min-width: 0;
+  background: linear-gradient(180deg, rgba(24,20,14,0.92), rgba(8,10,12,0.95)); border: 1px solid rgba(212,162,74,0.22); color: #aab5b8; font-size: 0.64rem; }
+.ftab img { width: 100%; max-width: 48px; aspect-ratio: 1; border-radius: 9px; object-fit: cover; opacity: 0.6; filter: saturate(0.7); transition: opacity 0.2s, filter 0.2s; }
+.ftab span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ftab:hover, .ftab:focus, .ftab:active { background: linear-gradient(180deg, rgba(24,20,14,0.92), rgba(8,10,12,0.95)) !important; color: #aab5b8; outline: none; }
+.ftab.is-on, .ftab.is-on:hover, .ftab.is-on:focus, .ftab.is-on:active { color: #f0d48a !important; border-color: #d4a24a !important; background: linear-gradient(180deg, rgba(56,40,16,0.95), rgba(18,14,8,0.95)) !important; box-shadow: 0 0 10px rgba(212,162,74,0.3); }
+.ftab.is-on img { opacity: 1; filter: none; }
 .fc-step { display: flex; align-items: center; gap: 7px; margin: 12px 0 6px; font-size: 0.86rem; color: #e8d5a3; }
 .fc-step i { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; font-style: normal; font-size: 0.72rem; color: #1a1206; background: #d4a24a; }
 .fc-zones { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
@@ -24116,8 +24124,8 @@ const UI = {
     const flash = Forge.flash
       ? `<div class="forge-flash ${Forge.flash.ok ? "is-ok" : (Forge.flash.fail ? "is-fail" : "is-err")}">${this.escapeHtml(Forge.flash.text)}</div>`
       : "";
-    const tabs = [["craft", "Ковка"], ["mats", "Материалы"], ["enhance", "Усиление"], ["transfer", "Перенос"], ["salvage", "Разбор"]].map(([id, label]) => {
-      return `<button type="button" class="inv-tab forge-tab${tab === id ? " is-on" : ""}" data-forge-tab="${id}">${label}</button>`;
+    const tabs = [["craft", "Ковка", "ui_prof_forge"], ["mats", "Материалы", "ui_ftab_mats"], ["enhance", "Усиление", "ui_ftab_enhance"], ["transfer", "Перенос", "item_ess_plus"], ["salvage", "Разбор", "ui_ftab_salvage"]].map(([id, label, icon]) => {
+      return `<button type="button" class="ftab${tab === id ? " is-on" : ""}" data-forge-tab="${id}"><img alt="" src="${Art.named(icon + ".webp")}" onerror="this.classList.add('art-failed')"><span>${label}</span></button>`;
     }).join("");
     let body = "";
     if (tab === "craft") body = this.renderForgeCraft();
@@ -24132,7 +24140,7 @@ const UI = {
       </div>
       ${this.forgeLevelHtml()}
       ${flash}
-      <div class="inv-tabs">${tabs}</div>
+      <div class="ftabs">${tabs}</div>
       ${body}
     `;
   },
