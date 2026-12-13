@@ -1384,36 +1384,43 @@ html.reduce-motion .fighter-enemy.is-telegraph .fighter-art-wrap { animation: no
 .bag-cell.r-legendary { box-shadow: inset 0 0 0 2px rgba(212,162,74,0.9), 0 0 10px rgba(212,162,74,0.3); }
 .bc-count, .bc-plus { position: absolute; right: 3px; bottom: 2px; font-size: 0.68rem; font-weight: 700; color: #fff; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
 .bc-plus { left: 4px; right: auto; top: 2px; bottom: auto; color: #e8d5a3; }
-/* бронзовое свечение вещей +10 и выше: пульсирующее кольцо и блик, как у кнопки «+» в шапке */
-.bag-cell.plus-bronze, .eq-slot.plus-bronze { position: relative; overflow: hidden; }
-.bag-cell.plus-bronze::before, .eq-slot.plus-bronze::before {
+/* свечение усиленных вещей (как у кнопки «+» в шапке): бронза +10, серебро +15, золото +20 */
+.plus-bronze { --pg-ring: rgba(232, 160, 92, 0.85); --pg-glow: rgba(205, 127, 50, 0.55); --pg-glint: rgba(255, 214, 170, 0.6); --pg-text: #f2b27a; }
+.plus-silver { --pg-ring: rgba(226, 236, 244, 0.9); --pg-glow: rgba(176, 196, 214, 0.6); --pg-glint: rgba(255, 255, 255, 0.75); --pg-text: #e6eef5; }
+.plus-gold { --pg-ring: rgba(255, 214, 102, 0.95); --pg-glow: rgba(255, 184, 40, 0.7); --pg-glint: rgba(255, 246, 200, 0.85); --pg-text: #ffd866; }
+.bag-cell.plus-glow, .eq-slot.plus-glow { position: relative; overflow: hidden; box-shadow: 0 0 10px var(--pg-glow), inset 0 0 0 1px var(--pg-ring); }
+.bag-cell.plus-glow::before, .eq-slot.plus-glow::before {
   content: ""; position: absolute; inset: 1px; border-radius: inherit; pointer-events: none; z-index: 2;
-  box-shadow: inset 0 0 0 1.5px rgba(232, 160, 92, 0.85), inset 0 0 10px rgba(205, 127, 50, 0.55);
-  animation: plus-bronze-pulse 3.6s ease-in-out infinite;
+  box-shadow: inset 0 0 0 1.5px var(--pg-ring), inset 0 0 10px var(--pg-glow);
+  animation: plus-glow-pulse 3.6s ease-in-out infinite;
 }
-.bag-cell.plus-bronze::after, .eq-slot.plus-bronze::after {
+.bag-cell.plus-glow::after, .eq-slot.plus-glow::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3;
-  background: linear-gradient(115deg, transparent 0%, transparent 38%, rgba(255, 214, 170, 0) 44%, rgba(255, 214, 170, 0.6) 50%, rgba(255, 214, 170, 0) 56%, transparent 62%, transparent 100%);
+  background: linear-gradient(115deg, transparent 0%, transparent 38%, rgba(255, 255, 255, 0) 44%, var(--pg-glint) 50%, rgba(255, 255, 255, 0) 56%, transparent 62%, transparent 100%);
   background-size: 220% 100%; background-position: 120% 0; mix-blend-mode: screen; opacity: 0;
-  animation: plus-bronze-glint 4.8s ease-in-out infinite;
+  animation: plus-glow-glint 4.8s ease-in-out infinite;
 }
-.bag-cell.plus-bronze, .eq-slot.plus-bronze { box-shadow: 0 0 10px rgba(205, 127, 50, 0.5), inset 0 0 0 1px rgba(205, 127, 50, 0.6); }
-.bag-cell.plus-bronze .bc-plus { color: #f2b27a; text-shadow: 0 0 4px rgba(205, 127, 50, 0.9), 0 1px 2px #000; z-index: 4; }
-img.plus-bronze { border-radius: 10px; animation: plus-bronze-img 3.6s ease-in-out infinite; }
-@keyframes plus-bronze-pulse {
+.plus-silver.bag-cell::after, .plus-silver.eq-slot::after { animation-duration: 4s; }
+.plus-gold.bag-cell, .plus-gold.eq-slot { box-shadow: 0 0 14px var(--pg-glow), inset 0 0 0 1px var(--pg-ring); }
+.plus-gold.bag-cell::before, .plus-gold.eq-slot::before { animation-duration: 2.6s; }
+.plus-gold.bag-cell::after, .plus-gold.eq-slot::after { animation-duration: 3.2s; }
+.bag-cell.plus-glow .bc-plus { color: var(--pg-text); text-shadow: 0 0 4px var(--pg-glow), 0 1px 2px #000; z-index: 4; }
+img.plus-glow { border-radius: 10px; animation: plus-glow-img 3.6s ease-in-out infinite; }
+img.plus-gold { animation-duration: 2.6s; }
+@keyframes plus-glow-pulse {
   0%, 100% { opacity: 0.6; }
   50% { opacity: 1; }
 }
-@keyframes plus-bronze-glint {
+@keyframes plus-glow-glint {
   0%, 70%, 100% { background-position: 120% 0; opacity: 0; }
   76% { opacity: 1; }
   86% { background-position: -20% 0; opacity: 0; }
 }
-@keyframes plus-bronze-img {
-  0%, 100% { box-shadow: 0 0 0 1.5px rgba(232, 160, 92, 0.55), 0 0 6px rgba(205, 127, 50, 0.4); }
-  50% { box-shadow: 0 0 0 1.5px rgba(242, 178, 122, 0.95), 0 0 14px rgba(205, 127, 50, 0.75); }
+@keyframes plus-glow-img {
+  0%, 100% { box-shadow: 0 0 0 1.5px var(--pg-ring), 0 0 6px var(--pg-glow); }
+  50% { box-shadow: 0 0 0 2px var(--pg-ring), 0 0 16px var(--pg-glow); }
 }
-html.reduce-motion .plus-bronze, html.reduce-motion .plus-bronze::before, html.reduce-motion .plus-bronze::after { animation: none; }
+html.reduce-motion .plus-glow, html.reduce-motion .plus-glow::before, html.reduce-motion .plus-glow::after { animation: none; }
 .bc-mark { position: absolute; right: 3px; top: 1px; font-size: 0.62rem; text-shadow: 0 1px 2px #000; }
 .bc-mark.is-up { color: #5fe0a0; }
 .bc-mark.is-down { color: #ff7a66; }
@@ -16134,9 +16141,13 @@ const MERCHANT_OFFERS = [
   { id: "chest", name: "Сундук торговца", desc: "Эпическая вещь, 20% шанс легендарной.", etherit: 15, limit: 1 }
 ];
 
-// бронзовое свечение вещей, усиленных до +10 и выше
+// свечение усиленных вещей: бронза с +10, серебро с +15, золото на +20
 function plusGlowClass(plus) {
-  return (Number(plus) || 0) >= 10 ? " plus-bronze" : "";
+  const p = Number(plus) || 0;
+  if (p >= 20) return " plus-glow plus-gold";
+  if (p >= 15) return " plus-glow plus-silver";
+  if (p >= 10) return " plus-glow plus-bronze";
+  return "";
 }
 
 function rumorHash(str) {
