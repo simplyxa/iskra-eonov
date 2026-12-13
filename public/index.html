@@ -3982,6 +3982,10 @@ html.reduce-motion .eq-slot img.eq-sil,
 .pf-arena_gold .pf-frame { box-shadow: inset 0 0 0 4px #ffd15c, inset 0 0 0 6px rgba(10,16,18,0.9), 0 0 16px rgba(255,200,60,0.75); animation: pf-pulse 2.2s ease-in-out infinite; }
 .pf-arena_champion .pf-frame { background: conic-gradient(from 0deg, #ffd15c, #fff3c0, #c9973f, #ff5a3c, #ffd15c);
   -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 6px), #000 calc(100% - 5.5px)); mask: radial-gradient(closest-side, transparent calc(100% - 6px), #000 calc(100% - 5.5px)); filter: drop-shadow(0 0 8px rgba(255,190,60,0.9)); animation: pf-spin 6s linear infinite; }
+/* рамки-картинки: кольцо шире портрета, отверстие совпадает с портретом */
+.hc-ava.pf-newyear { margin-left: 8px; }
+.ava-prev.pf-newyear { width: 54px; height: 54px; margin: 10px; }
+.pf-newyear .pf-frame { inset: -20%; border-radius: 0; background: url("/art/frame_newyear.webp?v=__ART_VERSION__") center / contain no-repeat; filter: drop-shadow(0 0 6px rgba(255,220,140,0.25)); }
 @keyframes pf-pulse { 0%, 100% { filter: brightness(0.9); } 50% { filter: brightness(1.25); } }
 @keyframes pf-spin { to { transform: rotate(360deg); } }
 html.reduce-motion .pf-frame { animation: none !important; }
@@ -16391,10 +16395,36 @@ const AVATAR_FRAMES = [
   { id: "arena_bronze", name: "Арена: бронза", how: "Рейтинг арены 1100", ok: (p) => (p.arenaBest || 0) >= 1100 },
   { id: "arena_silver", name: "Арена: серебро", how: "Рейтинг арены 1250", ok: (p) => (p.arenaBest || 0) >= 1250 },
   { id: "arena_gold", name: "Арена: золото", how: "Рейтинг арены 1400", ok: (p) => (p.arenaBest || 0) >= 1400 },
-  { id: "arena_champion", name: "Чемпион арены", how: "Займите 1 место на арене", ok: (p) => !!p.arenaTop1 }
+  { id: "arena_champion", name: "Чемпион арены", how: "Займите 1 место на арене", ok: (p) => !!p.arenaTop1 },
+  { id: "newyear", name: "Новогодний венок", how: "Зайти в игру с 13 декабря по 7 января", event: true, ok: (p) => !!(p.framesOwned && p.framesOwned.newyear) }
+];
+// событийные рамки: выдаются, если герой зашёл в игру в эти даты (по местному времени, включительно)
+const FRAME_EVENTS = [
+  { id: "newyear", from: [12, 13], to: [1, 7] }
 ];
 const AvatarFrames = {
   list() { return AVATAR_FRAMES; },
+  inWindow(ev, d) {
+    const md = (d.getMonth() + 1) * 100 + d.getDate();
+    const a = ev.from[0] * 100 + ev.from[1];
+    const b = ev.to[0] * 100 + ev.to[1];
+    return a <= b ? (md >= a && md <= b) : (md >= a || md <= b);
+  },
+  // выдаёт рамки событий, идущих сейчас; вызывается при отрисовке героя
+  grantEvents() {
+    const p = GameState.player;
+    if (!p) return;
+    const now = new Date();
+    FRAME_EVENTS.forEach((ev) => {
+      if (!this.inWindow(ev, now)) return;
+      if (!p.framesOwned || typeof p.framesOwned !== "object") p.framesOwned = {};
+      if (p.framesOwned[ev.id]) return;
+      p.framesOwned[ev.id] = true;
+      const f = AVATAR_FRAMES.find((x) => x.id === ev.id);
+      Game.save();
+      if (typeof UI !== "undefined") UI.addLog("Получена праздничная рамка портрета «" + (f ? f.name : ev.id) + "». Наденьте её: нажмите на портрет на странице героя.");
+    });
+  },
   owned(p, id) { const f = AVATAR_FRAMES.find((x) => x.id === id); return !!(f && p && f.ok(p)); },
   current(p) { return p && this.owned(p, p.frame) ? p.frame : "base"; },
   set(id) {
@@ -23602,6 +23632,7 @@ const UI = {
   renderPlayerPanel() {
     this.updateNavLevel();
     this.syncBagAlert();
+    if (typeof AvatarFrames !== "undefined") AvatarFrames.grantEvents();
 
     const p = GameState.player;
     if (!p) return;
@@ -26147,9 +26178,9 @@ const UI = {
         const own = f.ok(p);
         return `<button type="button" class="ava-cell${f.id === cur ? " is-on" : ""}${own ? "" : " is-lock"}" data-ava-frame="${f.id}" ${own ? "" : "disabled"}>
           <span class="ava-prev pf pf-${f.id}">${face(ava)}<span class="pf-frame"></span></span>
-          <span class="ava-name">${this.escapeHtml(f.name)}</span><small>${own ? (f.id === cur ? "Надета" : "Доступна") : "🔒 " + this.escapeHtml(f.how)}</small></button>`;
+          <span class="ava-name">${this.escapeHtml(f.name)}</span><small>${own ? (f.id === cur ? "Надета" : (f.event ? "Праздничная" : "Доступна")) : "🔒 " + this.escapeHtml(f.how)}</small></button>`;
       }).join("")}</div>
-      <p class="ava-note">Скоро появятся рамки за события.</p>`;
+      <p class="ava-note">Праздничные рамки выдаются тем, кто заходит в игру во время события, и остаются навсегда.</p>`;
     }
     box.innerHTML = `<div class="ava-tabs">${tabs}</div>${body}`;
   },
