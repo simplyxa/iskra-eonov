@@ -1646,6 +1646,46 @@ html.reduce-motion .gift-cell.is-today { animation: none; }
 .daily-diff.d-easy { color: #9ee0b8; background: rgba(63,185,128,0.16); border: 1px solid rgba(63,185,128,0.4); }
 .daily-diff.d-medium { color: #f0d48a; background: rgba(212,162,74,0.14); border: 1px solid rgba(212,162,74,0.4); }
 .daily-diff.d-hard { color: #ffb19e; background: rgba(255,90,60,0.14); border: 1px solid rgba(255,90,60,0.45); }
+.rum-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 0.3rem; }
+.rum-tab { position: relative; padding: 0.5rem 0.2rem; border-radius: 10px; font-size: 0.76rem; color: #c5d0d2; background: rgba(8,12,14,0.7); border: 1px solid rgba(255,255,255,0.1); }
+.rum-tab.is-on { color: #f0d48a; border-color: rgba(212,162,74,0.7); background: linear-gradient(180deg, rgba(56,38,16,0.9), rgba(16,14,10,0.92)); }
+.rum-tab .rum-dot { position: absolute; top: -4px; right: -3px; width: 12px; height: 12px; }
+.rum-body { padding-bottom: 6rem; display: grid; gap: 8px; }
+.rum-card { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 12px; background: linear-gradient(180deg, rgba(36,24,12,0.9), rgba(12,12,12,0.92)); border: 1px solid rgba(212,162,74,0.45); }
+.rum-card > img { width: 58px; height: 58px; border-radius: 12px; object-fit: cover; flex: none; }
+.rum-card > div { flex: 1; min-width: 0; }
+.rum-card b { color: #f0d48a; font-size: 0.92rem; }
+.rum-card p { margin: 3px 0; font-size: 0.78rem; color: #d3dadb; line-height: 1.35; }
+.rum-card p em { color: #9ee0b8; font-style: normal; }
+.rum-card .btn-primary { width: auto; white-space: nowrap; padding: 0.5rem 0.7rem; }
+.rum-sub { display: block; font-size: 0.68rem; color: #8b9799; }
+.rum-tip { padding: 9px 11px; border-radius: 12px; background: rgba(8,12,14,0.6); border: 1px solid rgba(255,255,255,0.08); border-left: 3px solid #d4a24a; }
+.rum-tip.is-cache { border-left-color: #7ee0a8; }
+.rum-tip.is-boss { border-left-color: #e0645a; }
+.rum-tip-head { display: flex; justify-content: space-between; gap: 8px; font-size: 0.8rem; color: #f0d48a; }
+.rum-tip-head span { color: #aab5b8; font-size: 0.72rem; }
+.rum-tip p { margin: 4px 0 2px; font-size: 0.78rem; color: #d3dadb; font-style: italic; }
+.rum-contract { display: flex; align-items: center; gap: 10px; padding: 9px; border-radius: 12px; background: linear-gradient(180deg, rgba(40,18,14,0.88), rgba(12,12,12,0.92)); border: 1px solid rgba(200,90,70,0.45); }
+.rum-contract.is-done { opacity: 0.55; border-color: rgba(126,224,168,0.4); }
+.rum-contract > img { width: 60px; height: 60px; border-radius: 10px; object-fit: cover; flex: none; filter: sepia(0.3) contrast(1.1); }
+.rum-c-body { flex: 1; min-width: 0; }
+.rum-c-body b { color: #ffb08a; font-size: 0.92rem; }
+.rum-c-body p { margin: 3px 0 0; font-size: 0.7rem; color: #c5d0d2; line-height: 1.3; }
+.rum-contract .btn-primary { width: auto; padding: 0.5rem 0.6rem; font-size: 0.76rem; }
+.rum-done { font-size: 0.74rem; color: #9ee0b8; }
+.rum-news { display: flex; gap: 9px; align-items: flex-start; padding: 8px 10px; border-radius: 12px; background: rgba(8,12,14,0.6); border: 1px solid rgba(255,255,255,0.08); }
+.rum-news.is-new { border-color: rgba(212,162,74,0.6); box-shadow: 0 0 8px rgba(212,162,74,0.2); }
+.rum-news img { width: 34px; height: 34px; border-radius: 8px; object-fit: cover; flex: none; }
+.rum-news p { margin: 0 0 2px; font-size: 0.8rem; color: #e1e7e8; line-height: 1.35; }
+.rum-offers { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rum-offer { display: flex; flex-direction: column; gap: 4px; padding: 9px; border-radius: 12px; background: rgba(8,12,14,0.6); border: 1px solid rgba(212,162,74,0.35); }
+.rum-offer b { color: #f0d48a; font-size: 0.84rem; }
+.rum-offer span { font-size: 0.7rem; color: #aab5b8; line-height: 1.3; }
+.rum-offer .btn-primary { margin-top: auto; padding: 0.45rem 0.5rem; font-size: 0.78rem; }
+.rum-tags { display: flex; flex-wrap: wrap; gap: 5px; margin: 4px 0; }
+.rum-tag { padding: 2px 8px; border-radius: 999px; font-size: 0.66rem; color: #f0d48a; background: rgba(212,162,74,0.14); border: 1px solid rgba(212,162,74,0.4); }
+.rum-tag.is-day { color: #9ee0b8; background: rgba(63,185,128,0.14); border-color: rgba(63,185,128,0.45); }
+.rum-tag.is-bounty { color: #ffb08a; background: rgba(200,90,70,0.16); border-color: rgba(200,90,70,0.5); }
 .rest-head { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.6rem; }
 .rest-head h2 { margin: 0; font-size: 1.15rem; }
 .rest-vitals { display: grid; gap: 6px; margin-bottom: 0.6rem; }
@@ -3174,10 +3214,10 @@ html.reduce-motion .scene-menu-card { transition: none; }
 }
 
 /* Character page */
-#view-character, #view-backpack, #view-skills, #view-skillshop, #view-talents, #view-forge, #view-dailies, #view-dungeons, #view-worldboss, #view-arena, #view-rest {
+#view-character, #view-backpack, #view-skills, #view-skillshop, #view-talents, #view-forge, #view-dailies, #view-dungeons, #view-worldboss, #view-arena, #view-rest, #view-rumors {
   padding: 0.8rem 0.9rem 1.4rem;
 }
-#view-dailies, #view-dungeons, #view-worldboss, #view-arena, #view-rest {
+#view-dailies, #view-dungeons, #view-worldboss, #view-arena, #view-rest, #view-rumors {
   padding-bottom: 2.2rem;
 }
 .dailies-head, .dung-copy, .wb-copy {
@@ -4482,7 +4522,7 @@ html.reduce-motion .home-sheet { transition: none !important; }
 }
 .nav-badge[hidden] { display: none !important; }
 /* «Есть новое»: вместо счётчика мигающая красная точка, внутри кнопки, чтобы край экрана её не срезал */
-.scene-badge, .nav-badge, .pn-dot, .cs-tabs .cs-dot {
+.scene-badge, .nav-badge, .pn-dot, .cs-tabs .cs-dot, .rum-dot {
   width: 14px;
   height: 14px;
   min-width: 0;
@@ -5708,6 +5748,7 @@ html.reduce-motion #chat-sheet .cs-back, html.reduce-motion #chat-sheet .cs-pane
       </section>
 
       <section id="view-rest" class="game-view scroll-view"><div id="rest-root"></div></section>
+      <section id="view-rumors" class="game-view scroll-view"><div id="rumors-root"></div></section>
       <section id="view-arena" class="game-view scroll-view">
         <div id="arena-root"></div>
       </section>
@@ -6870,7 +6911,7 @@ const MUSIC_TRACKS = {
 const MUSIC_VIEW_SCENE = {
   pantheon: "feast", arena: "feast",
   hunt: "forest", dungeons: "forest", worldboss: "forest",
-  dailies: "tavern", chat: "tavern", rest: "tavern", merchant: "tavern", skillshop: "tavern", forge: "tavern"
+  dailies: "tavern", chat: "tavern", rest: "tavern", rumors: "tavern", merchant: "tavern", skillshop: "tavern", forge: "tavern"
 };
 
 const Sound = {
@@ -12096,6 +12137,7 @@ const Forge = {
     const note = this.gainXp(xp);
     Game.save();
     if (typeof SceneMenus !== "undefined") SceneMenus.syncBadge();
+    if (j.rarity === "mythic" && typeof Rumors !== "undefined") Rumors.postNews("mythic_craft", def.name);
     return { success: true, xp, message: "Выковано «" + def.name + "». +" + xp + " опыта кузни." + note, itemId: id };
   },
 
@@ -12591,8 +12633,30 @@ const Hunt = {
       session.elites = (session.elites || 0) + 1;
     }
     this.forceRole = null;
-    const tpl = mini ? zone.miniboss : (elite ? zone.elite : zone.enemies[(session.waves - 1) % zone.enemies.length]);
-    const enemy = this.makeEnemy(zone, tpl, session.waves, mini, elite);
+    let bounty = null;
+    let rumorElite = false;
+    if (!mini && typeof Rumors !== "undefined") {
+      const c = Rumors.contractFor(zone.id);
+      if (c && !session.bountySpawned && session.waves >= Rumors.bountyWave(session)) {
+        bounty = Rumors.makeBounty(zone, c, session.waves);
+        session.bountySpawned = !!bounty;
+      } else if (!elite && Rumors.wantsElite(session, zone)) {
+        elite = true;
+        rumorElite = true;
+        session.rumorElite = true;
+        session.lastEliteWave = session.waves;
+      }
+    }
+    const regular = zone.enemies[(session.waves - 1) % zone.enemies.length];
+    const tpl = mini ? zone.miniboss : (elite ? (zone.elite || regular) : regular);
+    const enemy = bounty || this.makeEnemy(zone, tpl, session.waves, mini, elite);
+    if (enemy && rumorElite) {
+      enemy.rumorElite = true;
+      enemy.maxHealth = Math.round(enemy.maxHealth * 1.3);
+      enemy.health = enemy.maxHealth;
+      enemy.goldReward = Math.round((enemy.goldReward || 1) * 2);
+      enemy.name = "Матёрый: " + enemy.name;
+    }
     if (!enemy) return false;
     if (session.waves > 1 && GameState.player) {
       const p = GameState.player;
@@ -12620,7 +12684,8 @@ const Hunt = {
     const waveScale = (tpl.scale || 1) * (1 + (wave - 1) * 0.035) * roleHp * threat;
     const powerScale = (tpl.scale || 1) * (1 + (wave - 1) * 0.028) * rolePow * threat;
     const xp = Math.max(1, Math.round((zone.xp || 20) * roleXp * (1 + (wave - 1) * 0.03)));
-    const gold = Math.max(1, Math.round((zone.gold || 3) * roleGold * (1 + (wave - 1) * 0.025)));
+    const dayGold = typeof Rumors !== "undefined" && Rumors.dayBonus(zone.id, "gold") ? 1.25 : 1;
+    const gold = Math.max(1, Math.round((zone.gold || 3) * roleGold * (1 + (wave - 1) * 0.025) * dayGold));
     const maxHealth = Math.max(8, Math.round((base.maxHealth || base.health || 80) * waveScale));
     return {
       ...JSON.parse(JSON.stringify(base)),
@@ -12787,15 +12852,32 @@ const Hunt = {
     const elite = !!enemy.isElite;
     if (mini) this.markMiniboss(zone.id);
     const got = { items: [], resources: {} };
+    const R = typeof Rumors !== "undefined" ? Rumors : null;
     const resChance = mini ? 1 : (elite ? 0.85 : 0.5);
     if (Math.random() < resChance) {
       const n = mini ? (2 + Math.floor(Math.random() * 3)) : (elite ? (2 + (Math.random() < 0.5 ? 1 : 0)) : (1 + (Math.random() < 0.35 ? 1 : 0)));
-      this.addResource(zone.resource, n, session, got);
+      this.addResource(zone.resource, n * (R && R.dayBonus(zone.id, "res") ? 2 : 1), session, got);
+    }
+    // тайник из слуха бармена: открывается первым же боем в зоне
+    const cache = R && R.tipFor(zone.id, "cache");
+    if (cache) {
+      cache.used = true;
+      this.addResource(zone.resource, 6 + Math.floor(Math.random() * 4), session, got);
+      this.addResource("res_scrap_ether", 2 + Math.floor(Math.random() * 2), session, got);
+      const mat = Object.keys(FORGE_MATS).find((k) => FORGE_MATS[k].from === zone.resource);
+      if (mat) this.addResource(mat, 1, session, got);
+      if (typeof UI !== "undefined") UI.addLog("Слух не врал: вы нашли тайник контрабандистов!");
     }
     if (mini && Math.random() < 0.55) this.addResource("res_scrap_ether", 1 + Math.floor(Math.random() * 2), session, got);
     else if (elite && Math.random() < 0.35) this.addResource("res_scrap_ether", 1, session, got);
     else if (!mini && !elite && Math.random() < 0.18) this.addResource("res_scrap_ether", 1, session, got);
-    const rarity = this.rollRarity(mini, elite);
+    let rarity = enemy.rumorElite ? this.rollRarity(true, false) : this.rollRarity(mini, elite);
+    if (!rarity && R && R.dayBonus(zone.id, "luck")) rarity = this.rollRarity(mini, elite);
+    if (enemy.rumorElite && R) {
+      const tip = R.tipFor(zone.id, "elite");
+      if (tip) tip.used = true;
+    }
+    if (enemy.isBounty && R) R.completeContract(enemy, session, got);
     if (rarity) {
       if (this.inventoryFull()) {
         const salvage = this.salvageYield(rarity, 0, zone);
@@ -12805,6 +12887,7 @@ const Hunt = {
         const id = this.rollGear(zone, rarity, session.waves);
         Game.addItem(id, 1);
         got.items.push(id);
+        if (rarity === "legendary" && R) R.postNews("legendary_drop", Game.itemDef(id).name);
       }
     }
     if (typeof Dailies !== "undefined") {
@@ -13037,6 +13120,7 @@ const Hunt = {
             <span class="hunt-zone-lv">${open || this.playerLevel() >= (zone.levelMin || 1) ? "ур. " + this.rangeLabel(zone) : "с " + zone.levelMin + " ур."}</span>
           </div>
           <p>${this.esc(zone.desc)}</p>
+          ${open && typeof Rumors !== "undefined" ? Rumors.zoneTags(zone) : ""}
           <div class="hunt-zone-drops">Добыча: ${this.esc(res && res.name || "")}, снаряжение «${this.esc(zone.setName)}»${zone.elite && ENEMIES[zone.elite.id] ? " · элита: " + this.esc(ENEMIES[zone.elite.id].name) : ""}${zone.miniboss && ENEMIES[zone.miniboss.id] ? " · мини-босс: " + this.esc(ENEMIES[zone.miniboss.id].name) : ""}</div>
           ${open
             ? (stam < 1
@@ -15990,6 +16074,384 @@ const Rest = {
         if (b[k].fights <= 0) delete b[k];
       }
     });
+  }
+};
+
+// ---- Слухи таверны: слух дня, бармен, контракты на головы, вести площади, бродячий торговец ----
+const RUMOR_DAY_TYPES = {
+  gold: { name: "+25% золота", desc: "за каждого врага" },
+  luck: { name: "богатая добыча", desc: "второй шанс на снаряжение" },
+  res: { name: "двойные ресурсы", desc: "ресурсов с врагов вдвое больше" }
+};
+const RUMOR_BUYS_PER_DAY = 3;
+const RUMOR_ELITE_MS = 3 * 3600 * 1000;
+const RUMOR_CACHE_MS = 24 * 3600 * 1000;
+const CONTRACT_PERIOD_MS = 48 * 3600 * 1000;
+const CONTRACT_NAMES = ["Гнилозуб", "Ржавая Пасть", "Чёрный Шрам", "Безглазый", "Костолом", "Вдова Тумана", "Хриплый Дьяк", "Медный Палач", "Шёпот Пустоты", "Кривой Коготь", "Седой Мясник", "Пепельный Князь", "Тихая Игла", "Звонарь", "Сломанный Лик", "Солёный Призрак"];
+const MERCHANT_HOURS = 3;
+const MERCHANT_OFFERS = [
+  { id: "mat", name: "Заготовки кузни", desc: "2 обработанных материала вашей зоны.", gold: (L) => 220 + L * 12, limit: 3 },
+  { id: "scrap", name: "Эфирный лом ×5", desc: "Лом для улучшений и переработки.", gold: (L) => 180 + L * 6, limit: 2 },
+  { id: "notes", name: "Записи мастера", desc: "+60 опыта кузни.", gold: (L) => 400 + L * 15, limit: 2 },
+  { id: "alloy", name: "Слиток сплава", desc: "Случайный сплав для мифической ковки.", etherit: 4, limit: 1 },
+  { id: "chest", name: "Сундук торговца", desc: "Эпическая вещь, 20% шанс легендарной.", etherit: 15, limit: 1 }
+];
+
+function rumorHash(str) {
+  let h = 2166136261;
+  const s = String(str);
+  for (let i = 0; i < s.length; i += 1) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+
+const Rumors = {
+  tab: "bar",
+  news: [],
+  newsLoaded: false,
+  _newsAt: 0,
+
+  st() {
+    const p = GameState.player;
+    if (!p) return {};
+    if (!p.rumors || typeof p.rumors !== "object") p.rumors = {};
+    const r = p.rumors;
+    if (!Array.isArray(r.tips)) r.tips = [];
+    if (!Array.isArray(r.contracts)) r.contracts = [];
+    if (!r.merchant || typeof r.merchant !== "object") r.merchant = {};
+    return r;
+  },
+
+  utcDay(t) { return new Date(t == null ? Date.now() : t).toISOString().slice(0, 10); },
+
+  level() { return Math.max(1, (GameState.player && GameState.player.level) || 1); },
+
+  openZones() {
+    return HUNT_ZONES.filter((z) => Hunt.unlocked(z));
+  },
+
+  // ---- слух дня: одна из открытых зон с бонусом на сутки ----
+  dayRumor() {
+    const zones = this.openZones();
+    if (!zones.length) return null;
+    const day = this.utcDay();
+    const zone = zones[rumorHash(day + ":zone") % zones.length];
+    const types = Object.keys(RUMOR_DAY_TYPES);
+    const type = types[rumorHash(day + ":type") % types.length];
+    return { zoneId: zone.id, zone, type, ...RUMOR_DAY_TYPES[type] };
+  },
+
+  dayBonus(zoneId, type) {
+    const r = this.dayRumor();
+    return !!(r && r.zoneId === zoneId && r.type === type);
+  },
+
+  // ---- бармен ----
+  buyPrice() { return 10 * this.level(); },
+
+  buysLeft() {
+    const r = this.st();
+    if (r.buyDay !== this.utcDay()) return RUMOR_BUYS_PER_DAY;
+    return Math.max(0, RUMOR_BUYS_PER_DAY - (r.buys || 0));
+  },
+
+  activeTips() {
+    const now = Date.now();
+    const r = this.st();
+    r.tips = r.tips.filter((t) => !t.used && (!t.until || t.until > now)).slice(-8);
+    return r.tips;
+  },
+
+  tipFor(zoneId, type) {
+    return this.activeTips().find((t) => t.zoneId === zoneId && t.type === type) || null;
+  },
+
+  buy() {
+    const p = GameState.player;
+    if (!p) return { success: false, message: "Нет героя." };
+    if (this.buysLeft() <= 0) return { success: false, message: "Бармен уже рассказал всё, что знал. Приходите завтра." };
+    const price = this.buyPrice();
+    if ((GameState.gold || 0) < price) return { success: false, message: "Не хватает золота: нужно " + price + "." };
+    const zones = this.openZones();
+    if (!zones.length) return { success: false, message: "Сначала откройте охоту." };
+    const r = this.st();
+    if (r.buyDay !== this.utcDay()) { r.buyDay = this.utcDay(); r.buys = 0; }
+    r.buys += 1;
+    GameState.gold -= price;
+    const kinds = ["elite", "cache", "boss"];
+    const kind = kinds[Math.floor(Math.random() * kinds.length)];
+    const zone = zones[Math.floor(Math.random() * zones.length)];
+    let tip;
+    if (kind === "elite") {
+      const base = zone.elite && ENEMIES[zone.elite.id];
+      tip = { type: "elite", zoneId: zone.id, until: Date.now() + RUMOR_ELITE_MS, at: Date.now(),
+        text: "«В зоне «" + zone.name + "» бродит матёрый " + ((base && base.name) || "зверь") + ". Ищи его на третьей волне, пока не ушёл.»" };
+      if (!zone.elite) tip.text = "«В зоне «" + zone.name + "» видели матёрого вожака. Ищи его на третьей волне.»";
+    } else if (kind === "cache") {
+      tip = { type: "cache", zoneId: zone.id, until: Date.now() + RUMOR_CACHE_MS, at: Date.now(),
+        text: "«Контрабандисты спрятали тайник в зоне «" + zone.name + "». Первый же бой там выведет к нему.»" };
+    } else {
+      tip = { type: "boss", at: Date.now(), until: Date.now() + 3600 * 1000, text: this.bossText() };
+      if (typeof WorldBoss !== "undefined") WorldBoss.refresh().then(() => { tip.text = this.bossText(); if (this.isOpen()) this.render(); });
+    }
+    // повтор того же слуха по той же зоне просто продлевает его
+    r.tips = r.tips.filter((t) => !(t.type === tip.type && t.zoneId === tip.zoneId));
+    r.tips.push(tip);
+    Game.save();
+    return { success: true, message: "Бармен наклоняется ближе и шепчет слух.", tip };
+  },
+
+  bossText() {
+    const boss = typeof WorldBoss !== "undefined" && WorldBoss.snapshot && WorldBoss.snapshot.boss;
+    if (!boss) return "«Тиран Эфира? Говорят, он то приходит, то уходит. Спроси у глашатая на площади.»";
+    if (boss.status === "alive") {
+      const pct = Math.max(1, Math.round((boss.hp / Math.max(1, boss.maxHp)) * 100));
+      const ms = (typeof Clock !== "undefined" && Clock.msUntilReset) ? Clock.msUntilReset : (Date.parse(boss.endsAt) - Date.now());
+      return "«Тиран Эфира сейчас на площади, у него осталось " + pct + "% сил. Уйдёт через " + formatRemain(ms) + ".»";
+    }
+    if (boss.nextSpawnAt) return "«Тиран повержен. Вернётся через " + formatRemain(Date.parse(boss.nextSpawnAt) - Date.now()) + ".»";
+    return "«Тиран затаился. Скоро снова появится.»";
+  },
+
+  // элита из слуха: на третьей волне в зоне
+  wantsElite(session, zone) {
+    if (!session || !zone) return false;
+    const tip = this.tipFor(zone.id, "elite");
+    return !!(tip && session.waves >= 3 && !session.rumorElite);
+  },
+
+  // ---- контракты ----
+  period() { return Math.floor(Date.now() / CONTRACT_PERIOD_MS); },
+
+  periodLeft() { return (this.period() + 1) * CONTRACT_PERIOD_MS - Date.now(); },
+
+  contracts() {
+    const r = this.st();
+    const per = this.period();
+    if (r.contractPeriod !== per || !r.contracts.length) {
+      const zones = this.openZones();
+      if (!zones.length) return [];
+      const pick = zones.slice(-3);
+      while (pick.length < 3) pick.unshift(zones[zones.length - 1 - (pick.length % zones.length)] || zones[0]);
+      const seed = (GameState.playerId || (GameState.player && GameState.player.name) || "") + ":" + per;
+      const used = new Set();
+      r.contracts = pick.map((zone, i) => {
+        let n = rumorHash(seed + ":n" + i) % CONTRACT_NAMES.length;
+        while (used.has(n)) n = (n + 1) % CONTRACT_NAMES.length;
+        used.add(n);
+        const tpl = zone.enemies[rumorHash(seed + ":e" + i) % zone.enemies.length];
+        return { id: per + "_" + i, zoneId: zone.id, tpl: tpl.id, name: CONTRACT_NAMES[n], level: this.level(), done: false };
+      });
+      r.contractPeriod = per;
+      Game.save();
+    }
+    return r.contracts;
+  },
+
+  contractFor(zoneId) {
+    return this.contracts().find((c) => c.zoneId === zoneId && !c.done) || null;
+  },
+
+  contractReward(c) {
+    const zone = Hunt.get(c.zoneId);
+    const L = Math.max(1, c.level || this.level());
+    return {
+      gold: Math.round(((zone && zone.gold) || 5) * 30 + L * 6),
+      xp: Math.round(xpHpUnit(L) * 1.5),
+      res: (zone && zone.resource) || null,
+      resN: 5
+    };
+  },
+
+  makeBounty(zone, c, wave) {
+    const tpl = zone.enemies.find((e) => e.id === c.tpl) || zone.enemies[0];
+    const e = Hunt.makeEnemy(zone, tpl, wave, false, true);
+    if (!e) return null;
+    const base = ENEMIES[tpl.id];
+    e.maxHealth = Math.round(e.maxHealth * 2.1);
+    e.health = e.maxHealth;
+    e.attack = Math.round(e.attack * 1.22);
+    e.power = Math.round(e.power * 1.22);
+    e.name = c.name + ", " + ((tpl.name || (base && base.name) || "враг").toLowerCase());
+    e.id = "bounty_" + tpl.id;
+    e.isBounty = true;
+    e.contractId = c.id;
+    e.goldReward = Math.round((e.goldReward || 1) * 2);
+    return e;
+  },
+
+  // охота: на какой волне выйдет цель контракта
+  bountyWave(session) {
+    return session && session.viaContract ? 3 : 5;
+  },
+
+  completeContract(enemy, session, got) {
+    const c = this.contracts().find((x) => x.id === enemy.contractId);
+    if (!c || c.done) return;
+    c.done = true;
+    const rw = this.contractReward(c);
+    GameState.gold = (GameState.gold || 0) + rw.gold;
+    GameState.player.experience += rw.xp;
+    if (session) { session.gold = (session.gold || 0) + rw.gold; session.exp = (session.exp || 0) + rw.xp; }
+    if (rw.res) Hunt.addResource(rw.res, rw.resN, session, got);
+    Hunt.addResource("res_scrap_ether", 2, session, got);
+    const zone = Hunt.get(c.zoneId);
+    if (zone && !Hunt.inventoryFull()) {
+      const roll = Math.random();
+      const rarity = roll < 0.1 ? "legendary" : (roll < 0.45 ? "epic" : "rare");
+      const id = Hunt.rollGear(zone, rarity, session ? session.waves : 1);
+      Game.addItem(id, 1);
+      got.items.push(id);
+    }
+    Game.checkLevelUp();
+    if (typeof UI !== "undefined") UI.addLog("Контракт закрыт: «" + c.name + "». +" + rw.gold + " золота, +" + rw.xp + " опыта.");
+    this.postNews("contract_done", c.name);
+  },
+
+  // ---- вести площади (сервер) ----
+  async loadNews(force) {
+    if (!force && Date.now() - this._newsAt < 60000) return this.news;
+    this._newsAt = Date.now();
+    try {
+      const res = await fetch("/api/news", { cache: "no-store", headers: { Accept: "application/json" } });
+      const body = await res.json().catch(() => null);
+      if (body && body.ok && Array.isArray(body.news)) { this.news = body.news; this.newsLoaded = true; }
+    } catch (e) { /* offline */ }
+    if (typeof SceneMenus !== "undefined") SceneMenus.syncBadge();
+    return this.news;
+  },
+
+  unreadNews() {
+    if (!this.news.length || !GameState.player) return 0;
+    const seen = this.st().newsSeen || 0;
+    return this.news.filter((n) => n.id > seen).length;
+  },
+
+  markNewsSeen() {
+    if (!this.news.length) return;
+    const top = Math.max(...this.news.map((n) => n.id));
+    if ((this.st().newsSeen || 0) < top) { this.st().newsSeen = top; Game.save(); }
+    if (typeof SceneMenus !== "undefined") SceneMenus.syncBadge();
+  },
+
+  postNews(kind, detail) {
+    const id = typeof WorldBoss !== "undefined" ? WorldBoss.playerId() : null;
+    if (!id) return;
+    try {
+      const headers = typeof cloudHeaders === "function" ? cloudHeaders(true) : { "Content-Type": "application/json" };
+      fetch("/api/news", { method: "POST", headers, body: JSON.stringify({ playerId: id, kind, detail: detail || "" }) })
+        .then(() => { this._newsAt = 0; })
+        .catch(() => {});
+    } catch (e) { /* offline */ }
+  },
+
+  // ---- бродячий торговец: приходит раз в несколько дней на 3 часа ----
+  merchantVisit(dayOffset) {
+    const t = Date.now() + (dayOffset || 0) * 86400000;
+    const day = this.utcDay(t);
+    if (rumorHash(day + ":merchant") % 3 !== 0) return null;
+    const hour = 7 + rumorHash(day + ":hour") % 12;
+    const start = Date.parse(day + "T" + String(hour).padStart(2, "0") + ":00:00Z");
+    return { key: day, start, end: start + MERCHANT_HOURS * 3600 * 1000 };
+  },
+
+  merchantNow() {
+    const v = this.merchantVisit(0);
+    return v && Date.now() >= v.start && Date.now() < v.end ? v : null;
+  },
+
+  merchantNext() {
+    for (let d = 0; d < 10; d += 1) {
+      const v = this.merchantVisit(d);
+      if (v && v.end > Date.now()) return v;
+    }
+    return null;
+  },
+
+  merchantBought(offerId) {
+    const v = this.merchantNow();
+    const m = this.st().merchant;
+    if (!v || m.key !== v.key) return 0;
+    return (m.bought && m.bought[offerId]) || 0;
+  },
+
+  merchantFresh() {
+    const v = this.merchantNow();
+    return !!(v && this.st().merchant.seen !== v.key);
+  },
+
+  markMerchantSeen() {
+    const v = this.merchantNow();
+    if (v && this.st().merchant.seen !== v.key) { this.st().merchant.seen = v.key; Game.save(); }
+    if (typeof SceneMenus !== "undefined") SceneMenus.syncBadge();
+  },
+
+  offerPrice(o) {
+    return o.etherit ? { etherit: o.etherit } : { gold: o.gold(this.level()) };
+  },
+
+  buyOffer(offerId) {
+    const v = this.merchantNow();
+    if (!v) return { success: false, message: "Торговец уже уехал." };
+    const o = MERCHANT_OFFERS.find((x) => x.id === offerId);
+    if (!o) return { success: false, message: "Нет такого товара." };
+    if (this.merchantBought(o.id) >= o.limit) return { success: false, message: "Этот товар закончился." };
+    const price = this.offerPrice(o);
+    if (price.gold && (GameState.gold || 0) < price.gold) return { success: false, message: "Не хватает золота: нужно " + price.gold + "." };
+    if (price.etherit && (GameState.etherit || 0) < price.etherit) return { success: false, message: "Не хватает эфирита: нужно " + price.etherit + "." };
+    const zones = this.openZones();
+    const zone = zones[zones.length - 1] || HUNT_ZONES[0];
+    if ((o.id === "chest") && Hunt.inventoryFull()) return { success: false, message: "Рюкзак полон." };
+    let msg = "";
+    if (o.id === "mat") {
+      const mat = Object.keys(FORGE_MATS).find((k) => FORGE_MATS[k].from === zone.resource) || "mat_ether_dust";
+      Game.addItem(mat, 2);
+      msg = "Куплено: " + FORGE_MATS[mat].name + " ×2.";
+    } else if (o.id === "scrap") {
+      Game.addItem("res_scrap_ether", 5);
+      msg = "Куплено: эфирный лом ×5.";
+    } else if (o.id === "notes") {
+      const note = Forge.gainXp(60);
+      msg = "Записи мастера: +60 опыта кузни." + (note || "");
+    } else if (o.id === "alloy") {
+      const keys = Object.keys(FORGE_ALLOYS);
+      const a = keys[Math.floor(Math.random() * keys.length)];
+      Game.addItem(a, 1);
+      msg = "Куплено: " + FORGE_ALLOYS[a].name + ".";
+    } else if (o.id === "chest") {
+      const rarity = Math.random() < 0.2 ? "legendary" : "epic";
+      const id = Hunt.rollGear(zone, rarity, 10);
+      Game.addItem(id, 1);
+      msg = "В сундуке: «" + Game.itemDef(id).name + "».";
+      if (rarity === "legendary") this.postNews("legendary_drop", Game.itemDef(id).name);
+    }
+    if (price.gold) GameState.gold -= price.gold;
+    if (price.etherit) GameState.etherit -= price.etherit;
+    const m = this.st().merchant;
+    if (m.key !== v.key) { m.key = v.key; m.bought = {}; }
+    m.bought = m.bought || {};
+    m.bought[o.id] = (m.bought[o.id] || 0) + 1;
+    Game.save();
+    return { success: true, message: msg };
+  },
+
+  isOpen() {
+    return !!document.getElementById("view-rumors")?.classList.contains("active");
+  },
+
+  zoneTags(zone) {
+    const tags = [];
+    const d = this.dayRumor();
+    if (d && d.zoneId === zone.id) tags.push(`<span class="rum-tag is-day">Слух дня: ${d.name}</span>`);
+    const c = this.contractFor(zone.id);
+    if (c) tags.push(`<span class="rum-tag is-bounty">Контракт: ${c.name}</span>`);
+    if (this.tipFor(zone.id, "elite")) tags.push(`<span class="rum-tag">Матёрый зверь</span>`);
+    if (this.tipFor(zone.id, "cache")) tags.push(`<span class="rum-tag">Тайник</span>`);
+    return tags.length ? `<div class="rum-tags">${tags.join("")}</div>` : "";
+  },
+
+  badgeCount() {
+    if (!GameState.player) return 0;
+    return (this.unreadNews() ? 1 : 0) + (this.merchantFresh() ? 1 : 0);
   }
 };
 
@@ -19319,7 +19781,7 @@ const SceneMenus = {
       items: [
         { id: "elara", icon: "npc_mentor_elara", name: "Наставница Элара", desc: "Сюжет и то, что уже было." },
         { id: "rest", icon: "ui_rest", name: "Отдых", desc: "Очаг, комната, ночлег и кухня." },
-        { id: "rumors", icon: "ui_rumors", name: "Слухи", desc: "Вести площади и контракты.", soon: true },
+        { id: "rumors", icon: "ui_rumors", name: "Слухи", desc: "Бармен, контракты, вести площади и торговец." },
         { id: "contracts", icon: "ui_contracts", name: "Ежедневные поручения", desc: "Контракты дня и серия наград." }
       ]
     },
@@ -19348,6 +19810,7 @@ const SceneMenus = {
     let n = 0;
     try { n = (typeof Dailies !== "undefined" && GameState.player) ? Dailies.claimableCount() : 0; } catch { n = 0; }
     try { if (GameState.player && GameState.player.rest && GameState.player.rest.done) n += 1; } catch { /* ignore */ }
+    try { if (typeof Rumors !== "undefined") n += Rumors.badgeCount(); } catch { /* ignore */ }
     let badge = btn.querySelector(".scene-badge");
     if (!n) {
       if (badge) badge.remove();
@@ -19457,6 +19920,10 @@ const SceneMenus = {
     }
     if (item.id === "rest") {
       if (typeof UI !== "undefined") UI.switchView("rest");
+      return;
+    }
+    if (item.id === "rumors") {
+      if (typeof UI !== "undefined") UI.switchView("rumors");
       return;
     }
     if (item.id === "campaign") {
@@ -21599,6 +22066,25 @@ const UI = {
     setInterval(() => { if (typeof Pantheon !== "undefined" && GameState.player && !document.hidden) { Pantheon.flushXp().then(() => Pantheon.refresh(true)); } }, 60000);
     sceneClick("btn-scene-market", () => SceneMenus.open("market"));
     sceneClick("btn-scene-professions", () => SceneMenus.open("professions"));
+    document.getElementById("rumors-root")?.addEventListener("click", (e) => {
+      const t = e.target.closest("button");
+      if (!t || t.disabled) return;
+      if (t.hasAttribute("data-rum-back")) { this.switchView("home"); return; }
+      if (t.dataset.rumTab) { Rumors.tab = t.dataset.rumTab; this._rumFlash = ""; this.renderRumors(); if (Rumors.tab === "news") Rumors.loadNews(true).then(() => { if (Rumors.isOpen()) this.renderRumors(); }); return; }
+      if (t.hasAttribute("data-rum-buy")) return this.rumorAction(() => Rumors.buy());
+      if (t.dataset.rumOffer) return this.rumorAction(() => Rumors.buyOffer(t.dataset.rumOffer));
+      if (t.dataset.rumHunt) {
+        const zone = Hunt.get(t.dataset.rumHunt);
+        if (!Hunt.start(t.dataset.rumHunt)) {
+          this._rumFlash = Hunt.stamina() < 1 ? "Недостаточно выносливости. Отдохните на ночлеге." : (zone ? Hunt.lockReason(zone) || "Зона закрыта." : "Зона закрыта.");
+          this.renderRumors();
+          return;
+        }
+        if (Combat.huntSession) Combat.huntSession.viaContract = true;
+        this.showCombatPage();
+        if (typeof BattleFX !== "undefined") BattleFX.onCombatStart();
+      }
+    });
     document.getElementById("rest-root")?.addEventListener("click", (e) => {
       const t = e.target.closest("button");
       if (!t || t.disabled) return;
@@ -21612,6 +22098,7 @@ const UI = {
       if (document.getElementById("view-forge")?.classList.contains("active")) this.tickForgeJob();
       SceneMenus.syncProfBadge();
       if (GameState.player) this.tickRest();
+      if (GameState.player && typeof Rumors !== "undefined" && Date.now() - Rumors._newsAt > 180000) Rumors.loadNews();
     }, 1000);
     document.getElementById("story-panel-body")?.addEventListener("click", (e) => {
       const btn = e.target.closest("#btn-story-continue");
@@ -22351,14 +22838,14 @@ const UI = {
     if (!combatView) return;
     const first = !this._combatPageOpen;
     if (first) {
-      const views = ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "merchant", "hunt", "forge", "dailies", "dungeons", "worldboss", "arena", "rest"];
+      const views = ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "merchant", "hunt", "forge", "dailies", "dungeons", "worldboss", "arena", "rest", "rumors"];
       this._returnView = views.find(id => document.getElementById("view-" + id)?.classList.contains("active")) || "home";
       const sheet = document.getElementById("home-sheet");
       this._returnSheet = !!(sheet && !sheet.hidden && sheet.classList.contains("open"));
     }
     this._combatPageOpen = true;
     this.closeHomeSheet();
-    ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "merchant", "hunt", "forge", "dailies", "dungeons", "worldboss", "arena", "rest"].forEach(id => {
+    ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "merchant", "hunt", "forge", "dailies", "dungeons", "worldboss", "arena", "rest", "rumors"].forEach(id => {
       document.getElementById("view-" + id)?.classList.remove("active");
     });
     combatView.classList.add("active");
@@ -22970,6 +23457,112 @@ const UI = {
     return `<span class="${have >= n ? "ok" : "lack"}">${this.escapeHtml(name)} ${have}/${n}</span>`;
   },
 
+  renderRumors() {
+    const root = document.getElementById("rumors-root");
+    const p = GameState.player;
+    if (!root || !p || typeof Rumors === "undefined") return;
+    const esc = (s) => this.escapeHtml(s);
+    const art = (n) => Art.named(n);
+    const tabs = [
+      ["bar", "Бармен", false],
+      ["contracts", "Контракты", false],
+      ["news", "Вести", Rumors.unreadNews() > 0],
+      ["merchant", "Торговец", Rumors.merchantFresh()]
+    ];
+    const tab = Rumors.tab;
+    let body = "";
+    if (tab === "bar") {
+      const day = Rumors.dayRumor();
+      const tips = Rumors.activeTips();
+      const left = Rumors.buysLeft();
+      body = `<div class="rum-card rum-day">
+          <img alt="" src="${art("ui_rumors.webp")}" onerror="this.classList.add('art-failed')">
+          <div><b>Слух дня</b>${day
+            ? `<p>«Сегодня в зоне <em>${esc(day.zone.name)}</em> ${esc(day.name)}: ${esc(day.desc)}.»</p><span class="rum-sub">До конца суток по UTC</span>`
+            : "<p>Откройте охоту, и в таверне заговорят о ваших краях.</p>"}</div></div>
+        <div class="rum-card">
+          <img alt="" src="${art("ui_rumor_bartender.webp")}" onerror="this.classList.add('art-failed')">
+          <div><b>Бармен</b><p>За монету расскажет, где бродит матёрый зверь, где спрятан тайник или когда явится Тиран Эфира.</p>
+          <span class="rum-sub">Осталось сегодня: ${left} из ${RUMOR_BUYS_PER_DAY}</span></div>
+          <button type="button" class="btn-primary" data-rum-buy ${left ? "" : "disabled"}>${Rumors.buyPrice()} зол.</button></div>
+        ${tips.length ? `<h3 class="rest-title">Что вы слышали</h3>` + tips.slice().reverse().map((t) => {
+          const z = t.zoneId && Hunt.get(t.zoneId);
+          const label = t.type === "elite" ? "Матёрый зверь" : (t.type === "cache" ? "Тайник" : "Тиран Эфира");
+          const ttl = t.until ? Math.max(0, t.until - Date.now()) : 0;
+          return `<div class="rum-tip is-${t.type}"><div class="rum-tip-head"><b>${label}</b>${z ? `<span>${esc(z.name)}</span>` : ""}</div>
+            <p>${esc(t.text)}</p>${t.type !== "boss" ? `<span class="rum-sub">Слух в силе ещё ${formatRemain(ttl)}</span>` : ""}</div>`;
+        }).join("") : ""}`;
+    } else if (tab === "contracts") {
+      const list = Rumors.contracts();
+      body = `<p class="rest-note">Три цели на 48 часов. Цель выходит на 3-й волне, если выследить её отсюда, или на 5-й волне обычной охоты в её зоне. Новые контракты через ${formatRemain(Rumors.periodLeft())}.</p>`;
+      body += list.length ? list.map((c) => {
+        const z = Hunt.get(c.zoneId);
+        const tpl = z && (z.enemies.find((e) => e.id === c.tpl) || z.enemies[0]);
+        const base = tpl && ENEMIES[tpl.id];
+        const rw = Rumors.contractReward(c);
+        const res = rw.res && (ITEMS[rw.res] || HUNT_RESOURCES[rw.res]);
+        return `<div class="rum-contract${c.done ? " is-done" : ""}">
+          <img alt="" src="${base ? Art.file("enemy", tpl.id) : art("ui_rumor_contract.webp")}" onerror="this.src='${art("ui_rumor_contract.webp")}'">
+          <div class="rum-c-body"><b>${esc(c.name)}</b><span class="rum-sub">${esc((tpl && (tpl.name || (base && base.name))) || "")} · ${esc(z ? z.name : "")}</span>
+            <p>Награда: ${rw.gold} зол., ${rw.xp} опыта, ${esc((res && res.name) || "ресурсы")} ×${rw.resN}, эфирный лом ×2, редкая или лучше вещь.</p></div>
+          ${c.done ? `<span class="rum-done">Закрыт</span>` : `<button type="button" class="btn-primary" data-rum-hunt="${c.zoneId}">Выследить</button>`}
+        </div>`;
+      }).join("") : "<p class=\"rest-note\">Откройте охоту, чтобы получить контракты.</p>";
+    } else if (tab === "news") {
+      const seen = Rumors.st().newsSeen || 0;
+      body = !Rumors.newsLoaded ? `<p class="rest-note">Глашатай разворачивает свиток…</p>`
+        : (Rumors.news.length ? Rumors.news.map((n) => `<div class="rum-news${n.id > seen ? " is-new" : ""}">
+            <img alt="" src="${art("ui_rumor_news.webp")}" onerror="this.classList.add('art-failed')">
+            <div><p>${esc(n.text)}</p><span class="rum-sub">${esc(this.newsAgo(n.at))}</span></div></div>`).join("")
+          : `<p class="rest-note">На площади пока тихо. Победите Тирана, поднимитесь в топ арены или выкуйте мифическую вещь, и о вас заговорят.</p>`);
+    } else if (tab === "merchant") {
+      const now = Rumors.merchantNow();
+      const next = Rumors.merchantNext();
+      if (now) {
+        body = `<div class="rum-card"><img alt="" src="${art("ui_rumor_merchant.webp")}" onerror="this.classList.add('art-failed')">
+          <div><b>Бродячий торговец в таверне</b><p>Уедет через ${formatRemain(now.end - Date.now())}.</p></div></div>
+          <div class="rum-offers">${MERCHANT_OFFERS.map((o) => {
+            const pr = Rumors.offerPrice(o);
+            const left = o.limit - Rumors.merchantBought(o.id);
+            return `<div class="rum-offer"><b>${esc(o.name)}</b><span>${esc(o.desc)}</span><span class="rum-sub">Осталось: ${left}</span>
+              <button type="button" class="btn-primary" data-rum-offer="${o.id}" ${left > 0 ? "" : "disabled"}>${pr.gold ? pr.gold + " зол." : pr.etherit + " эфирита"}</button></div>`;
+          }).join("")}</div>`;
+      } else {
+        const when = next ? new Date(next.start) : null;
+        const fmt = when ? when.toLocaleString("ru-RU", { weekday: "long", hour: "2-digit", minute: "2-digit" }) : "";
+        body = `<div class="rum-card"><img alt="" src="${art("ui_rumor_merchant.webp")}" onerror="this.classList.add('art-failed')">
+          <div><b>Бродячий торговец</b><p>${next ? "«Говорят, его повозка свернёт к таверне " + esc(fmt) + ", через " + formatRemain(next.start - Date.now()) + ". Пробудет " + MERCHANT_HOURS + " часа.»" : "«О торговце давно ничего не слышно.»"}</p>
+          <span class="rum-sub">Привозит заготовки кузни, лом, записи мастера, сплавы и сундук с эпической вещью.</span></div></div>`;
+      }
+    }
+    root.innerHTML = `
+      <div class="rest-head"><button type="button" class="btn-back-view" data-rum-back>Назад</button><h2>Слухи</h2></div>
+      <div class="rum-tabs">${tabs.map(([id, name, dot]) => `<button type="button" class="rum-tab${tab === id ? " is-on" : ""}" data-rum-tab="${id}">${name}${dot ? '<i class="rum-dot"></i>' : ""}</button>`).join("")}</div>
+      <p class="rest-flash">${esc(this._rumFlash || "")}</p>
+      <div class="rum-body">${body}</div>`;
+    if (tab === "news" && Rumors.newsLoaded) Rumors.markNewsSeen();
+    if (tab === "merchant") Rumors.markMerchantSeen();
+  },
+
+  newsAgo(at) {
+    const t = Date.parse(at);
+    if (!t) return "";
+    const m = Math.max(0, Math.round((Date.now() - t) / 60000));
+    if (m < 1) return "только что";
+    if (m < 60) return m + " мин назад";
+    const h = Math.round(m / 60);
+    if (h < 24) return h + " ч назад";
+    return Math.round(h / 24) + " дн назад";
+  },
+
+  rumorAction(fn) {
+    const res = fn();
+    this._rumFlash = res.message;
+    this.addLog(res.message);
+    this.renderPlayerPanel();
+    this.renderRumors();
+  },
+
   renderRest() {
     const root = document.getElementById("rest-root");
     const p = GameState.player;
@@ -23368,7 +23961,7 @@ const UI = {
       this.showCombatPage();
       return;
     }
-    const views = ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "merchant", "hunt", "forge", "dailies", "dungeons", "worldboss", "arena", "rest"];
+    const views = ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "merchant", "hunt", "forge", "dailies", "dungeons", "worldboss", "arena", "rest", "rumors"];
     if (!views.includes(name)) name = "home";
     views.forEach(id => {
       document.getElementById(`view-${id}`)?.classList.toggle("active", id === name);
@@ -23396,6 +23989,11 @@ const UI = {
     if (name === "pantheon" && typeof Pantheon !== "undefined") Pantheon.open();
     if (name === "arena" && typeof Arena !== "undefined") Arena.open();
     if (name === "rest") { this._restFlash = ""; this.renderRest(); }
+    if (name === "rumors" && typeof Rumors !== "undefined") {
+      this._rumFlash = "";
+      this.renderRumors();
+      Rumors.loadNews(true).then(() => { if (Rumors.isOpen()) this.renderRumors(); });
+    }
     if (name === "worldboss" && typeof DailyUi !== "undefined") {
       DailyUi.renderWorldBoss();
       if (typeof WorldBoss !== "undefined") WorldBoss.refresh();

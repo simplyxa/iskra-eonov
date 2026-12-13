@@ -1,5 +1,6 @@
 import { resolveAvatar } from "./avatars.js";
 import { handleWorldChat, initWorldChatTables, createSqlStore as createChatStore } from "./world-chat.js";
+import { handleNews, initNewsTables, pushNews, createSqlStore as createNewsStore } from "./news.js";
 import { handleArena, initArenaTables, createSqlStore as createArenaStore } from "./arena.js";
 import { handleBlog, renderRobots, renderSitemap } from "./blog.js";
 import { handleForum, initForumTables, createSqlStore as createForumStore, sitemapThreads } from "./forum.js";
@@ -186,6 +187,8 @@ const chatStore = createChatStore(sql);
 const pantheonStore = createPantheonStore(sql);
 const forumStore = createForumStore(sql);
 const arenaStore = createArenaStore(sql);
+const newsStore = createNewsStore(sql);
+const onNewsEvent = (ev) => pushNews(newsStore, ev);
 
 async function initDb() {
   await sql`
@@ -208,6 +211,7 @@ async function initDb() {
   await initWorldChatTables(sql);
   await initForumTables(sql);
   await initArenaTables(sql);
+  await initNewsTables(sql);
   // Разовая замена старого имени по умолчанию «Бессмертный» на «Игрок_номер».
   await sql`CREATE TABLE IF NOT EXISTS app_migrations (id TEXT PRIMARY KEY, done_at TIMESTAMPTZ DEFAULT NOW())`;
   const nickDone = await sql`SELECT 1 FROM app_migrations WHERE id = 'default_nick_v1'`;
@@ -608,6 +612,7 @@ const server = http.createServer(async (req, res) => {
         method, reqPath, url, sql, send, readBody, bearerToken, clientIp, isUuid,
         getSessionUser, playerIdForUser, allowWrite, store: createSqlStore(sql),
         damageBonus: (pid) => damageBonusPct(createPantheonStore(sql), pid),
+        onEvent: onNewsEvent,
       });
     }
 
@@ -628,7 +633,14 @@ const server = http.createServer(async (req, res) => {
     if (reqPath === "/api/arena" || reqPath.startsWith("/api/arena/")) {
       return handleArena(req, res, {
         method, reqPath, url, sql, send, readBody, bearerToken, clientIp, isUuid,
-        getSessionUser, playerIdForUser, allowWrite, store: arenaStore,
+        getSessionUser, playerIdForUser, allowWrite, store: arenaStore, onEvent: onNewsEvent,
+      });
+    }
+
+    if (reqPath === "/api/news" || reqPath === "/api/news/") {
+      return handleNews(req, res, {
+        method, reqPath, url, sql, send, readBody, bearerToken, clientIp, isUuid,
+        getSessionUser, playerIdForUser, allowWrite, store: newsStore,
       });
     }
 

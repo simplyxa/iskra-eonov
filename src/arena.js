@@ -285,10 +285,16 @@ export async function finishFight(store, { playerId, fightId, won, now }) {
     return { ok: true, won: false, tooFast: true, delta: 0, rating: view.me ? view.me.rating : fight.myRating, rewards: { gold: 0, etherit: 0 }, view };
   }
   const win = !!won;
+  const topBefore = win ? (await store.top(3)).map((f) => f.playerId) : [];
   const res = await resolveFight(store, fight, win, n);
+  let enteredTop = 0;
+  if (win && !topBefore.includes(playerId)) {
+    const idx = (await store.top(3)).findIndex((f) => f.playerId === playerId);
+    if (idx >= 0) enteredTop = idx + 1;
+  }
   const rewards = win ? ARENA.rewardWin(level) : ARENA.rewardLoss(level);
   const view = await getArena(store, { playerId, now: n });
-  return { ok: true, won: win, tooFast: false, delta: res.delta, rating: res.rating, rewards, view };
+  return { ok: true, won: win, tooFast: false, delta: res.delta, rating: res.rating, rewards, view, enteredTop, name: me ? me.name : "" };
 }
 
 // ---------- HTTP ----------
@@ -314,6 +320,12 @@ export async function handleArena(req, res, ctx) {
   const playerId = await resolveId(body.playerId);
   if (route === "/api/arena/enter") return reply(await enterArena(store, { playerId, snapshot: body.snapshot }));
   if (route === "/api/arena/start") return reply(await startFight(store, { playerId, opponentId: String(body.opponentId || "") }));
-  if (route === "/api/arena/finish") return reply(await finishFight(store, { playerId, fightId: body.fightId, won: body.won === true }));
+  if (route === "/api/arena/finish") {
+    const r = await finishFight(store, { playerId, fightId: body.fightId, won: body.won === true });
+    if (r.ok && r.enteredTop && ctx.onEvent) {
+      try { await ctx.onEvent({ kind: "arena_top", playerId, name: r.name, detail: r.enteredTop + "-е" }); } catch { /* лента не должна ломать бой */ }
+    }
+    return reply(r);
+  }
   return send(req, res, 404, { error: "Not found" });
 }
