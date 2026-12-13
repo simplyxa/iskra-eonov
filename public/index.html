@@ -1732,6 +1732,24 @@ html.reduce-motion .gift-cell.is-today { animation: none; }
 .jw-grades { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
 .jw-grades .forge-tab { padding: 0.35rem 0.5rem; font-size: 0.7rem; border-radius: 8px; background: rgba(8,12,14,0.7); border: 1px solid rgba(255,255,255,0.1); color: #c5d0d2; }
 .jw-body .forge-cost div { display: block; }
+.pt-seal { display: grid; grid-template-columns: 40px 1fr; column-gap: 9px; align-items: center; padding: 8px 10px; margin: 6px 0; border-radius: 12px; background: rgba(8,12,14,0.6); border: 1px solid rgba(205,127,50,0.45); font-size: 0.8rem; color: #e8d5a3; }
+.pt-seal img { grid-row: 1 / 3; width: 40px; height: 40px; border-radius: 9px; object-fit: cover; }
+.pt-seal span, .pt-seal small { grid-column: 2; }
+.pt-seal small { font-size: 0.68rem; color: #8b9799; }
+.pt-ess { margin-bottom: 7px; border-radius: 12px; background: rgba(8,12,14,0.6); border: 1px solid rgba(242,178,122,0.35); }
+.pt-ess.is-on { border-color: #f2b27a; box-shadow: 0 0 10px rgba(205,127,50,0.3); }
+.pt-ess-head { display: grid; grid-template-columns: 40px auto 1fr auto; gap: 9px; align-items: center; width: 100%; padding: 8px 10px; background: none; border: none; color: #e8eef0; text-align: left; }
+.pt-ess-head img { grid-column: 1; width: 40px; height: 40px; border-radius: 9px; object-fit: cover; }
+.pt-ess-head b { grid-column: 2; } .pt-ess-head span { grid-column: 3; } .pt-ess-head em { grid-column: 4; }
+.pt-ess-head b { font-size: 1.05rem; color: #f2b27a; }
+.pt-ess-head span { font-size: 0.74rem; color: #aab5b8; }
+.pt-ess-head em { font-style: normal; font-size: 0.74rem; color: #f0d48a; }
+.pt-targets { display: grid; gap: 6px; padding: 0 8px 8px; }
+.pt-target { display: grid; grid-template-columns: 36px 1fr auto; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 10px; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.1); color: #e8eef0; text-align: left; font-size: 0.76rem; }
+.pt-target img { grid-column: 1; width: 36px; height: 36px; border-radius: 8px; object-fit: cover; }
+.pt-target span { grid-column: 2; } .pt-target em { grid-column: 3; }
+.pt-target em { font-style: normal; color: #7ee0a8; font-weight: 700; }
+.forge-act.pt-seal-btn { border-color: rgba(242,178,122,0.6); color: #f2b27a; }
 .rum-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 0.3rem; }
 .rum-tab { position: relative; padding: 0.5rem 0.2rem; border-radius: 10px; font-size: 0.76rem; color: #c5d0d2; background: rgba(8,12,14,0.7); border: 1px solid rgba(255,255,255,0.1); }
 .rum-tab.is-on { color: #f0d48a; border-color: rgba(212,162,74,0.7); background: linear-gradient(180deg, rgba(56,38,16,0.9), rgba(16,14,10,0.92)); }
@@ -11977,6 +11995,7 @@ const Forge = {
       ups.forEach((L) => {
         Object.entries(FORGE_RARITY_LEVEL).forEach(([r, need]) => { if (need === L) opened.push(FORGE_GEAR_NAME[r].toLowerCase() + " снаряжение"); });
         if (L === FORGE_ALLOY_LEVEL) opened.push("сплавы");
+        if (L === PLUS_TRANSFER_LEVEL) opened.push("перенос заточки");
       });
       note = " Кузня достигла " + st.lvl + " уровня!" + (opened.length ? " Открыто: " + opened.join(", ") + "." : "");
     }
@@ -11988,6 +12007,7 @@ const Forge = {
     const list = [];
     Object.entries(FORGE_RARITY_LEVEL).forEach(([r, need]) => { if (need > L) list.push({ lvl: need, text: FORGE_GEAR_NAME[r] + " снаряжение" }); });
     if (FORGE_ALLOY_LEVEL > L) list.push({ lvl: FORGE_ALLOY_LEVEL, text: "Сплавы" });
+    if (PLUS_TRANSFER_LEVEL > L) list.push({ lvl: PLUS_TRANSFER_LEVEL, text: "Перенос заточки" });
     list.sort((a, b) => a.lvl - b.lvl);
     return list[0] || null;
   },
@@ -15903,7 +15923,7 @@ const GIFT_DAYS = [
   { kind: "gear", rarity: "uncommon" },
   { kind: "item", id: "minor_divine_shard", n: 2 },
   { kind: "gold", k: 3 },
-  { kind: "item", id: "res_scrap_ether", n: 10 },
+  { kind: "item", id: "master_seal", n: 1 },
   { kind: "etherit", n: 15 },
   { kind: "gear", rarity: "rare" },
   { kind: "item", id: "health_potion", n: 5 },
@@ -16218,6 +16238,7 @@ const MERCHANT_OFFERS = [
   { id: "scrap", name: "Эфирный лом ×5", desc: "Лом для улучшений и переработки.", gold: (L) => 180 + L * 6, limit: 2 },
   { id: "gems", name: "Шкатулка самоцветов", desc: "3 случайных осколка камней для ювелира.", gold: (L) => 150 + L * 8, limit: 2 },
   { id: "notes", name: "Записи мастера", desc: "+60 опыта кузни.", gold: (L) => 400 + L * 15, limit: 2 },
+  { id: "seal", name: "Печать мастера", desc: "Снять заточку без потери ступеней.", etherit: 12, limit: 1 },
   { id: "alloy", name: "Слиток сплава", desc: "Случайный сплав для мифической ковки.", etherit: 4, limit: 1 },
   { id: "chest", name: "Сундук торговца", desc: "Эпическая вещь, 20% шанс легендарной.", etherit: 15, limit: 1 }
 ];
@@ -16544,6 +16565,9 @@ const Rumors = {
     } else if (o.id === "scrap") {
       Game.addItem("res_scrap_ether", 5);
       msg = "Куплено: эфирный лом ×5.";
+    } else if (o.id === "seal") {
+      Game.addItem("master_seal", 1);
+      msg = "Куплено: печать мастера.";
     } else if (o.id === "gems") {
       const got = {};
       for (let i = 0; i < 3; i += 1) { const id = gemId(Jeweler.randomType(), 1); Game.addItem(id, 1); got[id] = (got[id] || 0) + 1; }
@@ -16978,6 +17002,95 @@ const Jeweler = {
       const id = gemId(this.randomType(), extra.g);
       out[id] = (out[id] || 0) + extra.n;
     }
+  }
+};
+
+// ---- Перенос заточки: снять заточку в эссенцию и наложить её на другую вещь ----
+const PLUS_RARITY_ORDER = ["common", "uncommon", "rare", "epic", "legendary", "mythic"];
+const PLUS_RARITY_ADJ = { common: "обычной", uncommon: "необычной", rare: "редкой", epic: "эпической", legendary: "легендарной", mythic: "мифической" };
+const PLUS_TRANSFER_LEVEL = 6;
+function essId(rarity, n) { return "ess_" + rarity + "_" + n; }
+function essParse(id) {
+  const m = /^ess_([a-z]+)_(\d+)$/.exec(String(id || ""));
+  return m && PLUS_RARITY_ADJ[m[1]] ? { rarity: m[1], n: Number(m[2]) } : null;
+}
+PLUS_RARITY_ORDER.forEach((r) => {
+  for (let n = 1; n <= 20; n += 1) {
+    const id = essId(r, n);
+    ITEMS[id] = { id, name: "Эссенция заточки +" + n, description: "Снятая заточка " + PLUS_RARITY_ADJ[r] + " вещи. В кузне (вкладка «Перенос») делает вещь той же редкости или лучше сразу +" + n + ", без риска.", type: "resource", stackable: true, icon: "ess_plus", ess: { rarity: r, n } };
+  }
+});
+ITEMS.master_seal = { id: "master_seal", name: "Печать мастера", description: "Редкая печать кузнеца. При снятии заточки сохраняет её целиком, без потери ступеней.", type: "resource", stackable: true };
+
+const PlusTransfer = {
+  pickEss: null,
+
+  rec(itemId) {
+    const rec = GameState.itemCatalog && GameState.itemCatalog[itemId];
+    return rec && (rec.s || rec.base) ? rec : null;
+  },
+
+  loss(plus) { return plus >= 11 ? 2 : 1; },
+
+  cost(def, plus) {
+    const c = Forge.enhanceCost(def, plus);
+    return { gold: Math.round(c.gold * 0.5), etherit: Math.ceil((c.etherit || 0) * 0.5) };
+  },
+
+  canExtract(itemId, seal) {
+    if (Forge.level() < PLUS_TRANSFER_LEVEL) return { ok: false, message: "Перенос заточки откроется на " + PLUS_TRANSFER_LEVEL + " уровне кузни." };
+    const def = Game.itemDef(itemId);
+    const rec = this.rec(itemId);
+    if (!def || !def.slot || !rec) return { ok: false, message: "С этой вещи нельзя снять заточку." };
+    const plus = def.plus || 0;
+    const n = plus - (seal ? 0 : this.loss(plus));
+    if (plus < 1 || n < 1) return { ok: false, message: "Слишком слабая заточка для переноса." };
+    if (seal && Forge.have("master_seal") < 1) return { ok: false, message: "Нет печати мастера." };
+    const cost = this.cost(def, plus);
+    if ((GameState.gold || 0) < cost.gold) return { ok: false, message: "Не хватает золота: нужно " + cost.gold + "." };
+    if (cost.etherit && (GameState.etherit || 0) < cost.etherit) return { ok: false, message: "Не хватает эфирита: нужно " + cost.etherit + "." };
+    return { ok: true, def, rec, plus, n, cost, rarity: def.rarity || itemRarity(itemId) || "common" };
+  },
+
+  extract(itemId, seal) {
+    const chk = this.canExtract(itemId, seal);
+    if (!chk.ok) return { success: false, message: chk.message };
+    GameState.gold -= chk.cost.gold;
+    if (chk.cost.etherit) GameState.etherit -= chk.cost.etherit;
+    if (seal) Forge.take("master_seal", 1);
+    chk.rec.p = 0;
+    Game.addItem(essId(chk.rarity, chk.n), 1);
+    if (Jeweler.itemWorn(itemId)) Game.recomputeGear();
+    Game.save();
+    return { success: true, message: "Заточка снята: «Эссенция заточки +" + chk.n + "» в рюкзаке." + (seal ? " Печать мастера сохранила все ступени." : "") };
+  },
+
+  canApply(essItem, itemId) {
+    const e = essParse(essItem);
+    const def = Game.itemDef(itemId);
+    const rec = this.rec(itemId);
+    if (!e || Forge.have(essItem) < 1) return { ok: false, message: "Нет такой эссенции." };
+    if (!def || !def.slot || !rec) return { ok: false, message: "На эту вещь эссенцию не наложить." };
+    const r = def.rarity || itemRarity(itemId) || "common";
+    if (PLUS_RARITY_ORDER.indexOf(r) < PLUS_RARITY_ORDER.indexOf(e.rarity)) return { ok: false, message: "Нужна вещь не хуже " + PLUS_RARITY_ADJ[e.rarity] + "." };
+    if ((def.plus || 0) >= e.n) return { ok: false, message: "У вещи заточка уже +" + (def.plus || 0) + "." };
+    return { ok: true, e, rec, def };
+  },
+
+  apply(essItem, itemId) {
+    const chk = this.canApply(essItem, itemId);
+    if (!chk.ok) return { success: false, message: chk.message };
+    Forge.take(essItem, 1);
+    chk.rec.p = chk.e.n;
+    if (Jeweler.itemWorn(itemId)) Game.recomputeGear();
+    Game.save();
+    return { success: true, message: "«" + Game.itemDef(itemId).name + "»: заточка перенесена." };
+  },
+
+  essences() {
+    return Object.keys(GameState.inventory || {}).filter((id) => essParse(id) && GameState.inventory[id] > 0)
+      .map((id) => ({ id, ...essParse(id), count: GameState.inventory[id] }))
+      .sort((a, b) => b.n - a.n);
   }
 };
 
@@ -22359,6 +22472,22 @@ const UI = {
         this.renderForge();
         return;
       }
+      const ptDone = (result) => {
+        Forge.flash = { ok: result.success, text: result.message };
+        this.addLog(result.message);
+        this.renderPlayerPanel();
+        this.renderInventory();
+        this.renderCharacter();
+        this.renderForge();
+      };
+      const ptEss = e.target.closest("[data-pt-ess]");
+      if (ptEss) { PlusTransfer.pickEss = PlusTransfer.pickEss === ptEss.dataset.ptEss ? null : ptEss.dataset.ptEss; Forge.flash = null; this.renderForge(); return; }
+      const ptApply = e.target.closest("[data-pt-apply]");
+      if (ptApply && PlusTransfer.pickEss) { const ess = PlusTransfer.pickEss; PlusTransfer.pickEss = null; ptDone(PlusTransfer.apply(ess, ptApply.dataset.ptApply)); return; }
+      const ptEx = e.target.closest("[data-pt-extract]");
+      if (ptEx && !ptEx.disabled) { ptDone(PlusTransfer.extract(ptEx.dataset.ptExtract, false)); return; }
+      const ptExS = e.target.closest("[data-pt-extract-seal]");
+      if (ptExS && !ptExS.disabled) { ptDone(PlusTransfer.extract(ptExS.dataset.ptExtractSeal, true)); return; }
       const sal = e.target.closest("[data-action='forge-salvage']");
       if (sal) {
         const result = Hunt.salvageItem(sal.dataset.target);
@@ -23948,13 +24077,14 @@ const UI = {
     const flash = Forge.flash
       ? `<div class="forge-flash ${Forge.flash.ok ? "is-ok" : (Forge.flash.fail ? "is-fail" : "is-err")}">${this.escapeHtml(Forge.flash.text)}</div>`
       : "";
-    const tabs = [["craft", "Ковка"], ["mats", "Материалы"], ["enhance", "Усиление"], ["salvage", "Разбор"]].map(([id, label]) => {
+    const tabs = [["craft", "Ковка"], ["mats", "Материалы"], ["enhance", "Усиление"], ["transfer", "Перенос"], ["salvage", "Разбор"]].map(([id, label]) => {
       return `<button type="button" class="inv-tab forge-tab${tab === id ? " is-on" : ""}" data-forge-tab="${id}">${label}</button>`;
     }).join("");
     let body = "";
     if (tab === "craft") body = this.renderForgeCraft();
     else if (tab === "mats") body = this.renderForgeMats();
     else if (tab === "enhance") body = this.renderForgeEnhance();
+    else if (tab === "transfer") body = this.renderForgeTransfer();
     else body = this.renderForgeSalvage();
     root.innerHTML = `
       <div class="forge-head">
@@ -24461,6 +24591,49 @@ const UI = {
     }).join("");
   },
 
+  renderForgeTransfer() {
+    const esc = (s) => this.escapeHtml(s);
+    const seals = Forge.have("master_seal");
+    const lvlOk = Forge.level() >= PLUS_TRANSFER_LEVEL;
+    let html = `<p class="rest-note">Снимите заточку в эссенцию и наложите её на другую вещь той же редкости или лучше. При снятии теряется 1 ступень (с +11 и выше 2), «Печать мастера» сохраняет все. Снятие стоит половину цены последней заточки, наложение бесплатно и без риска.${lvlOk ? "" : " Открывается на " + PLUS_TRANSFER_LEVEL + " уровне кузни."}</p>
+      <div class="pt-seal"><img alt="" src="${Art.file("item", "master_seal")}" onerror="this.classList.add('art-failed')"><span>Печать мастера: <b>${seals}</b></span><small>Бывает у бродячего торговца и в «Даре Искры».</small></div>`;
+    const ess = PlusTransfer.essences();
+    if (ess.length) {
+      html += `<h3 class="rest-title">Эссенции</h3>`;
+      html += ess.map((e) => {
+        const on = PlusTransfer.pickEss === e.id;
+        let targets = "";
+        if (on) {
+          const list = Forge.gearList(true).filter(({ id }) => PlusTransfer.canApply(e.id, id).ok);
+          targets = list.length ? `<div class="pt-targets">${list.map(({ id, def, worn }) => `<button type="button" class="pt-target r-${itemRarity(id)}" data-pt-apply="${esc(id)}">
+              <img alt="" src="${Art.file("item", Hunt.itemArt(def, id))}" onerror="this.classList.add('art-failed')"><span>${esc(def.name)}${worn ? " · на вас" : ""}</span><em>→ +${e.n}</em></button>`).join("")}</div>`
+            : `<p class="rest-note">Нет подходящих вещей: нужна ${esc(PLUS_RARITY_ADJ[e.rarity])} или лучше с заточкой ниже +${e.n}.</p>`;
+        }
+        return `<div class="pt-ess${on ? " is-on" : ""}"><button type="button" class="pt-ess-head" data-pt-ess="${e.id}">
+          <img alt="" src="${Art.file("item", "ess_plus")}" onerror="this.classList.add('art-failed')"><b>+${e.n}</b><span>с ${esc(PLUS_RARITY_ADJ[e.rarity])} вещи${e.count > 1 ? " · ×" + e.count : ""}</span><em>${on ? "Скрыть" : "Наложить"}</em></button>${targets}</div>`;
+      }).join("");
+    }
+    const gear = Forge.gearList(true).filter(({ id, def }) => (def.plus || 0) >= 1 && PlusTransfer.rec(id));
+    html += `<h3 class="rest-title">Снять заточку</h3>`;
+    html += gear.length ? gear.map(({ id, def, worn }) => {
+      const rare = itemRarity(id);
+      const plus = def.plus || 0;
+      const n = plus - PlusTransfer.loss(plus);
+      const c = PlusTransfer.cost(def, plus);
+      const price = c.gold + " зол." + (c.etherit ? " · " + c.etherit + " эф." : "");
+      const a = PlusTransfer.canExtract(id, false);
+      const b = PlusTransfer.canExtract(id, true);
+      return `<div class="forge-item r-${rare}"><div class="row">
+          <img class="item-icon art${plusGlowClass(plus)}" alt="" src="${Art.file("item", Hunt.itemArt(def, id))}" onerror="this.classList.add('art-failed')">
+          <div class="meta"><div class="name">${esc(def.name)}${worn ? " · на вас" : ""}</div><div class="sub">${esc(Hunt.bonusBits(def.bonus || {}).join(", "))}</div></div></div>
+        <div class="acts">
+          ${n >= 1 ? `<button type="button" class="forge-act" data-pt-extract="${esc(id)}" ${a.ok ? "" : "disabled"}>В эссенцию +${n} (${price})</button>` : ""}
+          ${seals ? `<button type="button" class="forge-act pt-seal-btn" data-pt-extract-seal="${esc(id)}" ${b.ok ? "" : "disabled"}>С печатью +${plus}</button>` : ""}
+        </div></div>`;
+    }).join("") : `<p class="empty">Нет заточенных вещей.</p>`;
+    return html;
+  },
+
   renderForgeSalvage() {
     const list = Forge.gearList(false);
     if (!list.length) return `<p class="empty">В сумке нет снятого снаряжения для разбора.</p>`;
@@ -24531,7 +24704,7 @@ const UI = {
       items.filter(([id, n]) => { const d = Game.itemDef(id); return d && d.type === "resource" && !d.forgeMat && n > 0 && /^[a-z0-9_]+$/.test(id); })
         .forEach(([id, n]) => {
           const def = Game.itemDef(id);
-          cells.push(`<button type="button" class="bag-cell is-res" data-bag-item="${id}">${icon(id, def)}<span class="bc-count">${Number(n) || 0}</span></button>`);
+          cells.push(`<button type="button" class="bag-cell is-res" data-bag-item="${id}">${icon(id, def)}${def.ess ? `<span class="bc-plus">+${def.ess.n}</span>` : ""}<span class="bc-count">${Number(n) || 0}</span></button>`);
         });
       for (let i = cells.length; i < cap; i++) cells.push(`<div class="bag-cell is-empty"></div>`);
       if (Hunt.bagUpgrades() < BAG_MAX_UPGRADES) cells.push(`<button type="button" class="bag-cell is-add" data-action="bag-upgrade-open" aria-label="Добавить ячейку">+</button>`);
