@@ -1746,6 +1746,32 @@ html.reduce-motion .gift-cell.is-today { animation: none; }
 .ig-gem small { font-size: 0.6rem; color: #9ee0b8; text-align: center; line-height: 1.15; }
 .ig-gem.is-empty small { color: #6b777a; }
 .ig-res { margin-top: 6px; font-size: 0.7rem; color: #9ee0b8; font-weight: 600; }
+.al-body { padding-bottom: 6rem; display: grid; gap: 8px; }
+.al-herbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.al-herb { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 3px; border-radius: 10px; background: rgba(8,12,14,0.6); border: 1px solid rgba(255,255,255,0.08); font-size: 0.6rem; color: #aab5b8; text-align: center; line-height: 1.15; }
+.al-herb img { width: 38px; height: 38px; border-radius: 8px; object-fit: cover; }
+.al-herb b { color: #e8eef0; font-size: 0.8rem; }
+.al-rec { display: grid; grid-template-columns: 48px 1fr auto; gap: 9px; align-items: center; padding: 8px 9px; border-radius: 12px; background: rgba(8,12,14,0.6); border: 1px solid rgba(255,255,255,0.08); }
+.al-rec.is-lock, .al-rec.is-zero { opacity: 0.55; }
+.al-rec-img { width: 48px; height: 48px; border-radius: 10px; object-fit: cover; grid-column: 1; }
+.al-rec-copy { grid-column: 2; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.al-rec-copy b { font-size: 0.84rem; color: #f0d48a; }
+.al-what { font-size: 0.7rem; color: #9ee0b8; }
+.al-cnt { font-size: 0.68rem; color: #aab5b8; }
+.al-need { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 0.64rem; color: #8b9799; }
+.al-need .ok { color: #7ee0a8; } .al-need .lack { color: #ff8a7a; }
+.al-rec .forge-act, .al-lock { grid-column: 3; }
+.al-lock { font-size: 0.7rem; color: #ff9a8a; }
+.al-active { padding: 9px 11px; border-radius: 12px; font-size: 0.78rem; color: #9ee0b8; background: rgba(63,185,128,0.12); border: 1px solid rgba(63,185,128,0.45); }
+.al-active.is-none { color: #aab5b8; background: rgba(8,12,14,0.6); border-color: rgba(255,255,255,0.1); }
+.al-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+.al-chip { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 74px; padding: 6px 3px; border-radius: 10px; background: rgba(8,12,14,0.6); border: 1px solid rgba(255,255,255,0.1); color: #aab5b8; font-size: 0.6rem; text-align: center; line-height: 1.15; }
+.al-chip img { width: 36px; height: 36px; border-radius: 8px; object-fit: cover; }
+.al-chip b { color: #e8eef0; font-size: 0.76rem; }
+.al-chip.is-on { border-color: #d4a24a; color: #f0d48a; background: rgba(212,162,74,0.12); }
+.al-tr-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; padding: 9px 10px; border-radius: 12px; background: rgba(8,12,14,0.6); border: 1px solid rgba(212,162,74,0.35); font-size: 0.76rem; color: #e8eef0; }
+.al-tr-row span { flex: 1 1 100%; }
+.rest-buff.is-elixir { color: #c8a8ff; background: rgba(176,108,255,0.14); border-color: rgba(176,108,255,0.45); }
 .jw-body { padding-bottom: 6rem; display: grid; gap: 8px; }
 .jw-type { padding: 8px 9px; border-radius: 12px; background: rgba(8,12,14,0.6); border: 1px solid rgba(255,255,255,0.08); }
 .jw-type-head { display: flex; flex-direction: column; gap: 1px; margin-bottom: 6px; }
@@ -3389,10 +3415,10 @@ html.reduce-motion .scene-menu-card { transition: none; }
 }
 
 /* Character page */
-#view-character, #view-backpack, #view-skills, #view-skillshop, #view-talents, #view-forge, #view-dailies, #view-dungeons, #view-worldboss, #view-arena, #view-rest, #view-rumors, #view-jeweler {
+#view-character, #view-backpack, #view-skills, #view-skillshop, #view-talents, #view-forge, #view-dailies, #view-dungeons, #view-worldboss, #view-arena, #view-rest, #view-rumors, #view-jeweler, #view-alchemy {
   padding: 0.8rem 0.9rem 1.4rem;
 }
-#view-dailies, #view-dungeons, #view-worldboss, #view-arena, #view-rest, #view-rumors, #view-jeweler {
+#view-dailies, #view-dungeons, #view-worldboss, #view-arena, #view-rest, #view-rumors, #view-jeweler, #view-alchemy {
   padding-bottom: 2.2rem;
 }
 .dailies-head, .dung-copy, .wb-copy {
@@ -6037,6 +6063,7 @@ html.reduce-motion #chat-sheet .cs-back, html.reduce-motion #chat-sheet .cs-pane
 
       <section id="view-rest" class="game-view scroll-view"><div id="rest-root"></div></section>
       <section id="view-jeweler" class="game-view scroll-view"><div id="jeweler-root"></div></section>
+      <section id="view-alchemy" class="game-view scroll-view"><div id="alchemy-root"></div></section>
       <section id="view-rumors" class="game-view scroll-view"><div id="rumors-root"></div></section>
       <section id="view-arena" class="game-view scroll-view">
         <div id="arena-root"></div>
@@ -7209,7 +7236,7 @@ const MUSIC_TRACKS = {
 const MUSIC_VIEW_SCENE = {
   pantheon: "feast", arena: "feast",
   hunt: "forest", dungeons: "forest", worldboss: "forest",
-  dailies: "tavern", chat: "tavern", rest: "tavern", rumors: "tavern", merchant: "tavern", skillshop: "tavern", forge: "tavern", jeweler: "tavern"
+  dailies: "tavern", chat: "tavern", rest: "tavern", rumors: "tavern", merchant: "tavern", skillshop: "tavern", forge: "tavern", jeweler: "tavern", alchemy: "tavern"
 };
 
 const Sound = {
@@ -13201,6 +13228,7 @@ const Hunt = {
     }
     if (enemy.isBounty && R) R.completeContract(enemy, session, got);
     if (typeof Jeweler !== "undefined") Jeweler.dropFromKill(mini, elite, session, got);
+    if (typeof Alchemy !== "undefined") Alchemy.dropFromKill(zone, mini, elite, session, got);
     if (rarity) {
       if (this.inventoryFull()) {
         const salvage = this.salvageYield(rarity, 0, zone);
@@ -13539,9 +13567,10 @@ const Combat = {
       const base = typeof Talents !== "undefined" ? Talents.mods() : {};
       const extra = typeof Rest !== "undefined" ? Rest.mods() : {};
       const jw = typeof Jeweler !== "undefined" ? Jeweler.mods() : {};
-      if (!Object.keys(extra).length && !Object.keys(jw).length) return base;
+      const al = typeof Alchemy !== "undefined" ? Alchemy.mods() : {};
+      if (!Object.keys(extra).length && !Object.keys(jw).length && !Object.keys(al).length) return base;
       const out = { ...base };
-      [extra, jw].forEach((m) => Object.entries(m).forEach(([k, v]) => { out[k] = (out[k] || 0) + v; }));
+      [extra, jw, al].forEach((m) => Object.entries(m).forEach(([k, v]) => { out[k] = (out[k] || 0) + v; }));
       return out;
     }
     return unit.mods || null;
@@ -15309,6 +15338,12 @@ const Dailies = {
       hint: "Усильте предмет в кузне."
     });
     pool.push({
+      type: "alch_brew",
+      goal: 1,
+      title: "Варка зелья",
+      hint: "Сварить что-нибудь в котле алхимика."
+    });
+    pool.push({
       type: "jewel_cut",
       goal: 1,
       title: "Огранка камня",
@@ -15403,7 +15438,7 @@ const Dailies = {
     medium: { name: "Среднее", mul: 2 },
     hard: { name: "Сложное", mul: 3 }
   },
-  TYPE_DIFF: { craft: "easy", enhance: "easy", jewel_cut: "easy", hunt_kills: "medium", hunt_waves: "medium", hunt_elite: "hard", dungeon_floor: "hard" },
+  TYPE_DIFF: { craft: "easy", enhance: "easy", jewel_cut: "easy", alch_brew: "easy", hunt_kills: "medium", hunt_waves: "medium", hunt_elite: "hard", dungeon_floor: "hard" },
 
   // после 10-го уровня награда поручений растёт медленнее: к 60-му это 35% от «врагов своего уровня»
   levelFactor(level) {
@@ -16453,7 +16488,7 @@ const Rest = {
   // после каждого боя (кроме арены) баффы тратят один бой
   onFightEnd() {
     const b = this.buffs();
-    ["rested", "food"].forEach((k) => {
+    ["rested", "food", "elixir"].forEach((k) => {
       if (b[k] && b[k].fights > 0) {
         b[k].fights -= 1;
         if (b[k].fights <= 0) delete b[k];
@@ -16477,6 +16512,7 @@ const MERCHANT_HOURS = 3;
 const MERCHANT_OFFERS = [
   { id: "mat", name: "Заготовки кузни", desc: "2 обработанных материала вашей зоны.", gold: (L) => 220 + L * 12, limit: 3 },
   { id: "scrap", name: "Эфирный лом ×5", desc: "Лом для улучшений и переработки.", gold: (L) => 180 + L * 6, limit: 2 },
+  { id: "herbs", name: "Связка трав", desc: "4 травы для алхимика из ваших зон.", gold: (L) => 140 + L * 7, limit: 2 },
   { id: "gems", name: "Шкатулка самоцветов", desc: "3 случайных осколка камней для ювелира.", gold: (L) => 150 + L * 8, limit: 2 },
   { id: "notes", name: "Записи мастера", desc: "+60 опыта кузни.", gold: (L) => 400 + L * 15, limit: 2 },
   { id: "seal", name: "Печать мастера", desc: "Снять заточку без потери ступеней.", etherit: 12, limit: 1 },
@@ -16856,6 +16892,11 @@ const Rumors = {
     } else if (o.id === "scrap") {
       Game.addItem("res_scrap_ether", 5);
       msg = "Куплено: эфирный лом ×5.";
+    } else if (o.id === "herbs") {
+      const hs = Alchemy.trHerbs();
+      const got = {};
+      for (let i = 0; i < 4; i += 1) { const h = hs[Math.floor(Math.random() * hs.length)] || "herb_blood_moss"; Game.addItem(h, 1); got[h] = (got[h] || 0) + 1; }
+      msg = "В связке: " + Object.entries(got).map(([id, n]) => ITEMS[id].name.toLowerCase() + (n > 1 ? " ×" + n : "")).join(", ") + ".";
     } else if (o.id === "seal") {
       Game.addItem("master_seal", 1);
       msg = "Куплено: печать мастера.";
@@ -17382,6 +17423,222 @@ const PlusTransfer = {
     return Object.keys(GameState.inventory || {}).filter((id) => essParse(id) && GameState.inventory[id] > 0)
       .map((id) => ({ id, ...essParse(id), count: GameState.inventory[id] }))
       .sort((a, b) => b.n - a.n);
+  }
+};
+
+// ---- Алхимик: травы, зелья (процент здоровья/энергии), эликсиры на бои, котёл, трансмутация ----
+const ALCH_HERBS = {
+  herb_blood_moss: { name: "Кровяной мох", desc: "Мох с первых зон охоты. Основа зелий жизни и ярости." },
+  herb_mist_root: { name: "Туманный корень", desc: "Корень из средних зон. Для средних зелий и эликсиров защиты." },
+  herb_spark_bloom: { name: "Искровый цвет", desc: "Светящийся цветок дальних зон. Для больших зелий." },
+  herb_night_lily: { name: "Ночная лилия", desc: "Редкая лилия самых тёмных зон. Для сильнейших эликсиров." }
+};
+const ALCH_HERB_IDS = Object.keys(ALCH_HERBS);
+Object.entries(ALCH_HERBS).forEach(([id, h]) => {
+  ITEMS[id] = { id, name: h.name, description: h.desc, type: "resource", stackable: true };
+});
+// эликсиры: один за раз, на ALCH_ELIXIR_FIGHTS боёв, складываются с едой таверны
+const ALCH_ELIXIR_FIGHTS = 15;
+const ALCH_ELIXIRS = {
+  alch_rage: { name: "Эликсир ярости", text: "+8% урона", mods: { damagePct: 0.08 } },
+  alch_stone: { name: "Эликсир камнекожи", text: "−8% получаемого урона", mods: { dmgTakenPct: 0.08 } },
+  alch_haste: { name: "Эликсир быстроты", text: "удары на 8% чаще", mods: { hastePct: 0.08 } },
+  alch_clarity: { name: "Эликсир ясности", text: "+15% к восстановлению энергии", mods: { energyRegenPct: 0.15 } },
+  alch_aim: { name: "Эликсир меткости", text: "+5% к попаданию", mods: { hitPct: 0.05 } },
+  alch_luck: { name: "Эликсир удачи", text: "+4% к шансу крита", mods: { critPct: 0.04 } }
+};
+// рецепты котла
+const ALCH_RECIPES = [
+  { id: "alch_hp_small", name: "Малое зелье жизни", lvl: 1, out: 3, herbs: { herb_blood_moss: 2 }, gold: 30, sec: 120, xp: 6, effect: { healPct: 0.25 }, text: "25% здоровья" },
+  { id: "alch_en_small", name: "Малое зелье энергии", lvl: 1, out: 3, herbs: { herb_blood_moss: 2 }, gold: 30, sec: 120, xp: 6, effect: { energyPct: 0.3 }, text: "30% энергии" },
+  { id: "alch_rage", name: "Эликсир ярости", lvl: 2, out: 1, herbs: { herb_blood_moss: 3 }, gold: 120, sec: 600, xp: 14, elixir: true },
+  { id: "alch_stone", name: "Эликсир камнекожи", lvl: 3, out: 1, herbs: { herb_blood_moss: 2, herb_mist_root: 1 }, gold: 150, sec: 600, xp: 16, elixir: true },
+  { id: "alch_hp_mid", name: "Среднее зелье жизни", lvl: 4, out: 3, herbs: { herb_mist_root: 2, herb_blood_moss: 1 }, gold: 80, sec: 600, xp: 14, effect: { healPct: 0.4 }, text: "40% здоровья" },
+  { id: "alch_en_mid", name: "Среднее зелье энергии", lvl: 4, out: 3, herbs: { herb_mist_root: 2, herb_blood_moss: 1 }, gold: 80, sec: 600, xp: 14, effect: { energyPct: 0.45 }, text: "45% энергии" },
+  { id: "alch_clarity", name: "Эликсир ясности", lvl: 5, out: 1, herbs: { herb_mist_root: 2, herb_blood_moss: 2 }, gold: 220, sec: 1200, xp: 22, elixir: true },
+  { id: "alch_haste", name: "Эликсир быстроты", lvl: 6, out: 1, herbs: { herb_mist_root: 3 }, gold: 260, sec: 1200, xp: 24, elixir: true },
+  { id: "alch_hp_big", name: "Большое зелье жизни", lvl: 8, out: 3, herbs: { herb_spark_bloom: 2, herb_mist_root: 1 }, gold: 200, sec: 1800, xp: 30, effect: { healPct: 0.6 }, text: "60% здоровья" },
+  { id: "alch_en_big", name: "Большое зелье энергии", lvl: 8, out: 3, herbs: { herb_spark_bloom: 2, herb_mist_root: 1 }, gold: 200, sec: 1800, xp: 30, effect: { energyPct: 0.6 }, text: "60% энергии" },
+  { id: "alch_aim", name: "Эликсир меткости", lvl: 9, out: 1, herbs: { herb_spark_bloom: 3 }, gold: 380, sec: 2400, xp: 36, elixir: true },
+  { id: "alch_luck", name: "Эликсир удачи", lvl: 11, out: 1, herbs: { herb_spark_bloom: 2, herb_night_lily: 1 }, gold: 520, sec: 3600, xp: 50, elixir: true }
+];
+ALCH_RECIPES.forEach((r) => {
+  if (r.elixir) {
+    const e = ALCH_ELIXIRS[r.id];
+    ITEMS[r.id] = { id: r.id, name: e.name, description: "Выпейте вне боя: " + e.text + " на " + ALCH_ELIXIR_FIGHTS + " боёв. Действует один эликсир за раз, вместе с едой из таверны.", type: "elixir", stackable: true, elixir: true };
+  } else {
+    ITEMS[r.id] = { id: r.id, name: r.name, description: "Восстанавливает " + r.text + " в бою.", type: "consumable", effect: { ...r.effect }, stackable: true };
+  }
+});
+const ALCH_MAX_LEVEL = 15;
+
+function alchName(id) { return (Game.itemDef(id) || {}).name || id; }
+
+function isPotionEffect(e) {
+  return !!(e && (e.heal || e.energy || e.healPct || e.energyPct));
+}
+
+const Alchemy = {
+  tab: "brew",
+  flash: null,
+  trFrom: null,
+  trTo: null,
+
+  state() {
+    const p = GameState.player;
+    if (!p) return { lvl: 1, xp: 0 };
+    if (!p.alchemy || typeof p.alchemy !== "object") p.alchemy = { lvl: 1, xp: 0 };
+    p.alchemy.lvl = Math.max(1, Math.min(ALCH_MAX_LEVEL, Math.trunc(Number(p.alchemy.lvl) || 1)));
+    p.alchemy.xp = Math.max(0, Math.trunc(Number(p.alchemy.xp) || 0));
+    return p.alchemy;
+  },
+  level() { return this.state().lvl; },
+  xpNeed(lvl) { return 25 * lvl + 2 * lvl * lvl; },
+  // шанс сварить на одну порцию больше: 2% за уровень, до 30%
+  bonusChance() { return Math.min(0.3, this.level() * 0.02); },
+
+  gainXp(n) {
+    const st = this.state();
+    if (st.lvl >= ALCH_MAX_LEVEL) return "";
+    st.xp += Math.max(0, Math.round(n));
+    const ups = [];
+    while (st.lvl < ALCH_MAX_LEVEL && st.xp >= this.xpNeed(st.lvl)) {
+      st.xp -= this.xpNeed(st.lvl);
+      st.lvl += 1;
+      ups.push(st.lvl);
+    }
+    if (st.lvl >= ALCH_MAX_LEVEL) st.xp = 0;
+    if (!ups.length) return "";
+    const opened = ALCH_RECIPES.filter((r) => ups.includes(r.lvl)).map((r) => r.name.toLowerCase());
+    return " Алхимик достиг " + st.lvl + " уровня!" + (opened.length ? " Открыто: " + opened.join(", ") + "." : "");
+  },
+
+  nextUnlock() {
+    const L = this.level();
+    const r = ALCH_RECIPES.filter((x) => x.lvl > L).sort((a, b) => a.lvl - b.lvl)[0];
+    return r ? { lvl: r.lvl, text: r.name } : null;
+  },
+
+  have(id) { return Math.max(0, Math.trunc(Number(GameState.inventory[id]) || 0)); },
+  take(id, n) {
+    GameState.inventory[id] = this.have(id) - n;
+    if (GameState.inventory[id] <= 0) delete GameState.inventory[id];
+  },
+
+  // ---- котёл ----
+  job() { const j = this.state().job; return j && j.end ? j : null; },
+  jobLeft() { const j = this.job(); return j ? Math.max(0, Math.ceil((j.end - Date.now()) / 1000)) : 0; },
+  jobReady() { return !!this.job() && this.jobLeft() <= 0; },
+
+  canBrew(rid) {
+    const r = ALCH_RECIPES.find((x) => x.id === rid);
+    if (!r) return { ok: false, message: "Нет такого рецепта." };
+    if (this.level() < r.lvl) return { ok: false, message: "Рецепт откроется на " + r.lvl + " уровне алхимика." };
+    if (this.job()) return { ok: false, message: "Котёл занят." };
+    for (const [h, n] of Object.entries(r.herbs)) {
+      if (this.have(h) < n) return { ok: false, message: "Не хватает: " + alchName(h) + " " + this.have(h) + "/" + n + "." };
+    }
+    if ((GameState.gold || 0) < r.gold) return { ok: false, message: "Не хватает золота: нужно " + r.gold + "." };
+    return { ok: true, r };
+  },
+
+  brew(rid) {
+    const chk = this.canBrew(rid);
+    if (!chk.ok) return { success: false, message: chk.message };
+    const r = chk.r;
+    Object.entries(r.herbs).forEach(([h, n]) => this.take(h, n));
+    GameState.gold -= r.gold;
+    const now = Date.now();
+    this.state().job = { id: r.id, start: now, end: now + r.sec * 1000 };
+    Game.save();
+    if (typeof SceneMenus !== "undefined") SceneMenus.syncBadge();
+    return { success: true, message: "Котёл закипел: «" + r.name + "» будет готово через " + Forge.fmtTime(r.sec) + "." };
+  },
+
+  claimJob() {
+    const j = this.job();
+    if (!j) return { success: false, message: "Котёл пуст." };
+    if (this.jobLeft() > 0) return { success: false, message: "Ещё варится: осталось " + Forge.fmtTime(this.jobLeft()) + "." };
+    const r = ALCH_RECIPES.find((x) => x.id === j.id);
+    if (!r) { this.state().job = null; return { success: false, message: "Рецепт пропал." }; }
+    const extra = Math.random() < this.bonusChance() ? 1 : 0;
+    Game.addItem(r.id, r.out + extra);
+    this.state().job = null;
+    const note = this.gainXp(r.xp);
+    if (typeof Dailies !== "undefined") Dailies.note("alch_brew", { n: 1 });
+    Game.save();
+    if (typeof SceneMenus !== "undefined") SceneMenus.syncBadge();
+    return { success: true, message: "Готово: «" + r.name + "» ×" + (r.out + extra) + (extra ? " (удачная варка: +1)" : "") + ". +" + r.xp + " опыта алхимика." + note };
+  },
+
+  // ---- эликсиры ----
+  buffs() {
+    const p = GameState.player;
+    if (!p) return {};
+    if (!p.buffs || typeof p.buffs !== "object") p.buffs = {};
+    return p.buffs;
+  },
+
+  drink(id) {
+    const e = ALCH_ELIXIRS[id];
+    if (!e || this.have(id) < 1) return { success: false, message: "Нет такого эликсира." };
+    if (typeof Combat !== "undefined" && Combat.isActive) return { success: false, message: "Эликсир пьют до боя." };
+    this.take(id, 1);
+    this.buffs().elixir = { id, fights: ALCH_ELIXIR_FIGHTS };
+    Game.save();
+    return { success: true, message: e.name + ": " + e.text + " на " + ALCH_ELIXIR_FIGHTS + " боёв." };
+  },
+
+  mods() {
+    const b = this.buffs().elixir;
+    if (!b || !(b.fights > 0) || !ALCH_ELIXIRS[b.id]) return {};
+    return { ...ALCH_ELIXIRS[b.id].mods };
+  },
+
+  activeText() {
+    const b = this.buffs().elixir;
+    if (!b || !(b.fights > 0) || !ALCH_ELIXIRS[b.id]) return "";
+    return ALCH_ELIXIRS[b.id].name + " · " + ALCH_ELIXIRS[b.id].text + " · " + b.fights + " боёв";
+  },
+
+  // ---- травы в охоте: трава группы зоны ----
+  zoneHerb(zone) {
+    const i = Math.max(0, HUNT_ZONES.findIndex((z) => z.id === zone.id));
+    return ALCH_HERB_IDS[Math.min(ALCH_HERB_IDS.length - 1, Math.floor(i / 3))];
+  },
+
+  dropFromKill(zone, mini, elite, session, got) {
+    const chance = mini ? 1 : (elite ? 0.3 : 0.06);
+    if (Math.random() >= chance) return;
+    const n = mini ? 2 + Math.floor(Math.random() * 2) : 1;
+    Hunt.addResource(this.zoneHerb(zone), n, session, got);
+  },
+
+  // ---- трансмутация ----
+  trResources() {
+    return HUNT_ZONES.filter((z) => Hunt.unlocked(z)).map((z) => z.resource).filter((v, i, a) => v && a.indexOf(v) === i);
+  },
+  trHerbs() {
+    const zones = HUNT_ZONES.filter((z) => Hunt.unlocked(z));
+    return ALCH_HERB_IDS.filter((h) => zones.some((z) => this.zoneHerb(z) === h));
+  },
+
+  transmute(from, to, times) {
+    const k = Math.max(1, Math.trunc(times || 1));
+    const herb = ALCH_HERB_IDS.includes(to);
+    const need = herb ? 5 : 3;
+    const gold = 10 * k;
+    if (from === to) return { success: false, message: "Выберите разные ресурсы." };
+    if (herb && from !== "res_scrap_ether") return { success: false, message: "Травы получаются только из эфирного лома." };
+    if (!herb && !this.trResources().includes(to)) return { success: false, message: "Эта зона ещё закрыта." };
+    if (this.have(from) < need * k) return { success: false, message: "Нужно " + alchName(from) + " ×" + need * k + "." };
+    if ((GameState.gold || 0) < gold) return { success: false, message: "Не хватает золота: нужно " + gold + "." };
+    this.take(from, need * k);
+    GameState.gold -= gold;
+    Game.addItem(to, k);
+    const note = this.gainXp(k);
+    Game.save();
+    return { success: true, message: "Трансмутация: " + alchName(from) + " ×" + need * k + " → " + alchName(to) + " ×" + k + "." + note };
   }
 };
 
@@ -18654,7 +18911,8 @@ const Game = {
     const player = GameState.player;
 
     if (item.slot) return this.equipItem(itemId);
-    const isPotion = !!(item.effect && (item.effect.heal || item.effect.energy));
+    if (item.elixir && typeof Alchemy !== "undefined") return Alchemy.drink(itemId);
+    const isPotion = isPotionEffect(item.effect);
     if (isPotion) {
       const inFight = typeof Combat !== "undefined" && Combat.isActive && !Combat.showingResult;
       if (!inFight) {
@@ -18672,6 +18930,13 @@ const Game = {
     if (item.effect && item.effect.energy) {
       player.energy = Math.min(player.maxEnergy, player.energy + item.effect.energy);
     }
+    if (item.effect && item.effect.healPct) {
+      player.health = Math.min(player.maxHealth, player.health + Math.round(player.maxHealth * item.effect.healPct));
+      if (typeof Sound !== "undefined") Sound.play("heal");
+    }
+    if (item.effect && item.effect.energyPct) {
+      player.energy = Math.min(player.maxEnergy, player.energy + Math.round(player.maxEnergy * item.effect.energyPct));
+    }
 
     GameState.inventory[itemId]--;
     if (GameState.inventory[itemId] <= 0) {
@@ -18679,7 +18944,7 @@ const Game = {
     }
 
     this.save();
-    if (typeof Combat !== "undefined" && Combat.isActive && item.effect && (item.effect.heal || item.effect.energy)) {
+    if (typeof Combat !== "undefined" && Combat.isActive && isPotionEffect(item.effect)) {
       Combat.markPotionUsed();
     }
     return { 
@@ -20727,7 +20992,7 @@ const SceneMenus = {
       title: "Профессии",
       items: [
         { id: "forge", icon: "ui_prof_forge", name: "Кузнец", desc: "Ковка, усиление и разбор снаряжения, закалка и сплавы." },
-        { id: "alchemy", icon: "ui_prof_alchemy", name: "Алхимик", desc: "Зелья и эликсиры.", soon: true },
+        { id: "alchemy", icon: "ui_prof_alchemy", name: "Алхимик", desc: "Зелья, эликсиры на бои и трансмутация ресурсов." },
         { id: "jeweler", icon: "ui_prof_jeweler", name: "Ювелир", desc: "Камни, огранка, гнёзда в снаряжении и амулеты." }
       ]
     }
@@ -20760,6 +21025,7 @@ const SceneMenus = {
     let on = false;
     try { on = !!(GameState.player && typeof Forge !== "undefined" && Forge.jobReady()); } catch { on = false; }
     try { if (!on) on = !!(GameState.player && typeof Jeweler !== "undefined" && Jeweler.jobReady()); } catch { /* ignore */ }
+    try { if (!on) on = !!(GameState.player && typeof Alchemy !== "undefined" && Alchemy.jobReady()); } catch { /* ignore */ }
     let badge = btn.querySelector(".scene-badge");
     if (!on) { if (badge) badge.remove(); return; }
     if (!badge) { badge = document.createElement("span"); badge.className = "scene-badge"; btn.style.position = "relative"; btn.append(badge); }
@@ -20771,6 +21037,7 @@ const SceneMenus = {
     try {
       if (id === "forge" && typeof Forge !== "undefined" && Forge.jobReady()) return "Вещь выкована: заберите её";
       if (id === "jeweler" && typeof Jeweler !== "undefined" && Jeweler.jobReady()) return "Работа готова: заберите её";
+      if (id === "alchemy" && typeof Alchemy !== "undefined" && Alchemy.jobReady()) return "Варка готова: заберите её";
       if (id === "contracts" && typeof Dailies !== "undefined" && Dailies.claimableCount() > 0) return "Готовы награды: " + Dailies.claimableCount();
       if (id === "rest" && GameState.player.rest && GameState.player.rest.done) return "Отдых окончен: силы восстановлены";
       if (id === "rumors" && typeof Rumors !== "undefined") {
@@ -20887,6 +21154,10 @@ const SceneMenus = {
     }
     if (item.id === "jeweler") {
       if (typeof UI !== "undefined") UI.switchView("jeweler");
+      return;
+    }
+    if (item.id === "alchemy") {
+      if (typeof UI !== "undefined") UI.switchView("alchemy");
       return;
     }
     if (item.id === "campaign") {
@@ -23063,6 +23334,19 @@ const UI = {
       this.invTab = "bag";
       this.switchView("backpack");
     });
+    document.getElementById("alchemy-root")?.addEventListener("click", (e) => {
+      const t = e.target.closest("button");
+      if (!t || t.disabled) return;
+      const A = Alchemy;
+      if (t.hasAttribute("data-al-back")) { this.switchView("home"); return; }
+      if (t.dataset.alTab) { A.tab = t.dataset.alTab; A.flash = null; this.renderAlchemy(); return; }
+      if (t.hasAttribute("data-al-claim")) return this.alchemyAction(A.claimJob());
+      if (t.dataset.alBrew) return this.alchemyAction(A.brew(t.dataset.alBrew));
+      if (t.dataset.alDrink) return this.alchemyAction(A.drink(t.dataset.alDrink));
+      if (t.dataset.alFrom) { A.trFrom = t.dataset.alFrom; A.trTo = null; A.flash = null; this.renderAlchemy(); return; }
+      if (t.dataset.alTo) { A.trTo = t.dataset.alTo; A.flash = null; this.renderAlchemy(); return; }
+      if (t.dataset.alTr) return this.alchemyAction(A.transmute(A.trFrom, A.trTo, Number(t.dataset.alTr)));
+    });
     document.getElementById("jeweler-root")?.addEventListener("click", (e) => {
       const t = e.target.closest("button");
       if (!t || t.disabled) return;
@@ -23125,6 +23409,7 @@ const UI = {
       SceneMenus.syncProfBadge();
       if (GameState.player) this.tickRest();
       if (document.getElementById("view-jeweler")?.classList.contains("active")) this.tickJewelerJob();
+      if (document.getElementById("view-alchemy")?.classList.contains("active")) this.tickAlchemyJob();
       if (GameState.player && typeof Rumors !== "undefined" && Date.now() - Rumors._newsAt > 180000) Rumors.loadNews();
     }, 1000);
     document.getElementById("story-panel-body")?.addEventListener("click", (e) => {
@@ -23901,14 +24186,14 @@ const UI = {
     if (!combatView) return;
     const first = !this._combatPageOpen;
     if (first) {
-      const views = ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "merchant", "hunt", "forge", "dailies", "dungeons", "worldboss", "arena", "rest", "rumors", "jeweler"];
+      const views = ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "merchant", "hunt", "forge", "dailies", "dungeons", "worldboss", "arena", "rest", "rumors", "jeweler", "alchemy"];
       this._returnView = views.find(id => document.getElementById("view-" + id)?.classList.contains("active")) || "home";
       const sheet = document.getElementById("home-sheet");
       this._returnSheet = !!(sheet && !sheet.hidden && sheet.classList.contains("open"));
     }
     this._combatPageOpen = true;
     this.closeHomeSheet();
-    ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "merchant", "hunt", "forge", "dailies", "dungeons", "worldboss", "arena", "rest", "rumors", "jeweler"].forEach(id => {
+    ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "merchant", "hunt", "forge", "dailies", "dungeons", "worldboss", "arena", "rest", "rumors", "jeweler", "alchemy"].forEach(id => {
       document.getElementById("view-" + id)?.classList.remove("active");
     });
     combatView.classList.add("active");
@@ -23949,7 +24234,7 @@ const UI = {
     const inv = GameState.inventory || {};
     return Object.keys(inv).filter((id) => {
       const item = ITEMS[id];
-      return item && item.effect && (item.effect.heal || item.effect.energy) && inv[id] > 0;
+      return item && isPotionEffect(item.effect) && inv[id] > 0;
     });
   },
 
@@ -24075,7 +24360,7 @@ const UI = {
     const abs = (typeof Talents !== "undefined" ? Talents.combatAbilities() : (p && p.abilities || [])).map(a => a.id).join(",");
     const items = Object.keys(inv).filter(id => {
       const item = ITEMS[id];
-      return item && item.effect && (item.effect.heal || item.effect.energy) && inv[id] > 0;
+      return item && isPotionEffect(item.effect) && inv[id] > 0;
     }).join(",");
     const slots = this.potionSlots().map(id => id ? id + ":" + (Number(inv[id]) || 0) : "-").join(",");
     return [!!Combat.isActive, !!Combat.hunt, !!Combat.showingResult, abs, items, slots].join("|");
@@ -24761,6 +25046,109 @@ const UI = {
     label.textContent = "Осталось " + Forge.fmtTime(left);
   },
 
+  renderAlchemy() {
+    const root = document.getElementById("alchemy-root");
+    if (!root || typeof Alchemy === "undefined" || !GameState.player) return;
+    const esc = (t) => this.escapeHtml(t);
+    const A = Alchemy;
+    const st = A.state();
+    const max = st.lvl >= ALCH_MAX_LEVEL;
+    const need = A.xpNeed(st.lvl);
+    const next = A.nextUnlock();
+    const img = (id, cls) => `<img class="${cls || ""}" alt="" src="${Art.file("item", id)}" onerror="this.classList.add('art-failed')">`;
+    const ready = A.jobReady();
+    const tabs = [["brew", "Котёл"], ["elixir", "Эликсиры"], ["transmute", "Трансмутация"]].map(([id, label]) =>
+      `<button type="button" class="inv-tab forge-tab${A.tab === id ? " is-on" : ""}" data-al-tab="${id}" style="position:relative">${label}${ready && id === "brew" ? '<i class="rum-dot ftab-dot" style="position:absolute;top:-4px;right:-3px"></i>' : ""}</button>`).join("");
+    const flash = A.flash ? `<div class="forge-flash ${A.flash.ok ? "is-ok" : "is-err"}">${esc(A.flash.text)}</div>` : "";
+    let job = "";
+    const j = A.job();
+    if (j) {
+      const r = ALCH_RECIPES.find((x) => x.id === j.id);
+      const left = A.jobLeft();
+      const total = Math.max(1, (j.end - j.start) / 1000);
+      job = `<div class="forge-job${left ? "" : " is-ready"}">
+        ${img(j.id, "art")}
+        <div class="copy"><div class="name">${esc(r ? r.name : "Варка")}${r ? " ×" + r.out : ""}</div>
+          <div class="bar"><i id="al-job-bar" style="width:${Math.min(100, Math.round((1 - left / total) * 100))}%"></i></div>
+          <div class="left" id="al-job-left">${left ? "Осталось " + Forge.fmtTime(left) : "Готово!"}</div></div>
+        <button type="button" class="forge-act" data-al-claim ${left ? "disabled" : ""}>Забрать</button>
+      </div>`;
+    }
+    const herbsBar = `<div class="al-herbs">${ALCH_HERB_IDS.map((h) => `<div class="al-herb">${img(h)}<span>${esc(ITEMS[h].name)}</span><b>${A.have(h)}</b></div>`).join("")}</div>`;
+    let body = "";
+    if (A.tab === "brew") {
+      body = herbsBar + `<p class="rest-note">Травы выпадают в охоте: на первых зонах кровяной мох, дальше туманный корень, искровый цвет и ночная лилия. С элиты и мини-боссов чаще. Удачная варка (+1 порция): ${Math.round(A.bonusChance() * 100)}%.</p>`;
+      body += ALCH_RECIPES.map((r) => {
+        const lock = st.lvl < r.lvl;
+        const chk = A.canBrew(r.id);
+        const herbs = Object.entries(r.herbs).map(([h, n]) => `<span class="${A.have(h) >= n ? "ok" : "lack"}">${esc(ITEMS[h].name)} ${A.have(h)}/${n}</span>`).join("");
+        const what = r.elixir ? ALCH_ELIXIRS[r.id].text + " на " + ALCH_ELIXIR_FIGHTS + " боёв" : "восстанавливает " + r.text;
+        return `<div class="al-rec${lock ? " is-lock" : ""}">
+          ${img(r.id, "al-rec-img")}
+          <div class="al-rec-copy"><b>${esc(r.name)}${r.out > 1 ? " ×" + r.out : ""}</b><span class="al-what">${esc(what)}</span>
+            <div class="al-need">${herbs}<span class="${(GameState.gold || 0) >= r.gold ? "ok" : "lack"}">${r.gold} зол.</span><span>${Forge.fmtTime(r.sec)}</span></div></div>
+          ${lock ? `<span class="al-lock">${r.lvl} ур.</span>` : `<button type="button" class="forge-act" data-al-brew="${r.id}" ${chk.ok ? "" : "disabled"}>Варить</button>`}
+        </div>`;
+      }).join("");
+    } else if (A.tab === "elixir") {
+      const cur = A.activeText();
+      body = `<div class="al-active${cur ? "" : " is-none"}">${cur ? "Действует: " + esc(cur) : "Эликсир не выпит. Выпейте до похода: действует " + ALCH_ELIXIR_FIGHTS + " боёв, вместе с едой из таверны."}</div>`;
+      body += Object.entries(ALCH_ELIXIRS).map(([id, e]) => {
+        const n = A.have(id);
+        return `<div class="al-rec${n ? "" : " is-zero"}">${img(id, "al-rec-img")}
+          <div class="al-rec-copy"><b>${esc(e.name)}</b><span class="al-what">${esc(e.text)}</span><span class="al-cnt">В рюкзаке: ${n}</span></div>
+          <button type="button" class="forge-act" data-al-drink="${id}" ${n ? "" : "disabled"}>Выпить</button></div>`;
+      }).join("");
+      body += `<p class="rest-note">Новый эликсир заменяет прежний. На арене эликсиры не тратят бои.</p>`;
+    } else {
+      const res = A.trResources();
+      if (!A.trFrom || !res.concat(["res_scrap_ether"]).includes(A.trFrom)) A.trFrom = res[0] || "res_scrap_ether";
+      const targets = A.trFrom === "res_scrap_ether" ? A.trHerbs().concat(res) : res.filter((r) => r !== A.trFrom);
+      if (!A.trTo || !targets.includes(A.trTo)) A.trTo = targets[0];
+      const chip = (id, attr, on) => `<button type="button" class="al-chip${on ? " is-on" : ""}" data-${attr}="${id}">${img(id)}<span>${esc(alchName(id))}</span><b>${A.have(id)}</b></button>`;
+      const herb = ALCH_HERB_IDS.includes(A.trTo);
+      const needN = herb ? 5 : 3;
+      body = `<p class="rest-note">3 ресурса одной зоны превращаются в 1 ресурс другой открытой зоны. 5 эфирного лома превращаются в 1 траву. Каждая операция стоит 10 золота и даёт 1 опыт алхимика.</p>
+        <h3 class="rest-title">Отдать</h3><div class="al-chips">${res.concat(["res_scrap_ether"]).map((id) => chip(id, "al-from", id === A.trFrom)).join("")}</div>
+        <h3 class="rest-title">Получить</h3><div class="al-chips">${targets.map((id) => chip(id, "al-to", id === A.trTo)).join("")}</div>
+        <div class="al-tr-row">
+          <span>${esc(alchName(A.trFrom))} ×${needN} → ${esc(alchName(A.trTo || ""))} ×1</span>
+          <button type="button" class="forge-act" data-al-tr="1" ${A.trTo && A.have(A.trFrom) >= needN ? "" : "disabled"}>×1</button>
+          <button type="button" class="forge-act" data-al-tr="5" ${A.trTo && A.have(A.trFrom) >= needN * 5 ? "" : "disabled"}>×5</button>
+        </div>`;
+    }
+    root.innerHTML = `
+      <div class="forge-head"><button type="button" class="forge-back" data-al-back>Назад</button><h2>Алхимик</h2></div>
+      <div class="forge-lvl">
+        <div class="top"><span>Уровень алхимика</span><b>${st.lvl}${max ? " · макс." : ""}</b></div>
+        ${max ? "" : `<div class="bar"><i style="width:${Math.min(100, Math.round(st.xp / need * 100))}%"></i></div>`}
+        <div class="next">${max ? "Алхимик прокачан до предела." : `Опыт: ${st.xp} / ${need}. Опыт дают варка и трансмутация.`}${next ? ` Дальше: ${esc(next.text)} на ${next.lvl} ур.` : ""}</div>
+      </div>
+      ${flash}${job}
+      <div class="inv-tabs">${tabs}</div>
+      <div class="al-body">${body}</div>`;
+  },
+
+  alchemyAction(res) {
+    Alchemy.flash = { ok: !!res.success, text: res.message };
+    this.addLog(res.message);
+    this.renderPlayerPanel();
+    this.renderAlchemy();
+  },
+
+  tickAlchemyJob() {
+    if (typeof Alchemy === "undefined") return;
+    const j = Alchemy.job();
+    const bar = document.getElementById("al-job-bar");
+    const label = document.getElementById("al-job-left");
+    if (!j || !bar || !label) return;
+    const left = Alchemy.jobLeft();
+    const total = Math.max(1, (j.end - j.start) / 1000);
+    bar.style.width = Math.min(100, Math.round((1 - left / total) * 100)) + "%";
+    if (!left) { this.renderAlchemy(); return; }
+    label.textContent = "Осталось " + Forge.fmtTime(left);
+  },
+
   renderRest() {
     const root = document.getElementById("rest-root");
     const p = GameState.player;
@@ -24776,6 +25164,7 @@ const UI = {
     const buffs = [];
     if (b.rested && b.rested.fights > 0) buffs.push(`<span class="rest-buff is-rested">Отдохнувший: +5% урона, +10% опыта · ${b.rested.fights} боёв</span>`);
     if (b.food && b.food.fights > 0 && TAVERN_FOOD[b.food.id]) buffs.push(`<span class="rest-buff">${this.escapeHtml(TAVERN_FOOD[b.food.id].name)} · ${b.food.fights} боёв</span>`);
+    if (b.elixir && b.elixir.fights > 0 && typeof ALCH_ELIXIRS !== "undefined" && ALCH_ELIXIRS[b.elixir.id]) buffs.push(`<span class="rest-buff is-elixir">${this.escapeHtml(ALCH_ELIXIRS[b.elixir.id].name)} · ${b.elixir.fights} боёв</span>`);
     let hearth;
     if (r) {
       const m = REST_MODES[r.mode];
@@ -25103,7 +25492,7 @@ const UI = {
       pack.forEach(([id, count]) => {
         const item = Game.itemDef(id);
         if (!item || !/^[a-z0-9_]+$/.test(id)) return;
-        const isPotion = !!(item.effect && (item.effect.heal || item.effect.energy));
+        const isPotion = isPotionEffect(item.effect);
         html += `<div class="inv-item">
           <div class="inv-head">${icon(id, item)}<div class="inv-name">${this.escapeHtml(item.name)} ×${Number(count) || 0}</div></div>
           <div class="inv-desc">${this.escapeHtml(item.description || "")}</div>
@@ -25211,7 +25600,7 @@ const UI = {
       this.showCombatPage();
       return;
     }
-    const views = ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "merchant", "hunt", "forge", "dailies", "dungeons", "worldboss", "arena", "rest", "rumors", "jeweler"];
+    const views = ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "merchant", "hunt", "forge", "dailies", "dungeons", "worldboss", "arena", "rest", "rumors", "jeweler", "alchemy"];
     if (!views.includes(name)) name = "home";
     views.forEach(id => {
       document.getElementById(`view-${id}`)?.classList.toggle("active", id === name);
@@ -25229,6 +25618,7 @@ const UI = {
     if (name === "hunt" && typeof Hunt !== "undefined") Hunt.renderPicker();
     if (name === "forge" && typeof UI !== "undefined") this.renderForge();
     if (name === "jeweler" && typeof Jeweler !== "undefined") { Jeweler.flash = null; Jeweler.pick = null; this.renderJeweler(); }
+    if (name === "alchemy" && typeof Alchemy !== "undefined") { Alchemy.flash = null; this.renderAlchemy(); }
     if (name === "dailies" && typeof DailyUi !== "undefined") {
       if (typeof Dailies !== "undefined") Dailies.ensure();
       DailyUi.renderDailies();
