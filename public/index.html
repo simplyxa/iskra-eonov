@@ -1737,6 +1737,15 @@ html.reduce-motion .gift-cell.is-today { animation: none; }
 .daily-diff.d-easy { color: #9ee0b8; background: rgba(63,185,128,0.16); border: 1px solid rgba(63,185,128,0.4); }
 .daily-diff.d-medium { color: #f0d48a; background: rgba(212,162,74,0.14); border: 1px solid rgba(212,162,74,0.4); }
 .daily-diff.d-hard { color: #ffb19e; background: rgba(255,90,60,0.14); border: 1px solid rgba(255,90,60,0.45); }
+.item-gems { margin: 8px 0; padding: 8px 9px; border-radius: 10px; background: rgba(0,0,0,0.3); border: 1px solid rgba(212,162,74,0.25); }
+.ig-head { font-size: 0.72rem; color: #c5d0d2; margin-bottom: 6px; line-height: 1.3; }
+.ig-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.ig-gem { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 58px; }
+.ig-ring { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(212,162,74,0.8); box-shadow: 0 0 8px rgba(212,162,74,0.35); background: #070a0c; }
+.ig-gem.is-empty .ig-ring { display: grid; place-items: center; color: #6b777a; font-size: 1.1rem; border-style: dashed; border-color: rgba(212,162,74,0.45); box-shadow: none; }
+.ig-gem small { font-size: 0.6rem; color: #9ee0b8; text-align: center; line-height: 1.15; }
+.ig-gem.is-empty small { color: #6b777a; }
+.ig-res { margin-top: 6px; font-size: 0.7rem; color: #9ee0b8; font-weight: 600; }
 .jw-body { padding-bottom: 6rem; display: grid; gap: 8px; }
 .jw-type { padding: 8px 9px; border-radius: 12px; background: rgba(8,12,14,0.6); border: 1px solid rgba(255,255,255,0.08); }
 .jw-type-head { display: flex; flex-direction: column; gap: 1px; margin-bottom: 6px; }
@@ -24926,10 +24935,10 @@ const UI = {
       const yText = Object.entries(y).map(([rid, k]) => ((Game.itemDef(rid) || {}).name || rid) + " ×" + k).join(", ");
       body = `<div class="bs-tags">${rareName ? `<span class="rare-tag r-${rare}">${this.escapeHtml(rareName)}</span>` : ""}<span class="class-tag">${this.escapeHtml((SLOT_NAMES && SLOT_NAMES[def.slot]) || def.slot)}</span>${def.weaponClass ? `<span class="class-tag">${this.escapeHtml(classWeaponTitle(def.weaponClass))}</span>` : ""}</div>
         <p class="bs-bonus">${this.escapeHtml(bits.join(", ") || def.description || "Без бонусов")}</p>
-        ${def.sockets ? `<p class="bs-small">Гнёзда: ${(def.gems || []).map((g) => g ? this.escapeHtml(ITEMS[g].name) : "пусто").join(", ")}${def.resonance ? " · резонанс: " + this.escapeHtml(GEM_TYPES[def.resonance].resText) : ""}</p>` : ""}
+        ${this.itemGemsHtml(def)}
         ${cmp ? `<p>${this.escapeHtml(cmp)}</p>` : ""}
         ${lock.ok ? "" : `<p class="bs-warn">${this.escapeHtml(lock.message || "Ваш класс не может это надеть")}</p>`}
-        <p class="bs-small">При разборе: ${this.escapeHtml(yText || "ничего")}</p>`;
+        <p class="bs-small">При разборе: ${this.escapeHtml(yText || "ничего")}${(def.gems || []).some(Boolean) ? " · вставленные камни вернутся в рюкзак" : ""}</p>`;
       acts = `${lock.ok ? `<button type="button" class="btn-primary" data-action="equip" data-target="${id}">Надеть</button>` : ""}
         <button type="button" class="bs-salvage" data-action="salvage" data-target="${id}">Разобрать</button>`;
     } else {
@@ -25331,6 +25340,23 @@ const UI = {
     return "";
   },
 
+  // вставленные камни в карточке вещи: гнёзда с картинками камней, их бонусы и резонанс
+  itemGemsHtml(def) {
+    if (!def || !def.sockets || typeof GEM_TYPES === "undefined") return "";
+    const gems = def.gems || [];
+    const cells = gems.map((g) => {
+      const p = g && gemParse(g);
+      if (!p) return `<div class="ig-gem is-empty"><span class="ig-ring">+</span><small>пусто</small></div>`;
+      return `<div class="ig-gem"><img class="ig-ring" alt="" src="${Art.file("item", g)}" onerror="this.classList.add('art-failed')"><small>${this.escapeHtml(gemStatText(p.type, p.grade))}</small></div>`;
+    }).join("");
+    const names = gems.filter(Boolean).map((g) => ITEMS[g] && ITEMS[g].name).filter(Boolean);
+    return `<div class="item-gems">
+      <div class="ig-head">Камни ${gems.filter(Boolean).length}/${gems.length}${names.length ? ": " + this.escapeHtml(names.join(", ")) : ""}</div>
+      <div class="ig-row">${cells}</div>
+      ${def.resonance ? `<div class="ig-res">Резонанс: ${this.escapeHtml(GEM_TYPES[def.resonance].resText)}</div>` : ""}
+    </div>`;
+  },
+
   showEquipDetail(slot, anchor) {
     const pop = document.getElementById("slot-hint");
     const id = GameState.player && GameState.player.equipment && GameState.player.equipment[slot];
@@ -25360,6 +25386,7 @@ const UI = {
         </div>
       </div>
       ${bitsHtml}
+      ${this.itemGemsHtml(item)}
       ${descHtml}
       <div class="inv-actions">
         <button type="button" data-action="unequip" data-target="${this.escapeHtml(slot)}">Снять</button>
