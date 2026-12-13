@@ -1382,7 +1382,12 @@ html.reduce-motion .fighter-enemy.is-telegraph .fighter-art-wrap { animation: no
 .bag-cell.r-rare { box-shadow: inset 0 0 0 2px rgba(90,168,255,0.75); }
 .bag-cell.r-epic { box-shadow: inset 0 0 0 2px rgba(181,124,255,0.8), 0 0 8px rgba(181,124,255,0.25); }
 .bag-cell.r-legendary { box-shadow: inset 0 0 0 2px rgba(212,162,74,0.9), 0 0 10px rgba(212,162,74,0.3); }
-.bc-count, .bc-plus { position: absolute; right: 3px; bottom: 2px; font-size: 0.68rem; font-weight: 700; color: #fff; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+.bag-cell.r-mythic { box-shadow: inset 0 0 0 2px rgba(255,90,60,0.9), 0 0 12px rgba(255,90,60,0.35); }
+/* рамка редкости поверх картинки вещи (иначе картинка её закрывает) */
+.bag-cell.r-common::after, .bag-cell.r-uncommon::after, .bag-cell.r-rare::after, .bag-cell.r-epic::after, .bag-cell.r-legendary::after, .bag-cell.r-mythic::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inherit; pointer-events: none; z-index: 3;
+}
+.bc-count, .bc-plus { position: absolute; right: 3px; bottom: 2px; font-size: 0.68rem; font-weight: 700; color: #fff; text-shadow: 0 1px 2px #000, 0 0 3px #000; z-index: 4; }
 .bc-plus { left: 4px; right: auto; top: 2px; bottom: auto; color: #e8d5a3; }
 /* свечение усиленных вещей (как у кнопки «+» в шапке): бронза +10, серебро +15, золото +20 */
 .plus-bronze { --pg-ring: rgba(232, 160, 92, 0.85); --pg-glow: rgba(205, 127, 50, 0.55); --pg-glint: rgba(255, 214, 170, 0.6); --pg-text: #f2b27a; }
@@ -1423,7 +1428,7 @@ img.plus-gold { animation-duration: 2.6s; }
   50% { box-shadow: 0 0 0 2px var(--pg-ring), 0 0 16px var(--pg-glow); }
 }
 html.reduce-motion .plus-glow, html.reduce-motion .pg-fx::before, html.reduce-motion .pg-fx::after { animation: none; }
-.bc-mark { position: absolute; right: 3px; top: 1px; font-size: 0.62rem; text-shadow: 0 1px 2px #000; }
+.bc-mark { position: absolute; right: 3px; top: 1px; font-size: 0.62rem; text-shadow: 0 1px 2px #000; z-index: 4; }
 .bc-mark.is-up { color: #5fe0a0; }
 .bc-mark.is-down { color: #ff7a66; }
 .bag-sheet { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; background: rgba(0,0,0,0.45); padding: 0 10px calc(84px + env(safe-area-inset-bottom)); }
