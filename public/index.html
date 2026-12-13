@@ -1390,20 +1390,22 @@ html.reduce-motion .fighter-enemy.is-telegraph .fighter-art-wrap { animation: no
 .plus-gold { --pg-ring: rgba(255, 214, 102, 0.95); --pg-glow: rgba(255, 184, 40, 0.7); --pg-glint: rgba(255, 246, 200, 0.85); --pg-text: #ffd866; }
 /* рамка редкости остаётся как есть: свечение рисуется внутри неё */
 .bag-cell.plus-glow, .eq-slot.plus-glow { position: relative; overflow: hidden; }
-.bag-cell.plus-glow::before, .eq-slot.plus-glow::before {
-  content: ""; position: absolute; inset: 3px; border-radius: 7px; pointer-events: none; z-index: 2;
-  box-shadow: inset 0 0 0 1.5px var(--pg-ring), inset 0 0 10px var(--pg-glow);
+.plus-glow > .pg-fx { position: absolute; inset: 0; pointer-events: none; z-index: 2; border-radius: inherit; }
+.plus-glow > .pg-fx::before {
+  content: ""; position: absolute; inset: 6px 5px 5px 8px; border-radius: 6px; pointer-events: none; z-index: 2;
+  box-shadow: inset 0 0 0 1px var(--pg-ring), inset 0 0 9px var(--pg-glow);
   animation: plus-glow-pulse 3.6s ease-in-out infinite;
 }
-.bag-cell.plus-glow::after, .eq-slot.plus-glow::after {
-  content: ""; position: absolute; inset: 3px; border-radius: 7px; pointer-events: none; z-index: 3;
+.plus-glow > .pg-fx::after {
+  content: ""; position: absolute; inset: 6px 5px 5px 8px; border-radius: 6px; pointer-events: none; z-index: 3;
   background: linear-gradient(115deg, transparent 0%, transparent 38%, rgba(255, 255, 255, 0) 44%, var(--pg-glint) 50%, rgba(255, 255, 255, 0) 56%, transparent 62%, transparent 100%);
   background-size: 220% 100%; background-position: 120% 0; mix-blend-mode: screen; opacity: 0;
   animation: plus-glow-glint 4.8s ease-in-out infinite;
 }
-.plus-silver.bag-cell::after, .plus-silver.eq-slot::after { animation-duration: 4s; }
-.plus-gold.bag-cell::before, .plus-gold.eq-slot::before { animation-duration: 2.6s; }
-.plus-gold.bag-cell::after, .plus-gold.eq-slot::after { animation-duration: 3.2s; }
+.plus-silver > .pg-fx::after { animation-duration: 4s; }
+.plus-gold > .pg-fx::before { animation-duration: 2.6s; }
+.plus-gold > .pg-fx::after { animation-duration: 3.2s; }
+.bag-cell.plus-glow .bc-mark { z-index: 4; }
 .bag-cell.plus-glow .bc-plus { color: var(--pg-text); text-shadow: 0 0 4px var(--pg-glow), 0 1px 2px #000; z-index: 4; }
 img.plus-glow { border-radius: 10px; animation: plus-glow-img 3.6s ease-in-out infinite; }
 img.plus-gold { animation-duration: 2.6s; }
@@ -1420,7 +1422,7 @@ img.plus-gold { animation-duration: 2.6s; }
   0%, 100% { box-shadow: 0 0 0 1.5px var(--pg-ring), 0 0 6px var(--pg-glow); }
   50% { box-shadow: 0 0 0 2px var(--pg-ring), 0 0 16px var(--pg-glow); }
 }
-html.reduce-motion .plus-glow, html.reduce-motion .plus-glow::before, html.reduce-motion .plus-glow::after { animation: none; }
+html.reduce-motion .plus-glow, html.reduce-motion .pg-fx::before, html.reduce-motion .pg-fx::after { animation: none; }
 .bc-mark { position: absolute; right: 3px; top: 1px; font-size: 0.62rem; text-shadow: 0 1px 2px #000; }
 .bc-mark.is-up { color: #5fe0a0; }
 .bc-mark.is-down { color: #ff7a66; }
@@ -23885,7 +23887,7 @@ const UI = {
         const rare = itemRarity(id) || "common";
         const mark = Hunt.compareMark(id);
         for (let i = 0; i < Math.max(0, Math.trunc(Number(n) || 0)); i++) {
-          cells.push(`<button type="button" class="bag-cell r-${rare}${plusGlowClass(def.plus)}" data-bag-item="${id}">${icon(id, def)}${def.plus ? `<span class="bc-plus">+${def.plus}</span>` : ""}${mark ? `<span class="bc-mark is-${mark}">${mark === "up" ? "▲" : "▼"}</span>` : ""}</button>`);
+          cells.push(`<button type="button" class="bag-cell r-${rare}${plusGlowClass(def.plus)}" data-bag-item="${id}">${icon(id, def)}${plusGlowClass(def.plus) ? '<span class="pg-fx"></span>' : ""}${def.plus ? `<span class="bc-plus">+${def.plus}</span>` : ""}${mark ? `<span class="bc-mark is-${mark}">${mark === "up" ? "▲" : "▼"}</span>` : ""}</button>`);
         }
       });
       items.filter(([id, n]) => { const d = Game.itemDef(id); return d && d.type === "resource" && !d.forgeMat && n > 0 && /^[a-z0-9_]+$/.test(id); })
@@ -24903,6 +24905,7 @@ const UI = {
       const rare = itemRarity(id);
       return `<button type="button" class="eq-slot filled r-${rare}${plusGlowClass(item && item.plus)}" data-eq-slot="${slot}" data-item="${this.escapeHtml(id)}" title="${this.escapeHtml(desc)}">
         <img class="art" src="${Art.file("item", artId)}" alt="" onerror="if(this.dataset.fallback&&this.src.indexOf('item_minor_shard')<0){this.src=this.dataset.fallback}else{this.classList.add('art-failed')}" data-fallback="${Art.named("item_minor_shard.webp")}">
+        ${plusGlowClass(item && item.plus) ? '<span class="pg-fx"></span>' : ""}
         <span class="eq-name">${this.escapeHtml(name)}</span>
       </button>`;
     };
