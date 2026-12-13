@@ -1646,6 +1646,41 @@ html.reduce-motion .gift-cell.is-today { animation: none; }
 .daily-diff.d-easy { color: #9ee0b8; background: rgba(63,185,128,0.16); border: 1px solid rgba(63,185,128,0.4); }
 .daily-diff.d-medium { color: #f0d48a; background: rgba(212,162,74,0.14); border: 1px solid rgba(212,162,74,0.4); }
 .daily-diff.d-hard { color: #ffb19e; background: rgba(255,90,60,0.14); border: 1px solid rgba(255,90,60,0.45); }
+.rest-head { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.6rem; }
+.rest-head h2 { margin: 0; font-size: 1.15rem; }
+.rest-vitals { display: grid; gap: 6px; margin-bottom: 0.6rem; }
+.rest-vitals > div { position: relative; overflow: hidden; display: flex; justify-content: space-between; padding: 6px 10px; border-radius: 10px; background: rgba(8,12,14,0.7); border: 1px solid rgba(255,255,255,0.08); font-size: 0.78rem; color: #c5d0d2; }
+.rest-vitals > div > * { position: relative; z-index: 1; }
+.rest-vitals b { color: #e8eef0; }
+.rest-vitals i { position: absolute; left: 0; top: 0; bottom: 0; z-index: 0 !important; background: linear-gradient(90deg, rgba(180,50,40,0.45), rgba(220,80,60,0.25)); }
+.rest-vitals i.en { background: linear-gradient(90deg, rgba(40,140,160,0.45), rgba(80,200,210,0.22)); }
+.rest-vitals i.st { background: linear-gradient(90deg, rgba(150,110,40,0.45), rgba(212,162,74,0.22)); }
+.rest-buffs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 0.4rem; }
+.rest-buff { padding: 3px 9px; border-radius: 999px; font-size: 0.7rem; color: #f0d48a; background: rgba(212,162,74,0.14); border: 1px solid rgba(212,162,74,0.4); }
+.rest-buff.is-rested { color: #9ee0b8; background: rgba(63,185,128,0.14); border-color: rgba(63,185,128,0.45); }
+.rest-flash { min-height: 1em; margin: 0.2rem 0; font-size: 0.78rem; color: #f0d48a; }
+.rest-title { display: flex; align-items: center; gap: 8px; margin: 0.9rem 0 0.45rem; font-size: 0.95rem; color: #e8d5a3; }
+.rest-title img { width: 30px; height: 30px; border-radius: 8px; object-fit: cover; }
+.rest-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rest-mode { display: flex; flex-direction: column; gap: 4px; padding: 10px; border-radius: 12px; text-align: left; background: linear-gradient(180deg, rgba(36,24,12,0.9), rgba(12,12,12,0.92)); border: 1px solid rgba(212,162,74,0.5); color: #e8eef0; }
+.rest-mode b { font-size: 0.9rem; color: #f0d48a; }
+.rest-mode span { font-size: 0.72rem; color: #aab5b8; line-height: 1.3; }
+.rest-timer { padding: 10px 12px; border-radius: 12px; background: linear-gradient(180deg, rgba(36,24,12,0.9), rgba(12,12,12,0.92)); border: 1px solid rgba(212,162,74,0.5); }
+.rest-timer .name { font-weight: 700; color: #f0d48a; }
+.rest-timer .bar { height: 7px; margin: 7px 0 5px; border-radius: 4px; overflow: hidden; background: rgba(255,255,255,0.08); }
+.rest-timer .bar i { display: block; height: 100%; background: linear-gradient(90deg, #8c6a2a, #ffb84a); transition: width 0.9s linear; }
+.rest-timer .left { font-size: 0.78rem; color: #c5d0d2; }
+.rest-note { font-size: 0.72rem; color: #8b9799; margin: 0.35rem 0 0; }
+.rest-row { display: flex; align-items: center; gap: 10px; padding: 9px 11px; border-radius: 12px; background: rgba(8,12,14,0.6); border: 1px solid rgba(255,255,255,0.08); }
+.rest-row p { flex: 1; margin: 0; font-size: 0.78rem; color: #c5d0d2; }
+.rest-row .btn-primary { width: auto; white-space: nowrap; padding: 0.5rem 0.8rem; }
+.rest-food { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-bottom: 6rem; }
+.rest-dish { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px; border-radius: 12px; text-align: center; background: rgba(8,12,14,0.6); border: 1px solid rgba(255,255,255,0.1); color: #e8eef0; }
+.rest-dish.is-on { border-color: #7ee0a8; box-shadow: 0 0 10px rgba(126,224,168,0.3); }
+.rest-dish img { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; }
+.rest-dish b { font-size: 0.84rem; color: #f0d48a; }
+.rest-dish span { font-size: 0.68rem; color: #aab5b8; line-height: 1.25; }
+.rest-dish em { font-style: normal; font-size: 0.74rem; color: #e8d5a3; }
 .forge-flash {
   margin: 0 0 10px;
   padding: 8px 10px;
@@ -3139,10 +3174,10 @@ html.reduce-motion .scene-menu-card { transition: none; }
 }
 
 /* Character page */
-#view-character, #view-backpack, #view-skills, #view-skillshop, #view-talents, #view-forge, #view-dailies, #view-dungeons, #view-worldboss, #view-arena {
+#view-character, #view-backpack, #view-skills, #view-skillshop, #view-talents, #view-forge, #view-dailies, #view-dungeons, #view-worldboss, #view-arena, #view-rest {
   padding: 0.8rem 0.9rem 1.4rem;
 }
-#view-dailies, #view-dungeons, #view-worldboss, #view-arena {
+#view-dailies, #view-dungeons, #view-worldboss, #view-arena, #view-rest {
   padding-bottom: 2.2rem;
 }
 .dailies-head, .dung-copy, .wb-copy {
@@ -5672,6 +5707,7 @@ html.reduce-motion #chat-sheet .cs-back, html.reduce-motion #chat-sheet .cs-pane
         <div id="worldboss-root"></div>
       </section>
 
+      <section id="view-rest" class="game-view scroll-view"><div id="rest-root"></div></section>
       <section id="view-arena" class="game-view scroll-view">
         <div id="arena-root"></div>
       </section>
@@ -6834,7 +6870,7 @@ const MUSIC_TRACKS = {
 const MUSIC_VIEW_SCENE = {
   pantheon: "feast", arena: "feast",
   hunt: "forest", dungeons: "forest", worldboss: "forest",
-  dailies: "tavern", chat: "tavern", merchant: "tavern", skillshop: "tavern", forge: "tavern"
+  dailies: "tavern", chat: "tavern", rest: "tavern", merchant: "tavern", skillshop: "tavern", forge: "tavern"
 };
 
 const Sound = {
@@ -13089,7 +13125,14 @@ const Combat = {
   // таланты бойца: у героя свои, у копии на арене приходят со снимком
   unitMods(unit) {
     if (!unit) return null;
-    if (typeof GameState !== "undefined" && unit === GameState.player) return typeof Talents !== "undefined" ? Talents.mods() : null;
+    if (typeof GameState !== "undefined" && unit === GameState.player) {
+      const base = typeof Talents !== "undefined" ? Talents.mods() : {};
+      const extra = typeof Rest !== "undefined" ? Rest.mods() : null;
+      if (!extra || !Object.keys(extra).length) return base;
+      const out = { ...base };
+      Object.entries(extra).forEach(([k, v]) => { out[k] = (out[k] || 0) + v; });
+      return out;
+    }
     return unit.mods || null;
   },
 
@@ -13233,6 +13276,7 @@ const Combat = {
 
   beginFight(enemy) {
     this.dmgXp = 0;
+    if (typeof Rest !== "undefined" && Rest.active()) Rest.interrupt();
     this.enemy = enemy;
     this.displayEnemy = enemy;
     this.isActive = true;
@@ -13750,6 +13794,7 @@ const Combat = {
     let isCrit = false;
     const atkMods = this.unitMods(attacker);
     const defMods = this.unitMods(defender);
+    if (atkMods && atkMods.critPct) critChance += atkMods.critPct;
     const atkFlags = this.unitFlags(attacker);
     const opener = !!(atkMods && atkMods.openerCrit && !atkFlags.opener);
     if (atkMods && atkMods.openerCrit) atkFlags.opener = true;
@@ -14064,8 +14109,10 @@ const Combat = {
     }
     const pnMult = (typeof Pantheon !== "undefined" && Pantheon.xpMult) ? Pantheon.xpMult() : 1;
     // опыт равен нанесённому урону (не больше здоровья врага), даётся и при поражении
-    const exp = Math.round((this.dmgXp || 0) * pnMult);
+    const restMul = typeof Rest !== "undefined" ? Rest.xpMult() : 1;
+    const exp = Math.round((this.dmgXp || 0) * pnMult * restMul);
     this.dmgXp = 0;
+    if (typeof Rest !== "undefined") Rest.onFightEnd();
     // опыт за урон примерно в 6 раз больше прежнего опыта за убийство: Пантеону идёт прежняя доля
     if (exp && typeof Pantheon !== "undefined" && Pantheon.queueXp) Pantheon.queueXp(Math.max(1, Math.round(exp / 6)));
     const gold = playerWon ? Math.round(goldFor(enemy) * pnMult) : 0;
@@ -14164,8 +14211,9 @@ const Combat = {
     const chance = 0.55 + (GameState.player.speed - this.enemy.speed) * 0.03;
     if (guaranteed || Math.random() < chance) {
       this.addLog("Вы успешно сбежали!", { ui: true });
-      const fleeXp = Math.round((this.dmgXp || 0) * ((typeof Pantheon !== "undefined" && Pantheon.xpMult) ? Pantheon.xpMult() : 1));
+      const fleeXp = Math.round((this.dmgXp || 0) * ((typeof Pantheon !== "undefined" && Pantheon.xpMult) ? Pantheon.xpMult() : 1) * (typeof Rest !== "undefined" ? Rest.xpMult() : 1));
       this.dmgXp = 0;
+      if (typeof Rest !== "undefined") Rest.onFightEnd();
       if (fleeXp) {
         GameState.player.experience += fleeXp;
         this.addLog(`Получено опыта: ${fleeXp}`, { ui: true });
@@ -15758,6 +15806,190 @@ const Gift = {
     Game.save();
     if (typeof HomeScene !== "undefined") HomeScene.syncReward();
     return { day: i + 1, rewards: out };
+  }
+};
+
+// ---- Отдых в таверне: очаг (по таймеру), комната (мгновенно), ночлег (выносливость), кухня (баффы) ----
+const REST_MODES = {
+  short: { name: "Передышка", sec: 5 * 60, pct: 0.5, buff: false },
+  long: { name: "Долгий сон", sec: 30 * 60, pct: 1, buff: true }
+};
+const REST_ROOM_PER_DAY = 3;
+const REST_LODGING_STAMINA = 30;
+const REST_LODGING_ETHERIT = 5;
+const RESTED_FIGHTS = 10;
+const FOOD_FIGHTS = 20;
+const TAVERN_FOOD = {
+  food_stew: { name: "Похлёбка", desc: "Наваристый бульон: −6% получаемого урона.", mods: { dmgTakenPct: 0.06 }, gold: 12 },
+  food_ale: { name: "Эль", desc: "Тёмный эль: +5% к шансу крита.", mods: { critPct: 0.05 }, gold: 12 },
+  food_roast: { name: "Жаркое", desc: "Жаркое с чесноком: +6% урона.", mods: { damagePct: 0.06 }, gold: 15 },
+  food_tea: { name: "Травяной чай", desc: "Чай с эфирными травами: +15% к восстановлению энергии.", mods: { energyRegenPct: 0.15 }, gold: 10 }
+};
+
+const Rest = {
+  st() {
+    const p = GameState.player;
+    if (!p) return {};
+    if (!p.rest || typeof p.rest !== "object") p.rest = {};
+    if (!p.buffs || typeof p.buffs !== "object") p.buffs = {};
+    return p.rest;
+  },
+
+  buffs() {
+    const p = GameState.player;
+    if (!p) return {};
+    if (!p.buffs || typeof p.buffs !== "object") p.buffs = {};
+    return p.buffs;
+  },
+
+  active() {
+    const r = this.st();
+    return r.mode && r.end ? r : null;
+  },
+
+  left() {
+    const r = this.active();
+    return r ? Math.max(0, Math.ceil((r.end - Date.now()) / 1000)) : 0;
+  },
+
+  start(mode) {
+    const m = REST_MODES[mode];
+    if (!m || !GameState.player) return { success: false, message: "Нельзя отдохнуть." };
+    if (typeof Combat !== "undefined" && Combat.isActive) return { success: false, message: "Во время боя не отдохнуть." };
+    if (this.active()) return { success: false, message: "Вы уже отдыхаете." };
+    const now = Date.now();
+    Object.assign(this.st(), { mode, start: now, end: now + m.sec * 1000, done: null });
+    Game.save();
+    return { success: true, message: m.name + ": отдых начался." };
+  },
+
+  restore(p, pct) {
+    p.health = Math.min(p.maxHealth, Math.round(p.health + p.maxHealth * pct));
+    p.energy = Math.min(p.maxEnergy, Math.round(p.energy + p.maxEnergy * pct));
+  },
+
+  // проверяет, не закончился ли отдых; вызывается раз в секунду и при загрузке
+  tick() {
+    const r = this.active();
+    if (!r || Date.now() < r.end || !GameState.player) return false;
+    const m = REST_MODES[r.mode];
+    this.restore(GameState.player, m.pct);
+    if (m.buff) this.buffs().rested = { fights: RESTED_FIGHTS };
+    r.done = { mode: r.mode, at: Date.now() };
+    r.mode = null; r.end = null; r.start = null;
+    Game.save();
+    if (typeof UI !== "undefined") UI.addLog(m.name + " окончен: силы восстановлены" + (m.buff ? ", вы отдохнувший." : "."));
+    if (typeof SceneMenus !== "undefined") SceneMenus.syncBadge();
+    return true;
+  },
+
+  // бой прерывает отдых: засчитывается только прошедшая часть, без баффа
+  interrupt() {
+    const r = this.active();
+    if (!r || !GameState.player) return;
+    const m = REST_MODES[r.mode];
+    const frac = Math.max(0, Math.min(1, (Date.now() - r.start) / (r.end - r.start)));
+    this.restore(GameState.player, m.pct * frac);
+    r.mode = null; r.end = null; r.start = null;
+    if (typeof UI !== "undefined") UI.addLog("Отдых прерван: восстановлено " + Math.round(m.pct * frac * 100) + "% сил.");
+  },
+
+  seenDone() {
+    const r = this.st();
+    if (r.done) { r.done = null; if (typeof SceneMenus !== "undefined") SceneMenus.syncBadge(); }
+  },
+
+  // ---- комната: мгновенно за золото, 3 раза в день ----
+  roomPrice() {
+    return 20 * Math.max(1, (GameState.player && GameState.player.level) || 1);
+  },
+
+  roomLeft() {
+    const r = this.st();
+    if (r.roomDay !== localDayKey()) return REST_ROOM_PER_DAY;
+    return Math.max(0, REST_ROOM_PER_DAY - (r.roomUses || 0));
+  },
+
+  room() {
+    const p = GameState.player;
+    if (!p) return { success: false, message: "Нет героя." };
+    if (typeof Combat !== "undefined" && Combat.isActive) return { success: false, message: "Во время боя не отдохнуть." };
+    if (this.roomLeft() <= 0) return { success: false, message: "Комнату можно снять 3 раза в день." };
+    if (p.health >= p.maxHealth && p.energy >= p.maxEnergy) return { success: false, message: "Вы и так полны сил." };
+    const price = this.roomPrice();
+    if ((GameState.gold || 0) < price) return { success: false, message: "Не хватает золота: нужно " + price + "." };
+    const r = this.st();
+    if (r.roomDay !== localDayKey()) { r.roomDay = localDayKey(); r.roomUses = 0; }
+    r.roomUses += 1;
+    GameState.gold -= price;
+    this.restore(p, 1);
+    Game.save();
+    return { success: true, message: "Ночь в комнате: здоровье и энергия полностью восстановлены." };
+  },
+
+  // ---- ночлег: выносливость охоты ----
+  lodgingFree() {
+    return this.st().lodgingDay !== localDayKey();
+  },
+
+  lodging(paid) {
+    if (!GameState.player || typeof Hunt === "undefined") return { success: false, message: "Нет героя." };
+    const cur = Hunt.stamina();
+    const max = Hunt.staminaMax();
+    if (cur >= max) return { success: false, message: "Выносливость и так полная." };
+    const free = this.lodgingFree();
+    if (!free && !paid) return { success: false, message: "Бесплатный ночлег уже был сегодня." };
+    if (!free && (GameState.etherit || 0) < REST_LODGING_ETHERIT) return { success: false, message: "Не хватает эфирита: нужно " + REST_LODGING_ETHERIT + "." };
+    if (free) this.st().lodgingDay = localDayKey();
+    else GameState.etherit -= REST_LODGING_ETHERIT;
+    GameState.stamina = Math.min(max, cur + REST_LODGING_STAMINA);
+    Game.save();
+    if (Hunt.syncHud) Hunt.syncHud();
+    return { success: true, message: "Ночлег: +" + (GameState.stamina - cur) + " выносливости." };
+  },
+
+  // ---- кухня ----
+  eat(id) {
+    const f = TAVERN_FOOD[id];
+    if (!f || !GameState.player) return { success: false, message: "Нет такого блюда." };
+    const price = f.gold * Math.max(1, GameState.player.level || 1);
+    if ((GameState.gold || 0) < price) return { success: false, message: "Не хватает золота: нужно " + price + "." };
+    GameState.gold -= price;
+    this.buffs().food = { id, fights: FOOD_FIGHTS };
+    Game.save();
+    return { success: true, message: f.name + ": действует " + FOOD_FIGHTS + " боёв." };
+  },
+
+  foodPrice(id) {
+    const f = TAVERN_FOOD[id];
+    return f ? f.gold * Math.max(1, (GameState.player && GameState.player.level) || 1) : 0;
+  },
+
+  // бонусы баффов для боя героя
+  mods() {
+    const b = this.buffs();
+    const out = {};
+    if (b.rested && b.rested.fights > 0) out.damagePct = (out.damagePct || 0) + 0.05;
+    if (b.food && b.food.fights > 0 && TAVERN_FOOD[b.food.id]) {
+      Object.entries(TAVERN_FOOD[b.food.id].mods).forEach(([k, v]) => { out[k] = (out[k] || 0) + v; });
+    }
+    return out;
+  },
+
+  xpMult() {
+    const b = this.buffs();
+    return b.rested && b.rested.fights > 0 ? 1.1 : 1;
+  },
+
+  // после каждого боя (кроме арены) баффы тратят один бой
+  onFightEnd() {
+    const b = this.buffs();
+    ["rested", "food"].forEach((k) => {
+      if (b[k] && b[k].fights > 0) {
+        b[k].fights -= 1;
+        if (b[k].fights <= 0) delete b[k];
+      }
+    });
   }
 };
 
@@ -19086,7 +19318,7 @@ const SceneMenus = {
       title: "Таверна",
       items: [
         { id: "elara", icon: "npc_mentor_elara", name: "Наставница Элара", desc: "Сюжет и то, что уже было." },
-        { id: "rest", icon: "ui_rest", name: "Отдых", desc: "Передышка у эфирного очага.", soon: true },
+        { id: "rest", icon: "ui_rest", name: "Отдых", desc: "Очаг, комната, ночлег и кухня." },
         { id: "rumors", icon: "ui_rumors", name: "Слухи", desc: "Вести площади и контракты.", soon: true },
         { id: "contracts", icon: "ui_contracts", name: "Ежедневные поручения", desc: "Контракты дня и серия наград." }
       ]
@@ -19115,6 +19347,7 @@ const SceneMenus = {
     if (!btn) return;
     let n = 0;
     try { n = (typeof Dailies !== "undefined" && GameState.player) ? Dailies.claimableCount() : 0; } catch { n = 0; }
+    try { if (GameState.player && GameState.player.rest && GameState.player.rest.done) n += 1; } catch { /* ignore */ }
     let badge = btn.querySelector(".scene-badge");
     if (!n) {
       if (badge) badge.remove();
@@ -19220,6 +19453,10 @@ const SceneMenus = {
     }
     if (item.id === "contracts") {
       if (typeof UI !== "undefined") UI.switchView("dailies");
+      return;
+    }
+    if (item.id === "rest") {
+      if (typeof UI !== "undefined") UI.switchView("rest");
       return;
     }
     if (item.id === "campaign") {
@@ -21362,9 +21599,19 @@ const UI = {
     setInterval(() => { if (typeof Pantheon !== "undefined" && GameState.player && !document.hidden) { Pantheon.flushXp().then(() => Pantheon.refresh(true)); } }, 60000);
     sceneClick("btn-scene-market", () => SceneMenus.open("market"));
     sceneClick("btn-scene-professions", () => SceneMenus.open("professions"));
+    document.getElementById("rest-root")?.addEventListener("click", (e) => {
+      const t = e.target.closest("button");
+      if (!t || t.disabled) return;
+      if (t.hasAttribute("data-rest-back")) { this.switchView(this._returnView && this._returnView !== "rest" ? this._returnView : "home"); return; }
+      if (t.dataset.rest) return this.restAction(() => Rest.start(t.dataset.rest));
+      if (t.hasAttribute("data-rest-room")) return this.restAction(() => Rest.room());
+      if (t.dataset.restLodging) return this.restAction(() => Rest.lodging(t.dataset.restLodging === "paid"));
+      if (t.dataset.restFood) return this.restAction(() => Rest.eat(t.dataset.restFood));
+    });
     setInterval(() => {
       if (document.getElementById("view-forge")?.classList.contains("active")) this.tickForgeJob();
       SceneMenus.syncProfBadge();
+      if (GameState.player) this.tickRest();
     }, 1000);
     document.getElementById("story-panel-body")?.addEventListener("click", (e) => {
       const btn = e.target.closest("#btn-story-continue");
@@ -22104,14 +22351,14 @@ const UI = {
     if (!combatView) return;
     const first = !this._combatPageOpen;
     if (first) {
-      const views = ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "merchant", "hunt", "forge", "dailies", "dungeons", "worldboss", "arena"];
+      const views = ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "merchant", "hunt", "forge", "dailies", "dungeons", "worldboss", "arena", "rest"];
       this._returnView = views.find(id => document.getElementById("view-" + id)?.classList.contains("active")) || "home";
       const sheet = document.getElementById("home-sheet");
       this._returnSheet = !!(sheet && !sheet.hidden && sheet.classList.contains("open"));
     }
     this._combatPageOpen = true;
     this.closeHomeSheet();
-    ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "merchant", "hunt", "forge", "dailies", "dungeons", "worldboss", "arena"].forEach(id => {
+    ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "merchant", "hunt", "forge", "dailies", "dungeons", "worldboss", "arena", "rest"].forEach(id => {
       document.getElementById("view-" + id)?.classList.remove("active");
     });
     combatView.classList.add("active");
@@ -22723,6 +22970,87 @@ const UI = {
     return `<span class="${have >= n ? "ok" : "lack"}">${this.escapeHtml(name)} ${have}/${n}</span>`;
   },
 
+  renderRest() {
+    const root = document.getElementById("rest-root");
+    const p = GameState.player;
+    if (!root || !p || typeof Rest === "undefined") return;
+    Rest.tick();
+    Rest.seenDone();
+    const r = Rest.active();
+    const left = Rest.left();
+    const b = Rest.buffs();
+    const art = (name) => Art.named(name);
+    const hp = Math.round(p.health / Math.max(1, p.maxHealth) * 100);
+    const en = Math.round(p.energy / Math.max(1, p.maxEnergy) * 100);
+    const buffs = [];
+    if (b.rested && b.rested.fights > 0) buffs.push(`<span class="rest-buff is-rested">Отдохнувший: +5% урона, +10% опыта · ${b.rested.fights} боёв</span>`);
+    if (b.food && b.food.fights > 0 && TAVERN_FOOD[b.food.id]) buffs.push(`<span class="rest-buff">${this.escapeHtml(TAVERN_FOOD[b.food.id].name)} · ${b.food.fights} боёв</span>`);
+    let hearth;
+    if (r) {
+      const m = REST_MODES[r.mode];
+      const pct = Math.min(100, Math.round((1 - left / m.sec) * 100));
+      hearth = `<div class="rest-timer"><div class="name">${this.escapeHtml(m.name)}</div>
+        <div class="bar"><i id="rest-bar" style="width:${pct}%"></i></div>
+        <div class="left" id="rest-left">Осталось ${Forge.fmtTime(left)}</div>
+        <p class="rest-note">Если пойти в бой, отдых прервётся и засчитается только прошедшая часть.</p></div>`;
+    } else {
+      hearth = `<div class="rest-modes">${Object.entries(REST_MODES).map(([id, m]) => `<button type="button" class="rest-mode" data-rest="${id}">
+        <b>${this.escapeHtml(m.name)}</b><span>${Forge.fmtTime(m.sec)} · ${m.pct >= 1 ? "полное восстановление" : Math.round(m.pct * 100) + "% здоровья и энергии"}${m.buff ? " · бафф «Отдохнувший»" : ""}</span></button>`).join("")}</div>`;
+    }
+    const roomLeft = Rest.roomLeft();
+    const free = Rest.lodgingFree();
+    root.innerHTML = `
+      <div class="rest-head">
+        <button type="button" class="btn-back-view" data-rest-back>Назад</button>
+        <h2>Отдых в таверне</h2>
+      </div>
+      <div class="rest-vitals">
+        <div><span>Здоровье</span><b>${Math.round(p.health)} / ${p.maxHealth}</b><i style="width:${hp}%"></i></div>
+        <div><span>Энергия</span><b>${Math.round(p.energy)} / ${p.maxEnergy}</b><i class="en" style="width:${en}%"></i></div>
+        <div><span>Выносливость</span><b>${Hunt.stamina()} / ${Hunt.staminaMax()}</b><i class="st" style="width:${Math.round(Hunt.stamina() / Math.max(1, Hunt.staminaMax()) * 100)}%"></i></div>
+      </div>
+      ${buffs.length ? `<div class="rest-buffs">${buffs.join("")}</div>` : ""}
+      <p class="rest-flash" id="rest-flash">${this.escapeHtml(this._restFlash || "")}</p>
+      <h3 class="rest-title"><img alt="" src="${art("ui_rest.webp")}" onerror="this.classList.add('art-failed')">Очаг</h3>
+      ${hearth}
+      <h3 class="rest-title"><img alt="" src="${art("item_rest_room.webp")}" onerror="this.classList.add('art-failed')">Комната наверху</h3>
+      <div class="rest-row"><p>Сразу полное здоровье и энергия. Осталось сегодня: ${roomLeft} из ${REST_ROOM_PER_DAY}.</p>
+        <button type="button" class="btn-primary" data-rest-room ${roomLeft ? "" : "disabled"}>${Rest.roomPrice()} зол.</button></div>
+      <h3 class="rest-title"><img alt="" src="${art("item_rest_lodging.webp")}" onerror="this.classList.add('art-failed')">Ночлег</h3>
+      <div class="rest-row"><p>+${REST_LODGING_STAMINA} выносливости охоты. ${free ? "Сегодня бесплатно." : "Бесплатный ночлег завтра, сейчас за эфирит."}</p>
+        <button type="button" class="btn-primary" data-rest-lodging="${free ? "free" : "paid"}">${free ? "Бесплатно" : REST_LODGING_ETHERIT + " эфирита"}</button></div>
+      <h3 class="rest-title">Кухня</h3>
+      <p class="rest-note">Одно блюдо за раз, действует ${FOOD_FIGHTS} боёв. Новое блюдо заменяет прежнее.</p>
+      <div class="rest-food">${Object.entries(TAVERN_FOOD).map(([id, f]) => `<button type="button" class="rest-dish${b.food && b.food.id === id ? " is-on" : ""}" data-rest-food="${id}">
+        <img alt="" src="${Art.file("item", id)}" onerror="this.classList.add('art-failed')">
+        <b>${this.escapeHtml(f.name)}</b><span>${this.escapeHtml(f.desc)}</span><em>${Rest.foodPrice(id)} зол.</em></button>`).join("")}</div>
+    `;
+  },
+
+  tickRest() {
+    if (typeof Rest === "undefined") return;
+    const was = !!Rest.active();
+    Rest.tick();
+    if (!document.getElementById("view-rest")?.classList.contains("active")) return;
+    if (was && !Rest.active()) { this.renderRest(); return; }
+    const r = Rest.active();
+    const bar = document.getElementById("rest-bar");
+    const label = document.getElementById("rest-left");
+    if (!r || !bar || !label) return;
+    const m = REST_MODES[r.mode];
+    const left = Rest.left();
+    bar.style.width = Math.min(100, Math.round((1 - left / m.sec) * 100)) + "%";
+    label.textContent = "Осталось " + Forge.fmtTime(left);
+  },
+
+  restAction(fn) {
+    const res = fn();
+    this._restFlash = res.message;
+    this.addLog(res.message);
+    this.renderPlayerPanel();
+    this.renderRest();
+  },
+
   renderForgeMats() {
     const art = (id) => `<img class="art" alt="" src="${Art.file("item", id)}" data-fallback="${Art.named("item_minor_shard.webp")}" onerror="if(this.dataset.fallback&&this.src.indexOf('item_minor_shard')<0){this.src=this.dataset.fallback}else{this.classList.add('art-failed')}">`;
     let html = `<p class="forge-hint">Материалы и сплавы хранятся в кузне и не занимают ячейки рюкзака.</p><p class="forge-hint">Ступень 1: закалите ресурсы зон в материалы. Материалы нужны для эпических и легендарных вещей, а из них плавят сплавы.</p>`;
@@ -23040,7 +23368,7 @@ const UI = {
       this.showCombatPage();
       return;
     }
-    const views = ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "merchant", "hunt", "forge", "dailies", "dungeons", "worldboss", "arena"];
+    const views = ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "merchant", "hunt", "forge", "dailies", "dungeons", "worldboss", "arena", "rest"];
     if (!views.includes(name)) name = "home";
     views.forEach(id => {
       document.getElementById(`view-${id}`)?.classList.toggle("active", id === name);
@@ -23067,6 +23395,7 @@ const UI = {
     }
     if (name === "pantheon" && typeof Pantheon !== "undefined") Pantheon.open();
     if (name === "arena" && typeof Arena !== "undefined") Arena.open();
+    if (name === "rest") { this._restFlash = ""; this.renderRest(); }
     if (name === "worldboss" && typeof DailyUi !== "undefined") {
       DailyUi.renderWorldBoss();
       if (typeof WorldBoss !== "undefined") WorldBoss.refresh();
