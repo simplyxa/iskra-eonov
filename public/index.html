@@ -4041,7 +4041,7 @@ html.reduce-motion .pf-frame { animation: none !important; }
 }
 .stats-panel { margin: 0.4rem 0 0.8rem; }
 .st-group { display: flex; align-items: center; gap: 7px; margin: 12px 0 6px; font-size: 0.82rem; letter-spacing: 0.06em; text-transform: uppercase; color: #e8d5a3; }
-.st-group span { font-size: 0.95rem; }
+.st-group img { width: 28px; height: 28px; border-radius: 8px; object-fit: cover; box-shadow: 0 0 0 1px rgba(212,162,74,0.45), 0 0 8px rgba(212,162,74,0.2); }
 .st-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
 .st-tile, .st-bar-tile { display: flex; gap: 9px; align-items: center; padding: 8px 9px; border-radius: 12px; min-width: 0;
   background: linear-gradient(180deg, rgba(24,30,32,0.95), rgba(12,16,18,0.95)); border: 1px solid rgba(212,162,74,0.18); }
@@ -26182,19 +26182,19 @@ const UI = {
         <div class="st-copy"><div class="st-k">${esc(name)}</div><div class="st-v">${value}</div><div class="st-note">${note}</div></div></div>`;
     const fmt = (n) => (Math.round(n * 10) / 10).toString().replace(".", ",");
     return `<div class="stats-panel">
-      <h3 class="st-group"><span>⚔</span>Атака</h3>
+      <h3 class="st-group"><img alt="" src="${Art.named("ui_branch_might.webp")}" onerror="this.classList.add('art-failed')">Атака</h3>
       <div class="st-grid">
         ${tile("ui_stat_power", "Сила", (p.power || 0) + add("power"), "Обычный удар ≈ " + (p.power || 0) + " урона")}
         ${tile("ui_stat_accuracy", "Точность", (p.accuracy || 0) + add("accuracy"), myHit != null ? "Попадание по врагам зоны: " + myHit + "%" : "+2% к попаданию за очко")}
         ${tile("ui_stat_crit", "Крит", critCh + "% шанс · " + critDm + "% урона" + (critCh - 10 || critDmBonus ? ` <span class="bonus">(${[critCh - 10 ? "+" + (critCh - 10) + "%" : "", critDmBonus ? "+" + critDmBonus + "%" : ""].filter(Boolean).join(", ")})</span>` : ""), "Критический удар ≈ " + Math.floor((p.power || 0) * critDm / 100) + " урона вместо " + (p.power || 0), true)}
       </div>
-      <h3 class="st-group"><span>🛡</span>Защита</h3>
+      <h3 class="st-group"><img alt="" src="${Art.named("ui_branch_stout.webp")}" onerror="this.classList.add('art-failed')">Защита</h3>
       <div class="st-grid">
         ${tile("ui_stat_defense", "Защита", (p.vitality || 0) + add("vitality"), "−" + armor + " урона от каждого удара")}
         ${tile("ui_stat_speed", "Скорость", (p.speed || 0) + add("speed"), "Удар раз в " + fmt(period) + " с" + (foeHit != null ? " · враги попадают в " + foeHit + "%" : ""))}
         <div class="st-bar-tile is-wide"><div class="st-bar-head"><span>Здоровье</span><b id="stat-hp">${p.health} / ${p.maxHealth}</b></div><div class="st-bar is-hp"><i style="width:${hpPct}%"></i></div></div>
       </div>
-      <h3 class="st-group"><span>✦</span>Энергия</h3>
+      <h3 class="st-group"><img alt="" src="${Art.named("ui_branch_ether.webp")}" onerror="this.classList.add('art-failed')">Энергия</h3>
       <div class="st-grid">
         ${tile("ui_stat_will", "Воля", (p.will || 0) + add("will"), "+" + fmt(regen) + " энергии в секунду, +" + fmt(perHit) + " за удар")}
         <div class="st-bar-tile"><div class="st-bar-head"><span>Энергия</span><b id="stat-energy">${Math.floor(p.energy || 0)} / ${Math.round(p.maxEnergy || 0)}</b></div><div class="st-bar is-en"><i style="width:${enPct}%"></i></div></div>
