@@ -498,6 +498,9 @@ export async function handleWorldBoss(req, res, ctx) {
         level: body && body.level,
         now,
       });
+      if (result.ok && result.killed && ctx.onEvent) {
+        try { await ctx.onEvent({ kind: "boss_kill", playerId, name: body && body.name }); } catch { /* ignore */ }
+      }
       return send(req, res, result.ok ? 200 : (result.status || 400), result);
     }
     const result = await claimKillReward(store, { playerId, now });
