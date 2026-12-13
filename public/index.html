@@ -3538,6 +3538,38 @@ html.reduce-motion .scene-menu-card { transition: none; }
 .wb-actions .btn-primary, .wb-actions .btn-quiet { flex: 1 1 0; min-width: 0; }
 .ar-head h2 { margin: 0.1rem 0 0.2rem; font-size: 1.15rem; color: #e8efe8; }
 .ar-kicker { margin: 0; font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: #d4a24a; }
+.ar-emb { --c1: #8a949a; --c2: #3a4246; position: relative; flex: none; display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, var(--c1), var(--c2) 75%); box-shadow: 0 0 0 2px var(--c1), 0 0 0 3px rgba(0,0,0,0.6), 0 0 8px var(--c1); }
+.ar-emb img { width: 80%; height: 80%; border-radius: 50%; object-fit: cover; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.5); }
+.ar-emb.is-xs { width: 22px; height: 22px; box-shadow: 0 0 0 1.5px var(--c1); }
+.ar-emb.is-sm { width: 34px; height: 34px; }
+.ar-emb.is-lg { width: 70px; height: 70px; box-shadow: 0 0 0 3px var(--c1), 0 0 0 5px rgba(0,0,0,0.6), 0 0 16px var(--c1); }
+.ar-emb.t-recruit { --c1: #8a949a; --c2: #2c3235; }
+.ar-emb.t-bronze { --c1: #c27a3e; --c2: #4a2a12; }
+.ar-emb.t-silver { --c1: #d6e0e8; --c2: #4c5660; }
+.ar-emb.t-gold { --c1: #ffd15c; --c2: #6a4a10; }
+.ar-emb.t-ether { --c1: #4fe0d6; --c2: #0e3c3a; }
+.ar-emb.t-legend { --c1: #ff7a5c; --c2: #4a1408; animation: ar-legend 2.4s ease-in-out infinite; }
+@keyframes ar-legend { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.3) saturate(1.2); } }
+.ar-rank { display: flex; gap: 14px; align-items: center; margin: 0.7rem 0 0.4rem; padding: 12px 14px; border-radius: 14px;
+  background: linear-gradient(135deg, rgba(36,26,14,0.92), rgba(10,16,18,0.95) 65%); border: 1px solid rgba(212,162,74,0.45); }
+.ar-rank-copy { flex: 1; min-width: 0; }
+.ar-rank-k { font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase; color: #8b9799; }
+.ar-rank-name { font-size: 1.2rem; font-weight: 800; color: #f0d48a; }
+.ar-rank.t-silver .ar-rank-name { color: #e6eef5; } .ar-rank.t-bronze .ar-rank-name { color: #e0a070; }
+.ar-rank.t-ether .ar-rank-name { color: #7ff0e6; } .ar-rank.t-legend .ar-rank-name { color: #ff9a7a; } .ar-rank.t-recruit .ar-rank-name { color: #c5d0d2; }
+.ar-rank-bar { height: 6px; margin: 5px 0 4px; border-radius: 3px; overflow: hidden; background: rgba(255,255,255,0.08); }
+.ar-rank-bar i { display: block; height: 100%; background: linear-gradient(90deg, #2bb6ac, #e0b050); }
+.ar-rank-next { font-size: 0.7rem; color: #aab5b8; }
+.ar-rank-rew { font-size: 0.7rem; color: #9ee0b8; margin-top: 2px; }
+.ar-board li .ar-emb { margin: 0; }
+.ar-ranks { display: grid; gap: 5px; }
+.ar-rank-row { display: grid; grid-template-columns: 26px 1fr auto; grid-template-rows: auto auto; column-gap: 8px; align-items: center; padding: 6px 9px; border-radius: 10px; background: rgba(15,24,27,0.7); border: 1px solid rgba(120,150,150,0.18); font-size: 0.76rem; }
+.ar-rank-row .ar-emb { grid-row: 1 / 3; }
+.ar-rank-row b { color: #e8eef0; }
+.ar-rank-row span { color: #8b9799; text-align: right; }
+.ar-rank-row em { grid-column: 2 / 4; font-style: normal; font-size: 0.66rem; color: #9ab0b3; }
+.ar-rank-row.is-me { border-color: #d4a24a; background: rgba(212,162,74,0.1); }
 .ar-me { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; margin: 0.7rem 0; }
 .ar-me div { background: rgba(15, 24, 27, 0.8); border: 1px solid rgba(212, 162, 74, 0.25); border-radius: 10px; padding: 0.45rem 0.3rem; text-align: center; }
 .ar-me b { display: block; font-size: 1.05rem; color: #f0d58a; font-variant-numeric: tabular-nums; }
@@ -3550,7 +3582,7 @@ html.reduce-motion .scene-menu-card { transition: none; }
 .ar-note { color: #c9a35a; font-size: 0.85rem; min-height: 1.2em; }
 .ar-title { margin: 1rem 0 0.3rem; font-size: 0.95rem; color: #e8efe8; }
 .ar-board { list-style: none; margin: 0; padding: 0; }
-.ar-board li { display: grid; grid-template-columns: 2rem 1fr auto; gap: 0.5rem; padding: 0.35rem 0.1rem; border-bottom: 1px solid rgba(120, 150, 150, 0.15); font-size: 0.9rem; }
+.ar-board li { display: grid; grid-template-columns: 2rem 22px 1fr auto; align-items: center; gap: 0.5rem; padding: 0.35rem 0.1rem; border-bottom: 1px solid rgba(120, 150, 150, 0.15); font-size: 0.9rem; }
 .ar-board .rk { color: #d4a24a; font-variant-numeric: tabular-nums; }
 .ar-board .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #e8efe8; }
 .ar-board .sc { color: #9aa7ab; font-variant-numeric: tabular-nums; }
@@ -15851,6 +15883,26 @@ const WorldBoss = {
   }
 };
 
+// Ранги арены (те же, что на сервере в src/arena.js): по рейтингу, выше ранг — больше награда за победу
+const ARENA_RANKS = [
+  { id: "recruit", name: "Новобранец", min: 0, goldMul: 1, etherit: 1 },
+  { id: "bronze", name: "Бронза", min: 1100, goldMul: 1.15, etherit: 1 },
+  { id: "silver", name: "Серебро", min: 1250, goldMul: 1.3, etherit: 2 },
+  { id: "gold", name: "Золото", min: 1400, goldMul: 1.5, etherit: 2 },
+  { id: "ether", name: "Эфир", min: 1600, goldMul: 1.75, etherit: 3 },
+  { id: "legend", name: "Легенда", min: 1800, goldMul: 2, etherit: 3 }
+];
+function arenaRank(rating) {
+  const r = Number(rating) || 0;
+  let out = ARENA_RANKS[0];
+  ARENA_RANKS.forEach((t) => { if (r >= t.min) out = t; });
+  return out;
+}
+function arenaEmblem(rating, size) {
+  const t = arenaRank(rating);
+  return `<span class="ar-emb t-${t.id}${size ? " is-" + size : ""}" title="${t.name}"><img alt="" src="${Art.named("ui_arena.webp")}" onerror="this.classList.add('art-failed')"></span>`;
+}
+
 const Arena = {
   data: null,
   busy: false,
@@ -15928,6 +15980,7 @@ const Arena = {
         <h2>Арена</h2>
         <p class="meta">Вы сражаетесь с копией героя другого игрока, ею управляет ИИ. Побеждайте, чтобы расти в рейтинге.</p>
       </div>
+      ${me ? this.rankCardHtml(me.rating) : ""}
       ${me ? `<div class="ar-me">
         <div><b>${me.rating}</b><span>Рейтинг</span></div>
         <div><b>${me.rank}</b><span>Место</span></div>
@@ -15937,12 +15990,32 @@ const Arena = {
       <p class="ar-note" id="arena-note">${this.esc(this.needPlayer ? "Сохраните героя в облаке, чтобы выходить на арену." : this.note)}</p>
       ${opps.length ? `<h3 class="ar-title">Соперники</h3>${opps.map((o) => `
         <div class="ar-opp">
-          <div class="ar-info"><div class="ar-name">${this.esc(o.name)}</div><div class="ar-sub">${this.esc(cn(o))} · ур. ${o.level} · рейтинг ${o.rating}</div></div>
+          ${arenaEmblem(o.rating, "sm")}
+          <div class="ar-info"><div class="ar-name">${this.esc(o.name)}</div><div class="ar-sub">${this.esc(cn(o))} · ур. ${o.level} · ${this.esc(arenaRank(o.rating).name)} ${o.rating}</div></div>
           <button type="button" class="btn-primary" data-arena-fight="${this.esc(o.id)}" ${this.busy || left <= 0 || Combat.isActive ? "disabled" : ""}>В бой</button>
         </div>`).join("")}` : ""}
-      ${top.length ? `<h3 class="ar-title">Лучшие бойцы</h3><ol class="ar-board">${top.map((h, i) => `<li><span class="rk">${i + 1}</span><span class="nm">${this.esc(h.name)}</span><span class="sc">${h.rating}</span></li>`).join("")}</ol>` : ""}
-      <p class="meta" style="margin-top:0.8rem">Пять боёв в день, счёт идёт по полуночи Иерусалима. Победа даёт золото и эфирит, поражение небольшое золото.</p>
+      ${top.length ? `<h3 class="ar-title">Лучшие бойцы</h3><ol class="ar-board">${top.map((h, i) => `<li><span class="rk">${i + 1}</span>${arenaEmblem(h.rating, "xs")}<span class="nm">${this.esc(h.name)}</span><span class="sc">${h.rating}</span></li>`).join("")}</ol>` : ""}
+      <h3 class="ar-title">Ранги арены</h3>
+      <div class="ar-ranks">${ARENA_RANKS.map((t) => `<div class="ar-rank-row${me && arenaRank(me.rating).id === t.id ? " is-me" : ""}">${arenaEmblem(t.min, "xs")}<b>${t.name}</b><span>от ${t.min || 0}</span><em>×${String(t.goldMul).replace(".", ",")} золота · ${t.etherit} эф.</em></div>`).join("")}</div>
+      <p class="meta" style="margin-top:0.8rem">Пять боёв в день, счёт идёт по полуночи Иерусалима. Победа даёт золото и эфирит (больше на высоких рангах), поражение небольшое золото. За ранги открываются рамки портрета.</p>
     `;
+  },
+
+  rankCardHtml(rating) {
+    const t = arenaRank(rating);
+    const i = ARENA_RANKS.indexOf(t);
+    const next = ARENA_RANKS[i + 1];
+    const pct = next ? Math.max(0, Math.min(100, Math.round((rating - t.min) / (next.min - t.min) * 100))) : 100;
+    return `<div class="ar-rank t-${t.id}">
+      ${arenaEmblem(rating, "lg")}
+      <div class="ar-rank-copy">
+        <div class="ar-rank-k">Ранг арены</div>
+        <div class="ar-rank-name">${this.esc(t.name)}</div>
+        <div class="ar-rank-bar"><i style="width:${pct}%"></i></div>
+        <div class="ar-rank-next">${next ? "До ранга «" + this.esc(next.name) + "»: " + (next.min - rating) + " рейтинга" : "Высший ранг арены"}</div>
+        <div class="ar-rank-rew">Победа: ×${String(t.goldMul).replace(".", ",")} золота, ${t.etherit} эфирита</div>
+      </div>
+    </div>`;
   },
 
   enemyFrom(opp) {
@@ -16056,11 +16129,12 @@ const Arena = {
     }
     const sign = body.delta > 0 ? "+" : "";
     this._keepNote = true;
+    if (body.rankUp && typeof UI !== "undefined") UI.addLog("Новый ранг арены: «" + body.rankUp + "».");
     this.note = (body.tooFast ? "Бой слишком короткий, он аннулирован без изменения рейтинга. " : "") + (body.tooFast ? "" : (won && body.won ? "Победа! " : "Поражение. ")) + "Рейтинг " + body.rating + " (" + sign + body.delta + ").";
     if (typeof RewardPopup !== "undefined" && body.rewardList && body.rewardList.length) {
       RewardPopup.show({
         title: body.won ? "Победа на арене" : "Бой на арене окончен",
-        lead: "Рейтинг " + body.rating + " (" + sign + body.delta + ")",
+        lead: (body.rankUp ? "Новый ранг арены: «" + body.rankUp + "»! " : "") + "Рейтинг " + body.rating + " (" + sign + body.delta + ")",
         items: body.rewardList
       });
     }

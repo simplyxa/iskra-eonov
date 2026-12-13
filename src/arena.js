@@ -16,6 +16,23 @@ export const ARENA = {
   rewardLoss: (level) => ({ gold: 25 + level * 2, etherit: 0 }),
 };
 
+// Ранги арены по рейтингу. Чем выше ранг, тем больше награда за победу.
+export const ARENA_RANKS = [
+  { id: "recruit", name: "Новобранец", min: 0, goldMul: 1, etherit: 1 },
+  { id: "bronze", name: "Бронза", min: 1100, goldMul: 1.15, etherit: 1 },
+  { id: "silver", name: "Серебро", min: 1250, goldMul: 1.3, etherit: 2 },
+  { id: "gold", name: "Золото", min: 1400, goldMul: 1.5, etherit: 2 },
+  { id: "ether", name: "Эфир", min: 1600, goldMul: 1.75, etherit: 3 },
+  { id: "legend", name: "Легенда", min: 1800, goldMul: 2, etherit: 3 },
+];
+
+export function arenaRank(rating) {
+  const r = Number(rating) || 0;
+  let out = ARENA_RANKS[0];
+  for (const t of ARENA_RANKS) if (r >= t.min) out = t;
+  return out;
+}
+
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, Number.isFinite(Number(v)) ? Number(v) : lo));
 const EFFECT_KEYS = ["weaken", "slow", "blind", "dot", "shield", "mark", "markDamage", "stun", "evade", "heal", "critBonus", "energy", "bleed", "resist", "nextDamageBonus", "hits"];
 
@@ -292,9 +309,14 @@ export async function finishFight(store, { playerId, fightId, won, now }) {
     const idx = (await store.top(3)).findIndex((f) => f.playerId === playerId);
     if (idx >= 0) enteredTop = idx + 1;
   }
-  const rewards = win ? ARENA.rewardWin(level) : ARENA.rewardLoss(level);
+  // награда за победу зависит от ранга до боя
+  const tierBefore = arenaRank(fight.myRating);
+  const tierAfter = arenaRank(res.rating);
+  const base = win ? ARENA.rewardWin(level) : ARENA.rewardLoss(level);
+  const rewards = win ? { gold: Math.round(base.gold * tierBefore.goldMul), etherit: tierBefore.etherit } : base;
+  const rankUp = win && ARENA_RANKS.indexOf(tierAfter) > ARENA_RANKS.indexOf(tierBefore) ? tierAfter.name : "";
   const view = await getArena(store, { playerId, now: n });
-  return { ok: true, won: win, tooFast: false, delta: res.delta, rating: res.rating, rewards, view, enteredTop, name: me ? me.name : "" };
+  return { ok: true, won: win, tooFast: false, delta: res.delta, rating: res.rating, rewards, view, enteredTop, rankUp, name: me ? me.name : "" };
 }
 
 // ---------- HTTP ----------
@@ -324,6 +346,9 @@ export async function handleArena(req, res, ctx) {
     const r = await finishFight(store, { playerId, fightId: body.fightId, won: body.won === true });
     if (r.ok && r.enteredTop && ctx.onEvent) {
       try { await ctx.onEvent({ kind: "arena_top", playerId, name: r.name, detail: r.enteredTop + "-е" }); } catch { /* лента не должна ломать бой */ }
+    }
+    if (r.ok && r.rankUp && ARENA_RANKS.findIndex((t) => t.name === r.rankUp) >= 3 && ctx.onEvent) {
+      try { await ctx.onEvent({ kind: "arena_rank", playerId, name: r.name, detail: r.rankUp }); } catch { /* ignore */ }
     }
     return reply(r);
   }
