@@ -1384,6 +1384,43 @@ html.reduce-motion .fighter-enemy.is-telegraph .fighter-art-wrap { animation: no
 .bag-cell.r-legendary { box-shadow: inset 0 0 0 2px rgba(212,162,74,0.9), 0 0 10px rgba(212,162,74,0.3); }
 .bc-count, .bc-plus { position: absolute; right: 3px; bottom: 2px; font-size: 0.68rem; font-weight: 700; color: #fff; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
 .bc-plus { left: 4px; right: auto; top: 2px; bottom: auto; color: #e8d5a3; }
+/* свечение усиленных вещей (как у кнопки «+» в шапке): бронза +10, серебро +15, золото +20 */
+.plus-bronze { --pg-ring: rgba(232, 160, 92, 0.85); --pg-glow: rgba(205, 127, 50, 0.55); --pg-glint: rgba(255, 214, 170, 0.6); --pg-text: #f2b27a; }
+.plus-silver { --pg-ring: rgba(226, 236, 244, 0.9); --pg-glow: rgba(176, 196, 214, 0.6); --pg-glint: rgba(255, 255, 255, 0.75); --pg-text: #e6eef5; }
+.plus-gold { --pg-ring: rgba(255, 214, 102, 0.95); --pg-glow: rgba(255, 184, 40, 0.7); --pg-glint: rgba(255, 246, 200, 0.85); --pg-text: #ffd866; }
+.bag-cell.plus-glow, .eq-slot.plus-glow { position: relative; overflow: hidden; box-shadow: 0 0 10px var(--pg-glow), inset 0 0 0 1px var(--pg-ring); }
+.bag-cell.plus-glow::before, .eq-slot.plus-glow::before {
+  content: ""; position: absolute; inset: 1px; border-radius: inherit; pointer-events: none; z-index: 2;
+  box-shadow: inset 0 0 0 1.5px var(--pg-ring), inset 0 0 10px var(--pg-glow);
+  animation: plus-glow-pulse 3.6s ease-in-out infinite;
+}
+.bag-cell.plus-glow::after, .eq-slot.plus-glow::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3;
+  background: linear-gradient(115deg, transparent 0%, transparent 38%, rgba(255, 255, 255, 0) 44%, var(--pg-glint) 50%, rgba(255, 255, 255, 0) 56%, transparent 62%, transparent 100%);
+  background-size: 220% 100%; background-position: 120% 0; mix-blend-mode: screen; opacity: 0;
+  animation: plus-glow-glint 4.8s ease-in-out infinite;
+}
+.plus-silver.bag-cell::after, .plus-silver.eq-slot::after { animation-duration: 4s; }
+.plus-gold.bag-cell, .plus-gold.eq-slot { box-shadow: 0 0 14px var(--pg-glow), inset 0 0 0 1px var(--pg-ring); }
+.plus-gold.bag-cell::before, .plus-gold.eq-slot::before { animation-duration: 2.6s; }
+.plus-gold.bag-cell::after, .plus-gold.eq-slot::after { animation-duration: 3.2s; }
+.bag-cell.plus-glow .bc-plus { color: var(--pg-text); text-shadow: 0 0 4px var(--pg-glow), 0 1px 2px #000; z-index: 4; }
+img.plus-glow { border-radius: 10px; animation: plus-glow-img 3.6s ease-in-out infinite; }
+img.plus-gold { animation-duration: 2.6s; }
+@keyframes plus-glow-pulse {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+@keyframes plus-glow-glint {
+  0%, 70%, 100% { background-position: 120% 0; opacity: 0; }
+  76% { opacity: 1; }
+  86% { background-position: -20% 0; opacity: 0; }
+}
+@keyframes plus-glow-img {
+  0%, 100% { box-shadow: 0 0 0 1.5px var(--pg-ring), 0 0 6px var(--pg-glow); }
+  50% { box-shadow: 0 0 0 2px var(--pg-ring), 0 0 16px var(--pg-glow); }
+}
+html.reduce-motion .plus-glow, html.reduce-motion .plus-glow::before, html.reduce-motion .plus-glow::after { animation: none; }
 .bc-mark { position: absolute; right: 3px; top: 1px; font-size: 0.62rem; text-shadow: 0 1px 2px #000; }
 .bc-mark.is-up { color: #5fe0a0; }
 .bc-mark.is-down { color: #ff7a66; }
@@ -11848,11 +11885,11 @@ const Forge = {
   craftRarity: "common",
   selectedId: null,
   flash: null,
-  FAIL_PCT: [0, 0, 0, 0, 8, 15, 25, 35, 45, 55, 65],
+  FAIL_PCT: [0, 0, 0, 0, 8, 15, 25, 35, 45, 55, 65, 66, 68, 70, 72, 74, 76, 78, 80, 82, 85],
   CRAFT_MATS: { common: 3, uncommon: 5, rare: 8, epic: 12, legendary: 18, mythic: 24 },
   CRAFT_ETHER: { common: 0, uncommon: 0, rare: 1, epic: 2, legendary: 5, mythic: 10 },
   CRAFT_GOLD_MUL: { common: 6, uncommon: 12, rare: 22, epic: 40, legendary: 70, mythic: 120 },
-  PLUS_CAP: 10,
+  PLUS_CAP: 20,
 
   // ---- уровень кузни (у каждого героя свой) ----
   state() {
@@ -12147,8 +12184,8 @@ const Forge = {
     const plus = Math.max(1, nextPlus | 0);
     const lv = Math.max(1, def.level || 1);
     const gold = Math.round(8 * plus * lv * (0.5 + plus * 0.06));
-    const etherit = plus <= 2 ? 0 : (plus <= 4 ? 1 : (plus <= 6 ? 2 : (plus === 7 ? 3 : (plus === 8 ? 5 : (plus === 9 ? 7 : 10)))));
-    const fail = this.FAIL_PCT[plus] != null ? this.FAIL_PCT[plus] : 65;
+    const etherit = plus <= 2 ? 0 : (plus <= 4 ? 1 : (plus <= 6 ? 2 : (plus === 7 ? 3 : (plus === 8 ? 5 : (plus === 9 ? 7 : 10 + (plus - 10) * 2)))));
+    const fail = this.FAIL_PCT[plus] != null ? this.FAIL_PCT[plus] : 85;
     return { gold, etherit, fail, plus };
   },
 
@@ -12777,12 +12814,14 @@ const Hunt = {
   },
 
   applyPlus(bonus, plus) {
-    const p = Math.max(0, Math.min((typeof Forge !== "undefined" && Forge.PLUS_CAP) || 10, plus | 0));
+    const p = Math.max(0, Math.min((typeof Forge !== "undefined" && Forge.PLUS_CAP) || 20, plus | 0));
     if (!p) return { ...bonus };
+    // до +10 по 8% за ступень, дальше по 6%: +10 = +80%, +20 = +140%
+    const gain = 0.08 * Math.min(10, p) + 0.06 * Math.max(0, p - 10);
     const out = {};
     Object.entries(bonus || {}).forEach(([k, v]) => {
-      if (k === "crit") out[k] = Math.round(v * (1 + 0.08 * p) * 1000) / 1000;
-      else out[k] = Math.max(Number(v) || 0, Math.round((Number(v) || 0) * (1 + 0.08 * p)));
+      if (k === "crit") out[k] = Math.round(v * (1 + gain) * 1000) / 1000;
+      else out[k] = Math.max(Number(v) || 0, Math.round((Number(v) || 0) * (1 + gain)));
     });
     return out;
   },
@@ -12967,7 +13006,7 @@ const Hunt = {
     const def = Game.itemDef(itemId);
     if (!def || !def.slot) return { ok: false, message: "Это нельзя усилить" };
     const plus = def.plus || 0;
-    const cap = (typeof Forge !== "undefined" && Forge.PLUS_CAP) || 10;
+    const cap = (typeof Forge !== "undefined" && Forge.PLUS_CAP) || 20;
     if (plus >= cap) return { ok: false, message: "Уже максимальное усиление +" + cap };
     return { ok: true, def, plus, cost: this.enhanceCost(def, plus + 1) };
   },
@@ -16101,6 +16140,15 @@ const MERCHANT_OFFERS = [
   { id: "alloy", name: "Слиток сплава", desc: "Случайный сплав для мифической ковки.", etherit: 4, limit: 1 },
   { id: "chest", name: "Сундук торговца", desc: "Эпическая вещь, 20% шанс легендарной.", etherit: 15, limit: 1 }
 ];
+
+// свечение усиленных вещей: бронза с +10, серебро с +15, золото на +20
+function plusGlowClass(plus) {
+  const p = Number(plus) || 0;
+  if (p >= 20) return " plus-glow plus-gold";
+  if (p >= 15) return " plus-glow plus-silver";
+  if (p >= 10) return " plus-glow plus-bronze";
+  return "";
+}
 
 function rumorHash(str) {
   let h = 2166136261;
@@ -23761,7 +23809,7 @@ const UI = {
       }
       return `<div class="forge-item r-${rare}">
         <div class="row">
-          <img class="item-icon art" alt="" src="${Art.file("item", artId)}" data-fallback="${Art.named("item_minor_shard.webp")}" onerror="if(this.dataset.fallback&&this.src.indexOf('item_minor_shard')<0){this.src=this.dataset.fallback}else{this.classList.add('art-failed')}">
+          <img class="item-icon art${plusGlowClass(def.plus)}" alt="" src="${Art.file("item", artId)}" data-fallback="${Art.named("item_minor_shard.webp")}" onerror="if(this.dataset.fallback&&this.src.indexOf('item_minor_shard')<0){this.src=this.dataset.fallback}else{this.classList.add('art-failed')}">
           <div class="meta">
             <div class="name">${this.escapeHtml(def.name)}${worn ? " · на вас" : ""}</div>
             ${rareName ? `<span class="rare-tag r-${rare}">${this.escapeHtml(rareName)}</span>` : ""}${def.weaponClass ? `<span class="class-tag">${this.escapeHtml("Класс: " + classWeaponTitle(def.weaponClass))}</span>` : ""}
@@ -23787,7 +23835,7 @@ const UI = {
       Art.preload(Art.file("item", artId));
       return `<div class="forge-item r-${rare}">
         <div class="row">
-          <img class="item-icon art" alt="" src="${Art.file("item", artId)}" data-fallback="${Art.named("item_minor_shard.webp")}" onerror="if(this.dataset.fallback&&this.src.indexOf('item_minor_shard')<0){this.src=this.dataset.fallback}else{this.classList.add('art-failed')}">
+          <img class="item-icon art${plusGlowClass(def.plus)}" alt="" src="${Art.file("item", artId)}" data-fallback="${Art.named("item_minor_shard.webp")}" onerror="if(this.dataset.fallback&&this.src.indexOf('item_minor_shard')<0){this.src=this.dataset.fallback}else{this.classList.add('art-failed')}">
           <div class="meta">
             <div class="name">${this.escapeHtml(def.name)}</div>
             ${rareName ? `<span class="rare-tag r-${rare}">${this.escapeHtml(rareName)}</span>` : ""}${def.weaponClass ? `<span class="class-tag">${this.escapeHtml("Класс: " + classWeaponTitle(def.weaponClass))}</span>` : ""}
@@ -23837,7 +23885,7 @@ const UI = {
         const rare = itemRarity(id) || "common";
         const mark = Hunt.compareMark(id);
         for (let i = 0; i < Math.max(0, Math.trunc(Number(n) || 0)); i++) {
-          cells.push(`<button type="button" class="bag-cell r-${rare}" data-bag-item="${id}">${icon(id, def)}${def.plus ? `<span class="bc-plus">+${def.plus}</span>` : ""}${mark ? `<span class="bc-mark is-${mark}">${mark === "up" ? "▲" : "▼"}</span>` : ""}</button>`);
+          cells.push(`<button type="button" class="bag-cell r-${rare}${plusGlowClass(def.plus)}" data-bag-item="${id}">${icon(id, def)}${def.plus ? `<span class="bc-plus">+${def.plus}</span>` : ""}${mark ? `<span class="bc-mark is-${mark}">${mark === "up" ? "▲" : "▼"}</span>` : ""}</button>`);
         }
       });
       items.filter(([id, n]) => { const d = Game.itemDef(id); return d && d.type === "resource" && !d.forgeMat && n > 0 && /^[a-z0-9_]+$/.test(id); })
@@ -23939,7 +23987,7 @@ const UI = {
     }
     sh.hidden = false;
     sh.innerHTML = `<div class="bs-card r-${itemRarity(id) || "common"}">
-      <div class="bs-head"><img class="art" src="${this.bagArt(id, def)}" alt="" onerror="this.classList.add('art-failed')"><h3>${this.escapeHtml(def.name)}${n > 1 ? " ×" + n : ""}</h3></div>
+      <div class="bs-head"><img class="art${plusGlowClass(def.plus)}" src="${this.bagArt(id, def)}" alt="" onerror="this.classList.add('art-failed')"><h3>${this.escapeHtml(def.name)}${n > 1 ? " ×" + n : ""}</h3></div>
       ${body}
       <div class="bs-acts">${acts}<button type="button" class="btn-flee" data-action="bag-sheet-close">Закрыть</button></div>
     </div>`;
@@ -24321,7 +24369,7 @@ const UI = {
     if (typeof Hunt === "undefined" || !itemId) return "";
     const item = Game.itemDef(itemId);
     const chk = Hunt.canEnhance(itemId);
-    const cap = (typeof Forge !== "undefined" && Forge.PLUS_CAP) || 10;
+    const cap = (typeof Forge !== "undefined" && Forge.PLUS_CAP) || 20;
     if (chk.ok) {
       const cost = chk.cost;
       const ether = cost.etherit ? ", " + cost.etherit + " эф." : "";
@@ -24853,7 +24901,7 @@ const UI = {
       const desc = (item && item.description) || "";
       Art.preload(Art.file("item", artId));
       const rare = itemRarity(id);
-      return `<button type="button" class="eq-slot filled r-${rare}" data-eq-slot="${slot}" data-item="${this.escapeHtml(id)}" title="${this.escapeHtml(desc)}">
+      return `<button type="button" class="eq-slot filled r-${rare}${plusGlowClass(item && item.plus)}" data-eq-slot="${slot}" data-item="${this.escapeHtml(id)}" title="${this.escapeHtml(desc)}">
         <img class="art" src="${Art.file("item", artId)}" alt="" onerror="if(this.dataset.fallback&&this.src.indexOf('item_minor_shard')<0){this.src=this.dataset.fallback}else{this.classList.add('art-failed')}" data-fallback="${Art.named("item_minor_shard.webp")}">
         <span class="eq-name">${this.escapeHtml(name)}</span>
       </button>`;
