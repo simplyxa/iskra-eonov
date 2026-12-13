@@ -11586,6 +11586,8 @@ const HUNT_RESOURCES = {
   res_scrap_ether: { id: "res_scrap_ether", name: "Обломки эфира", description: "Общие обломки, которые остаются после разбора снаряжения.", type: "resource", stackable: true }
 };
 
+// сила и точность врагов охоты на каждый уровень зоны (подбиралось симуляцией боёв)
+const HUNT_TUNE = { pow: 3.0, acc: 1.0, miniPow: 0.4 };
 const HUNT_ZONES = [
   {
     id: "lower_streets",
@@ -12676,6 +12678,9 @@ const Hunt = {
     const base = ENEMIES[tpl.id];
     if (!base) return null;
     const under = Math.max(0, (zone.levelMin || 1) - this.playerLevel());
+    // враг подстраивается под уровень героя в пределах уровней зоны: пробивает его защиту и попадает
+    const refL = Math.max(zone.levelMin || 1, Math.min(zone.levelMax || ((zone.levelMin || 1) + 5), this.playerLevel()));
+    const powL = refL <= 20 ? refL : 20 + (refL - 20) * 0.55;
     const threat = under > 0 ? (1 + Math.min(0.55, under * 0.08)) : 1;
     const roleHp = mini ? 1.7 : (elite ? 1.28 : 1);
     const rolePow = mini ? 1.32 : (elite ? 1.18 : 1);
@@ -12693,9 +12698,9 @@ const Hunt = {
       name: tpl.name || base.name,
       maxHealth,
       health: maxHealth,
-      attack: Math.round((base.attack || base.power || 5) * powerScale),
-      power: Math.round((base.power || 5) * powerScale),
-      accuracy: Math.round((base.accuracy || 10) * (1 + (wave - 1) * 0.01) * (elite ? 1.06 : 1)),
+      attack: Math.round(((base.attack || base.power || 5) + powL * HUNT_TUNE.pow * (mini ? HUNT_TUNE.miniPow : 1)) * powerScale),
+      power: Math.round(((base.power || 5) + powL * HUNT_TUNE.pow * (mini ? HUNT_TUNE.miniPow : 1)) * powerScale),
+      accuracy: Math.round(((base.accuracy || 10) * 0.7 + refL * HUNT_TUNE.acc) * (1 + (wave - 1) * 0.01) * (elite ? 1.06 : 1)),
       speed: base.speed,
       energy: base.maxEnergy,
       shield: 0,
