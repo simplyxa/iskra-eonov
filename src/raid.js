@@ -365,8 +365,9 @@ export async function recordHit(store, { playerId, member, tier, damage, level, 
   if (ks.keys < 1) return fail(409, "no_keys", { nextKeyAt: nextKeyAt(ks) });
   const day = raidDay(t);
   const b = await ensureBoss(store, member, day, ti);
-  if (b.killedAt || b.hp <= 0) return fail(409, "boss_dead");
-  const dealt = Math.min(capped.damage, b.hp);
+  // личный урон засчитывается полностью, даже если Кронос уже повержен; здоровье Пантеона — до нуля
+  const dealt = capped.damage;
+  const toPool = Math.min(dealt, Math.max(0, b.hp));
   const prev = await store.getHit(member.pantheonId, day, ti, playerId);
   const hero = String(name || member.playerName || "Герой").trim().slice(0, 20) || "Герой";
   await store.upsertHit({
@@ -374,9 +375,9 @@ export async function recordHit(store, { playerId, member, tier, damage, level, 
     damage: (prev ? prev.damage : 0) + dealt, hits: (prev ? prev.hits : 0) + 1,
     chests: prev ? prev.chests : 0, killClaimed: prev ? prev.killClaimed : false,
   });
-  b.hp -= dealt;
+  b.hp -= toPool;
   let killed = false;
-  if (b.hp <= 0) {
+  if (b.hp <= 0 && !b.killedAt) {
     b.hp = 0;
     b.killedAt = t.toISOString();
     killed = true;

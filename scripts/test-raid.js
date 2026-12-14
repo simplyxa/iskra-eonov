@@ -80,3 +80,14 @@ assert.equal(dayReward(0, 999999, 3, false, 20).chests, 1);
 assert.equal(raidDay(new Date("2026-12-14T23:59:00Z")), "2026-12-14");
 assert.ok(chestNeed(4, 2) > chestNeed(0, 2));
 ok("legacy mask, day key");
+// после победы бить можно дальше: личный урон засчитывается, здоровье не уходит ниже нуля
+{
+  const m3 = { pantheonId: 9, pantheonName: "Тень", count: 1, playerName: "А" };
+  let tt = new Date("2026-12-20T05:00:00Z");
+  const a = await recordHit(store, { playerId: P, member: m3, tier: 0, damage: 300000, level: 20, name: "А", now: tt });
+  assert.ok(a.ok && a.killed); assert.equal(a.damage, 300000);
+  const b = await recordHit(store, { playerId: Q, member: m3, tier: 0, damage: 90000, level: 20, name: "Б", now: new Date(tt.getTime() + 60000) });
+  assert.ok(b.ok && !b.killed); assert.equal(b.damage, 90000);
+  assert.equal(b.view.tiers[0].hp, 0); assert.equal(b.view.tiers[0].myDamage, 90000);
+  ok("hits after kill count for chests");
+}
