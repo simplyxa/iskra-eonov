@@ -1445,9 +1445,14 @@ html.reduce-motion .plus-glow, html.reduce-motion .pg-fx::before, html.reduce-mo
 .bs-cost { display: flex; flex-direction: column; gap: 3px; margin-top: 0.5rem; font-size: 0.84rem; color: var(--text); }
 .bs-cost small { color: var(--text-muted); }
 .bs-cost .is-low { color: #ff8a70; }
-.bs-acts { display: flex; gap: 0.45rem; margin-top: 0.75rem; }
-.bs-acts > * { flex: 1; }
+.bs-acts { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.75rem; }
+.bs-acts > * { flex: 1 1 40%; }
+.bs-acts > .bs-drop { flex-basis: 100%; }
+.bs-stash { border-radius: 10px; border: 1px solid rgba(212,162,74,0.55); background: rgba(50,36,16,0.7); color: #f0d48a; padding: 0.55rem; }
+.bs-drop { display: flex; gap: 6px; flex-wrap: wrap; }
+.bs-drop > button { flex: 1 1 30%; }
 .bs-salvage { border-radius: 10px; border: 1px solid rgba(220,90,70,0.55); background: rgba(60,20,16,0.7); color: #ffd3c8; padding: 0.55rem; }
+.bs-salvage.is-all { background: rgba(110,26,20,0.85); }
 .bag-box { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: rgba(8,12,14,0.6); border: 1px solid rgba(212,162,74,0.28); }
 .bag-box.is-full { border-color: rgba(220,90,70,0.55); }
 .bag-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.82rem; color: #c5d0d2; }
@@ -13406,6 +13411,8 @@ const Hunt = {
 
   itemStillHeld(id) {
     if ((GameState.inventory[id] || 0) > 0) return true;
+    const st = GameState.player && GameState.player.stash;
+    if (st && (st[id] || 0) > 0) return true;
     const eq = GameState.player && GameState.player.equipment;
     return !!(eq && Object.values(eq).includes(id));
   },
@@ -18506,6 +18513,77 @@ const DailyUi = {
 };
 
 
+// Сундук: хранилище вещей и ресурсов, которые сейчас не нужны (лежит в GameState.player.stash)
+const STASH_CAP = 40;
+const Stash = {
+  box() {
+    const p = GameState.player;
+    if (!p) return {};
+    if (!p.stash || typeof p.stash !== "object") p.stash = {};
+    return p.stash;
+  },
+  // можно ли хранить: снаряжение и ресурсы рюкзака
+  storable(id) {
+    const def = Game.itemDef(id);
+    return !!(def && /^[a-z0-9_]+$/.test(id) && (def.slot || (def.type === "resource" && !def.forgeMat)));
+  },
+  // ячейки считаются как в рюкзаке: вещь снаряжения — ячейка, вид ресурса — ячейка
+  count() {
+    const box = this.box();
+    let n = 0;
+    Object.keys(box).forEach((id) => {
+      const def = Game.itemDef(id);
+      if (!def || !(box[id] > 0)) return;
+      n += def.slot ? Math.trunc(box[id]) : 1;
+    });
+    return n;
+  },
+  cap() { return STASH_CAP; },
+  put(id, amount) {
+    const inv = GameState.inventory;
+    const have = Math.trunc(Number(inv[id]) || 0);
+    if (!this.storable(id) || have <= 0) return { success: false, message: "Этот предмет нельзя положить в сундук" };
+    const def = Game.itemDef(id);
+    const eq = GameState.player && GameState.player.equipment;
+    if (def.slot && eq && Object.values(eq).includes(id) && have <= 1) return { success: false, message: "Сначала снимите предмет" };
+    const n = def.slot ? 1 : Math.max(1, Math.min(have, Math.trunc(amount || have)));
+    const box = this.box();
+    const needsSlot = def.slot || !(box[id] > 0);
+    if (needsSlot && this.count() >= this.cap()) return { success: false, message: "Сундук полон" };
+    inv[id] = have - n;
+    if (inv[id] <= 0) delete inv[id];
+    box[id] = (box[id] || 0) + n;
+    Game.save();
+    return { success: true, message: `«${def.name}» убрано в сундук` + (n > 1 ? ` (${n} шт.)` : "") };
+  },
+  take(id) {
+    const box = this.box();
+    const have = Math.trunc(Number(box[id]) || 0);
+    const def = Game.itemDef(id);
+    if (!def || have <= 0) return { success: false, message: "В сундуке этого нет" };
+    const n = def.slot ? 1 : have;
+    const needsSlot = def.slot || !(GameState.inventory[id] > 0);
+    if (needsSlot && typeof Hunt !== "undefined" && Hunt.inventoryFull()) return { success: false, message: "Рюкзак полон. Освободите ячейку." };
+    box[id] = have - n;
+    if (box[id] <= 0) delete box[id];
+    GameState.inventory[id] = (GameState.inventory[id] || 0) + n;
+    Game.save();
+    return { success: true, message: `«${def.name}» возвращено в рюкзак` + (n > 1 ? ` (${n} шт.)` : "") };
+  },
+  // выбросить ресурс из рюкзака
+  discard(id, amount) {
+    const inv = GameState.inventory;
+    const def = Game.itemDef(id);
+    const have = Math.trunc(Number(inv[id]) || 0);
+    if (!def || def.slot || have <= 0) return { success: false, message: "Нечего выбросить" };
+    const n = Math.max(1, Math.min(have, Math.trunc(amount || have)));
+    inv[id] = have - n;
+    if (inv[id] <= 0) delete inv[id];
+    Game.save();
+    return { success: true, message: `Выброшено: «${def.name}» ×${n}` };
+  }
+};
+
 // Основное состояние игры и логика
 
 const GameState = {
@@ -23388,6 +23466,18 @@ const UI = {
         return;
       }
       if (act === "equip") { this.handleUseItem(b.dataset.target); return; }
+      if (act === "stash-put" || act === "stash-take" || act === "drop") {
+        const t = b.dataset.target;
+        const r = act === "stash-put" ? Stash.put(t) : act === "stash-take" ? Stash.take(t) : Stash.discard(t, b.dataset.n === "all" ? 0 : Number(b.dataset.n));
+        this.addLog(r.message);
+        if (typeof showToast === "function") showToast(r.message);
+        this._dropAsk = false;
+        if (r.success) this.closeBagSheet();
+        this.renderPlayerPanel();
+        this.renderInventory();
+        return;
+      }
+      if (act === "drop-ask") { this._dropAsk = true; this.openBagSheet(b.dataset.target); return; }
       if (act === "salvage") {
         const result = Hunt.salvageItem(b.dataset.target);
         this.addLog(result.message);
@@ -23401,6 +23491,8 @@ const UI = {
     document.getElementById("inventory-list").addEventListener("click", (e) => {
       const cell = e.target.closest("[data-bag-item]");
       if (cell) { this.openBagSheet(cell.dataset.bagItem); return; }
+      const scell = e.target.closest("[data-stash-item]");
+      if (scell) { this.openBagSheet("__stash:" + scell.dataset.stashItem); return; }
       const btn = e.target.closest("button");
       if (!btn) return;
       if (btn.dataset.action === "potion-slot") { this.openPotionPicker(btn.dataset.slot); return; }
@@ -26025,10 +26117,10 @@ const UI = {
     const tabsEl = document.getElementById("inventory-tabs");
     if (!el) return;
     let tab = this.invTab || "bag";
-    if (tab !== "items") tab = "bag";
+    if (tab !== "items" && tab !== "stash") tab = "bag";
     if (tabsEl) {
       tabsEl.hidden = false;
-      tabsEl.innerHTML = [["bag", "Рюкзак"], ["items", "Зелья и предметы"]].map(([id, label]) =>
+      tabsEl.innerHTML = [["bag", "Рюкзак"], ["stash", "Сундук"], ["items", "Зелья"]].map(([id, label]) =>
         `<button type="button" class="inv-tab${tab === id ? " is-on" : ""}" data-inv-tab="${id}">${label}</button>`).join("");
     }
     const items = Object.entries(GameState.inventory || {});
@@ -26069,6 +26161,33 @@ const UI = {
       if (Hunt.bagUpgrades() < BAG_MAX_UPGRADES) cells.push(`<button type="button" class="bag-cell is-add" data-action="bag-upgrade-open" aria-label="Добавить ячейку">+</button>`);
       html += `<div class="bag-grid">${cells.join("")}</div>
         <p class="bag-hint">Ячейку занимает каждая вещь снаряжения и каждый вид ресурса. Зелья хранятся отдельно.</p>`;
+    } else if (tab === "stash") {
+      const box = Stash.box();
+      const used = Stash.count();
+      const cap = Stash.cap();
+      html += `<div class="bag-head stash-head${used >= cap ? " is-full" : ""}">
+        <div class="bag-top"><span>Сундук · занято ячеек</span><b>${used} / ${cap}</b></div>
+        <div class="bag-meter"><i style="width:${Math.min(100, Math.round(used / Math.max(1, cap) * 100))}%"></i></div>
+      </div>`;
+      const cells = [];
+      const order = { mythic: -1, legendary: 0, epic: 1, rare: 2, uncommon: 3, common: 4 };
+      Object.entries(box).filter(([id, n]) => { const d = Game.itemDef(id); return d && d.slot && n > 0; })
+        .sort((a, b) => (order[itemRarity(a[0])] ?? 5) - (order[itemRarity(b[0])] ?? 5))
+        .forEach(([id, n]) => {
+          const def = Game.itemDef(id);
+          const rare = itemRarity(id) || "common";
+          for (let i = 0; i < Math.max(0, Math.trunc(Number(n) || 0)); i++) {
+            cells.push(`<button type="button" class="bag-cell r-${rare}${plusGlowClass(def.plus)}" data-stash-item="${id}">${icon(id, def)}${plusGlowClass(def.plus) ? '<span class="pg-fx"></span>' : ""}${def.plus ? `<span class="bc-plus">+${def.plus}</span>` : ""}</button>`);
+          }
+        });
+      Object.entries(box).filter(([id, n]) => { const d = Game.itemDef(id); return d && !d.slot && n > 0; })
+        .forEach(([id, n]) => {
+          const def = Game.itemDef(id);
+          cells.push(`<button type="button" class="bag-cell is-res" data-stash-item="${id}">${icon(id, def)}${def.ess ? `<span class="bc-plus">+${def.ess.n}</span>` : ""}<span class="bc-count">${Number(n) || 0}</span></button>`);
+        });
+      for (let i = cells.length; i < cap; i++) cells.push(`<div class="bag-cell is-empty"></div>`);
+      html += `<div class="bag-grid">${cells.join("")}</div>
+        <p class="bag-hint">Сюда можно убрать вещи и ресурсы, которые сейчас не нужны: они не занимают рюкзак. Нажмите на ячейку, чтобы вернуть предмет.</p>`;
     } else {
       const pack = items.filter(([id]) => {
         const def = Game.itemDef(id);
@@ -26132,9 +26251,28 @@ const UI = {
       </div>`;
       return;
     }
+    if (typeof what === "string" && what.startsWith("__stash:")) {
+      const sid = what.slice(8);
+      const sdef = Game.itemDef(sid);
+      const sn = Math.trunc(Number(Stash.box()[sid]) || 0);
+      if (!sdef || sn <= 0) return this.closeBagSheet();
+      this._bagSheet = what;
+      const srare = itemRarity(sid) || "common";
+      const sbits = sdef.slot ? Hunt.bonusBits(sdef.bonus || {}).join(", ") : (sdef.description || "");
+      sh.hidden = false;
+      sh.innerHTML = `<div class="bs-card r-${srare}">
+        <div class="bs-head"><img class="art${plusGlowClass(sdef.plus)}" src="${this.bagArt(sid, sdef)}" alt="" onerror="this.classList.add('art-failed')"><h3>${this.escapeHtml(sdef.name)}${sn > 1 ? " ×" + sn : ""}</h3></div>
+        <p class="bs-bonus">${this.escapeHtml(sbits)}</p>${sdef.slot ? this.itemGemsHtml(sdef) : ""}
+        <p class="bs-small">Лежит в сундуке</p>
+        <div class="bs-acts"><button type="button" class="btn-primary" data-action="stash-take" data-target="${sid}">В рюкзак${!sdef.slot && sn > 1 ? " (" + sn + " шт.)" : ""}</button>
+        <button type="button" class="btn-flee" data-action="bag-sheet-close">Закрыть</button></div>
+      </div>`;
+      return;
+    }
     const id = what;
     const def = Game.itemDef(id);
     if (!def || !(GameState.inventory[id] > 0)) return this.closeBagSheet();
+    if (this._bagSheet !== id) this._dropAsk = false;
     this._bagSheet = id;
     const n = Number(GameState.inventory[id]) || 0;
     let body = "";
@@ -26154,9 +26292,16 @@ const UI = {
         ${lock.ok ? "" : `<p class="bs-warn">${this.escapeHtml(lock.message || "Ваш класс не может это надеть")}</p>`}
         <p class="bs-small">При разборе: ${this.escapeHtml(yText || "ничего")}${(def.gems || []).some(Boolean) ? " · вставленные камни вернутся в рюкзак" : ""}</p>`;
       acts = `${lock.ok ? `<button type="button" class="btn-primary" data-action="equip" data-target="${id}">Надеть</button>` : ""}
+        <button type="button" class="bs-stash" data-action="stash-put" data-target="${id}">В сундук</button>
         <button type="button" class="bs-salvage" data-action="salvage" data-target="${id}">Разобрать</button>`;
     } else {
       body = `<p>${this.escapeHtml(def.description || "")}</p><p class="bs-small">В рюкзаке: ${n}</p>`;
+      if (Stash.storable(id)) {
+        acts = `<button type="button" class="bs-stash" data-action="stash-put" data-target="${id}">В сундук${n > 1 ? " (" + n + " шт.)" : ""}</button>`;
+        acts += this._dropAsk
+          ? `<div class="bs-drop">${n > 1 ? `<button type="button" class="bs-salvage" data-action="drop" data-n="1" data-target="${id}">Выбросить 1</button>` : ""}${n >= 10 ? `<button type="button" class="bs-salvage" data-action="drop" data-n="10" data-target="${id}">Выбросить 10</button>` : ""}<button type="button" class="bs-salvage is-all" data-action="drop" data-n="all" data-target="${id}">Выбросить все (${n})</button></div>`
+          : `<button type="button" class="bs-salvage" data-action="drop-ask" data-target="${id}">Выбросить…</button>`;
+      }
     }
     sh.hidden = false;
     sh.innerHTML = `<div class="bs-card r-${itemRarity(id) || "common"}">
