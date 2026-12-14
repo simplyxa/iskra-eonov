@@ -5783,6 +5783,19 @@ html.reduce-motion #chat-sheet .cs-back, html.reduce-motion #chat-sheet .cs-pane
 .cs-tabs button { margin: 0; padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.16); background: rgba(10,16,19,.8); color: #cfd8db; font-size: .84rem; position: relative; }
 .cs-tabs button.on { border-color: #f0c56a; color: #ffe9b0; background: rgba(240,197,106,.12); }
 .cs-tabs .cs-dot { position: absolute; top: -3px; right: -1px; width: 10px; height: 10px; border-radius: 50%; background: #d23a36; }
+.cs-online { display: flex; align-items: center; gap: 7px; margin: 8px 2px 0 0; padding: 4px 10px 4px 5px; border-radius: 999px; border: 1px solid rgba(110,220,150,.35); background: linear-gradient(135deg, rgba(40,90,60,.45), rgba(10,16,19,.85)); box-shadow: 0 0 12px rgba(80,220,130,.12), inset 0 0 8px rgba(80,220,130,.08); }
+.cs-online[hidden] { display: none; }
+.cs-on-faces { display: inline-flex; }
+.cs-on-faces:empty { display: none; }
+.cs-on-faces .ava { width: 24px; height: 24px; border: 1.5px solid #0e1719; box-shadow: 0 0 0 1px rgba(110,220,150,.45); margin-left: -8px; }
+.cs-on-faces .ava:first-child { margin-left: 0; }
+.cs-on-dot { position: relative; width: 9px; height: 9px; border-radius: 50%; background: #5fe08f; box-shadow: 0 0 6px #5fe08f; flex: none; }
+.cs-on-dot::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid rgba(95,224,143,.55); animation: csOnPulse 1.8s ease-out infinite; }
+@keyframes csOnPulse { from { transform: scale(.5); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+html.reduce-motion .cs-on-dot::after { animation: none; opacity: 0; }
+.cs-on-txt { display: grid; line-height: 1.05; }
+.cs-on-txt b { color: #b8f5cc; font-size: .98rem; font-variant-numeric: tabular-nums; }
+.cs-on-txt small { color: #8fb8a0; font-size: .6rem; letter-spacing: .02em; }
 .cs-close { margin: 8px 0 0; width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 1px solid rgba(255,255,255,.2); background: rgba(10,16,19,.8); color: #cfd8db; font-size: 1.1rem; line-height: 1; }
 .cs-list { flex: 1; overflow-y: auto; padding: 6px 14px; overscroll-behavior: contain; }
 .cs-list .m { margin: 0 0 9px; font-size: .88rem; word-break: break-word; color: #e8eef0; display: flex; align-items: flex-start; gap: 9px; }
@@ -21196,6 +21209,41 @@ const Pantheon = {
 };
 
 
+// Игроки в сети: отметка раз в минуту, пока игра открыта
+const Online = {
+  count: 0,
+  faces: [],
+  _at: 0,
+  async ping() {
+    if (document.hidden) return;
+    this._at = Date.now();
+    const id = typeof WorldBoss !== "undefined" ? WorldBoss.playerId() : null;
+    try {
+      const res = await fetch("/api/online" + (id ? "?playerId=" + encodeURIComponent(id) : ""), { cache: "no-store" });
+      const body = await res.json().catch(() => null);
+      if (body && body.ok) { this.count = body.count || 0; this.faces = Array.isArray(body.faces) ? body.faces : []; }
+    } catch (e) { /* offline */ }
+    this.paint();
+  },
+  tick() { if (Date.now() - this._at > 60000) this.ping(); },
+  word(n) {
+    const a = n % 10, b = n % 100;
+    if (a === 1 && b !== 11) return "игрок";
+    if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return "игрока";
+    return "игроков";
+  },
+  paint() {
+    const el = document.getElementById("cs-online");
+    if (!el) return;
+    if (!this.count) { el.hidden = true; return; }
+    el.hidden = false;
+    const faces = this.faces.slice(0, 3).map((f) => Avatars.html(f.avatar, "cs-on-ava")).join("");
+    const names = this.faces.map((f) => f.name).join(", ");
+    el.title = "Сейчас в игре: " + names;
+    el.innerHTML = `<span class="cs-on-faces">${faces}</span><span class="cs-on-dot"></span><span class="cs-on-txt"><b>${this.count}</b><small>${this.word(this.count)} в сети</small></span>`;
+  }
+};
+
 const ChatSheet = {
   tab: "world",
   open_: false,
@@ -21213,7 +21261,7 @@ const ChatSheet = {
     if (el) return el;
     el = document.createElement("div");
     el.id = "chat-sheet";
-    el.innerHTML = '<div class="cs-back" data-cs="close"></div><div class="cs-panel" role="dialog" aria-label="Чат"><div class="cs-head"><div class="cs-tabs"><button type="button" data-tab="world">Общий</button><button type="button" data-tab="pantheon">Пантеон</button></div><button type="button" class="cs-close" data-cs="close" aria-label="Закрыть">✕</button></div><div class="cs-list" id="cs-list"></div><div class="cs-msg" id="cs-msg"></div><div class="cs-form"><input type="text" id="cs-text" maxlength="200" placeholder="Сообщение" autocomplete="off"><button type="button" data-cs="send">Отправить</button></div></div>';
+    el.innerHTML = '<div class="cs-back" data-cs="close"></div><div class="cs-panel" role="dialog" aria-label="Чат"><div class="cs-head"><div class="cs-tabs"><button type="button" data-tab="world">Общий</button><button type="button" data-tab="pantheon">Пантеон</button></div><div class="cs-online" id="cs-online" hidden></div><button type="button" class="cs-close" data-cs="close" aria-label="Закрыть">✕</button></div><div class="cs-list" id="cs-list"></div><div class="cs-msg" id="cs-msg"></div><div class="cs-form"><input type="text" id="cs-text" maxlength="200" placeholder="Сообщение" autocomplete="off"><button type="button" data-cs="send">Отправить</button></div></div>';
     document.body.appendChild(el);
     el.addEventListener("click", (e) => {
       const t = e.target.closest("[data-cs],[data-tab],[data-report]");
@@ -21239,6 +21287,8 @@ const ChatSheet = {
     document.querySelectorAll("#bottom-nav .nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === "chat"));
     this.paint();
     this.pull(true);
+    Online.paint();
+    if (Date.now() - Online._at > 15000) Online.ping();
     clearInterval(this._timer);
     this._timer = setInterval(() => this.pull(false), 4000);
   },
@@ -23841,6 +23891,7 @@ const UI = {
       if (document.getElementById("view-alchemy")?.classList.contains("active")) this.tickAlchemyJob();
       if (GameState.player && typeof Rumors !== "undefined" && Date.now() - Rumors._newsAt > 180000) Rumors.loadNews();
       if (GameState.player && typeof Raid !== "undefined" && Date.now() - (Raid._at || 0) > 300000) { Raid._at = Date.now(); Raid.refresh(); }
+      if (GameState.player && typeof Online !== "undefined") Online.tick();
       if (GameState.player && typeof Raid !== "undefined" && Raid.data && Raid.data.member) {
         const kn = Raid.keysNow();
         const el = document.getElementById("raid-key-left");

@@ -1,5 +1,6 @@
 import { resolveAvatar } from "./avatars.js";
 import { handleWorldChat, initWorldChatTables, createSqlStore as createChatStore } from "./world-chat.js";
+import { handleOnline, initOnlineTables, createSqlStore as createOnlineStore } from "./online.js";
 import { handleNews, initNewsTables, pushNews, createSqlStore as createNewsStore } from "./news.js";
 import { handleRaid, initRaidTables, createSqlStore as createRaidStore } from "./raid.js";
 import { handleArena, initArenaTables, createSqlStore as createArenaStore } from "./arena.js";
@@ -185,6 +186,7 @@ if (!databaseUrl) {
 const sql = neon(databaseUrl);
 // Хранилища живут весь процесс: в них держатся лимиты частоты сообщений.
 const chatStore = createChatStore(sql);
+const onlineStore = createOnlineStore(sql);
 const pantheonStore = createPantheonStore(sql);
 const forumStore = createForumStore(sql);
 const arenaStore = createArenaStore(sql);
@@ -219,6 +221,7 @@ async function initDb() {
   await initAuthTables(sql);
   await initPantheonTables(sql);
   await initWorldChatTables(sql);
+  await initOnlineTables(sql);
   await initForumTables(sql);
   await initArenaTables(sql);
   await initNewsTables(sql);
@@ -625,6 +628,10 @@ const server = http.createServer(async (req, res) => {
         damageBonus: (pid) => damageBonusPct(createPantheonStore(sql), pid),
         onEvent: onNewsEvent,
       });
+    }
+
+    if (reqPath === "/api/online") {
+      return handleOnline(req, res, { method, send, url, isUuid, store: onlineStore });
     }
 
     if (reqPath === "/api/chat" || reqPath.startsWith("/api/chat/")) {
