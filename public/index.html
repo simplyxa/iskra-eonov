@@ -1450,8 +1450,10 @@ html.reduce-motion .plus-glow, html.reduce-motion .pg-fx::before, html.reduce-mo
 .bs-stats { display: grid; gap: 3px; margin-top: 0.45rem; }
 .bs-stat { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 0.84rem; color: var(--text); padding: 3px 8px; border-radius: 7px; background: rgba(255,255,255,0.035); }
 .bs-stat b { font-weight: 700; }
+.bs-stat .bs-pp { font-style: normal; font-weight: 700; color: #f0c45a; text-shadow: 0 0 6px rgba(240,196,90,.35); }
 .bs-stat em { font-style: normal; font-size: 0.78rem; font-weight: 700; }
-.bs-stat em.up { color: #6fe39a; } .bs-stat em.down { color: #ff7b6b; } .bs-stat em.eq { color: #7d8a8c; }
+.bs-stat em { margin-left: 6px; padding: 1px 6px; border-radius: 6px; }
+.bs-stat em.up { color: #6fe39a; background: rgba(111,227,154,.12); } .bs-stat em.down { color: #ff7b6b; background: rgba(255,123,107,.12); } .bs-stat em.eq { color: #7d8a8c; background: rgba(255,255,255,.05); }
 .bs-verdict { margin-top: 0.45rem !important; font-weight: 700; }
 .bs-verdict.up { color: #6fe39a !important; } .bs-verdict.down { color: #ff7b6b !important; }
 .bs-warn { color: #ffb2a1 !important; }
@@ -13228,6 +13230,28 @@ const Hunt = {
     return out;
   },
 
+  // сколько к каждому стату добавила заточка
+  plusPart(base, withPlus) {
+    const out = {};
+    Object.entries(withPlus || {}).forEach(([k, v]) => {
+      const d = (Number(v) || 0) - (Number((base || {})[k]) || 0);
+      if (d > 1e-9) out[k] = k === "crit" ? Math.round(d * 1000) / 1000 : Math.round(d);
+    });
+    return out;
+  },
+
+  // бонусы вещи текстом, заточка — рядом: «+8 защита (+3 заточка)»
+  bonusBitsOf(def) {
+    if (!def) return [];
+    const b = def.bonus || {};
+    const pb = def.plusBonus || {};
+    const names = { power: "сила", vitality: "защита", maxHealth: "здоровье", accuracy: "точность", speed: "скорость", will: "воля", crit: "крит" };
+    return Object.keys(names).filter((k) => b[k]).map((k) => {
+      const f = (v) => k === "crit" ? Math.round(v * 100) + "%" : String(Math.round(v));
+      return "+" + f(b[k]) + " " + names[k] + (pb[k] ? " (+" + f(pb[k]) + " заточка)" : "");
+    });
+  },
+
   applyPlus(bonus, plus) {
     const p = Math.max(0, Math.min((typeof Forge !== "undefined" && Forge.PLUS_CAP) || 20, plus | 0));
     if (!p) return { ...bonus };
@@ -13261,6 +13285,7 @@ const Hunt = {
       return {
         ...base,
         bonus,
+        plusBonus: this.plusPart(rec.b || base.bonus || {}, bonus),
         plus,
         rarity: rec.r || "common",
         level: rec.l || 1,
@@ -13274,6 +13299,7 @@ const Hunt = {
     const plus = rec.p || 0;
     const zone = this.get(rec.z);
     const bonus = this.applyPlus(rec.b || {}, plus);
+    const plusBonus = this.plusPart(rec.b || {}, bonus);
     let resonance = null;
     let sockets = 0;
     let gems = [];
@@ -13300,6 +13326,7 @@ const Hunt = {
       type,
       slot,
       bonus,
+      plusBonus,
       rarity,
       plus,
       level: rec.l || 1,
@@ -25604,7 +25631,7 @@ const UI = {
         const res = def.resonance ? `<span class="jw-res">Резонанс: ${esc(GEM_TYPES[def.resonance].resText)}</span>` : "";
         return `<div class="jw-item r-${rare}">
           <div class="jw-item-row"><img class="item-icon art${plusGlowClass(def.plus)}" alt="" src="${Art.file("item", Hunt.itemArt(def, id))}" onerror="this.classList.add('art-failed')">
-            <div class="meta"><div class="name">${esc(def.name)}${worn ? " · на вас" : ""}</div><div class="sub">${esc(Hunt.bonusBits(def.bonus || {}).join(", "))}</div>${res}</div></div>
+            <div class="meta"><div class="name">${esc(def.name)}${worn ? " · на вас" : ""}</div><div class="sub">${esc(Hunt.bonusBitsOf(def).join(", "))}</div>${res}</div></div>
           <div class="jw-sockets">${sockets || '<span class="rest-note">Гнёзд нет</span>'}${drill}</div>
           ${picker}
         </div>`;
@@ -26030,7 +26057,7 @@ const UI = {
       const rare = itemRarity(id);
       const rareName = (HUNT_RARITY_NAME && HUNT_RARITY_NAME[rare]) || "";
       const chk = Hunt.canEnhance(id);
-      const bits = Hunt.bonusBits(def.bonus || {}).join(", ");
+      const bits = Hunt.bonusBitsOf(def).join(", ");
       const artId = Hunt.itemArt(def, id);
       Art.preload(Art.file("item", artId));
       let act = "";
@@ -26090,7 +26117,7 @@ const UI = {
       const b = PlusTransfer.canExtract(id, true);
       return `<div class="forge-item r-${rare}"><div class="row">
           <img class="item-icon art${plusGlowClass(plus)}" alt="" src="${Art.file("item", Hunt.itemArt(def, id))}" onerror="this.classList.add('art-failed')">
-          <div class="meta"><div class="name">${esc(def.name)}${worn ? " · на вас" : ""}</div><div class="sub">${esc(Hunt.bonusBits(def.bonus || {}).join(", "))}</div></div></div>
+          <div class="meta"><div class="name">${esc(def.name)}${worn ? " · на вас" : ""}</div><div class="sub">${esc(Hunt.bonusBitsOf(def).join(", "))}</div></div></div>
         <div class="acts">
           ${n >= 1 ? `<button type="button" class="forge-act" data-pt-extract="${esc(id)}" ${a.ok ? "" : "disabled"}>В эссенцию +${n} (${price})</button>` : ""}
           ${seals ? `<button type="button" class="forge-act pt-seal-btn" data-pt-extract-seal="${esc(id)}" ${b.ok ? "" : "disabled"}>С печатью +${plus}</button>` : ""}
@@ -26108,7 +26135,7 @@ const UI = {
       const zone = Hunt.get(def.zoneId);
       const y = Hunt.salvageYield(def.rarity || rare, def.plus || 0, zone);
       const yieldText = Object.entries(y).map(([rid, n]) => ((Game.itemDef(rid) || {}).name || rid) + " ×" + n).join(", ") || "ничего";
-      const bits = Hunt.bonusBits(def.bonus || {}).join(", ");
+      const bits = Hunt.bonusBitsOf(def).join(", ");
       const artId = Hunt.itemArt(def, id);
       Art.preload(Art.file("item", artId));
       return `<div class="forge-item r-${rare}">
@@ -26308,7 +26335,7 @@ const UI = {
         wornHtml = `<div class="bs-card bs-worn r-${wr}">
           <span class="bs-label">Надето сейчас</span>
           <div class="bs-head"><img class="art${plusGlowClass(worn.plus)}" src="${this.bagArt(wornId, worn)}" alt="" onerror="this.classList.add('art-failed')"><div><h3>${this.escapeHtml(worn.name)}</h3>${wrName ? `<span class="rare-tag r-${wr}">${this.escapeHtml(wrName)}</span>` : ""}</div></div>
-          ${this.statRowsHtml(worn.bonus)}
+          ${this.statRowsHtml(worn.bonus, null, worn.plusBonus)}
           ${(worn.gems || []).some(Boolean) ? this.itemGemsHtml(worn) : ""}
         </div>`;
       }
@@ -26316,7 +26343,7 @@ const UI = {
       const verdict = !worn ? `<p class="bs-verdict up">Слот пуст: можно надеть.</p>`
         : `<p class="bs-verdict ${dScore > 0.15 ? "up" : (dScore < -0.15 ? "down" : "")}">${dScore > 0.15 ? "В целом лучше надетой" : (dScore < -0.15 ? "В целом слабее надетой" : "Примерно как надетая")}</p>`;
       body = `<div class="bs-tags">${rareName ? `<span class="rare-tag r-${rare}">${this.escapeHtml(rareName)}</span>` : ""}<span class="class-tag">${this.escapeHtml((SLOT_NAMES && SLOT_NAMES[def.slot]) || def.slot)}</span>${def.weaponClass ? `<span class="class-tag">${this.escapeHtml(classWeaponTitle(def.weaponClass))}</span>` : ""}</div>
-        ${this.statRowsHtml(def.bonus, worn ? (worn.bonus || {}) : null)}
+        ${this.statRowsHtml(def.bonus, worn ? (worn.bonus || {}) : null, def.plusBonus)}${def.plus ? `<p class="bs-small">Золотым — прибавка от заточки +${def.plus}</p>` : ""}
         ${this.itemGemsHtml(def)}
         ${verdict}
         ${lock.ok ? "" : `<p class="bs-warn">${this.escapeHtml(lock.message || "Ваш класс не может это надеть")}</p>`}
@@ -26734,7 +26761,7 @@ const UI = {
 
   // вставленные камни в карточке вещи: гнёзда с картинками камней, их бонусы и резонанс
   // характеристики вещи; при other — с разницей к ней (▲ лучше / ▼ хуже)
-  statRowsHtml(bonus, other) {
+  statRowsHtml(bonus, other, plusBonus) {
     const keys = [["power", "Сила"], ["vitality", "Защита"], ["maxHealth", "Здоровье"], ["accuracy", "Точность"], ["speed", "Скорость"], ["will", "Воля"], ["crit", "Крит"]];
     const b = bonus || {};
     const o = other || null;
@@ -26747,7 +26774,9 @@ const UI = {
         const ds = k === "crit" ? Math.round(d * 100) + "%" : String(Math.round(d));
         diff = Math.abs(d) < 1e-9 ? `<em class="eq">=</em>` : `<em class="${d > 0 ? "up" : "down"}">${d > 0 ? "▲ +" : "▼ "}${ds.replace("-", "−")}</em>`;
       }
-      return `<div class="bs-stat"><span>${label}</span><span><b>${v ? "+" + fmt(k, v) : "—"}</b> ${diff}</span></div>`;
+      const pp = (plusBonus && plusBonus[k]) || 0;
+      const main = v ? (pp ? `<b>+${fmt(k, v - pp)}</b> <i class="bs-pp" title="заточка">+${fmt(k, pp)}</i>` : `<b>+${fmt(k, v)}</b>`) : "<b>—</b>";
+      return `<div class="bs-stat"><span>${label}</span><span>${main} ${diff}</span></div>`;
     });
     return rows.length ? `<div class="bs-stats">${rows.join("")}</div>` : `<p class="bs-bonus">Без бонусов</p>`;
   },
@@ -26775,7 +26804,7 @@ const UI = {
     if (!pop || !id) return;
     const name = (item && item.name) || "Неизвестная вещь";
     const desc = (item && item.description) || "";
-    const bits = (typeof Hunt !== "undefined" && item) ? Hunt.bonusBits(item.bonus || {}) : [];
+    const bits = (typeof Hunt !== "undefined" && item) ? Hunt.bonusBitsOf(item) : [];
     const artId = (typeof Hunt !== "undefined" && Hunt.itemArt)
       ? Hunt.itemArt(item || { icon: id }, id)
       : ((item && (item.icon || item.id)) || id);
