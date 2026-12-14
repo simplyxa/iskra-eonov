@@ -1,6 +1,7 @@
 import { resolveAvatar } from "./avatars.js";
 import { handleWorldChat, initWorldChatTables, createSqlStore as createChatStore } from "./world-chat.js";
 import { handleNews, initNewsTables, pushNews, createSqlStore as createNewsStore } from "./news.js";
+import { handleRaid, initRaidTables, createSqlStore as createRaidStore } from "./raid.js";
 import { handleArena, initArenaTables, createSqlStore as createArenaStore } from "./arena.js";
 import { handleBlog, renderRobots, renderSitemap } from "./blog.js";
 import { handleForum, initForumTables, createSqlStore as createForumStore, sitemapThreads } from "./forum.js";
@@ -188,6 +189,15 @@ const pantheonStore = createPantheonStore(sql);
 const forumStore = createForumStore(sql);
 const arenaStore = createArenaStore(sql);
 const newsStore = createNewsStore(sql);
+const raidStore = createRaidStore(sql);
+// участник Пантеона для рейда: id и имя Пантеона, число участников
+async function raidMemberOf(playerId) {
+  const m = await pantheonStore.memberOf(playerId);
+  if (!m) return null;
+  const p = await pantheonStore.getPantheon(m.pantheonId);
+  if (!p) return null;
+  return { pantheonId: p.id, pantheonName: p.name, count: await pantheonStore.memberCount(p.id), playerName: m.name };
+}
 const onNewsEvent = (ev) => pushNews(newsStore, ev);
 
 async function initDb() {
@@ -212,6 +222,7 @@ async function initDb() {
   await initForumTables(sql);
   await initArenaTables(sql);
   await initNewsTables(sql);
+  await initRaidTables(sql);
   // Разовая замена старого имени по умолчанию «Бессмертный» на «Игрок_номер».
   await sql`CREATE TABLE IF NOT EXISTS app_migrations (id TEXT PRIMARY KEY, done_at TIMESTAMPTZ DEFAULT NOW())`;
   const nickDone = await sql`SELECT 1 FROM app_migrations WHERE id = 'default_nick_v1'`;
@@ -634,6 +645,13 @@ const server = http.createServer(async (req, res) => {
       return handleArena(req, res, {
         method, reqPath, url, sql, send, readBody, bearerToken, clientIp, isUuid,
         getSessionUser, playerIdForUser, allowWrite, store: arenaStore, onEvent: onNewsEvent,
+      });
+    }
+
+    if (reqPath === "/api/raid" || reqPath.startsWith("/api/raid/")) {
+      return handleRaid(req, res, {
+        method, reqPath, url, sql, send, readBody, bearerToken, clientIp, isUuid,
+        getSessionUser, playerIdForUser, allowWrite, store: raidStore, memberOf: raidMemberOf, onEvent: onNewsEvent,
       });
     }
 

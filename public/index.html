@@ -3415,10 +3415,10 @@ html.reduce-motion .scene-menu-card { transition: none; }
 }
 
 /* Character page */
-#view-character, #view-backpack, #view-skills, #view-skillshop, #view-talents, #view-forge, #view-dailies, #view-dungeons, #view-worldboss, #view-arena, #view-rest, #view-rumors, #view-jeweler, #view-alchemy {
+#view-character, #view-backpack, #view-skills, #view-skillshop, #view-talents, #view-forge, #view-dailies, #view-dungeons, #view-worldboss, #view-arena, #view-rest, #view-rumors, #view-jeweler, #view-alchemy, #view-raid {
   padding: 0.8rem 0.9rem 1.4rem;
 }
-#view-dailies, #view-dungeons, #view-worldboss, #view-arena, #view-rest, #view-rumors, #view-jeweler, #view-alchemy {
+#view-dailies, #view-dungeons, #view-worldboss, #view-arena, #view-rest, #view-rumors, #view-jeweler, #view-alchemy, #view-raid {
   padding-bottom: 2.2rem;
 }
 .dailies-head, .dung-copy, .wb-copy {
@@ -4044,6 +4044,46 @@ html.reduce-motion .eq-slot img.eq-sil,
 .hc-ava.pf-newyear { margin-left: 8px; }
 .ava-prev.pf-newyear { width: 54px; height: 54px; margin: 10px; }
 .pf-newyear .pf-frame { inset: -20%; border-radius: 0; background: url("/art/frame_newyear.webp?v=__ART_VERSION__") center / contain no-repeat; filter: drop-shadow(0 0 6px rgba(255,220,140,0.25)); }
+.pf-raid_kronos .pf-frame { background: conic-gradient(from 0deg, #3a1060, #b06cff, #ffd15c, #3a1060, #b06cff, #ffd15c, #3a1060);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 6px), #000 calc(100% - 5.5px)); mask: radial-gradient(closest-side, transparent calc(100% - 6px), #000 calc(100% - 5.5px)); filter: drop-shadow(0 0 8px rgba(176,108,255,0.9)); animation: pf-spin 9s linear infinite; }
+.raid-hero { display: flex; gap: 12px; align-items: center; margin: 0.4rem 0 0.6rem; padding: 10px; border-radius: 14px; background: linear-gradient(135deg, rgba(40,16,56,0.9), rgba(10,12,16,0.95) 70%); border: 1px solid rgba(176,108,255,0.45); }
+.raid-hero img { width: 92px; height: 92px; border-radius: 14px; object-fit: cover; flex: none; box-shadow: 0 0 14px rgba(176,108,255,0.45); }
+.raid-k { font-size: 0.64rem; letter-spacing: 0.08em; text-transform: uppercase; color: #b9a4d8; }
+.raid-name { font-size: 1.02rem; font-weight: 800; color: #f0d48a; line-height: 1.2; }
+.raid-hero p { margin: 4px 0 0; font-size: 0.7rem; color: #aab5b8; line-height: 1.3; }
+.raid-locked { padding: 12px; border-radius: 12px; background: rgba(8,12,14,0.6); border: 1px solid rgba(255,255,255,0.1); font-size: 0.8rem; color: #c5d0d2; }
+.raid-meta { display: flex; justify-content: space-between; gap: 8px; font-size: 0.7rem; color: #8b9799; margin-bottom: 6px; }
+.raid-tiers { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+.raid-tier { --tc: #9ab0b3; position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 2px; border-radius: 10px; min-width: 0; background: rgba(8,12,14,0.7); border: 1px solid rgba(255,255,255,0.12); color: var(--tc); }
+.raid-tier .ftab-dot { position: absolute; top: -4px; right: -3px; }
+.raid-tier b { font-size: 0.6rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.raid-tier small { font-size: 0.58rem; color: #8b9799; }
+.raid-tier.is-on { border-color: var(--tc); background: rgba(255,255,255,0.06); box-shadow: inset 0 0 0 1px var(--tc); }
+.raid-tier.is-lock { opacity: 0.45; }
+.t-normal { --tc: #9ee0b8; } .t-hard { --tc: #6fb3ff; } .t-heroic { --tc: #c08cff; } .t-mythic { --tc: #f0c060; } .t-hell { --tc: #ff6a4a; }
+.raid-boss { --tc: #9ee0b8; margin-top: 8px; padding: 10px 12px; border-radius: 14px; background: linear-gradient(180deg, rgba(24,18,30,0.95), rgba(10,10,12,0.95)); border: 1px solid var(--tc); }
+.raid-boss-top { display: flex; justify-content: space-between; gap: 8px; font-size: 0.78rem; color: #c5d0d2; }
+.raid-boss-top b { color: var(--tc); }
+.raid-hp { height: 10px; margin: 6px 0; border-radius: 5px; overflow: hidden; background: rgba(255,255,255,0.08); }
+.raid-hp i { display: block; height: 100%; background: linear-gradient(90deg, #7a1a3a, #c0306a, #ff6a8a); }
+.raid-boss-sub { font-size: 0.72rem; color: #aab5b8; margin-top: 2px; }
+.raid-boss-sub b { color: #e8eef0; }
+.raid-skills { margin: 6px 0 8px; font-size: 0.68rem; color: #8b9799; line-height: 1.3; }
+.raid-go { width: 100%; }
+.raid-chests { display: grid; gap: 6px; }
+.raid-chest { display: grid; grid-template-columns: 36px 1fr auto; gap: 9px; align-items: center; padding: 8px 10px; border-radius: 12px; background: rgba(8,12,14,0.6); border: 1px solid rgba(255,255,255,0.1); }
+.raid-chest-ico { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; font-size: 0.9rem; font-weight: 800; font-family: Georgia, serif; background: rgba(212,162,74,0.12); color: #f0d48a; }
+.raid-chest.c-0 .raid-chest-ico { color: #e0a070; } .raid-chest.c-1 .raid-chest-ico { color: #e6eef5; } .raid-chest.c-kill .raid-chest-ico { color: #c8a8ff; background: rgba(176,108,255,0.14); }
+.raid-chest-copy { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.raid-chest-copy b { font-size: 0.8rem; color: #e8eef0; }
+.raid-chest-copy span { font-size: 0.66rem; color: #8b9799; }
+.raid-chest-bar { height: 5px; border-radius: 3px; overflow: hidden; background: rgba(255,255,255,0.08); }
+.raid-chest-bar i { display: block; height: 100%; background: linear-gradient(90deg, #8c6a2a, #ffb84a); }
+.raid-chest.is-ready { border-color: #7ee0a8; box-shadow: 0 0 10px rgba(126,224,168,0.3); }
+.raid-chest.is-got { opacity: 0.55; }
+.raid-chest-st { font-size: 0.7rem; color: #8b9799; }
+.raid-board li.is-me .nm { color: #f0d48a; }
+.raid-foot { padding-bottom: 6rem; }
 @keyframes pf-pulse { 0%, 100% { filter: brightness(0.9); } 50% { filter: brightness(1.25); } }
 @keyframes pf-spin { to { transform: rotate(360deg); } }
 html.reduce-motion .pf-frame { animation: none !important; }
@@ -6064,6 +6104,7 @@ html.reduce-motion #chat-sheet .cs-back, html.reduce-motion #chat-sheet .cs-pane
       <section id="view-rest" class="game-view scroll-view"><div id="rest-root"></div></section>
       <section id="view-jeweler" class="game-view scroll-view"><div id="jeweler-root"></div></section>
       <section id="view-alchemy" class="game-view scroll-view"><div id="alchemy-root"></div></section>
+      <section id="view-raid" class="game-view scroll-view"><div id="raid-root"></div></section>
       <section id="view-rumors" class="game-view scroll-view"><div id="rumors-root"></div></section>
       <section id="view-arena" class="game-view scroll-view">
         <div id="arena-root"></div>
@@ -14131,7 +14172,7 @@ const Combat = {
       source.health = Math.max(0, source.health - back);
       this.addLog(`Шипы возвращают ${back} урона`);
     }
-    if (target !== GameState.player && dmg > 0 && (this.dungeon || this.worldBoss)) {
+    if (target !== GameState.player && dmg > 0 && (this.dungeon || this.worldBoss || this.raid)) {
       this.strikeDamage = (this.strikeDamage || 0) + dmg;
     }
     const swUsed = target === GameState.player ? this._secondWindUsed : this.unitFlags(target).sw;
@@ -14313,7 +14354,7 @@ const Combat = {
       } else {
         const dealt = this.takeDamage(defender, result.damage, attacker);
         if (attacker === GameState.player && defender === this.enemy && !this.arena && dealt > 0) {
-          const cap = this.worldBoss ? xpHpUnit(GameState.player.level) * 5 : Math.max(1, defender.maxHealth || dealt);
+          const cap = (this.worldBoss || this.raid) ? xpHpUnit(GameState.player.level) * 5 : Math.max(1, defender.maxHealth || dealt);
           this.dmgXp = Math.min(cap, (this.dmgXp || 0) + dealt);
         }
         let msg = attacker === GameState.player
@@ -14561,7 +14602,7 @@ const Combat = {
     this.showingResult = true;
 
     if (playerWon) {
-      if (!enemy.isHunt && !this.hunt && !this.dungeon && !this.worldBoss) Game.markDefeated(enemyId);
+      if (!enemy.isHunt && !this.hunt && !this.dungeon && !this.worldBoss && !this.raid) Game.markDefeated(enemyId);
       this.addLog(`Вы победили ${enemyName}!`, { ui: true });
       GameState.player.experience += exp;
       GameState.gold = (GameState.gold || 0) + gold;
@@ -14574,6 +14615,8 @@ const Combat = {
         Dungeon.onVictory();
       } else if (this.worldBoss && typeof WorldBoss !== "undefined") {
         WorldBoss.submitHit();
+      } else if (this.raid && typeof Raid !== "undefined") {
+        Raid.submitHit();
       } else if (this.hunt && this.huntSession && this.huntSession.zoneId && typeof Hunt !== "undefined") {
         const extra = Hunt.grantKillRewards(enemy, this.huntSession);
         (extra.items || []).forEach(itemId => {
@@ -14595,7 +14638,7 @@ const Combat = {
         });
       }
 
-      if (!enemy.isHunt && !this.hunt && !this.dungeon && !this.worldBoss) Game.updateQuestsAfterCombat(enemy.id);
+      if (!enemy.isHunt && !this.hunt && !this.dungeon && !this.worldBoss && !this.raid) Game.updateQuestsAfterCombat(enemy.id);
       if (this.hunt && typeof Story !== "undefined") {
         Story.onHuntWaveCleared(this.huntSession && this.huntSession.zoneId);
       }
@@ -14610,6 +14653,7 @@ const Combat = {
       if (this.hunt && typeof Hunt !== "undefined") Hunt.finish("death");
       if (this.dungeon && typeof Dungeon !== "undefined") Dungeon.onDefeatOrFlee();
       if (this.worldBoss && typeof WorldBoss !== "undefined") WorldBoss.submitHit();
+      if (this.raid && typeof Raid !== "undefined") Raid.submitHit();
     }
 
     const result = {
@@ -14620,6 +14664,7 @@ const Combat = {
       hunt: !!this.hunt,
       dungeon: !!this.dungeon,
       worldBoss: !!this.worldBoss,
+      raid: !!this.raid,
       enemy: { id: enemyId, name: enemyName, huntFrom: enemy.huntFrom },
       exp,
       gold: gold,
@@ -14647,7 +14692,7 @@ const Combat = {
       this.endCombat(false);
       return true;
     }
-    const guaranteed = !!(this.dungeon || this.worldBoss);
+    const guaranteed = !!(this.dungeon || this.worldBoss || this.raid);
     const chance = 0.55 + (GameState.player.speed - this.enemy.speed) * 0.03;
     if (guaranteed || Math.random() < chance) {
       this.addLog("Вы успешно сбежали!", { ui: true });
@@ -14665,11 +14710,12 @@ const Combat = {
       this.stopLoop();
       this.displayEnemy = this.enemy;
       this.enemy = null;
-      this.lastResult = { finished: true, won: false, lost: false, fled: true, hunt: !!this.hunt, dungeon: !!this.dungeon, worldBoss: !!this.worldBoss, exp: 0, gold: 0, items: [] };
-      this.showingResult = !!this.hunt || !!this.dungeon || !!this.worldBoss;
+      this.lastResult = { finished: true, won: false, lost: false, fled: true, hunt: !!this.hunt, dungeon: !!this.dungeon, worldBoss: !!this.worldBoss, raid: !!this.raid, exp: 0, gold: 0, items: [] };
+      this.showingResult = !!this.hunt || !!this.dungeon || !!this.worldBoss || !!this.raid;
       if (this.hunt && typeof Hunt !== "undefined") Hunt.finish("flee");
       if (this.dungeon && typeof Dungeon !== "undefined") Dungeon.onDefeatOrFlee();
       if (this.worldBoss && typeof WorldBoss !== "undefined") WorldBoss.submitHit();
+      if (this.raid && typeof Raid !== "undefined") Raid.submitHit();
       return true;
     }
     this.addLog("Сбежать не удалось!", { ui: true });
@@ -15100,6 +15146,22 @@ const BattleFX = {
       Combat.dungeonStop = false;
       if (typeof UI !== "undefined") UI._returnView = "dungeons";
       leave();
+      return;
+    }
+    if (r.raid && typeof Raid !== "undefined") {
+      const hit = await Raid.submitHit();
+      Combat.raid = null;
+      Combat.dungeonScene = null;
+      if (typeof UI !== "undefined") UI._returnView = "raid";
+      leave();
+      if (hit && hit.ok) {
+        Raid.note = "Вы нанесли Кроносу " + hit.damage + " урона." + (hit.killed ? " Кронос повержен! Открылась следующая сложность." : "");
+        if (hit.killed) UI.addLog("Пантеон одолел Кроноса (" + (hit.tierName || "") + ").");
+      } else if (hit && hit.error) {
+        const map = { no_attempts: "Попытки на сегодня закончились.", boss_dead: "Кронос уже повержен.", too_fast: "Слишком частые удары.", tier_locked: "Сложность закрыта.", not_member: "Нужно быть в Пантеоне.", network: "Нет связи: урон не засчитан." };
+        Raid.note = map[hit.error] || "Урон не засчитан.";
+      }
+      if (typeof UI !== "undefined") UI.renderRaid();
       return;
     }
     if (r.worldBoss && typeof WorldBoss !== "undefined") {
@@ -15918,6 +15980,204 @@ const WorldBoss = {
   }
 };
 
+// ---- Рейд Пантеона: Кронос, пять сложностей; урон и сундуки считает сервер (src/raid.js) ----
+const RAID_TIER_STYLE = ["normal", "hard", "heroic", "mythic", "hell"];
+const RAID_TIER_MUL = [1, 1.35, 1.8, 2.4, 3.2];
+const Raid = {
+  data: null,
+  tier: 0,
+  busy: false,
+  note: "",
+  _submitted: false,
+  _submitPromise: null,
+  lastHit: null,
+
+  playerId() { return WorldBoss.playerId(); },
+  headers(write) { return typeof cloudHeaders === "function" ? cloudHeaders(!!write) : { "Content-Type": "application/json", Accept: "application/json" }; },
+
+  async refresh() {
+    const id = this.playerId();
+    try {
+      const res = await fetch("/api/raid" + (id ? "?playerId=" + encodeURIComponent(id) : ""), { cache: "no-store", headers: this.headers(false) });
+      const body = await res.json().catch(() => null);
+      if (body && body.ok) {
+        this.data = body;
+        if (body.member && this.tier > body.maxTier) this.tier = body.maxTier;
+      }
+    } catch (e) { /* offline */ }
+    if (typeof SceneMenus !== "undefined") SceneMenus.syncBadge();
+    if (this.isOpen() && typeof UI !== "undefined") UI.renderRaid();
+    return this.data;
+  },
+
+  isOpen() { return !!document.getElementById("view-raid")?.classList.contains("active"); },
+
+  tierRow(i) {
+    return this.data && this.data.tiers ? this.data.tiers[i] : null;
+  },
+
+  // сундуки, которые можно забрать прямо сейчас (для красной точки)
+  claimable() {
+    const d = this.data;
+    if (!d || !d.member) return 0;
+    let n = 0;
+    d.tiers.forEach((t) => {
+      if (!t.unlocked) return;
+      (t.chestNeed || []).forEach((need, c) => { if ((t.myDamage || 0) >= need && !((t.chests || 0) & (1 << c))) n += 1; });
+      if (t.killed && (t.myDamage || 0) > 0 && !t.killClaimed) n += 1;
+    });
+    return n;
+  },
+
+  enemyFor(tier) {
+    const L = (GameState.player && GameState.player.level) || 1;
+    const m = RAID_TIER_MUL[tier] || 1;
+    const hp = Math.round((3000 + L * 180) * m);
+    const abilities = [
+      { id: "kronos_scythe", name: "Серп Кроноса", damageMultiplier: 1.6, energyCost: 20, cooldown: 10 }
+    ];
+    if (tier >= 1) abilities.push({ id: "kronos_stillness", name: "Застывшее время", damageMultiplier: 0.8, energyCost: 18, cooldown: 14, effect: { slow: 3, weaken: 2 } });
+    if (tier >= 2) abilities.push({ id: "kronos_devour", name: "Пожирание", damageMultiplier: 1.3, energyCost: 24, cooldown: 16, effect: { heal: Math.round(hp * 0.04) } });
+    if (tier >= 3) abilities.push({ id: "kronos_sands", name: "Песок веков", damageMultiplier: 1.0, energyCost: 20, cooldown: 13, effect: { dot: 10 + tier * 2, blind: 1 } });
+    if (tier >= 4) abilities.push({ id: "kronos_end", name: "Конец эпох", damageMultiplier: 2.4, energyCost: 30, cooldown: 18 });
+    return {
+      id: "raid_kronos",
+      name: "Кронос · " + ((this.tierRow(tier) || {}).name || "Обычная"),
+      description: "Титан, пожравший собственных детей, вернулся за временем смертных.",
+      health: hp,
+      maxHealth: hp,
+      power: Math.round((18 + L * 3.0) * (1 + 0.18 * tier)),
+      attack: Math.round((18 + L * 3.0) * (1 + 0.18 * tier)),
+      accuracy: Math.round(14 + L * 1.05 + tier * 3),
+      will: 20 + tier * 4,
+      vitality: Math.round((18 + L * 0.8) * (1 + 0.2 * tier)),
+      speed: 10 + tier * 2,
+      energy: 220,
+      maxEnergy: 220,
+      abilities,
+      experience: 0,
+      goldReward: 0,
+      isHunt: true,
+      isWorldBoss: true,
+      huntFrom: "raid_kronos"
+    };
+  },
+
+  canStrike(tier) {
+    const d = this.data;
+    if (!GameState.player) return { ok: false, message: "Сначала создайте героя." };
+    if (!d || !d.member) return { ok: false, message: "Рейд доступен участникам Пантеона." };
+    const row = this.tierRow(tier);
+    if (!row || !row.unlocked) return { ok: false, message: "Эта сложность ещё закрыта." };
+    if (row.killed) return { ok: false, message: "Кронос на этой сложности уже повержен на этой неделе." };
+    if ((d.attemptsLeft || 0) <= 0) return { ok: false, message: "Попытки на сегодня закончились." };
+    if (typeof Combat !== "undefined" && Combat.isActive) return { ok: false, message: "Сначала закончите бой." };
+    return { ok: true };
+  },
+
+  startStrike(tier) {
+    const chk = this.canStrike(tier);
+    if (!chk.ok) return chk;
+    this._submitted = false;
+    this._submitPromise = null;
+    this.lastHit = null;
+    Combat.hunt = false;
+    Combat.dungeon = null;
+    Combat.worldBoss = false;
+    Combat.arena = null;
+    Combat.raid = { tier };
+    Combat.dungeonScene = { name: "Рейд · Кронос · " + this.tierRow(tier).name, locArt: "dungeon_rift_depths" };
+    Combat.strikeDamage = 0;
+    Combat._keepVitals = false;
+    Combat.beginFight(this.enemyFor(tier));
+    if (typeof UI !== "undefined") {
+      UI.showCombatPage();
+      UI.renderCombat({ snap: true, forceActions: true });
+    }
+    return { ok: true };
+  },
+
+  submitHit() {
+    if (this._submitted) return this._submitPromise;
+    this._submitted = true;
+    this._submitPromise = this._postHit();
+    return this._submitPromise;
+  },
+
+  async _postHit() {
+    const tier = Combat.raid ? Combat.raid.tier : this.tier;
+    const damage = Math.max(0, Math.round(Combat.strikeDamage || 0));
+    const p = GameState.player;
+    const id = this.playerId();
+    if (!id || !p || damage < 1) { this.lastHit = { ok: false, damage: 0 }; return this.lastHit; }
+    try {
+      const res = await fetch("/api/raid/hit", { method: "POST", headers: this.headers(true), body: JSON.stringify({ playerId: id, tier, damage, level: p.level, name: p.name }) });
+      const body = await res.json().catch(() => null);
+      if (body && body.view) this.data = body.view;
+      this.lastHit = body || { ok: false };
+    } catch (e) {
+      this.lastHit = { ok: false, error: "network" };
+    }
+    if (typeof SceneMenus !== "undefined") SceneMenus.syncBadge();
+    return this.lastHit;
+  },
+
+  async claim(tier, chest) {
+    if (this.busy) return null;
+    this.busy = true;
+    const p = GameState.player;
+    let body = null;
+    try {
+      const res = await fetch("/api/raid/claim", { method: "POST", headers: this.headers(true), body: JSON.stringify({ playerId: this.playerId(), tier, chest, level: p ? p.level : 1 }) });
+      body = await res.json().catch(() => null);
+    } catch (e) { body = { ok: false, error: "network" }; }
+    this.busy = false;
+    if (body && body.view) this.data = body.view;
+    if (body && body.ok && body.reward) {
+      const list = this.grant(body.reward);
+      Game.save();
+      RewardPopup.show({ title: chest === "kill" ? "Трофей победы над Кроносом" : "Сундук рейда", lead: (this.tierRow(tier) || {}).name || "", items: list });
+      this.note = "";
+    } else {
+      const map = { not_enough_damage: "Нужно больше урона.", already_claimed: "Этот сундук уже открыт.", not_killed: "Кронос ещё жив.", no_participation: "Сначала нанесите урон.", network: "Нет связи с сервером." };
+      this.note = map[body && body.error] || "Не удалось открыть сундук.";
+    }
+    if (typeof SceneMenus !== "undefined") SceneMenus.syncBadge();
+    if (typeof UI !== "undefined") { UI.renderPlayerPanel(); UI.renderRaid(); }
+    return body;
+  },
+
+  // содержимое сундука: золото, эфирит, камни, травы, снаряжение, печать, рамка
+  grant(rw) {
+    const list = [];
+    if (rw.gold) list.push({ kind: "gold", amount: rw.gold });
+    if (rw.etherit) list.push({ kind: "etherit", amount: rw.etherit });
+    applyRewardList(list);
+    const add = (id, n) => { Game.addItem(id, n); list.push({ kind: "item", id, amount: n }); };
+    if (rw.gem && typeof Jeweler !== "undefined") add(gemId(Jeweler.randomType(), rw.gem.grade), rw.gem.n);
+    if (rw.herbs && typeof Alchemy !== "undefined") {
+      const hs = Alchemy.trHerbs();
+      add(hs[hs.length - 1] || "herb_blood_moss", rw.herbs);
+    }
+    if (rw.seal) add("master_seal", rw.seal);
+    if (rw.gear) {
+      const zones = HUNT_ZONES.filter((z) => Hunt.unlocked(z));
+      let zone = zones[zones.length - 1] || HUNT_ZONES[0];
+      if (rw.gear === "mythic") zone = zones.filter((z) => GEAR_SETS[z.id]).pop() || zone;
+      const id = Hunt.rollGear(zone, rw.gear === "mythic" && !GEAR_SETS[zone.id] ? "legendary" : rw.gear, 10);
+      Game.addItem(id, 1);
+      list.push({ kind: "item", id, amount: 1 });
+    }
+    if (rw.frame && GameState.player) {
+      const p = GameState.player;
+      if (!p.framesOwned || typeof p.framesOwned !== "object") p.framesOwned = {};
+      p.framesOwned[rw.frame] = true;
+      UI.addLog("Получена рамка портрета «Покоритель Кроноса».");
+    }
+    return list;
+  }
+};
+
 // Ранги арены (те же, что на сервере в src/arena.js): по рейтингу, выше ранг — больше награда за победу
 const ARENA_RANKS = [
   { id: "recruit", name: "Новобранец", min: 0, goldMul: 1, etherit: 1 },
@@ -16530,6 +16790,7 @@ const AVATAR_FRAMES = [
   { id: "arena_silver", name: "Арена: серебро", how: "Рейтинг арены 1250", ok: (p) => (p.arenaBest || 0) >= 1250 },
   { id: "arena_gold", name: "Арена: золото", how: "Рейтинг арены 1400", ok: (p) => (p.arenaBest || 0) >= 1400 },
   { id: "arena_champion", name: "Чемпион арены", how: "Займите 1 место на арене", ok: (p) => !!p.arenaTop1 },
+  { id: "raid_kronos", name: "Покоритель Кроноса", how: "Трофей победы над Кроносом на адской сложности", ok: (p) => !!(p.framesOwned && p.framesOwned.raid_kronos) },
   { id: "newyear", name: "Новогодний венок", how: "Зайти в игру с 13 декабря по 7 января", event: true, ok: (p) => !!(p.framesOwned && p.framesOwned.newyear) }
 ];
 // событийные рамки: выдаются, если герой зашёл в игру в эти даты (по местному времени, включительно)
@@ -20960,7 +21221,7 @@ const SceneMenus = {
         { id: "arena", icon: "ui_arena", name: "Арена", desc: "Дуэль с копией героя другого игрока. Рейтинг и награды." },
         { id: "live_arena", icon: "ui_live_arena", name: "Живая арена", desc: "Оба бойца на одной сцене.", soon: true },
         { id: "world_boss", icon: "ui_world_boss", name: "Мировой босс", desc: "Общий враг всего мира." },
-        { id: "raids", icon: "ui_raids", name: "Рейды", desc: "Совместные сражения отряда.", soon: true }
+        { id: "raids", icon: "ui_raids", name: "Рейд Пантеона", desc: "Кронос, Пожиратель Времён: пять сложностей, сундуки за урон." }
       ]
     },
     social: {
@@ -21000,6 +21261,7 @@ const SceneMenus = {
   syncBadge() {
     this.syncSocialBadge();
     this.syncProfBadge();
+    this.syncBattlesBadge();
     const btn = document.getElementById("btn-scene-tavern");
     if (!btn) return;
     let n = 0;
@@ -21017,6 +21279,16 @@ const SceneMenus = {
       btn.style.position = "relative";
       btn.append(badge);
     }
+    badge.textContent = String(n);
+  },
+  syncBattlesBadge() {
+    const btn = document.getElementById("btn-scene-battles");
+    if (!btn) return;
+    let n = 0;
+    try { n = (GameState.player && typeof Raid !== "undefined") ? Raid.claimable() : 0; } catch { n = 0; }
+    let badge = btn.querySelector(".scene-badge");
+    if (!n) { if (badge) badge.remove(); return; }
+    if (!badge) { badge = document.createElement("span"); badge.className = "scene-badge"; btn.style.position = "relative"; btn.append(badge); }
     badge.textContent = String(n);
   },
   syncProfBadge() {
@@ -21038,6 +21310,7 @@ const SceneMenus = {
       if (id === "forge" && typeof Forge !== "undefined" && Forge.jobReady()) return "Вещь выкована: заберите её";
       if (id === "jeweler" && typeof Jeweler !== "undefined" && Jeweler.jobReady()) return "Работа готова: заберите её";
       if (id === "alchemy" && typeof Alchemy !== "undefined" && Alchemy.jobReady()) return "Варка готова: заберите её";
+      if (id === "raids" && typeof Raid !== "undefined" && Raid.claimable() > 0) return "Сундуки рейда готовы: " + Raid.claimable();
       if (id === "contracts" && typeof Dailies !== "undefined" && Dailies.claimableCount() > 0) return "Готовы награды: " + Dailies.claimableCount();
       if (id === "rest" && GameState.player.rest && GameState.player.rest.done) return "Отдых окончен: силы восстановлены";
       if (id === "rumors" && typeof Rumors !== "undefined") {
@@ -21158,6 +21431,10 @@ const SceneMenus = {
     }
     if (item.id === "alchemy") {
       if (typeof UI !== "undefined") UI.switchView("alchemy");
+      return;
+    }
+    if (item.id === "raids") {
+      if (typeof UI !== "undefined") UI.switchView("raid");
       return;
     }
     if (item.id === "campaign") {
@@ -23334,6 +23611,18 @@ const UI = {
       this.invTab = "bag";
       this.switchView("backpack");
     });
+    document.getElementById("raid-root")?.addEventListener("click", (e) => {
+      const t = e.target.closest("button");
+      if (!t || t.disabled) return;
+      if (t.hasAttribute("data-raid-back")) { this.switchView("home"); return; }
+      if (t.hasAttribute("data-raid-pantheon")) { this.switchView("pantheon"); return; }
+      if (t.dataset.raidTier) { Raid.tier = Number(t.dataset.raidTier); Raid.note = ""; this.renderRaid(); return; }
+      if (t.dataset.raidClaim) { Raid.claim(Math.min(Raid.tier, Raid.data ? Raid.data.maxTier : 0), t.dataset.raidClaim === "kill" ? "kill" : Number(t.dataset.raidClaim)); return; }
+      if (t.hasAttribute("data-raid-go")) {
+        const r = Raid.startStrike(Math.min(Raid.tier, Raid.data ? Raid.data.maxTier : 0));
+        if (!r.ok) { Raid.note = r.message; this.renderRaid(); }
+      }
+    });
     document.getElementById("alchemy-root")?.addEventListener("click", (e) => {
       const t = e.target.closest("button");
       if (!t || t.disabled) return;
@@ -23411,6 +23700,7 @@ const UI = {
       if (document.getElementById("view-jeweler")?.classList.contains("active")) this.tickJewelerJob();
       if (document.getElementById("view-alchemy")?.classList.contains("active")) this.tickAlchemyJob();
       if (GameState.player && typeof Rumors !== "undefined" && Date.now() - Rumors._newsAt > 180000) Rumors.loadNews();
+      if (GameState.player && typeof Raid !== "undefined" && Date.now() - (Raid._at || 0) > 300000) { Raid._at = Date.now(); Raid.refresh(); }
     }, 1000);
     document.getElementById("story-panel-body")?.addEventListener("click", (e) => {
       const btn = e.target.closest("#btn-story-continue");
@@ -24186,14 +24476,14 @@ const UI = {
     if (!combatView) return;
     const first = !this._combatPageOpen;
     if (first) {
-      const views = ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "merchant", "hunt", "forge", "dailies", "dungeons", "worldboss", "arena", "rest", "rumors", "jeweler", "alchemy"];
+      const views = ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "merchant", "hunt", "forge", "dailies", "dungeons", "worldboss", "arena", "rest", "rumors", "jeweler", "alchemy", "raid"];
       this._returnView = views.find(id => document.getElementById("view-" + id)?.classList.contains("active")) || "home";
       const sheet = document.getElementById("home-sheet");
       this._returnSheet = !!(sheet && !sheet.hidden && sheet.classList.contains("open"));
     }
     this._combatPageOpen = true;
     this.closeHomeSheet();
-    ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "merchant", "hunt", "forge", "dailies", "dungeons", "worldboss", "arena", "rest", "rumors", "jeweler", "alchemy"].forEach(id => {
+    ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "merchant", "hunt", "forge", "dailies", "dungeons", "worldboss", "arena", "rest", "rumors", "jeweler", "alchemy", "raid"].forEach(id => {
       document.getElementById("view-" + id)?.classList.remove("active");
     });
     combatView.classList.add("active");
@@ -25149,6 +25439,71 @@ const UI = {
     label.textContent = "Осталось " + Forge.fmtTime(left);
   },
 
+  renderRaid() {
+    const root = document.getElementById("raid-root");
+    if (!root || typeof Raid === "undefined") return;
+    const esc = (t) => this.escapeHtml(t);
+    const d = Raid.data;
+    const fmt = (n) => Math.round(n || 0).toLocaleString("ru-RU");
+    const head = `<div class="forge-head"><button type="button" class="forge-back" data-raid-back>Назад</button><h2>Рейд Пантеона</h2></div>
+      <div class="raid-hero">
+        <img alt="" src="${Art.named("enemy_raid_kronos.webp")}" onerror="this.classList.add('art-failed')">
+        <div class="raid-hero-copy"><div class="raid-k">Титан из древних мифов</div><div class="raid-name">Кронос, Пожиратель Времён</div>
+          <p>Отец богов, пожравший собственных детей, вырвался из Тартара и пожирает время смертных. Одолеть его можно только всем Пантеоном.</p></div>
+      </div>`;
+    if (!d) { root.innerHTML = head + `<p class="rest-note">Связь с сервером…</p>`; return; }
+    if (!d.member) {
+      root.innerHTML = head + `<div class="raid-locked"><p>Рейд доступен участникам Пантеона. Вступите в Пантеон или создайте свой, и сражайтесь вместе.</p>
+        <button type="button" class="btn-primary" data-raid-pantheon>Открыть Пантеон</button></div>`;
+      return;
+    }
+    const tier = Math.min(Raid.tier, d.maxTier);
+    const row = d.tiers[tier];
+    const reset = Date.parse(d.resetsAt) - Date.now();
+    const tabs = d.tiers.map((t) => {
+      const dot = t.unlocked && (((t.chestNeed || []).some((need, c) => (t.myDamage || 0) >= need && !((t.chests || 0) & (1 << c)))) || (t.killed && t.myDamage > 0 && !t.killClaimed));
+      return `<button type="button" class="raid-tier t-${RAID_TIER_STYLE[t.i]}${t.i === tier ? " is-on" : ""}${t.unlocked ? "" : " is-lock"}" data-raid-tier="${t.i}" ${t.unlocked ? "" : "disabled"}>
+        <b>${esc(t.name)}</b><small>${t.unlocked ? (t.killed ? "Повержен" : Math.round(t.hp / Math.max(1, t.maxHp) * 100) + "%") : "🔒"}</small>${dot ? '<i class="rum-dot ftab-dot"></i>' : ""}</button>`;
+    }).join("");
+    const pct = Math.round(row.hp / Math.max(1, row.maxHp) * 100);
+    const chests = (row.chestNeed || []).map((need, c) => {
+      const got = (row.chests || 0) & (1 << c);
+      const ready = !got && row.myDamage >= need;
+      const prog = Math.min(100, Math.round((row.myDamage || 0) / need * 100));
+      const names = ["Бронзовый", "Серебряный", "Золотой"];
+      return `<div class="raid-chest c-${c}${got ? " is-got" : ""}${ready ? " is-ready" : ""}">
+        <div class="raid-chest-ico">${got ? "✓" : ["I", "II", "III"][c]}</div>
+        <div class="raid-chest-copy"><b>${names[c]} сундук</b><span>${fmt(Math.min(row.myDamage, need))} / ${fmt(need)} урона</span><div class="raid-chest-bar"><i style="width:${prog}%"></i></div></div>
+        ${ready ? `<button type="button" class="forge-act" data-raid-claim="${c}">Открыть</button>` : `<span class="raid-chest-st">${got ? "Открыт" : prog + "%"}</span>`}
+      </div>`;
+    }).join("");
+    const killChest = row.killed ? `<div class="raid-chest c-kill${row.killClaimed ? " is-got" : (row.myDamage > 0 ? " is-ready" : "")}">
+        <div class="raid-chest-ico">${row.killClaimed ? "✓" : "♛"}</div>
+        <div class="raid-chest-copy"><b>Трофей победы</b><span>${row.myDamage > 0 ? "Для всех, кто бил Кроноса" : "Вы не участвовали в этом бою"}</span></div>
+        ${!row.killClaimed && row.myDamage > 0 ? `<button type="button" class="forge-act" data-raid-claim="kill">Открыть</button>` : `<span class="raid-chest-st">${row.killClaimed ? "Открыт" : ""}</span>`}
+      </div>` : "";
+    const next = d.tiers[tier + 1];
+    const top = (row.top || []).map((h, i) => `<li class="${h.me ? "is-me" : ""}"><span class="rk">${i + 1}</span><span class="nm">${esc(h.name)}</span><span class="sc">${fmt(h.damage)}</span></li>`).join("");
+    const chk = Raid.canStrike(tier);
+    root.innerHTML = head + `
+      <div class="raid-meta"><span>Пантеон «${esc(d.pantheon.name)}» · ${d.pantheon.count} уч.</span><span>Сброс через ${formatRemain(reset)}</span></div>
+      <div class="raid-tiers">${tabs}</div>
+      <div class="raid-boss t-${RAID_TIER_STYLE[tier]}">
+        <div class="raid-boss-top"><b>${esc(row.name)} сложность</b><span>${row.killed ? "Кронос повержен на этой неделе" : fmt(row.hp) + " / " + fmt(row.maxHp)}</span></div>
+        <div class="raid-hp"><i style="width:${pct}%"></i></div>
+        <div class="raid-boss-sub">Ваш урон: <b>${fmt(row.myDamage)}</b> · Попыток сегодня: <b>${d.attemptsLeft} / ${d.attemptsPerDay}</b></div>
+        ${next ? `<div class="raid-boss-sub">${next.unlocked ? "Следующая сложность «" + esc(next.name) + "» уже открыта." : "Победа откроет сложность «" + esc(next.name) + "» для всего Пантеона."}</div>` : ""}
+        <p class="raid-skills">Приёмы: Серп Кроноса${tier >= 1 ? ", Застывшее время (замедляет и ослабляет)" : ""}${tier >= 2 ? ", Пожирание (лечит Кроноса)" : ""}${tier >= 3 ? ", Песок веков (кровотечение и слепота)" : ""}${tier >= 4 ? ", Конец эпох (сокрушительный удар)" : ""}.</p>
+        <button type="button" class="btn-primary raid-go" data-raid-go ${chk.ok ? "" : "disabled"}>${chk.ok ? "В бой" : esc(chk.message)}</button>
+      </div>
+      ${Raid.note ? `<p class="fc-why">${esc(Raid.note)}</p>` : ""}
+      <h3 class="rest-title">Сундуки за урон</h3>
+      <div class="raid-chests">${chests}${killChest}</div>
+      <h3 class="rest-title">Урон Пантеона</h3>
+      ${top ? `<ol class="ar-board raid-board">${top}</ol>` : `<p class="rest-note">Пока никто не бил Кроноса на этой сложности.</p>`}
+      <p class="rest-note raid-foot">У каждого участника 3 попытки в день на любую сложность. Здоровье Кроноса и сундуки обновляются каждый понедельник, открытые сложности остаются навсегда. Чем выше сложность, тем больше урона нужно для сундуков и тем ценнее награда: камни, травы, эпическое и легендарное снаряжение, на адской — мифическое и рамка «Покоритель Кроноса».</p>`;
+  },
+
   renderRest() {
     const root = document.getElementById("rest-root");
     const p = GameState.player;
@@ -25600,7 +25955,7 @@ const UI = {
       this.showCombatPage();
       return;
     }
-    const views = ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "merchant", "hunt", "forge", "dailies", "dungeons", "worldboss", "arena", "rest", "rumors", "jeweler", "alchemy"];
+    const views = ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "merchant", "hunt", "forge", "dailies", "dungeons", "worldboss", "arena", "rest", "rumors", "jeweler", "alchemy", "raid"];
     if (!views.includes(name)) name = "home";
     views.forEach(id => {
       document.getElementById(`view-${id}`)?.classList.toggle("active", id === name);
@@ -25619,6 +25974,7 @@ const UI = {
     if (name === "forge" && typeof UI !== "undefined") this.renderForge();
     if (name === "jeweler" && typeof Jeweler !== "undefined") { Jeweler.flash = null; Jeweler.pick = null; this.renderJeweler(); }
     if (name === "alchemy" && typeof Alchemy !== "undefined") { Alchemy.flash = null; this.renderAlchemy(); }
+    if (name === "raid" && typeof Raid !== "undefined") { Raid.note = ""; this.renderRaid(); Raid.refresh(); }
     if (name === "dailies" && typeof DailyUi !== "undefined") {
       if (typeof Dailies !== "undefined") Dailies.ensure();
       DailyUi.renderDailies();
