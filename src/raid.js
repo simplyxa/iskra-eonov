@@ -58,7 +58,9 @@ export function capDamage(reported, level, tier) {
   const raw = Math.floor(Number(reported));
   if (!Number.isFinite(raw) || raw < 1) return { ok: false, error: "invalid_damage" };
   const lv = clamp(Math.floor(Number(level) || 1), 1, RAID.maxLevel);
-  const cap = Math.round((600 + lv * 200) * (1 + 0.35 * clamp(tier | 0, 0, 4)));
+  // потолок = здоровье Кроноса в одном бою (как на клиенте) + 10% запаса
+  const mul = [1, 1.35, 1.8, 2.4, 3.2][clamp(tier | 0, 0, 4)];
+  const cap = Math.round((3000 + lv * 180) * mul * 1.1);
   return { ok: true, damage: Math.min(raw, cap), capped: raw > cap, cap, level: lv };
 }
 

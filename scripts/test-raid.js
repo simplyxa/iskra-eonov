@@ -17,7 +17,7 @@ assert.equal(r.error, "tier_locked"); ok("locked tier");
 r = await recordHit(store, { playerId: P, member: null, tier: 0, damage: 100, level: 20, now: step() });
 assert.equal(r.error, "not_member"); ok("non member");
 r = await recordHit(store, { playerId: P, member: mem, tier: 0, damage: 999999, level: 20, name: "Ария", now: step() });
-assert.ok(r.ok && r.capped); assert.equal(r.damage, 600 + 20 * 200); ok("damage cap");
+assert.ok(r.ok && r.capped); assert.equal(r.damage, Math.round((3000 + 20 * 180) * 1.1)); ok("damage cap");
 r = await recordHit(store, { playerId: P, member: mem, tier: 0, damage: 100, level: 20, name: "Ария", now: new Date(t.getTime() + 1000) });
 assert.equal(r.error, "too_fast"); ok("gap");
 await recordHit(store, { playerId: P, member: mem, tier: 0, damage: 4600, level: 20, name: "Ария", now: step() });
