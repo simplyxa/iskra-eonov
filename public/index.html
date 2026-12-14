@@ -4082,6 +4082,20 @@ html.reduce-motion .eq-slot img.eq-sil,
 .raid-chest.is-ready { border-color: #7ee0a8; box-shadow: 0 0 10px rgba(126,224,168,0.3); }
 .raid-chest.is-got { opacity: 0.55; }
 .raid-chest-st { font-size: 0.7rem; color: #8b9799; }
+#enemy-name.is-enraged { color: #ff7a5c; text-shadow: 0 0 8px rgba(255,90,60,0.6); }
+.raid-pending { display: flex; align-items: center; gap: 0.7rem; margin: 0 0 0.7rem; padding: 0.7rem 0.8rem; border-radius: 14px; border: 1px solid rgba(240,212,138,0.55); background: linear-gradient(135deg, rgba(240,212,138,0.16), rgba(240,212,138,0.04)); box-shadow: 0 0 16px rgba(240,212,138,0.15); }
+.raid-pending-copy { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.raid-pending-copy b { color: #f0d48a; font-size: 0.9rem; }
+.raid-pending-copy span { font-size: 0.72rem; color: #c9d2d4; }
+.raid-pending .btn-primary { flex: none; padding: 0.5rem 0.9rem; }
+.raid-keys-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.raid-keys { display: inline-flex; gap: 3px; }
+.raid-key { width: 16px; height: 16px; border-radius: 4px; transform: rotate(45deg) scale(0.75); border: 1.5px solid rgba(240,212,138,0.5); background: rgba(240,212,138,0.06); }
+.raid-key.is-on { background: linear-gradient(135deg, #ffe7a8, #c8902f); border-color: #ffe7a8; box-shadow: 0 0 6px rgba(240,212,138,0.6); }
+.raid-chest.is-reached .raid-chest-ico { color: #8fe0b0; }
+.raid-chest.is-reached .raid-chest-st { color: #8fe0b0; font-weight: 700; }
+.raid-chest.c-kill .raid-chest-ico { font-weight: 800; font-size: 0.85rem; color: #c9a7ff; }
+.raid-x2 { display: inline-grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 7px; background: rgba(176,108,255,0.18); color: #d6b8ff; font-weight: 800; font-size: 0.8rem; }
 .raid-info { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-left: 4px; padding: 0; border-radius: 50%; border: 1px solid rgba(240,212,138,0.55); background: rgba(240,212,138,0.08); color: #f0d48a; font: italic 700 0.7rem Georgia, serif; vertical-align: 1px; cursor: pointer; }
 .raid-info.is-on { background: #f0d48a; color: #15110a; }
 .raid-chest-info { list-style: none; margin: 0.4rem 0 0.2rem; padding: 0; display: grid; gap: 8px; text-align: left; }
@@ -13899,6 +13913,7 @@ const Combat = {
       return;
     }
     this.fightTime = (this.fightTime || 0) + dt;
+    if (this.raid && typeof Raid !== "undefined") Raid.onTick(this.fightTime);
     this.regenAndCooldowns(dt);
     if (this.tickDotsAndStatuses(dt)) return;
     this.tickCharges(dt);
@@ -14363,6 +14378,8 @@ const Combat = {
     const list = [];
     for (let n = 1; n <= count; n++) {
       const result = this.calculateDamage(attacker, defender, ability);
+      // рейд: Кронос свирепеет с каждой минутой боя
+      if (this.raid && attacker === this.enemy && !result.missed && result.damage > 0) result.damage = Math.round(result.damage * Raid.enrageMul(this.raid.tier, this.fightTime));
       const prefix = count > 1 ? `Удар ${n}/${count}: ` : "";
       const name = ability ? `«${ability.name}»` : null;
       if (result.missed) {
@@ -15175,10 +15192,10 @@ const BattleFX = {
       if (typeof UI !== "undefined") UI._returnView = "raid";
       leave();
       if (hit && hit.ok) {
-        Raid.note = "Вы нанесли Кроносу " + hit.damage + " урона." + (hit.killed ? " Кронос повержен! Открылась следующая сложность." : "");
+        Raid.note = "Вы нанесли Кроносу " + hit.damage + " урона." + (hit.killed ? " Кронос повержен! Все, кто бил, получат сундуки ×2 после сброса." : "");
         if (hit.killed) UI.addLog("Пантеон одолел Кроноса (" + (hit.tierName || "") + ").");
       } else if (hit && hit.error) {
-        const map = { no_attempts: "Попытки на сегодня закончились.", boss_dead: "Кронос уже повержен.", too_fast: "Слишком частые удары.", tier_locked: "Сложность закрыта.", not_member: "Нужно быть в Пантеоне.", network: "Нет связи: урон не засчитан." };
+        const map = { no_keys: "Нет ключей рейда.", boss_dead: "Кронос уже повержен.", too_fast: "Слишком частые удары.", tier_locked: "Сложность закрыта.", not_member: "Нужно быть в Пантеоне.", network: "Нет связи: урон не засчитан." };
         Raid.note = map[hit.error] || "Урон не засчитан.";
       }
       if (typeof UI !== "undefined") UI.renderRaid();
@@ -16036,28 +16053,54 @@ const Raid = {
     return this.data && this.data.tiers ? this.data.tiers[i] : null;
   },
 
-  // сундуки, которые можно забрать прямо сейчас (для красной точки)
+  // награды прошлых дней, которые можно забрать (для красной точки)
   claimable() {
     const d = this.data;
-    if (!d || !d.member) return 0;
-    let n = 0;
-    d.tiers.forEach((t) => {
-      if (!t.unlocked) return;
-      (t.chestNeed || []).forEach((need, c) => { if ((t.myDamage || 0) >= need && !((t.chests || 0) & (1 << c))) n += 1; });
-      if (t.killed && (t.myDamage || 0) > 0 && !t.killClaimed) n += 1;
-    });
-    return n;
+    if (!d || !Array.isArray(d.pending)) return 0;
+    return d.pending.reduce((n, x) => n + (x.chests || 0) + (x.killed && x.tier >= 3 ? 1 : 0), 0) || (d.pending.length ? 1 : 0);
+  },
+
+  keysNow() {
+    const d = this.data;
+    if (!d || !d.member) return { keys: 0, next: 0 };
+    // ключ мог восстановиться, пока экран открыт
+    const next = d.nextKeyAt ? Date.parse(d.nextKeyAt) - Date.now() : 0;
+    if (d.nextKeyAt && next <= 0 && !this._keyRefresh) { this._keyRefresh = true; setTimeout(() => { this._keyRefresh = false; this.refresh(); }, 500); }
+    return { keys: d.keys || 0, next: Math.max(0, next) };
+  },
+
+  // ярость: каждую минуту боя удары Кроноса сильнее
+  ENRAGE_STEP: [0.35, 0.4, 0.5, 0.6, 0.75],
+  POW: 0.35,
+  enrageMul(tier, sec) {
+    const m = Math.floor((sec || 0) / 60);
+    return Math.pow(1 + (this.ENRAGE_STEP[tier] || 0.35), m);
+  },
+  onTick(sec) {
+    const m = Math.floor((sec || 0) / 60);
+    if (m > (Combat.raid.enrage || 0)) {
+      Combat.raid.enrage = m;
+      const pct = Math.round((this.enrageMul(Combat.raid.tier, sec) - 1) * 100);
+      Combat.addLog(`Кронос свирепеет: его удары сильнее на ${pct}%!`, { ui: true });
+      const nm = "Кронос · ярость +" + pct + "%";
+      if (Combat.enemy) Combat.enemy.name = nm;
+      if (Combat.displayEnemy && Combat.displayEnemy !== Combat.enemy) Combat.displayEnemy.name = nm;
+      const el = document.getElementById("enemy-name");
+      if (el) { el.textContent = nm; el.classList.add("is-enraged"); }
+    }
   },
 
   enemyFor(tier) {
     const L = (GameState.player && GameState.player.level) || 1;
     const m = RAID_TIER_MUL[tier] || 1;
-    const hp = Math.round((3000 + L * 180) * m);
+    const row = this.tierRow(tier);
+    // в бою у Кроноса всё оставшееся здоровье Пантеона: бить можно, пока стоите на ногах
+    const hp = Math.max(1, Math.round(row && row.hp ? row.hp : (3000 + L * 180) * m));
     const abilities = [
       { id: "kronos_scythe", name: "Серп Кроноса", damageMultiplier: 1.6, energyCost: 20, cooldown: 10 }
     ];
     if (tier >= 1) abilities.push({ id: "kronos_stillness", name: "Застывшее время", damageMultiplier: 0.8, energyCost: 18, cooldown: 14, effect: { slow: 3, weaken: 2 } });
-    if (tier >= 2) abilities.push({ id: "kronos_devour", name: "Пожирание", damageMultiplier: 1.3, energyCost: 24, cooldown: 16, effect: { heal: Math.round(hp * 0.04) } });
+    if (tier >= 2) abilities.push({ id: "kronos_devour", name: "Пожирание", damageMultiplier: 1.3, energyCost: 24, cooldown: 16, effect: { heal: Math.round((3000 + L * 180) * m * 0.04) } });
     if (tier >= 3) abilities.push({ id: "kronos_sands", name: "Песок веков", damageMultiplier: 1.0, energyCost: 20, cooldown: 13, effect: { dot: 10 + tier * 2, blind: 1 } });
     if (tier >= 4) abilities.push({ id: "kronos_end", name: "Конец эпох", damageMultiplier: 2.4, energyCost: 30, cooldown: 18 });
     return {
@@ -16066,8 +16109,8 @@ const Raid = {
       description: "Титан, пожравший собственных детей, вернулся за временем смертных.",
       health: hp,
       maxHealth: hp,
-      power: Math.round((18 + L * 3.0) * (1 + 0.18 * tier)),
-      attack: Math.round((18 + L * 3.0) * (1 + 0.18 * tier)),
+      power: Math.round((18 + L * 3.0) * (1 + 0.18 * tier) * this.POW),
+      attack: Math.round((18 + L * 3.0) * (1 + 0.18 * tier) * this.POW),
       accuracy: Math.round(14 + L * 1.05 + tier * 3),
       will: 20 + tier * 4,
       vitality: Math.round((18 + L * 0.8) * (1 + 0.2 * tier)),
@@ -16089,8 +16132,8 @@ const Raid = {
     if (!d || !d.member) return { ok: false, message: "Рейд доступен участникам Пантеона." };
     const row = this.tierRow(tier);
     if (!row || !row.unlocked) return { ok: false, message: "Эта сложность ещё закрыта." };
-    if (row.killed) return { ok: false, message: "Кронос на этой сложности уже повержен на этой неделе." };
-    if ((d.attemptsLeft || 0) <= 0) return { ok: false, message: "Попытки на сегодня закончились." };
+    if (row.killed) return { ok: false, message: "Кронос на этой сложности сегодня повержен." };
+    if ((d.keys || 0) <= 0) return { ok: false, message: "Нет ключей. Следующий через " + formatRemain(this.keysNow().next) };
     if (typeof Combat !== "undefined" && Combat.isActive) return { ok: false, message: "Сначала закончите бой." };
     return { ok: true };
   },
@@ -16105,7 +16148,7 @@ const Raid = {
     Combat.dungeon = null;
     Combat.worldBoss = false;
     Combat.arena = null;
-    Combat.raid = { tier };
+    Combat.raid = { tier, enrage: 0 };
     Combat.dungeonScene = { name: "Рейд · Кронос · " + this.tierRow(tier).name, locArt: "dungeon_rift_depths" };
     Combat.strikeDamage = 0;
     Combat._keepVitals = false;
@@ -16142,25 +16185,29 @@ const Raid = {
     return this.lastHit;
   },
 
-  async claim(tier, chest) {
+  async claim() {
     if (this.busy) return null;
     this.busy = true;
     const p = GameState.player;
     let body = null;
     try {
-      const res = await fetch("/api/raid/claim", { method: "POST", headers: this.headers(true), body: JSON.stringify({ playerId: this.playerId(), tier, chest, level: p ? p.level : 1 }) });
+      const res = await fetch("/api/raid/claim", { method: "POST", headers: this.headers(true), body: JSON.stringify({ playerId: this.playerId(), level: p ? p.level : 1 }) });
       body = await res.json().catch(() => null);
     } catch (e) { body = { ok: false, error: "network" }; }
     this.busy = false;
     if (body && body.view) this.data = body.view;
     if (body && body.ok && body.reward) {
-      const list = this.grant(body.reward);
+      const rw = body.reward;
+      const list = this.grant(rw);
       Game.save();
-      RewardPopup.show({ title: chest === "kill" ? "Трофей победы над Кроносом" : "Сундук рейда", lead: (this.tierRow(tier) || {}).name || "", items: list });
-      this.note = "";
+      const killed = (rw.days || []).some((x) => x.killed);
+      const lead = (rw.days || []).map((x) => `${x.tierName}: сундуков ${x.chests}${x.killed ? " ×2 (Кронос повержен)" : ""}`).join(" · ");
+      if (list.length) RewardPopup.show({ title: killed ? "Награда рейда ×2" : "Награда рейда", lead, items: list });
+      else this.note = "Урона не хватило ни на один сундук.";
+      if (list.length) this.note = "";
     } else {
-      const map = { not_enough_damage: "Нужно больше урона.", already_claimed: "Этот сундук уже открыт.", not_killed: "Кронос ещё жив.", no_participation: "Сначала нанесите урон.", network: "Нет связи с сервером." };
-      this.note = map[body && body.error] || "Не удалось открыть сундук.";
+      const map = { nothing_to_claim: "Пока нечего забирать.", network: "Нет связи с сервером." };
+      this.note = map[body && body.error] || "Не удалось забрать награду.";
     }
     if (typeof SceneMenus !== "undefined") SceneMenus.syncBadge();
     if (typeof UI !== "undefined") { UI.renderPlayerPanel(); UI.renderRaid(); }
@@ -16179,6 +16226,13 @@ const Raid = {
   },
 
   previewHtml(tier, c, level) {
+    if (c === "kill") {
+      const items = [`<li><span class="raid-x2">×2</span><span>Все сундуки за урон этого дня — в двойном размере для каждого, кто бил Кроноса</span></li>`];
+      if (tier < 4) items.push(`<li><span class="raid-x2">🔓</span><span>Открывается следующая сложность для всего Пантеона</span></li>`);
+      if (tier >= 3) items.push(`<li><img alt="" src="${Art.named("item_master_seal.webp")}"><span>Печать мастера</span></li>`);
+      if (tier >= 4) items.push(`<li><i class="raid-ring"></i><span><b class="rar-mythic">Рамка портрета «Покоритель Кроноса»</b></span></li>`);
+      return `<ul class="raid-chest-info">${items.join("")}</ul>`;
+    }
     const rw = this.preview(tier, c, level);
     const fmt = (n) => Math.round(n).toLocaleString("ru-RU");
     const rows = [];
@@ -16200,20 +16254,21 @@ const Raid = {
     if (rw.etherit) list.push({ kind: "etherit", amount: rw.etherit });
     applyRewardList(list);
     const add = (id, n) => { Game.addItem(id, n); list.push({ kind: "item", id, amount: n }); };
-    if (rw.gem && typeof Jeweler !== "undefined") add(gemId(Jeweler.randomType(), rw.gem.grade), rw.gem.n);
+    const gems = Array.isArray(rw.gems) ? rw.gems : (rw.gem ? [rw.gem] : []);
+    if (typeof Jeweler !== "undefined") gems.forEach((g) => add(gemId(Jeweler.randomType(), g.grade), g.n));
     if (rw.herbs && typeof Alchemy !== "undefined") {
       const hs = Alchemy.trHerbs();
       add(hs[hs.length - 1] || "herb_blood_moss", rw.herbs);
     }
     if (rw.seal) add("master_seal", rw.seal);
-    if (rw.gear) {
+    (Array.isArray(rw.gear) ? rw.gear : (rw.gear ? [rw.gear] : [])).forEach((rar) => {
       const zones = HUNT_ZONES.filter((z) => Hunt.unlocked(z));
       let zone = zones[zones.length - 1] || HUNT_ZONES[0];
-      if (rw.gear === "mythic") zone = zones.filter((z) => GEAR_SETS[z.id]).pop() || zone;
-      const id = Hunt.rollGear(zone, rw.gear === "mythic" && !GEAR_SETS[zone.id] ? "legendary" : rw.gear, 10);
+      if (rar === "mythic") zone = zones.filter((z) => GEAR_SETS[z.id]).pop() || zone;
+      const id = Hunt.rollGear(zone, rar === "mythic" && !GEAR_SETS[zone.id] ? "legendary" : rar, 10);
       Game.addItem(id, 1);
       list.push({ kind: "item", id, amount: 1 });
-    }
+    });
     if (rw.frame && GameState.player) {
       const p = GameState.player;
       if (!p.framesOwned || typeof p.framesOwned !== "object") p.framesOwned = {};
@@ -23667,15 +23722,15 @@ const UI = {
         const d = Raid.data; const ti = Math.min(Raid.tier, d ? d.maxTier : 0);
         const c = t.dataset.raidInfo === "kill" ? "kill" : Number(t.dataset.raidInfo);
         const row = d && d.tiers[ti];
-        const title = c === "kill" ? "Трофей победы" : ["Бронзовый", "Серебряный", "Золотой"][c] + " сундук";
+        const title = c === "kill" ? "Победа Пантеона" : ["Бронзовый", "Серебряный", "Золотой"][c] + " сундук";
         const need = row && c !== "kill" ? (row.chestNeed || [])[c] : 0;
         document.getElementById("raid-info-title").textContent = title;
-        document.getElementById("raid-info-sub").textContent = (row ? row.name + " сложность · " : "") + (c === "kill" ? "для всех, кто бил Кроноса, после победы Пантеона" : "за " + Math.round(need || 0).toLocaleString("ru-RU") + " вашего урона");
+        document.getElementById("raid-info-sub").textContent = (row ? row.name + " сложность · " : "") + (c === "kill" ? "если Пантеон убьёт Кроноса за день" : "за " + Math.round(need || 0).toLocaleString("ru-RU") + " вашего урона за день · забрать после сброса");
         document.getElementById("raid-info-body").innerHTML = Raid.previewHtml(ti, c, GameState.player ? GameState.player.level : 1);
         this.openModal("raid-info");
         return;
       }
-      if (t.dataset.raidClaim) { Raid.claim(Math.min(Raid.tier, Raid.data ? Raid.data.maxTier : 0), t.dataset.raidClaim === "kill" ? "kill" : Number(t.dataset.raidClaim)); return; }
+      if (t.hasAttribute("data-raid-claim")) { Raid.claim(); return; }
       if (t.hasAttribute("data-raid-go")) {
         const r = Raid.startStrike(Math.min(Raid.tier, Raid.data ? Raid.data.maxTier : 0));
         if (!r.ok) { Raid.note = r.message; this.renderRaid(); }
@@ -23759,6 +23814,13 @@ const UI = {
       if (document.getElementById("view-alchemy")?.classList.contains("active")) this.tickAlchemyJob();
       if (GameState.player && typeof Rumors !== "undefined" && Date.now() - Rumors._newsAt > 180000) Rumors.loadNews();
       if (GameState.player && typeof Raid !== "undefined" && Date.now() - (Raid._at || 0) > 300000) { Raid._at = Date.now(); Raid.refresh(); }
+      if (GameState.player && typeof Raid !== "undefined" && Raid.data && Raid.data.member) {
+        const kn = Raid.keysNow();
+        const el = document.getElementById("raid-key-left");
+        if (el) el.textContent = formatRemain(kn.next);
+        // полночь UTC: новый Кронос и награды за вчера
+        if (Raid.data.resetsAt && Date.now() > Date.parse(Raid.data.resetsAt) + 2000 && Date.now() - (Raid._at || 0) > 15000) { Raid._at = Date.now(); Raid.refresh(); }
+      }
     }, 1000);
     document.getElementById("story-panel-body")?.addEventListener("click", (e) => {
       const btn = e.target.closest("#btn-story-continue");
@@ -24743,7 +24805,7 @@ const UI = {
 
     const enName = document.getElementById("enemy-name");
     const heroName = document.getElementById("hero-battle-name");
-    if (enName) enName.textContent = enemy.name;
+    if (enName) { enName.textContent = enemy.name; enName.classList.toggle("is-enraged", !!(Combat.raid && Combat.raid.enrage > 0)); }
     if (heroName) heroName.textContent = p.name || "Герой";
     const enemyArtId = enemy.huntFrom || String(enemy.id || "").replace(/^(hunt_|story_)/, "");
     if (enemy.isArena && enemy.classId && enemy.classId !== "npc") {
@@ -25519,7 +25581,7 @@ const UI = {
     const row = d.tiers[tier];
     const reset = Date.parse(d.resetsAt) - Date.now();
     const tabs = d.tiers.map((t) => {
-      const dot = t.unlocked && (((t.chestNeed || []).some((need, c) => (t.myDamage || 0) >= need && !((t.chests || 0) & (1 << c)))) || (t.killed && t.myDamage > 0 && !t.killClaimed));
+      const dot = false;
       return `<button type="button" class="raid-tier t-${RAID_TIER_STYLE[t.i]}${t.i === tier ? " is-on" : ""}${t.unlocked ? "" : " is-lock"}" data-raid-tier="${t.i}" ${t.unlocked ? "" : "disabled"}>
         <b>${esc(t.name)}</b><small>${t.unlocked ? (t.killed ? "Повержен" : Math.round(t.hp / Math.max(1, t.maxHp) * 100) + "%") : "🔒"}</small>${dot ? '<i class="rum-dot ftab-dot"></i>' : ""}</button>`;
     }).join("");
@@ -25528,41 +25590,49 @@ const UI = {
     const info = (c) => `<button type="button" class="raid-info" data-raid-info="${c}" aria-label="Возможные награды">i</button>`;
     const chests = (row.chestNeed || []).map((need, c) => {
       const got = (row.chests || 0) & (1 << c);
-      const ready = !got && row.myDamage >= need;
+      const reached = row.myDamage >= need;
       const prog = Math.min(100, Math.round((row.myDamage || 0) / need * 100));
       const names = ["Бронзовый", "Серебряный", "Золотой"];
-      return `<div class="raid-chest c-${c}${got ? " is-got" : ""}${ready ? " is-ready" : ""}">
-        <div class="raid-chest-ico">${got ? "✓" : ["I", "II", "III"][c]}</div>
+      return `<div class="raid-chest c-${c}${got ? " is-got" : ""}${reached && !got ? " is-reached" : ""}">
+        <div class="raid-chest-ico">${got || reached ? "✓" : ["I", "II", "III"][c]}</div>
         <div class="raid-chest-copy"><b>${names[c]} сундук ${info(c)}</b><span>${fmt(Math.min(row.myDamage, need))} / ${fmt(need)} урона</span><div class="raid-chest-bar"><i style="width:${prog}%"></i></div></div>
-        ${ready ? `<button type="button" class="forge-act" data-raid-claim="${c}">Открыть</button>` : `<span class="raid-chest-st">${got ? "Открыт" : prog + "%"}</span>`}
+        <span class="raid-chest-st">${got ? "Открыт" : (reached ? "Набран" + (row.killed ? " ×2" : "") : prog + "%")}</span>
       </div>`;
     }).join("");
-    const killReady = row.killed && !row.killClaimed && row.myDamage > 0;
-    const killChest = `<div class="raid-chest c-kill${row.killClaimed ? " is-got" : (killReady ? " is-ready" : "")}">
-        <div class="raid-chest-ico">${row.killClaimed ? "✓" : "♛"}</div>
-        <div class="raid-chest-copy"><b>Трофей победы ${info("kill")}</b><span>${!row.killed ? "После победы, для всех, кто бил Кроноса" : (row.myDamage > 0 ? "Для всех, кто бил Кроноса" : "Вы не участвовали в этом бою")}</span></div>
-        ${killReady ? `<button type="button" class="forge-act" data-raid-claim="kill">Открыть</button>` : `<span class="raid-chest-st">${row.killClaimed ? "Открыт" : ""}</span>`}
+    const killChest = `<div class="raid-chest c-kill${row.killed ? " is-reached" : ""}">
+        <div class="raid-chest-ico">${row.killed ? "✓" : "×2"}</div>
+        <div class="raid-chest-copy"><b>Победа Пантеона ${info("kill")}</b><span>${row.killed ? "Кронос повержен: все бившие получат сундуки ×2" : "Убейте Кроноса за день, и все бившие получат сундуки ×2"}</span></div>
       </div>`;
+    const pend = Array.isArray(d.pending) ? d.pending : [];
+    const pendHtml = pend.length ? `<div class="raid-pending">
+        <div class="raid-pending-copy"><b>Награды за прошлые дни</b>
+        <span>${pend.map((x) => `${esc(x.tierName)} (${x.day.slice(8, 10)}.${x.day.slice(5, 7)}): ${x.chests} ${x.chests === 1 ? "сундук" : (x.chests >= 2 && x.chests <= 4 ? "сундука" : "сундуков")}${x.killed ? " ×2" : ""}`).join(" · ")}</span></div>
+        <button type="button" class="btn-primary" data-raid-claim ${Raid.busy ? "disabled" : ""}>Забрать</button>
+      </div>` : "";
+    const kn = Raid.keysNow();
+    const keysHtml = `<span class="raid-keys">${Array.from({ length: d.maxKeys || 2 }, (_, k) => `<i class="raid-key${k < kn.keys ? " is-on" : ""}"></i>`).join("")}</span>`;
     const next = d.tiers[tier + 1];
     const top = (row.top || []).map((h, i) => `<li class="${h.me ? "is-me" : ""}"><span class="rk">${i + 1}</span><span class="nm">${esc(h.name)}</span><span class="sc">${fmt(h.damage)}</span></li>`).join("");
     const chk = Raid.canStrike(tier);
     root.innerHTML = head + `
       <div class="raid-meta"><span>Пантеон «${esc(d.pantheon.name)}» · ${d.pantheon.count} уч.</span><span>Сброс через ${formatRemain(reset)}</span></div>
+      ${pendHtml}
       <div class="raid-tiers">${tabs}</div>
       <div class="raid-boss t-${RAID_TIER_STYLE[tier]}">
-        <div class="raid-boss-top"><b>${esc(row.name)} сложность</b><span>${row.killed ? "Кронос повержен на этой неделе" : fmt(row.hp) + " / " + fmt(row.maxHp)}</span></div>
+        <div class="raid-boss-top"><b>${esc(row.name)} сложность</b><span>${row.killed ? "Кронос повержен сегодня" : fmt(row.hp) + " / " + fmt(row.maxHp)}</span></div>
         <div class="raid-hp"><i style="width:${pct}%"></i></div>
-        <div class="raid-boss-sub">Ваш урон: <b>${fmt(row.myDamage)}</b> · Попыток сегодня: <b>${d.attemptsLeft} / ${d.attemptsPerDay}</b></div>
+        <div class="raid-boss-sub">Ваш урон сегодня: <b>${fmt(row.myDamage)}</b></div>
+        <div class="raid-boss-sub raid-keys-row">Ключи: ${keysHtml}<b>${kn.keys} / ${d.maxKeys || 2}</b>${kn.keys < (d.maxKeys || 2) ? ` · следующий через <span id="raid-key-left">${formatRemain(kn.next)}</span>` : ""}</div>
         ${next ? `<div class="raid-boss-sub">${next.unlocked ? "Следующая сложность «" + esc(next.name) + "» уже открыта." : "Победа откроет сложность «" + esc(next.name) + "» для всего Пантеона."}</div>` : ""}
-        <p class="raid-skills">Приёмы: Серп Кроноса${tier >= 1 ? ", Застывшее время (замедляет и ослабляет)" : ""}${tier >= 2 ? ", Пожирание (лечит Кроноса)" : ""}${tier >= 3 ? ", Песок веков (кровотечение и слепота)" : ""}${tier >= 4 ? ", Конец эпох (сокрушительный удар)" : ""}.</p>
+        <p class="raid-skills">Ярость: каждую минуту боя удары Кроноса сильнее на ${Math.round(Raid.ENRAGE_STEP[tier] * 100)}%. Приёмы: Серп Кроноса${tier >= 1 ? ", Застывшее время (замедляет и ослабляет)" : ""}${tier >= 2 ? ", Пожирание (лечит Кроноса)" : ""}${tier >= 3 ? ", Песок веков (кровотечение и слепота)" : ""}${tier >= 4 ? ", Конец эпох (сокрушительный удар)" : ""}.</p>
         <button type="button" class="btn-primary raid-go" data-raid-go ${chk.ok ? "" : "disabled"}>${chk.ok ? "В бой" : esc(chk.message)}</button>
       </div>
       ${Raid.note ? `<p class="fc-why">${esc(Raid.note)}</p>` : ""}
-      <h3 class="rest-title">Сундуки за урон</h3>
+      <h3 class="rest-title">Сундуки за урон сегодня</h3>
       <div class="raid-chests">${chests}${killChest}</div>
       <h3 class="rest-title">Урон Пантеона</h3>
       ${top ? `<ol class="ar-board raid-board">${top}</ol>` : `<p class="rest-note">Пока никто не бил Кроноса на этой сложности.</p>`}
-      <p class="rest-note raid-foot">У каждого участника 3 попытки в день на любую сложность. Здоровье Кроноса и сундуки обновляются каждый понедельник, открытые сложности остаются навсегда. Чем выше сложность, тем больше урона нужно для сундуков и тем ценнее награда: камни, травы, эпическое и легендарное снаряжение, на адской — мифическое и рамка «Покоритель Кроноса».</p>`;
+      <p class="rest-note raid-foot">Каждый бой стоит ключ. Ключей не больше двух, один восстанавливается каждые 6 часов: если тратить их вовремя, выходит до 4 боёв в сутки. Бой идёт, пока вы на ногах, а Кронос с каждой минутой бьёт всё сильнее, так что набейте как можно больше урона. Кронос возрождается каждый день в 00:00 UTC (${new Date(d.resetsAt).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })} по вашему времени), а сундуки за урон этого дня можно забрать после сброса. Если Пантеон убил Кроноса, все бившие получают сундуки ×2, а для Пантеона навсегда открывается следующая сложность.</p>`;
   },
 
   renderRest() {
