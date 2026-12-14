@@ -4082,6 +4082,7 @@ html.reduce-motion .eq-slot img.eq-sil,
 .raid-chest.is-ready { border-color: #7ee0a8; box-shadow: 0 0 10px rgba(126,224,168,0.3); }
 .raid-chest.is-got { opacity: 0.55; }
 .raid-chest-st { font-size: 0.7rem; color: #8b9799; }
+.raid-my-dmg { display: block; margin-top: 2px; color: #f0d48a; font-weight: 700; }
 #enemy-name.is-enraged { color: #ff7a5c; text-shadow: 0 0 8px rgba(255,90,60,0.6); }
 .raid-pending { display: flex; align-items: center; gap: 0.7rem; margin: 0 0 0.7rem; padding: 0.7rem 0.8rem; border-radius: 14px; border: 1px solid rgba(240,212,138,0.55); background: linear-gradient(135deg, rgba(240,212,138,0.16), rgba(240,212,138,0.04)); box-shadow: 0 0 16px rgba(240,212,138,0.15); }
 .raid-pending-copy { flex: 1; min-width: 0; display: grid; gap: 2px; }
@@ -14379,7 +14380,7 @@ const Combat = {
     for (let n = 1; n <= count; n++) {
       const result = this.calculateDamage(attacker, defender, ability);
       // рейд: Кронос свирепеет с каждой минутой боя
-      if (this.raid && attacker === this.enemy && !result.missed && result.damage > 0) result.damage = Math.round(result.damage * Raid.enrageMul(this.raid.tier, this.fightTime));
+      if (this.raid && attacker === this.enemy && !result.missed) result.damage = Raid.hitDamage(this.raid.tier, result.damage, ability, this.fightTime);
       const prefix = count > 1 ? `Удар ${n}/${count}: ` : "";
       const name = ability ? `«${ability.name}»` : null;
       if (result.missed) {
@@ -14858,10 +14859,16 @@ const BattleFX = {
       if (ht) ht.textContent = `${Math.max(0, Math.ceil(p.health))} / ${p.maxHealth}`;
     }
     if (e) {
-      setVitalBar("enemy-hp-bar", "enemy-hp-trail", (e.health / Math.max(1, e.maxHealth)) * 100, snap);
+      const rd = Combat.raid && typeof Raid !== "undefined";
+      const eh = rd ? Raid.poolLeft() : e.health;
+      const em = rd ? (Combat.raid.poolMax || 1) : e.maxHealth;
+      setVitalBar("enemy-hp-bar", "enemy-hp-trail", (eh / Math.max(1, em)) * 100, snap);
       setVitalBar("enemy-en-bar", "enemy-en-trail", ((e.energy || 0) / Math.max(1, e.maxEnergy || 1)) * 100, snap);
       const et = document.getElementById("enemy-hp-text");
-      if (et) et.textContent = `${Math.max(0, Math.ceil(e.health))} / ${e.maxHealth}`;
+      if (et) {
+        if (rd) et.innerHTML = `${Math.ceil(eh).toLocaleString("ru-RU")} / ${em.toLocaleString("ru-RU")}<span class="raid-my-dmg">Ваш урон: ${Math.round(Combat.strikeDamage || 0).toLocaleString("ru-RU")}</span>`;
+        else et.textContent = `${Math.max(0, Math.ceil(e.health))} / ${e.maxHealth}`;
+      }
     }
   },
   fighter(side) {
@@ -16072,11 +16079,28 @@ const Raid = {
   // ярость: каждую минуту боя удары Кроноса сильнее
   ENRAGE_STEP: [0.35, 0.4, 0.5, 0.6, 0.75],
   POW: 0.35,
+  // удар Кроноса бьёт по доле здоровья героя, чтобы броня не обнуляла его
+  HIT_PCT: [0.04, 0.05, 0.06, 0.07, 0.08],
+  hitDamage(tier, raw, ability, sec) {
+    const p = GameState.player;
+    const base = Math.round((p ? p.maxHealth : 100) * (this.HIT_PCT[tier] || 0.04) * ((ability && ability.damageMultiplier) || 1));
+    return Math.round(Math.max(raw || 0, base) * this.enrageMul(tier, sec));
+  },
+  // здоровье Пантеона, которое видно в бою: снимок при входе минус ваш урон
+  poolLeft() {
+    const r = Combat.raid;
+    if (!r) return 0;
+    return Math.max(0, (r.poolHp || 0) - Math.round(Combat.strikeDamage || 0));
+  },
   enrageMul(tier, sec) {
     const m = Math.floor((sec || 0) / 60);
     return Math.pow(1 + (this.ENRAGE_STEP[tier] || 0.35), m);
   },
   onTick(sec) {
+    if (!Combat.raid.downed && Combat.raid.poolHp > 0 && this.poolLeft() <= 0) {
+      Combat.raid.downed = true;
+      Combat.addLog("Кронос повержен! Бейтесь дальше: весь урон идёт в ваши сундуки.", { ui: true });
+    }
     const m = Math.floor((sec || 0) / 60);
     if (m > (Combat.raid.enrage || 0)) {
       Combat.raid.enrage = m;
@@ -16093,9 +16117,8 @@ const Raid = {
   enemyFor(tier) {
     const L = (GameState.player && GameState.player.level) || 1;
     const m = RAID_TIER_MUL[tier] || 1;
-    const row = this.tierRow(tier);
-    // в бою у Кроноса всё оставшееся здоровье Пантеона: бить можно, пока стоите на ногах
-    const hp = Math.max(1, Math.round(row && row.hp ? row.hp : (3000 + L * 180) * m));
+    // бой идёт, пока герой на ногах: у Кроноса «бесконечное» здоровье, на полоске — здоровье Пантеона
+    const hp = 1e12;
     const abilities = [
       { id: "kronos_scythe", name: "Серп Кроноса", damageMultiplier: 1.6, energyCost: 20, cooldown: 10 }
     ];
@@ -16132,7 +16155,6 @@ const Raid = {
     if (!d || !d.member) return { ok: false, message: "Рейд доступен участникам Пантеона." };
     const row = this.tierRow(tier);
     if (!row || !row.unlocked) return { ok: false, message: "Эта сложность ещё закрыта." };
-    if (row.killed) return { ok: false, message: "Кронос на этой сложности сегодня повержен." };
     if ((d.keys || 0) <= 0) return { ok: false, message: "Нет ключей. Следующий через " + formatRemain(this.keysNow().next) };
     if (typeof Combat !== "undefined" && Combat.isActive) return { ok: false, message: "Сначала закончите бой." };
     return { ok: true };
@@ -16148,7 +16170,8 @@ const Raid = {
     Combat.dungeon = null;
     Combat.worldBoss = false;
     Combat.arena = null;
-    Combat.raid = { tier, enrage: 0 };
+    const row0 = this.tierRow(tier) || {};
+    Combat.raid = { tier, enrage: 0, poolHp: Math.max(0, row0.hp || 0), poolMax: Math.max(1, row0.maxHp || 1), downed: !(row0.hp > 0) };
     Combat.dungeonScene = { name: "Рейд · Кронос · " + this.tierRow(tier).name, locArt: "dungeon_rift_depths" };
     Combat.strikeDamage = 0;
     Combat._keepVitals = false;
@@ -25632,7 +25655,7 @@ const UI = {
       <div class="raid-chests">${chests}${killChest}</div>
       <h3 class="rest-title">Урон Пантеона</h3>
       ${top ? `<ol class="ar-board raid-board">${top}</ol>` : `<p class="rest-note">Пока никто не бил Кроноса на этой сложности.</p>`}
-      <p class="rest-note raid-foot">Каждый бой стоит ключ. Ключей не больше двух, один восстанавливается каждые 6 часов: если тратить их вовремя, выходит до 4 боёв в сутки. Бой идёт, пока вы на ногах, а Кронос с каждой минутой бьёт всё сильнее, так что набейте как можно больше урона. Кронос возрождается каждый день в 00:00 UTC (${new Date(d.resetsAt).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })} по вашему времени), а сундуки за урон этого дня можно забрать после сброса. Если Пантеон убил Кроноса, все бившие получают сундуки ×2, а для Пантеона навсегда открывается следующая сложность.</p>`;
+      <p class="rest-note raid-foot">Каждый бой стоит ключ. Ключей не больше двух, один восстанавливается каждые 6 часов: если тратить их вовремя, выходит до 4 боёв в сутки. Бой идёт, пока вы на ногах, а Кронос с каждой минутой бьёт всё сильнее, так что набейте как можно больше урона. Даже после победы Пантеона Кроноса можно бить дальше: урон идёт в ваши сундуки. Кронос возрождается каждый день в 00:00 UTC (${new Date(d.resetsAt).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })} по вашему времени), а сундуки за урон этого дня можно забрать после сброса. Если Пантеон убил Кроноса, все бившие получают сундуки ×2, а для Пантеона навсегда открывается следующая сложность.</p>`;
   },
 
   renderRest() {
