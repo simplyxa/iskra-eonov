@@ -3,7 +3,7 @@ import { createMemoryStore, getRaid, recordHit, claimRewards, raidDay, RAID, che
 const ok = (n) => console.log("ok  ", n);
 const P = "33333333-3333-4333-8333-333333333333";
 const Q = "44444444-4444-4444-8444-444444444444";
-const mem = { pantheonId: 7, pantheonName: "Искра", count: 1, playerName: "Ария" };
+const mem = { pantheonId: 7, pantheonName: "Искра", count: 5, playerName: "Ария" };
 const H = 3600_000;
 const store = createMemoryStore();
 let t = new Date("2026-12-14T10:00:00Z");
@@ -11,7 +11,7 @@ const at = (ms) => (t = new Date(t.getTime() + ms));
 
 let v = await getRaid(store, { playerId: P, member: mem, now: t });
 assert.equal(v.maxTier, 0);
-assert.equal(v.tiers[0].maxHp, RAID.tiers[0].hpPer * RAID.minMembersForHp);
+assert.equal(v.tiers[0].maxHp, RAID.tiers[0].hpPer * 5);
 assert.equal(v.tiers[1].unlocked, false);
 assert.equal(v.keys, 2);
 assert.equal(v.resetsAt, "2026-12-15T00:00:00.000Z");
@@ -22,7 +22,7 @@ assert.equal(r.error, "tier_locked"); ok("locked tier");
 r = await recordHit(store, { playerId: P, member: null, tier: 0, damage: 100, level: 20, now: at(10000) });
 assert.equal(r.error, "not_member"); ok("non member");
 r = await recordHit(store, { playerId: P, member: mem, tier: 0, damage: 999999, level: 20, name: "Ария", now: at(10000) });
-assert.ok(r.ok && r.capped); assert.equal(r.damage, Math.round((3000 + 20 * 180) * 1.1));
+assert.ok(r.ok && r.capped); assert.equal(r.damage, Math.round((3000 + 20 * 180) * 60));
 assert.equal(r.view.keys, 1); assert.ok(r.view.nextKeyAt); ok("damage cap, key spent");
 r = await recordHit(store, { playerId: P, member: mem, tier: 0, damage: 100, level: 20, name: "Ария", now: new Date(t.getTime() + 1000) });
 assert.equal(r.error, "too_fast"); ok("gap");
@@ -51,7 +51,7 @@ assert.equal(v.day, "2026-12-15");
 assert.equal(v.tiers[0].hp, v.tiers[0].maxHp);
 assert.equal(v.keys, 2); // прошло больше 12 часов с первого боя
 assert.equal(v.pending.length, 1); assert.equal(v.pending[0].killed, false);
-const dmg = Math.round((3000 + 20 * 180) * 1.1) + 2000;
+const dmg = Math.round((3000 + 20 * 180) * 60) + 2000;
 const expect = [0, 1, 2].filter((c) => dmg >= chestNeed(0, c)).length;
 assert.equal(v.pending[0].chests, expect);
 r = await claimRewards(store, { playerId: P, member: mem, level: 20, now: t });
@@ -60,12 +60,12 @@ r = await claimRewards(store, { playerId: P, member: mem, level: 20, now: t });
 assert.equal(r.error, "nothing_to_claim"); ok("claim after reset, once");
 
 // победа Пантеона → ×2 всем бившим, открывается следующая сложность
-const mem2 = { ...mem, count: 2 };
+const mem2 = { ...mem, pantheonId: 8, count: 1 };
 t = new Date("2026-12-15T08:00:00Z");
-await recordHit(store, { playerId: P, member: mem2, tier: 0, damage: 7000, level: 20, name: "Ария", now: t });
+await recordHit(store, { playerId: P, member: mem2, tier: 0, damage: 50000, level: 20, name: "Ария", now: t });
 let killed = false;
 for (let k = 0; k < 4 && !killed; k += 1) {
-  const rr = await recordHit(store, { playerId: Q, member: { ...mem2, playerName: "Бран" }, tier: 0, damage: 7000, level: 20, name: "Бран", now: at(7 * H) });
+  const rr = await recordHit(store, { playerId: Q, member: { ...mem2, playerName: "Бран" }, tier: 0, damage: 80000, level: 20, name: "Бран", now: at(7 * H) });
   killed = rr.killed;
 }
 assert.ok(killed); ok("boss killed");
@@ -73,10 +73,10 @@ v = await getRaid(store, { playerId: P, member: mem2, now: t });
 assert.equal(v.maxTier, 1); assert.equal(v.tiers[1].unlocked, true); ok("next tier unlocked");
 t = new Date("2026-12-17T01:00:00Z");
 r = await claimRewards(store, { playerId: P, member: mem2, level: 20, now: t });
-const single = dayReward(0, 7000, 0, false, 20);
+const single = dayReward(0, 50000, 0, false, 20);
 assert.ok(r.ok); assert.equal(r.reward.gold, single.gold * 2); ok("kill doubles chests");
 // старые уже открытые сундуки не выдаются повторно
-assert.equal(dayReward(0, 99999, 3, false, 20).chests, 1);
+assert.equal(dayReward(0, 999999, 3, false, 20).chests, 1);
 assert.equal(raidDay(new Date("2026-12-14T23:59:00Z")), "2026-12-14");
 assert.ok(chestNeed(4, 2) > chestNeed(0, 2));
 ok("legacy mask, day key");

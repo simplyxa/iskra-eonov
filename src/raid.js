@@ -13,14 +13,17 @@ export const RAID = {
   maxLevel: 80,
   minMembersForHp: 2,
   tiers: [
-    { id: "normal", name: "Обычная", hpPer: 6000 },
-    { id: "hard", name: "Сложная", hpPer: 15000 },
-    { id: "heroic", name: "Героическая", hpPer: 30000 },
-    { id: "mythic", name: "Мифическая", hpPer: 52000 },
-    { id: "hell", name: "Адская", hpPer: 85000 },
+    { id: "normal", name: "Обычная", hpPer: 80000 },
+    { id: "hard", name: "Сложная", hpPer: 160000 },
+    { id: "heroic", name: "Героическая", hpPer: 280000 },
+    { id: "mythic", name: "Мифическая", hpPer: 450000 },
+    { id: "hell", name: "Адская", hpPer: 700000 },
   ],
-  // личный урон для трёх сундуков: доля от здоровья Кроноса на одного участника
-  chestPct: [0.2, 0.6, 1.2],
+  // личный урон за день для трёх сундуков: доля от здоровья Кроноса на одного участника
+  chestPct: [0.15, 0.5, 1.0],
+  // потолок урона за один бой в «единицах боя» (здоровье прежнего Кроноса этого уровня):
+  // бой идёт до гибели героя, Кронос свирепеет каждую минуту, поэтому урон ограничен временем
+  fightCapUnits: [60, 40, 25, 15, 10],
 };
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -37,7 +40,7 @@ export function nextReset(now = new Date()) {
   return d;
 }
 
-// ключи: до maxKeys, один восстанавливается каждые keyRegenMs
+// ключи: до maxKeys (при своевременной трате до 4 боёв в сутки), один восстанавливается каждые keyRegenMs
 export function keysState(row, now = new Date()) {
   const t = now.getTime();
   if (!row) return { keys: RAID.maxKeys, ts: t };
@@ -57,9 +60,9 @@ export function capDamage(reported, level, tier) {
   const raw = Math.floor(Number(reported));
   if (!Number.isFinite(raw) || raw < 1) return { ok: false, error: "invalid_damage" };
   const lv = clamp(Math.floor(Number(level) || 1), 1, RAID.maxLevel);
-  // потолок = здоровье Кроноса в одном бою (как на клиенте) + 10% запаса
-  const mul = [1, 1.35, 1.8, 2.4, 3.2][clamp(tier | 0, 0, 4)];
-  const cap = Math.round((3000 + lv * 180) * mul * 1.1);
+  const t = clamp(tier | 0, 0, 4);
+  const mul = [1, 1.35, 1.8, 2.4, 3.2][t];
+  const cap = Math.round((3000 + lv * 180) * mul * RAID.fightCapUnits[t]);
   return { ok: true, damage: Math.min(raw, cap), capped: raw > cap, cap, level: lv };
 }
 
