@@ -14364,7 +14364,14 @@ const Combat = {
       }
     }
     const defense = Math.floor((defender.vitality || 10) * 0.4 * (1 - Math.min(0.5, (atkMods && atkMods.armorPenPct) || 0)));
-    damage = Math.max(1, damage - defense);
+    if (this.raid && attacker === this.enemy && typeof Raid !== "undefined") {
+      // рейд: броня гасит не больше части удара; ярость усиливает удар и пробивает броню
+      damage *= Raid.enrageMul(this.raid.tier, this.fightTime);
+      const absorbed = Math.min(defense * (1 - Raid.armorIgnore(this.raid.tier, this.fightTime)), damage * Raid.MAX_ARMOR_COVER);
+      damage = Math.max(1, Math.round(damage - absorbed));
+    } else {
+      damage = Math.max(1, damage - defense);
+    }
     const mark = this.findEffect(defender, "mark");
     let markBonus = 0;
     if (mark && mark.damage) {
@@ -14380,7 +14387,6 @@ const Combat = {
     for (let n = 1; n <= count; n++) {
       const result = this.calculateDamage(attacker, defender, ability);
       // рейд: Кронос свирепеет с каждой минутой боя
-      if (this.raid && attacker === this.enemy && !result.missed) result.damage = Raid.hitDamage(this.raid.tier, result.damage, ability, this.fightTime);
       const prefix = count > 1 ? `Удар ${n}/${count}: ` : "";
       const name = ability ? `«${ability.name}»` : null;
       if (result.missed) {
@@ -16079,12 +16085,10 @@ const Raid = {
   // ярость: каждую минуту боя удары Кроноса сильнее
   ENRAGE_STEP: [0.35, 0.4, 0.5, 0.6, 0.75],
   POW: 0.35,
-  // удар Кроноса бьёт по доле здоровья героя, чтобы броня не обнуляла его
-  HIT_PCT: [0.04, 0.05, 0.06, 0.07, 0.08],
-  hitDamage(tier, raw, ability, sec) {
-    const p = GameState.player;
-    const base = Math.round((p ? p.maxHealth : 100) * (this.HIT_PCT[tier] || 0.04) * ((ability && ability.damageMultiplier) || 1));
-    return Math.round(Math.max(raw || 0, base) * this.enrageMul(tier, sec));
+  // броня гасит не больше 75% удара Кроноса; каждая минута ярости пробивает ещё 15% брони
+  MAX_ARMOR_COVER: 0.75,
+  armorIgnore(tier, sec) {
+    return Math.min(0.9, Math.floor((sec || 0) / 60) * 0.15);
   },
   // здоровье Пантеона, которое видно в бою: снимок при входе минус ваш урон
   poolLeft() {
@@ -16105,7 +16109,7 @@ const Raid = {
     if (m > (Combat.raid.enrage || 0)) {
       Combat.raid.enrage = m;
       const pct = Math.round((this.enrageMul(Combat.raid.tier, sec) - 1) * 100);
-      Combat.addLog(`Кронос свирепеет: его удары сильнее на ${pct}%!`, { ui: true });
+      Combat.addLog(`Кронос свирепеет: удары сильнее на ${pct}%, броня пробита на ${Math.round(this.armorIgnore(Combat.raid.tier, sec) * 100)}%!`, { ui: true });
       const nm = "Кронос · ярость +" + pct + "%";
       if (Combat.enemy) Combat.enemy.name = nm;
       if (Combat.displayEnemy && Combat.displayEnemy !== Combat.enemy) Combat.displayEnemy.name = nm;
@@ -25647,7 +25651,7 @@ const UI = {
         <div class="raid-boss-sub">Ваш урон сегодня: <b>${fmt(row.myDamage)}</b></div>
         <div class="raid-boss-sub raid-keys-row">Ключи: ${keysHtml}<b>${kn.keys} / ${d.maxKeys || 2}</b>${kn.keys < (d.maxKeys || 2) ? ` · следующий через <span id="raid-key-left">${formatRemain(kn.next)}</span>` : ""}</div>
         ${next ? `<div class="raid-boss-sub">${next.unlocked ? "Следующая сложность «" + esc(next.name) + "» уже открыта." : "Победа откроет сложность «" + esc(next.name) + "» для всего Пантеона."}</div>` : ""}
-        <p class="raid-skills">Ярость: каждую минуту боя удары Кроноса сильнее на ${Math.round(Raid.ENRAGE_STEP[tier] * 100)}%. Приёмы: Серп Кроноса${tier >= 1 ? ", Застывшее время (замедляет и ослабляет)" : ""}${tier >= 2 ? ", Пожирание (лечит Кроноса)" : ""}${tier >= 3 ? ", Песок веков (кровотечение и слепота)" : ""}${tier >= 4 ? ", Конец эпох (сокрушительный удар)" : ""}.</p>
+        <p class="raid-skills">Броня гасит не больше 75% его удара. Ярость: каждую минуту боя удары Кроноса сильнее на ${Math.round(Raid.ENRAGE_STEP[tier] * 100)}% и пробивают ещё 15% брони. Приёмы: Серп Кроноса${tier >= 1 ? ", Застывшее время (замедляет и ослабляет)" : ""}${tier >= 2 ? ", Пожирание (лечит Кроноса)" : ""}${tier >= 3 ? ", Песок веков (кровотечение и слепота)" : ""}${tier >= 4 ? ", Конец эпох (сокрушительный удар)" : ""}.</p>
         <button type="button" class="btn-primary raid-go" data-raid-go ${chk.ok ? "" : "disabled"}>${chk.ok ? "В бой" : esc(chk.message)}</button>
       </div>
       ${Raid.note ? `<p class="fc-why">${esc(Raid.note)}</p>` : ""}
