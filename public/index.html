@@ -4040,6 +4040,22 @@ html.reduce-motion .eq-slot img.eq-sil,
 .pf-arena_gold .pf-frame { box-shadow: inset 0 0 0 4px #ffd15c, inset 0 0 0 6px rgba(10,16,18,0.9), 0 0 16px rgba(255,200,60,0.75); animation: pf-pulse 2.2s ease-in-out infinite; }
 .pf-arena_champion .pf-frame { background: conic-gradient(from 0deg, #ffd15c, #fff3c0, #c9973f, #ff5a3c, #ffd15c);
   -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 6px), #000 calc(100% - 5.5px)); mask: radial-gradient(closest-side, transparent calc(100% - 6px), #000 calc(100% - 5.5px)); filter: drop-shadow(0 0 8px rgba(255,190,60,0.9)); animation: pf-spin 6s linear infinite; }
+/* рамка на маленьких аватарах (чат, списки, рейтинги) */
+.ava-wrap { position: relative; display: inline-flex; flex: none; border-radius: 50%; vertical-align: middle; }
+.ava-wrap > .ava { margin: 0 !important; }
+.ava-wrap .pf-frame { transform: scale(1.14); }
+.ava-wrap.pf-base .pf-frame { box-shadow: inset 0 0 0 2px #c9a24a, 0 0 4px rgba(255,220,150,0.35); }
+.ava-wrap.pf-ether .pf-frame { box-shadow: inset 0 0 0 2px #4fe0d6, 0 0 7px rgba(79,224,214,0.65); }
+.ava-wrap.pf-ember .pf-frame { box-shadow: inset 0 0 0 2px #ff8a3a, 0 0 8px rgba(255,100,30,0.75); }
+.ava-wrap.pf-arena_bronze .pf-frame { box-shadow: inset 0 0 0 2.5px #b87333, 0 0 6px rgba(184,115,51,0.6); }
+.ava-wrap.pf-arena_silver .pf-frame { box-shadow: inset 0 0 0 2.5px #d8e2ea, 0 0 7px rgba(200,220,235,0.65); }
+.ava-wrap.pf-arena_gold .pf-frame { box-shadow: inset 0 0 0 2.5px #ffd15c, 0 0 9px rgba(255,200,60,0.75); }
+.ava-wrap.pf-gem .pf-frame, .ava-wrap.pf-arena_champion .pf-frame, .ava-wrap.pf-raid_kronos .pf-frame {
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px)); mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px)); }
+.ava-wrap.pf-arena_champion .pf-frame { animation: pf-spin-s 6s linear infinite; }
+.ava-wrap.pf-raid_kronos .pf-frame { animation: pf-spin-s 9s linear infinite; }
+@keyframes pf-spin-s { from { transform: scale(1.14) rotate(0deg); } to { transform: scale(1.14) rotate(360deg); } }
+.ava-wrap.pf-newyear .pf-frame { inset: -22%; transform: none; }
 /* рамки-картинки: кольцо шире портрета, отверстие совпадает с портретом */
 .hc-ava.pf-newyear { margin-left: 8px; }
 .ava-prev.pf-newyear { width: 54px; height: 54px; margin: 10px; }
@@ -5787,8 +5803,9 @@ html.reduce-motion #chat-sheet .cs-back, html.reduce-motion #chat-sheet .cs-pane
 .cs-online[hidden] { display: none; }
 .cs-on-faces { display: inline-flex; }
 .cs-on-faces:empty { display: none; }
-.cs-on-faces .ava { width: 24px; height: 24px; border: 1.5px solid #0e1719; box-shadow: 0 0 0 1px rgba(110,220,150,.45); margin-left: -8px; }
-.cs-on-faces .ava:first-child { margin-left: 0; }
+.cs-on-faces .ava { width: 24px; height: 24px; }
+.cs-on-faces > * { margin-left: -6px; }
+.cs-on-faces > :first-child { margin-left: 0; }
 .cs-on-dot { position: relative; width: 9px; height: 9px; border-radius: 50%; background: #5fe08f; box-shadow: 0 0 6px #5fe08f; flex: none; }
 .cs-on-dot::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid rgba(95,224,143,.55); animation: csOnPulse 1.8s ease-out infinite; }
 @keyframes csOnPulse { from { transform: scale(.5); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
@@ -18381,7 +18398,7 @@ const DailyUi = {
     const canClaim = boss.status === "dead" && me.damage > 0 && !me.claimed;
     const artSrc = (typeof Art !== "undefined") ? Art.file("enemy", "world_ether_tyrant") : "/art/enemy_world_ether_tyrant.webp";
     const rows = board.length
-      ? board.map((h) => "<li><span class='rk'>" + h.rank + "</span>" + Avatars.html(h.avatar, "ava-sm") + "<span class='nm'></span><span class='dm'>" + h.damage + "</span></li>").join("")
+      ? board.map((h) => "<li><span class='rk'>" + h.rank + "</span>" + Avatars.html(h.avatar, "ava-sm", h.frame) + "<span class='nm'></span><span class='dm'>" + h.damage + "</span></li>").join("")
       : "<li class='empty'>Пока никто не нанёс урон</li>";
     root.innerHTML = `
       <div class="wb-hero">
@@ -18539,11 +18556,17 @@ const Avatars = {
   },
   src(id) { return id && /^[a-z_]+_[mf]_\d$/.test(id) ? Art.named("avatar_" + id + ".webp") : ""; },
   // Маленький круглый портрет для чата, списков и рейтингов.
-  html(id, cls) {
+  FRAMES: ["base", "ether", "ember", "gem", "arena_bronze", "arena_silver", "arena_gold", "arena_champion", "raid_kronos", "newyear"],
+  html(id, cls, frame) {
     const url = this.src(id);
     const c = "ava" + (cls ? " " + cls : "");
-    if (!url) return '<span class="' + c + ' ava-empty" aria-hidden="true"></span>';
-    return '<span class="' + c + '" aria-hidden="true"><img alt="" loading="lazy" decoding="async" src="' + url + '" onerror="this.parentNode.classList.add(\'ava-empty\');this.remove()"></span>';
+    const inner = !url
+      ? '<span class="' + c + ' ava-empty" aria-hidden="true"></span>'
+      : '<span class="' + c + '" aria-hidden="true"><img alt="" loading="lazy" decoding="async" src="' + url + '" onerror="this.parentNode.classList.add(\'ava-empty\');this.remove()"></span>';
+    if (frame === undefined || frame === null || !url) return inner;
+    const f = this.FRAMES.includes(frame) ? frame : "base";
+    // рамка портрета поверх маленького аватара: как на карточке героя
+    return '<span class="ava-wrap pf pf-' + f + (cls ? " w-" + cls : "") + '">' + inner + '<span class="pf-frame"></span></span>';
   }
 };
 
@@ -21087,7 +21110,7 @@ const Pantheon = {
           act += ' <button class="pn-btn alt sm" data-manage="transfer" data-mid="' + x.mid + '">Передать</button>';
         }
       }
-      return '<div class="pn-card"><div class="pn-row">' + Avatars.html(x.avatar, "ava-md") + '<div class="pn-grow"><div class="pn-name">' + this.esc(x.name) + (x.me ? " (вы)" : "") + ' <span class="pn-role ' + x.role + '">' + this.roles[x.role] + '</span></div><div class="pn-meta">Ур. ' + x.level + " · опыта: " + this.fmt(x.xpGiven) + " · золота: " + this.fmt(x.contributed) + "</div></div></div>" + (act ? '<div style="margin-top:6px">' + act + "</div>" : "") + "</div>";
+      return '<div class="pn-card"><div class="pn-row">' + Avatars.html(x.avatar, "ava-md", x.frame) + '<div class="pn-grow"><div class="pn-name">' + this.esc(x.name) + (x.me ? " (вы)" : "") + ' <span class="pn-role ' + x.role + '">' + this.roles[x.role] + '</span></div><div class="pn-meta">Ур. ' + x.level + " · опыта: " + this.fmt(x.xpGiven) + " · золота: " + this.fmt(x.contributed) + "</div></div></div>" + (act ? '<div style="margin-top:6px">' + act + "</div>" : "") + "</div>";
     }).join("");
     if (canManage) {
       h += '<div class="pn-card"><label>Описание</label><textarea id="pn-desc" maxlength="' + this.cfg().descMax + '">' + this.esc(m.description) + '</textarea><label><input type="checkbox" id="pn-open"' + (m.open ? " checked" : "") + '> Свободное вступление</label><div style="margin-top:8px"><button class="pn-btn sm" data-act="settings">Сохранить</button></div></div>';
@@ -21237,7 +21260,7 @@ const Online = {
     if (!el) return;
     if (!this.count) { el.hidden = true; return; }
     el.hidden = false;
-    const faces = this.faces.slice(0, 3).map((f) => Avatars.html(f.avatar, "cs-on-ava")).join("");
+    const faces = this.faces.slice(0, 3).map((f) => Avatars.html(f.avatar, "cs-on-ava", f.frame)).join("");
     const names = this.faces.map((f) => f.name).join(", ");
     el.title = "Сейчас в игре: " + names;
     el.innerHTML = `<span class="cs-on-faces">${faces}</span><span class="cs-on-dot"></span><span class="cs-on-txt"><b>${this.count}</b><small>${this.word(this.count)} в сети</small></span>`;
@@ -21329,7 +21352,7 @@ const ChatSheet = {
     form.style.display = "";
     const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 50 || !box.childElementCount;
     box.innerHTML = d.msgs.length
-      ? d.msgs.map((c) => '<div class="m' + (c.mine ? " mine" : "") + '">' + Avatars.html(c.avatar) + '<div class="mb"><b>' + this.esc(c.name) + ":</b> " + this.esc(c.text) + (c.mine ? "" : '<button type="button" data-report="' + c.id + '" title="Пожаловаться">⚑</button>') + "</div></div>").join("")
+      ? d.msgs.map((c) => '<div class="m' + (c.mine ? " mine" : "") + '">' + Avatars.html(c.avatar, "", c.frame) + '<div class="mb"><b>' + this.esc(c.name) + ":</b> " + this.esc(c.text) + (c.mine ? "" : '<button type="button" data-report="' + c.id + '" title="Пожаловаться">⚑</button>') + "</div></div>").join("")
       : '<div class="cs-empty">Пока тихо. Напишите первым.</div>';
     if (atEnd) box.scrollTop = box.scrollHeight;
   },

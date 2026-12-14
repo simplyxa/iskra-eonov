@@ -1,5 +1,5 @@
 // Кто сейчас в игре: клиент раз в минуту отмечается, онлайн = отметка за последние 3 минуты.
-import { rowAvatar, playerAvatar } from "./avatars.js";
+import { rowAvatar, playerAvatar, rowFrame, playerFrame } from "./avatars.js";
 
 export const ONLINE = { windowMs: 3 * 60_000, faces: 5 };
 
@@ -15,7 +15,7 @@ export function createMemoryStore(seed) {
       const ids = [...seen.entries()].filter(([, t]) => t >= since).sort((a, b) => b[1] - a[1]).map(([id]) => id);
       return {
         count: ids.length,
-        faces: ids.slice(0, ONLINE.faces).map((id) => { const p = players.get(id) || {}; return { name: p.name || "Герой", avatar: playerAvatar(p) }; }),
+        faces: ids.slice(0, ONLINE.faces).map((id) => { const p = players.get(id) || {}; return { name: p.name || "Герой", avatar: playerAvatar(p), frame: playerFrame(p) }; }),
       };
     },
   };
@@ -41,10 +41,10 @@ export function createSqlStore(sql) {
     async stats(now) {
       const since = new Date(now.getTime() - ONLINE.windowMs).toISOString();
       const c = await sql`SELECT COUNT(*)::int AS n FROM player_online WHERE seen_at >= ${since}`;
-      const r = await sql`SELECT p.name, p.avatar AS av, p.class_id AS av_class, p.data->'player'->>'gender' AS av_gender
+      const r = await sql`SELECT p.name, p.avatar AS av, p.class_id AS av_class, p.data->'player'->>'gender' AS av_gender, p.data->'player'->>'frame' AS av_frame
         FROM player_online o JOIN players p ON p.id = o.player_id
         WHERE o.seen_at >= ${since} AND p.banned_at IS NULL ORDER BY o.seen_at DESC LIMIT ${ONLINE.faces}`;
-      return { count: Number(c[0] && c[0].n) || 0, faces: r.map((x) => ({ name: x.name, avatar: rowAvatar(x) })) };
+      return { count: Number(c[0] && c[0].n) || 0, faces: r.map((x) => ({ name: x.name, avatar: rowAvatar(x), frame: rowFrame(x) })) };
     },
   };
 }

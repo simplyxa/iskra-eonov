@@ -1,4 +1,4 @@
-import { rowAvatar } from "./avatars.js";
+import { rowAvatar, rowFrame } from "./avatars.js";
 const TZ = "Asia/Jerusalem";
 export const WORLD_BOSS = {
   id: "world_ether_tyrant",
@@ -232,14 +232,14 @@ export function createSqlStore(sql) {
     },
     async loadHits(cycle) {
       const rows = await sql`
-        SELECT h.player_id, h.player_name, h.damage, h.hits, h.claimed, h.updated_at, p.avatar AS av, p.class_id AS av_class, p.data->'player'->>'gender' AS av_gender
+        SELECT h.player_id, h.player_name, h.damage, h.hits, h.claimed, h.updated_at, p.avatar AS av, p.class_id AS av_class, p.data->'player'->>'gender' AS av_gender, p.data->'player'->>'frame' AS av_frame
         FROM world_boss_hits h LEFT JOIN players p ON p.id = h.player_id
         WHERE h.cycle = ${cycle}
         ORDER BY h.damage DESC, h.updated_at ASC
       `;
       return rows.map((r) => ({
         cycle,
-        avatar: rowAvatar(r),
+        avatar: rowAvatar(r), frame: rowFrame(r),
         playerId: r.player_id,
         name: r.player_name,
         damage: Number(r.damage) || 0,
@@ -367,6 +367,7 @@ function publicView(state, hits, me, now) {
       rank: i + 1,
       name: h.name,
       avatar: h.avatar || null,
+      frame: h.frame || null,
       damage: h.damage,
       hits: h.hits,
     })),
