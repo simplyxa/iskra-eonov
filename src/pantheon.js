@@ -1,4 +1,4 @@
-import { rowAvatar, playerAvatar } from "./avatars.js";
+import { rowAvatar, playerAvatar, rowFrame, playerFrame } from "./avatars.js";
 // Пантеоны — гильдии бессмертных.
 // Логика не зависит от хранилища: store реализует createMemoryStore() и createSqlStore().
 import { jerusalemDay } from "./world-boss.js";
@@ -159,7 +159,7 @@ export function createMemoryStore(seed) {
     async rankOf(pantheon) {
       return [...d.pantheons.values()].filter((p) => p.xp > pantheon.xp || (p.xp === pantheon.xp && p.id < pantheon.id)).length + 1;
     },
-    async members(pantheonId) { return [...d.members.values()].filter((m) => m.pantheonId === Number(pantheonId)).map((m) => ({ ...m, avatar: playerAvatar(d.players.get(m.playerId)) })).sort((a, b) => (ROLE_RANK[b.role] - ROLE_RANK[a.role]) || (b.contributed - a.contributed) || a.mid - b.mid); },
+    async members(pantheonId) { return [...d.members.values()].filter((m) => m.pantheonId === Number(pantheonId)).map((m) => ({ ...m, avatar: playerAvatar(d.players.get(m.playerId)), frame: playerFrame(d.players.get(m.playerId)) })).sort((a, b) => (ROLE_RANK[b.role] - ROLE_RANK[a.role]) || (b.contributed - a.contributed) || a.mid - b.mid); },
     async memberCount(pantheonId) { return [...d.members.values()].filter((m) => m.pantheonId === Number(pantheonId)).length; },
     async memberByMid(pantheonId, mid) { for (const m of d.members.values()) if (m.pantheonId === Number(pantheonId) && m.mid === Number(mid)) return { ...m }; return null; },
     async addMember(row) { d.seq.member += 1; const m = { mid: d.seq.member, contributed: 0, xpGiven: 0, joinedAt: new Date(), ...row, pantheonId: Number(row.pantheonId) }; d.members.set(m.playerId, m); return { ...m }; },
@@ -183,7 +183,7 @@ export function createMemoryStore(seed) {
       }
       return { ...c };
     },
-    async chat(pantheonId, sinceId) { return d.chat.filter((c) => c.pantheonId === Number(pantheonId) && c.id > (sinceId || 0) && !c.hidden).slice(-PANTHEON.chatKeep).map((c) => ({ ...c, avatar: playerAvatar(d.players.get(c.playerId)) })); },
+    async chat(pantheonId, sinceId) { return d.chat.filter((c) => c.pantheonId === Number(pantheonId) && c.id > (sinceId || 0) && !c.hidden).slice(-PANTHEON.chatKeep).map((c) => ({ ...c, avatar: playerAvatar(d.players.get(c.playerId)), frame: playerFrame(d.players.get(c.playerId)) })); },
     async chatMessage(id) { const c = d.chat.find((x) => x.id === Number(id)); return c ? { ...c } : null; },
     async hideChat(id) { const c = d.chat.find((x) => x.id === Number(id)); if (c) c.hidden = true; },
     async addReport(r) {
@@ -350,11 +350,11 @@ export function createSqlStore(sql) {
     },
     async members(pantheonId) {
       const r = await sql`
-        SELECT m.*, p.avatar AS av, p.class_id AS av_class, p.data->'player'->>'gender' AS av_gender
+        SELECT m.*, p.avatar AS av, p.class_id AS av_class, p.data->'player'->>'gender' AS av_gender, p.data->'player'->>'frame' AS av_frame
         FROM pantheon_members m LEFT JOIN players p ON p.id = m.player_id
         WHERE m.pantheon_id = ${Number(pantheonId)}
         ORDER BY CASE m.role WHEN 'leader' THEN 3 WHEN 'elder' THEN 2 ELSE 1 END DESC, m.contributed DESC, m.mid ASC`;
-      return r.map((x) => ({ ...mem2(x), avatar: rowAvatar(x) }));
+      return r.map((x) => ({ ...mem2(x), avatar: rowAvatar(x), frame: rowFrame(x) }));
     },
     async memberCount(pantheonId) { const r = await sql`SELECT COUNT(*)::int AS n FROM pantheon_members WHERE pantheon_id = ${Number(pantheonId)}`; return r[0]?.n || 0; },
     async memberByMid(pantheonId, mid) { const r = await sql`SELECT * FROM pantheon_members WHERE pantheon_id = ${Number(pantheonId)} AND mid = ${Number(mid)}`; return mem2(r[0]) || null; },
@@ -413,11 +413,11 @@ export function createSqlStore(sql) {
     },
     async chat(pantheonId, sinceId) {
       const r = await sql`
-        SELECT c.id, c.player_id, c.player_name, c.body, c.created_at, p.avatar AS av, p.class_id AS av_class, p.data->'player'->>'gender' AS av_gender
+        SELECT c.id, c.player_id, c.player_name, c.body, c.created_at, p.avatar AS av, p.class_id AS av_class, p.data->'player'->>'gender' AS av_gender, p.data->'player'->>'frame' AS av_frame
         FROM pantheon_chat c LEFT JOIN players p ON p.id = c.player_id
         WHERE c.pantheon_id = ${Number(pantheonId)} AND c.id > ${Number(sinceId) || 0} AND c.hidden = FALSE
         ORDER BY c.id DESC LIMIT ${PANTHEON.chatKeep}`;
-      return r.reverse().map((c) => ({ id: Number(c.id), playerId: c.player_id, name: c.player_name, text: c.body, createdAt: c.created_at, avatar: rowAvatar(c) }));
+      return r.reverse().map((c) => ({ id: Number(c.id), playerId: c.player_id, name: c.player_name, text: c.body, createdAt: c.created_at, avatar: rowAvatar(c), frame: rowFrame(c) }));
     },
     async chatMessage(id) {
       const r = await sql`SELECT id, pantheon_id, player_id FROM pantheon_chat WHERE id = ${Number(id)}`;
@@ -488,7 +488,7 @@ async function viewPantheon(store, p, meMember) {
     level, xp: p.xp, nextXp: xpForNextLevel(level), treasury: p.treasury, rank,
     seats, count, bonuses: bonusesFor(levels), buildings, bossDamage: boss,
     members: members.map((m) => ({
-      mid: m.mid, name: m.name, classId: m.classId, avatar: m.avatar || null, level: m.level, role: m.role, contributed: m.contributed, xpGiven: m.xpGiven || 0,
+      mid: m.mid, name: m.name, classId: m.classId, avatar: m.avatar || null, frame: m.frame || null, level: m.level, role: m.role, contributed: m.contributed, xpGiven: m.xpGiven || 0,
       me: !!mine && m.playerId === mine.playerId,
     })),
     requests,
@@ -774,7 +774,7 @@ export async function getChat(store, { playerId, since }) {
   const { me, err } = await actingMember(store, playerId, "member");
   if (err) return err;
   const rows = await store.chat(me.pantheonId, Number(since) || 0);
-  return { ok: true, messages: rows.map((c) => ({ id: c.id, name: c.name, avatar: c.avatar || null, text: c.text, mine: c.playerId === playerId, at: c.createdAt })) };
+  return { ok: true, messages: rows.map((c) => ({ id: c.id, name: c.name, avatar: c.avatar || null, frame: c.frame || null, text: c.text, mine: c.playerId === playerId, at: c.createdAt })) };
 }
 
 export async function postChat(store, { playerId, text, now }) {

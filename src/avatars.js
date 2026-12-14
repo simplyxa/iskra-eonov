@@ -22,6 +22,19 @@ export function avatarAllowed(id, classId, gender) {
   return typeof id === "string" && avatarOptions(classId, gender).includes(id);
 }
 
+// Рамки портрета (как AVATAR_FRAMES на клиенте); неизвестная или пустая — «base».
+export const AVATAR_FRAME_IDS = ["base", "ether", "ember", "gem", "arena_bronze", "arena_silver", "arena_gold", "arena_champion", "raid_kronos", "newyear"];
+export function resolveFrame(id) {
+  return AVATAR_FRAME_IDS.includes(id) ? id : "base";
+}
+// av_frame = data->player->frame
+export function rowFrame(r) {
+  return r && r.av_class ? resolveFrame(r.av_frame) : null;
+}
+export function playerFrame(p) {
+  return p && p.classId ? resolveFrame(p.frame) : null;
+}
+
 export function resolveAvatar(id, classId, gender) {
   return avatarAllowed(id, classId, gender) ? id : defaultAvatar(classId, gender);
 }
