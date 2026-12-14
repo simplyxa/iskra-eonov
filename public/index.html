@@ -4084,11 +4084,13 @@ html.reduce-motion .eq-slot img.eq-sil,
 .raid-chest-st { font-size: 0.7rem; color: #8b9799; }
 .raid-info { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-left: 4px; padding: 0; border-radius: 50%; border: 1px solid rgba(240,212,138,0.55); background: rgba(240,212,138,0.08); color: #f0d48a; font: italic 700 0.7rem Georgia, serif; vertical-align: 1px; cursor: pointer; }
 .raid-info.is-on { background: #f0d48a; color: #15110a; }
-.raid-chest-info { list-style: none; margin: -2px 0 4px; padding: 8px 12px; border-radius: 0 0 12px 12px; background: rgba(240,212,138,0.06); border: 1px solid rgba(240,212,138,0.2); border-top: 0; display: grid; gap: 5px; }
-.raid-chest-info li { display: flex; align-items: center; gap: 7px; font-size: 0.72rem; color: #c9d2d4; }
-.raid-chest-info img { width: 18px; height: 18px; object-fit: contain; flex: none; }
-.raid-chest-info .raid-ring { display: inline-block; width: 14px; height: 14px; margin: 0 4px 0 2px; border-radius: 50%; border: 2px solid #b06cff; box-shadow: 0 0 0 1px #f0d48a, 0 0 6px #b06cff; vertical-align: -3px; }
+.raid-chest-info { list-style: none; margin: 0.4rem 0 0.2rem; padding: 0; display: grid; gap: 8px; text-align: left; }
+.raid-chest-info li { display: flex; align-items: center; gap: 10px; font-size: 0.88rem; color: #d6dee0; padding: 6px 8px; border-radius: 10px; background: rgba(255,255,255,0.04); }
+.raid-chest-info img { width: 30px; height: 30px; border-radius: 7px; object-fit: cover; flex: none; }
+.raid-info-sub { margin: -0.2rem 0 0.3rem; font-size: 0.78rem; color: #8b9799; }
+.raid-chest-info .raid-ring { display: inline-block; width: 22px; height: 22px; margin: 0 10px 0 4px; border-radius: 50%; border: 2px solid #b06cff; box-shadow: 0 0 0 1px #f0d48a, 0 0 6px #b06cff; vertical-align: -3px; }
 .raid-chest-info .rar-rare { color: #6aa8ff; } .raid-chest-info .rar-epic { color: #c07cff; } .raid-chest-info .rar-legendary { color: #ffb84a; } .raid-chest-info .rar-mythic { color: #ff6a6a; }
+.raid-board li { grid-template-columns: 2rem 1fr auto; }
 .raid-board li.is-me .nm { color: #f0d48a; }
 .raid-foot { padding-bottom: 6rem; }
 @keyframes pf-pulse { 0%, 100% { filter: brightness(0.9); } 50% { filter: brightness(1.25); } }
@@ -6329,6 +6331,17 @@ html.reduce-motion #chat-sheet .cs-back, html.reduce-motion #chat-sheet .cs-pane
       <p>Здесь можно будет покупать Эфирит. Сейчас это только интерфейс: оплата ещё не подключена, и с карты ничего не спишется.</p>
       <div class="modal-actions">
         <button type="button" class="btn-primary" data-close-modal="shop">Понятно</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-raid-info" class="modal-overlay" hidden>
+    <div class="modal-card raid-info-card" role="dialog" aria-labelledby="raid-info-title">
+      <h2 id="raid-info-title">Возможные награды</h2>
+      <p class="raid-info-sub" id="raid-info-sub"></p>
+      <div id="raid-info-body"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" data-close-modal="raid-info">Понятно</button>
       </div>
     </div>
   </div>
@@ -23650,7 +23663,18 @@ const UI = {
       if (t.hasAttribute("data-raid-back")) { this.switchView("home"); return; }
       if (t.hasAttribute("data-raid-pantheon")) { this.switchView("pantheon"); return; }
       if (t.dataset.raidTier) { Raid.tier = Number(t.dataset.raidTier); Raid.note = ""; this.renderRaid(); return; }
-      if (t.dataset.raidInfo) { Raid.infoOpen = Raid.infoOpen === t.dataset.raidInfo ? null : t.dataset.raidInfo; this.renderRaid(); return; }
+      if (t.dataset.raidInfo) {
+        const d = Raid.data; const ti = Math.min(Raid.tier, d ? d.maxTier : 0);
+        const c = t.dataset.raidInfo === "kill" ? "kill" : Number(t.dataset.raidInfo);
+        const row = d && d.tiers[ti];
+        const title = c === "kill" ? "Трофей победы" : ["Бронзовый", "Серебряный", "Золотой"][c] + " сундук";
+        const need = row && c !== "kill" ? (row.chestNeed || [])[c] : 0;
+        document.getElementById("raid-info-title").textContent = title;
+        document.getElementById("raid-info-sub").textContent = (row ? row.name + " сложность · " : "") + (c === "kill" ? "для всех, кто бил Кроноса, после победы Пантеона" : "за " + Math.round(need || 0).toLocaleString("ru-RU") + " вашего урона");
+        document.getElementById("raid-info-body").innerHTML = Raid.previewHtml(ti, c, GameState.player ? GameState.player.level : 1);
+        this.openModal("raid-info");
+        return;
+      }
       if (t.dataset.raidClaim) { Raid.claim(Math.min(Raid.tier, Raid.data ? Raid.data.maxTier : 0), t.dataset.raidClaim === "kill" ? "kill" : Number(t.dataset.raidClaim)); return; }
       if (t.hasAttribute("data-raid-go")) {
         const r = Raid.startStrike(Math.min(Raid.tier, Raid.data ? Raid.data.maxTier : 0));
@@ -25501,7 +25525,7 @@ const UI = {
     }).join("");
     const pct = Math.round(row.hp / Math.max(1, row.maxHp) * 100);
     const lvl = GameState.player ? GameState.player.level : 1;
-    const info = (c) => `<button type="button" class="raid-info${Raid.infoOpen === String(c) ? " is-on" : ""}" data-raid-info="${c}" aria-label="Возможные награды">i</button>`;
+    const info = (c) => `<button type="button" class="raid-info" data-raid-info="${c}" aria-label="Возможные награды">i</button>`;
     const chests = (row.chestNeed || []).map((need, c) => {
       const got = (row.chests || 0) & (1 << c);
       const ready = !got && row.myDamage >= need;
@@ -25511,14 +25535,14 @@ const UI = {
         <div class="raid-chest-ico">${got ? "✓" : ["I", "II", "III"][c]}</div>
         <div class="raid-chest-copy"><b>${names[c]} сундук ${info(c)}</b><span>${fmt(Math.min(row.myDamage, need))} / ${fmt(need)} урона</span><div class="raid-chest-bar"><i style="width:${prog}%"></i></div></div>
         ${ready ? `<button type="button" class="forge-act" data-raid-claim="${c}">Открыть</button>` : `<span class="raid-chest-st">${got ? "Открыт" : prog + "%"}</span>`}
-      </div>${Raid.infoOpen === String(c) ? Raid.previewHtml(tier, c, lvl) : ""}`;
+      </div>`;
     }).join("");
     const killReady = row.killed && !row.killClaimed && row.myDamage > 0;
     const killChest = `<div class="raid-chest c-kill${row.killClaimed ? " is-got" : (killReady ? " is-ready" : "")}">
         <div class="raid-chest-ico">${row.killClaimed ? "✓" : "♛"}</div>
         <div class="raid-chest-copy"><b>Трофей победы ${info("kill")}</b><span>${!row.killed ? "После победы, для всех, кто бил Кроноса" : (row.myDamage > 0 ? "Для всех, кто бил Кроноса" : "Вы не участвовали в этом бою")}</span></div>
         ${killReady ? `<button type="button" class="forge-act" data-raid-claim="kill">Открыть</button>` : `<span class="raid-chest-st">${row.killClaimed ? "Открыт" : ""}</span>`}
-      </div>${Raid.infoOpen === "kill" ? Raid.previewHtml(tier, "kill", lvl) : ""}`;
+      </div>`;
     const next = d.tiers[tier + 1];
     const top = (row.top || []).map((h, i) => `<li class="${h.me ? "is-me" : ""}"><span class="rk">${i + 1}</span><span class="nm">${esc(h.name)}</span><span class="sc">${fmt(h.damage)}</span></li>`).join("");
     const chk = Raid.canStrike(tier);
