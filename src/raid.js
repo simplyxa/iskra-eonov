@@ -1,57 +1,56 @@
 // Рейд Пантеона: один босс (Кронос) с пятью сложностями.
-// Здоровье босса общее для Пантеона и сбрасывается каждую неделю (понедельник, полночь Иерусалима).
+// Здоровье босса общее для Пантеона и сбрасывается каждый день в 00:00 UTC.
 // Следующая сложность открывается навсегда, когда Пантеон убил босса предыдущей.
-// Сундуки на каждой сложности выдаются за личный урон (три порога) и за победу над боссом.
-import { jerusalemDay } from "./world-boss.js";
-
+// Бить босса можно ключами: до 2, один восстанавливается каждые 6 часов (сброс босса ключи не трогает).
+// Сундуки за личный урон забираются после сброса; если Пантеон убил босса, все бившие получают их в двойном размере.
 export const RAID = {
   bossId: "kronos",
   name: "Кронос, Пожиратель Времён",
-  attemptsPerDay: 3,
+  maxKeys: 2,
+  keyRegenMs: 6 * 3600_000,
+  claimDays: 14,
   minHitGapMs: 8000,
   maxLevel: 80,
-  minMembersForHp: 3,
+  minMembersForHp: 2,
   tiers: [
-    { id: "normal", name: "Обычная", hpPer: 6000, chestMul: 1 },
-    { id: "hard", name: "Сложная", hpPer: 15000, chestMul: 2.2 },
-    { id: "heroic", name: "Героическая", hpPer: 30000, chestMul: 4.5 },
-    { id: "mythic", name: "Мифическая", hpPer: 52000, chestMul: 8 },
-    { id: "hell", name: "Адская", hpPer: 85000, chestMul: 14 },
+    { id: "normal", name: "Обычная", hpPer: 6000 },
+    { id: "hard", name: "Сложная", hpPer: 15000 },
+    { id: "heroic", name: "Героическая", hpPer: 30000 },
+    { id: "mythic", name: "Мифическая", hpPer: 52000 },
+    { id: "hell", name: "Адская", hpPer: 85000 },
   ],
-  // личный урон для трёх сундуков (умножается на chestMul сложности)
-  chestBase: [1500, 5000, 12000],
+  // личный урон для трёх сундуков: доля от здоровья Кроноса на одного участника
+  chestPct: [0.2, 0.6, 1.2],
 };
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
-// ключ недели: дата понедельника по Иерусалиму
-export function raidWeek(now = new Date()) {
-  const day = jerusalemDay(now);
-  const [y, m, d] = day.split("-").map(Number);
-  const dt = new Date(Date.UTC(y, m - 1, d));
-  const wd = (dt.getUTCDay() + 6) % 7; // 0 = понедельник
-  dt.setUTCDate(dt.getUTCDate() - wd);
-  return dt.toISOString().slice(0, 10);
+// ключ дня рейда: дата по UTC
+export function raidDay(now = new Date()) {
+  return now.toISOString().slice(0, 10);
+}
+export const raidWeek = raidDay; // старое имя
+
+// следующий сброс: ближайшая полночь UTC
+export function nextReset(now = new Date()) {
+  const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
+  return d;
 }
 
-// примерное время сброса: следующий понедельник 00:00 по Иерусалиму
-export function nextReset(now = new Date()) {
-  const week = raidWeek(now);
-  let t = now.getTime();
-  for (let i = 0; i < 8 * 24; i += 1) {
-    t += 3600_000;
-    if (raidWeek(new Date(t)) !== week) {
-      // уточняем до минуты назад
-      let lo = t - 3600_000;
-      let hi = t;
-      while (hi - lo > 60_000) {
-        const mid = Math.floor((lo + hi) / 2);
-        if (raidWeek(new Date(mid)) === week) lo = mid; else hi = mid;
-      }
-      return new Date(hi);
-    }
-  }
-  return new Date(now.getTime() + 7 * 86400_000);
+// ключи: до maxKeys, один восстанавливается каждые keyRegenMs
+export function keysState(row, now = new Date()) {
+  const t = now.getTime();
+  if (!row) return { keys: RAID.maxKeys, ts: t };
+  let keys = clamp(Math.floor(Number(row.keys) || 0), 0, RAID.maxKeys);
+  let ts = Number(row.ts) || t;
+  if (keys >= RAID.maxKeys) return { keys: RAID.maxKeys, ts };
+  const n = Math.floor(Math.max(0, t - ts) / RAID.keyRegenMs);
+  keys = Math.min(RAID.maxKeys, keys + n);
+  ts = keys >= RAID.maxKeys ? t : ts + n * RAID.keyRegenMs;
+  return { keys, ts };
+}
+function nextKeyAt(st) {
+  return st.keys >= RAID.maxKeys ? null : new Date(st.ts + RAID.keyRegenMs).toISOString();
 }
 
 export function capDamage(reported, level, tier) {
@@ -65,7 +64,7 @@ export function capDamage(reported, level, tier) {
 }
 
 export function chestNeed(tier, c) {
-  return Math.round(RAID.chestBase[c] * RAID.tiers[tier].chestMul);
+  return Math.round(RAID.tiers[tier].hpPer * RAID.chestPct[c] / 100) * 100;
 }
 
 // содержимое сундука: c = 0,1,2 — сундуки за урон, "kill" — за победу над боссом
@@ -95,6 +94,28 @@ export function chestReward(tier, c, level) {
   };
 }
 
+// все сундуки дня на одной сложности: открытые (по урону) ещё не забранные, ×2 при победе
+export function dayReward(tier, damage, openedMask, killed, level) {
+  const t = clamp(tier | 0, 0, 4);
+  const mul = killed ? 2 : 1;
+  const out = { gold: 0, etherit: 0, gear: [], gems: [], herbs: 0, seal: 0, frame: null, chests: 0, mul };
+  for (let c = 0; c < 3; c += 1) {
+    if (damage < chestNeed(t, c) || (openedMask & (1 << c))) continue;
+    const r = chestReward(t, c, level);
+    out.chests += 1;
+    out.gold += r.gold * mul;
+    out.etherit += r.etherit * mul;
+    out.herbs += r.herbs * mul;
+    for (let m = 0; m < mul; m += 1) if (r.gear) out.gear.push(r.gear);
+    if (r.gem) out.gems.push({ grade: r.gem.grade, n: r.gem.n * mul });
+  }
+  if (killed && damage > 0) {
+    if (t >= 3) out.seal = 1;
+    if (t === 4) out.frame = "raid_kronos";
+  }
+  return out;
+}
+
 // ---------- хранилища ----------
 
 export function createMemoryStore() {
@@ -112,6 +133,11 @@ export function createMemoryStore() {
     },
     async getHit(pid, week, tier, playerId) { const h = d.hits.get(bk(pid, week, tier) + "|" + playerId); return h ? { ...h } : null; },
     async upsertHit(row) { d.hits.set(bk(row.pantheonId, row.week, row.tier) + "|" + row.playerId, { ...row }); },
+    async getKeys(playerId) { const k = d.keys && d.keys.get(playerId); return k ? { ...k } : null; },
+    async saveKeys(playerId, st) { if (!d.keys) d.keys = new Map(); d.keys.set(playerId, { keys: st.keys, ts: st.ts }); },
+    async pending(playerId, today, fromDay) {
+      return [...d.hits.values()].filter((h) => h.playerId === playerId && h.week < today && h.week >= fromDay && h.damage > 0 && !h.killClaimed).map((h) => ({ ...h }));
+    },
     async dayAttempts(playerId, day) { return d.days.get(day + "|" + playerId) || 0; },
     async addDayAttempt(playerId, day) { const k = day + "|" + playerId; d.days.set(k, (d.days.get(k) || 0) + 1); return d.days.get(k); },
   };
@@ -150,6 +176,13 @@ export async function initRaidTables(sql) {
       kill_claimed BOOLEAN NOT NULL DEFAULT FALSE,
       updated_at TIMESTAMPTZ DEFAULT NOW(),
       PRIMARY KEY (pantheon_id, week, tier, player_id)
+    )
+  `;
+  await sql`
+    CREATE TABLE IF NOT EXISTS raid_keys (
+      player_id UUID PRIMARY KEY,
+      keys INTEGER NOT NULL,
+      ts BIGINT NOT NULL
     )
   `;
   await sql`
@@ -203,6 +236,19 @@ export function createSqlStore(sql) {
           player_name = EXCLUDED.player_name, damage = EXCLUDED.damage, hits = EXCLUDED.hits,
           chests = EXCLUDED.chests, kill_claimed = EXCLUDED.kill_claimed, updated_at = NOW()`;
     },
+    async getKeys(playerId) {
+      const r = await sql`SELECT keys, ts FROM raid_keys WHERE player_id = ${playerId}`;
+      return r.length ? { keys: Number(r[0].keys), ts: Number(r[0].ts) } : null;
+    },
+    async saveKeys(playerId, st) {
+      await sql`INSERT INTO raid_keys (player_id, keys, ts) VALUES (${playerId}, ${st.keys}, ${st.ts})
+        ON CONFLICT (player_id) DO UPDATE SET keys = EXCLUDED.keys, ts = EXCLUDED.ts`;
+    },
+    async pending(playerId, today, fromDay) {
+      const r = await sql`SELECT * FROM raid_hits WHERE player_id = ${playerId} AND week < ${today} AND week >= ${fromDay}
+        AND damage > 0 AND kill_claimed = FALSE ORDER BY week, tier`;
+      return r.map(hitRow);
+    },
     async dayAttempts(playerId, day) {
       const r = await sql`SELECT hits FROM raid_day_attempts WHERE day = ${day} AND player_id = ${playerId}`;
       return r.length ? Number(r[0].hits) || 0 : 0;
@@ -229,33 +275,57 @@ async function ensureBoss(store, member, week, tier) {
   return b;
 }
 
+function fromDayOf(now) {
+  return raidDay(new Date(now.getTime() - RAID.claimDays * 86400_000));
+}
+
+async function readKeys(store, playerId, now) {
+  return keysState(await store.getKeys(playerId), now);
+}
+
+// награды прошлых дней, которые ещё не забраны
+async function pendingList(store, playerId, now) {
+  if (!playerId || !store.pending) return [];
+  const rows = await store.pending(playerId, raidDay(now), fromDayOf(now));
+  const out = [];
+  for (const h of rows) {
+    const b = await store.getBoss(h.pantheonId, h.week, h.tier);
+    const killed = !!(b && b.killedAt);
+    let chests = 0;
+    for (let c = 0; c < 3; c += 1) if (h.damage >= chestNeed(h.tier, c) && !(h.chests & (1 << c))) chests += 1;
+    out.push({ day: h.week, tier: h.tier, tierName: RAID.tiers[h.tier].name, damage: h.damage, chests, killed });
+  }
+  return out;
+}
+
 // member: { pantheonId, pantheonName, count, playerName } или null
 export async function getRaid(store, { playerId, member, now }) {
   const t = now || new Date();
   const out = {
     ok: true,
     boss: { id: RAID.bossId, name: RAID.name },
-    attemptsPerDay: RAID.attemptsPerDay,
+    maxKeys: RAID.maxKeys,
+    keyRegenMs: RAID.keyRegenMs,
     tiers: RAID.tiers.map((x, i) => ({ i, id: x.id, name: x.name })),
   };
-  if (!member) return { ...out, member: false };
-  const week = raidWeek(t);
+  const pending = await pendingList(store, playerId, t);
+  if (!member) return { ...out, member: false, pending };
+  const day = raidDay(t);
   const maxTier = await store.getProgress(member.pantheonId);
-  const used = playerId ? await store.dayAttempts(playerId, jerusalemDay(t)) : 0;
+  const ks = playerId ? await readKeys(store, playerId, t) : { keys: RAID.maxKeys, ts: t.getTime() };
   const tiers = [];
   for (let i = 0; i < RAID.tiers.length; i += 1) {
     const info = RAID.tiers[i];
     const unlocked = i <= maxTier;
-    const row = { i, id: info.id, name: info.name, unlocked, chestNeed: RAID.chestBase.map((_, c) => chestNeed(i, c)) };
+    const row = { i, id: info.id, name: info.name, unlocked, chestNeed: RAID.chestPct.map((_, c) => chestNeed(i, c)) };
     if (unlocked) {
-      const b = await ensureBoss(store, member, week, i);
-      const hits = await store.hits(member.pantheonId, week, i);
+      const b = await ensureBoss(store, member, day, i);
+      const hits = await store.hits(member.pantheonId, day, i);
       const me = hits.find((h) => h.playerId === playerId) || null;
       Object.assign(row, {
         hp: b.hp, maxHp: b.maxHp, killed: !!b.killedAt, killedAt: b.killedAt,
         myDamage: me ? me.damage : 0,
         chests: me ? me.chests : 0,
-        killClaimed: me ? me.killClaimed : false,
         top: hits.slice(0, 10).map((h) => ({ name: h.name, damage: h.damage, me: h.playerId === playerId })),
         total: hits.reduce((s, h) => s + h.damage, 0),
       });
@@ -266,10 +336,12 @@ export async function getRaid(store, { playerId, member, now }) {
     ...out,
     member: true,
     pantheon: { id: member.pantheonId, name: member.pantheonName, count: member.count },
-    week,
+    day,
     resetsAt: nextReset(t).toISOString(),
     maxTier,
-    attemptsLeft: Math.max(0, RAID.attemptsPerDay - used),
+    keys: ks.keys,
+    nextKeyAt: nextKeyAt(ks),
+    pending,
     tiers,
   };
 }
@@ -286,16 +358,16 @@ export async function recordHit(store, { playerId, member, tier, damage, level, 
   if (!capped.ok) return fail(400, capped.error);
   const last = store.lastHitAt.get(playerId) || 0;
   if (t.getTime() - last < RAID.minHitGapMs) return fail(429, "too_fast");
-  const day = jerusalemDay(t);
-  if ((await store.dayAttempts(playerId, day)) >= RAID.attemptsPerDay) return fail(409, "no_attempts");
-  const week = raidWeek(t);
-  const b = await ensureBoss(store, member, week, ti);
+  const ks = await readKeys(store, playerId, t);
+  if (ks.keys < 1) return fail(409, "no_keys", { nextKeyAt: nextKeyAt(ks) });
+  const day = raidDay(t);
+  const b = await ensureBoss(store, member, day, ti);
   if (b.killedAt || b.hp <= 0) return fail(409, "boss_dead");
   const dealt = Math.min(capped.damage, b.hp);
-  const prev = await store.getHit(member.pantheonId, week, ti, playerId);
+  const prev = await store.getHit(member.pantheonId, day, ti, playerId);
   const hero = String(name || member.playerName || "Герой").trim().slice(0, 20) || "Герой";
   await store.upsertHit({
-    pantheonId: member.pantheonId, week, tier: ti, playerId, name: hero,
+    pantheonId: member.pantheonId, week: day, tier: ti, playerId, name: hero,
     damage: (prev ? prev.damage : 0) + dealt, hits: (prev ? prev.hits : 0) + 1,
     chests: prev ? prev.chests : 0, killClaimed: prev ? prev.killClaimed : false,
   });
@@ -307,38 +379,31 @@ export async function recordHit(store, { playerId, member, tier, damage, level, 
     killed = true;
     if (ti + 1 < RAID.tiers.length && ti + 1 > maxTier) await store.setProgress(member.pantheonId, ti + 1);
   }
-  await store.saveBoss(member.pantheonId, week, ti, b);
-  await store.addDayAttempt(playerId, day);
+  await store.saveBoss(member.pantheonId, day, ti, b);
+  // ключ: если был полный запас, восстановление начинается с этого боя
+  await store.saveKeys(playerId, { keys: ks.keys - 1, ts: ks.keys >= RAID.maxKeys ? t.getTime() : ks.ts });
   store.lastHitAt.set(playerId, t.getTime());
   return { ok: true, damage: dealt, capped: capped.capped, killed, tierName: RAID.tiers[ti].name, view: await getRaid(store, { playerId, member, now: t }) };
 }
 
-export async function claimChest(store, { playerId, member, tier, chest, level, now }) {
+// забрать все награды прошлых дней (после сброса)
+export async function claimRewards(store, { playerId, member, level, now }) {
   const t = now || new Date();
   if (!playerId) return fail(400, "need_player");
-  if (!member) return fail(403, "not_member");
-  const ti = Math.floor(Number(tier));
-  if (!(ti >= 0 && ti < RAID.tiers.length)) return fail(400, "bad_tier");
-  const week = raidWeek(t);
-  const me = await store.getHit(member.pantheonId, week, ti, playerId);
-  if (!me || me.damage < 1) return fail(409, "no_participation");
-  let reward;
-  if (chest === "kill") {
-    const b = await store.getBoss(member.pantheonId, week, ti);
-    if (!b || !b.killedAt) return fail(409, "not_killed");
-    if (me.killClaimed) return fail(409, "already_claimed");
-    me.killClaimed = true;
-    reward = chestReward(ti, "kill", level);
-  } else {
-    const c = Math.floor(Number(chest));
-    if (!(c >= 0 && c < 3)) return fail(400, "bad_chest");
-    if (me.damage < chestNeed(ti, c)) return fail(409, "not_enough_damage");
-    if (me.chests & (1 << c)) return fail(409, "already_claimed");
-    me.chests |= 1 << c;
-    reward = chestReward(ti, c, level);
+  const rows = store.pending ? await store.pending(playerId, raidDay(t), fromDayOf(t)) : [];
+  if (!rows.length) return fail(409, "nothing_to_claim");
+  const total = { gold: 0, etherit: 0, gear: [], gems: [], herbs: 0, seal: 0, frame: null, chests: 0, days: [] };
+  for (const h of rows) {
+    const b = await store.getBoss(h.pantheonId, h.week, h.tier);
+    const killed = !!(b && b.killedAt);
+    const r = dayReward(h.tier, h.damage, h.chests, killed, level);
+    total.gold += r.gold; total.etherit += r.etherit; total.herbs += r.herbs; total.seal += r.seal;
+    total.gear.push(...r.gear); total.gems.push(...r.gems); total.chests += r.chests;
+    if (r.frame) total.frame = r.frame;
+    total.days.push({ day: h.week, tier: h.tier, tierName: RAID.tiers[h.tier].name, chests: r.chests, killed });
+    await store.upsertHit({ ...h, chests: 7, killClaimed: true });
   }
-  await store.upsertHit(me);
-  return { ok: true, reward, view: await getRaid(store, { playerId, member, now: t }) };
+  return { ok: true, reward: total, view: await getRaid(store, { playerId, member, now: t }) };
 }
 
 export async function handleRaid(req, res, ctx) {
@@ -369,7 +434,7 @@ export async function handleRaid(req, res, ctx) {
       }
       return reply(r);
     }
-    return reply(await claimChest(store, { playerId, member, tier: body.tier, chest: body.chest === "kill" ? "kill" : body.chest, level: body.level, now }));
+    return reply(await claimRewards(store, { playerId, member, level: body.level, now }));
   }
   return send(req, res, 404, { error: "Not found" });
 }
