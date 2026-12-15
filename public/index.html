@@ -4174,7 +4174,7 @@ html.reduce-motion .sp-ring, html.reduce-motion .sp-fx-core { animation: none !i
 .sp-rcard.r-epic .sp-rcard-front { border-color: #c07cff; box-shadow: 0 0 14px rgba(192,124,255,.55); }
 .sp-rcard.r-legendary .sp-rcard-front { border-color: #ffb84a; box-shadow: 0 0 22px rgba(255,184,74,.75); background: radial-gradient(circle at 50% 35%, rgba(255,200,110,.3), #140d06 72%); }
 /* с духом: герой чуть впереди и правее, дух позади и левее */
-.hero-avatar-wrap.has-spirit .hero-avatar { transform: translateX(14%); z-index: 2; }
+.hero-avatar-wrap.has-spirit .hero-avatar { left: 10%; z-index: 2; }
 .hero-avatar-wrap::after { display: none; }
 .hero-spirit { position: absolute; left: 3%; bottom: 14%; z-index: 1; width: 46%; max-width: 130px; opacity: .94; padding: 0; border: 0; background: none; }
 .hero-spirit img { width: 100%; height: auto; display: block; filter: brightness(.88) drop-shadow(0 0 10px rgba(140,220,230,.45)); }
@@ -28025,7 +28025,16 @@ const UI = {
         <div class="ach-list">${ach.map(a => `<span class="ach-chip${a.on ? " on" : ""}">${this.escapeHtml(a.title)}</span>`).join("")}</div>
       </div>
     `;
-    Art.setImg(document.getElementById("hero-avatar"), Art.classFull(p.classId, p.gender));
+    // не перезагружать уже показанный портрет героя: иначе при каждой перерисовке он мигает
+    const heroUrl = Art.classFull(p.classId, p.gender);
+    const freshHero = document.getElementById("hero-avatar");
+    if (this._heroImg && this._heroImg.dataset.url === heroUrl && this._heroImg.classList.contains("art-ready") && freshHero) {
+      freshHero.replaceWith(this._heroImg);
+    } else if (freshHero) {
+      freshHero.dataset.url = heroUrl;
+      Art.setImg(freshHero, heroUrl);
+      this._heroImg = freshHero;
+    }
     this.updateTalentBadge();
   },
 
