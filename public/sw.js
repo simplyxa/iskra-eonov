@@ -11,13 +11,14 @@ const SHELL_CACHE = "aeonira-shell-" + GAME_VERSION + "-" + CACHE_VERSION;
 // иначе iPhone и браузер возьмут старую иконку из памяти.
 const SHELL = [
   "/manifest.webmanifest",
-  "/icons/icon-192.png?v=2",
-  "/icons/icon-512.png?v=2",
-  "/icons/apple-touch-icon.png?v=2"
+  "/icons/icon-192.png?v=3",
+  "/icons/icon-512.png?v=3",
+  "/icons/apple-touch-icon.png?v=3"
 ];
 const PRECACHE_ART = [
   "/art/title.webp?v=" + ART_VERSION,
   "/art/emblem.webp?v=" + ART_VERSION,
+  "/art/logo.webp?v=" + ART_VERSION,
   "/art/item_premium_currency.webp?v=" + ART_VERSION,
   "/art/ui_etherit_frame.webp?v=" + ART_VERSION,
   "/art/ui_etherit_plus.webp?v=" + ART_VERSION,
