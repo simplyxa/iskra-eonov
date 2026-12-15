@@ -37,8 +37,8 @@ self.addEventListener("install", (event) => {
     await Promise.all(SHELL.map((url) => shell.add(url).catch(() => {})));
     const art = await caches.open(ART_CACHE);
     await Promise.all(PRECACHE_ART.map((url) => art.add(url).catch(() => {})));
-    // First visit: take over so art can be cached. Updates wait for «Обновить».
-    if (!self.registration.active) await self.skipWaiting();
+    // Новая версия воркера включается сразу: зависший старый воркер не должен держать игру.
+    await self.skipWaiting();
   })());
 });
 
@@ -88,6 +88,26 @@ function isArt(url) {
   return url.pathname === "/art" || url.pathname.startsWith("/art/");
 }
 
+// Страница: всегда из сети; при сбое — повтор, затем понятная страница «нет связи», никогда не null.
+async function navigateResponse(request) {
+  for (let i = 0; i < 2; i += 1) {
+    try {
+      return await fetch(request);
+    } catch (err) {
+      if (i === 0) await new Promise((r) => setTimeout(r, 800));
+    }
+  }
+  try {
+    const hit = await caches.match(request, { ignoreSearch: true });
+    if (hit) return hit;
+  } catch (err) { /* */ }
+  const html = `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skyumbra — нет связи</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b1012;color:#d6dee0;font:16px system-ui,sans-serif;text-align:center}
+b{display:block;font-size:1.3rem;color:#f0d48a;margin-bottom:.5rem}button{margin-top:1rem;padding:.7rem 1.4rem;border-radius:10px;border:1px solid #4fb3a8;background:#1d5a55;color:#fff;font-size:1rem}</style></head>
+<body><div><b>Нет связи с сервером</b>Проверьте интернет и попробуйте ещё раз.<br><button onclick="location.reload()">Обновить</button></div></body></html>`;
+  return new Response(html, { status: 503, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+}
+
 async function networkFirst(request, cacheName, { cacheable = true } = {}) {
   const cache = await caches.open(cacheName);
   try {
@@ -128,7 +148,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
   if (isHtml(url, request)) {
-    event.respondWith(fetch(request, { cache: "no-store" }).catch(() => caches.match("/")));
+    event.respondWith(navigateResponse(request));
     return;
   }
   if (url.pathname === "/sw.js" || url.pathname === "/manifest.webmanifest") {
