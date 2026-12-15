@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="Skyumbra" />
   <link rel="manifest" href="/manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=2" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=2" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=3" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=3" />
   <title>Skyumbra — Текстовая RPG</title>
   <script>
     // В режиме приложения игра открывается только внутри оболочки "/":
@@ -126,6 +126,8 @@ body {
   margin-bottom: 0.75rem;
   filter: drop-shadow(0 0 14px rgba(240, 197, 106, 0.25));
 }
+.title-emblem.title-wordmark { width: min(300px, 78vw); height: auto; aspect-ratio: 900 / 742; margin-bottom: 0.4rem; filter: drop-shadow(0 0 18px rgba(80, 200, 210, 0.25)); }
+.title-logo[hidden] { display: none; }
 .title-emblem.art-failed {
   display: none;
 }
@@ -5860,8 +5862,8 @@ html.reduce-motion .cs-on-dot::after { animation: none; opacity: 0; }
 
   <!-- ===== Титульный экран ===== -->
   <div id="screen-title" class="screen active">
-    <img class="title-emblem art" src="/art/emblem.webp?v=__ART_VERSION__" alt="" onerror="this.classList.add('art-failed')" />
-    <div class="title-logo">SKYUMBRA</div>
+    <img class="title-emblem title-wordmark art" src="/art/logo.webp?v=__ART_VERSION__" alt="Skyumbra" onerror="this.classList.add('art-failed');this.nextElementSibling.hidden=false" />
+    <div class="title-logo" hidden>SKYUMBRA</div>
     <div class="title-sub">Текстовая RPG в мире бессмертных</div>
     <p class="title-lead">Ходите по локациям, говорите с людьми и сражайтесь.</p>
     <p class="title-note">Прогресс сохраняется сам.</p>
@@ -27580,7 +27582,7 @@ const Boot = {
 
   // Нужное для первого экрана: то, что заставка и титул рисуют сами.
   criticalUrls() {
-    return [Art.named("title.webp"), Art.named("emblem.webp")];
+    return [Art.named("title.webp"), Art.named("emblem.webp"), Art.named("logo.webp")];
   },
 
   // Всё остальное качается уже после заставки, в простое.
