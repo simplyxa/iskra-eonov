@@ -3438,10 +3438,10 @@ html.reduce-motion .scene-menu-card { transition: none; }
 }
 
 /* Character page */
-#view-character, #view-backpack, #view-skills, #view-skillshop, #view-talents, #view-forge, #view-dailies, #view-dungeons, #view-worldboss, #view-arena, #view-rest, #view-rumors, #view-jeweler, #view-alchemy, #view-raid {
+#view-character, #view-backpack, #view-skills, #view-skillshop, #view-talents, #view-forge, #view-dailies, #view-dungeons, #view-worldboss, #view-arena, #view-rest, #view-rumors, #view-jeweler, #view-alchemy, #view-raid, #view-spirits {
   padding: 0.8rem 0.9rem 1.4rem;
 }
-#view-dailies, #view-dungeons, #view-worldboss, #view-arena, #view-rest, #view-rumors, #view-jeweler, #view-alchemy, #view-raid {
+#view-dailies, #view-dungeons, #view-worldboss, #view-arena, #view-rest, #view-rumors, #view-jeweler, #view-alchemy, #view-raid, #view-spirits {
   padding-bottom: 2.2rem;
 }
 .dailies-head, .dung-copy, .wb-copy {
@@ -4063,6 +4063,92 @@ html.reduce-motion .eq-slot img.eq-sil,
 .pf-arena_gold .pf-frame { box-shadow: inset 0 0 0 4px #ffd15c, inset 0 0 0 6px rgba(10,16,18,0.9), 0 0 16px rgba(255,200,60,0.75); animation: pf-pulse 2.2s ease-in-out infinite; }
 .pf-arena_champion .pf-frame { background: conic-gradient(from 0deg, #ffd15c, #fff3c0, #c9973f, #ff5a3c, #ffd15c);
   -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 6px), #000 calc(100% - 5.5px)); mask: radial-gradient(closest-side, transparent calc(100% - 6px), #000 calc(100% - 5.5px)); filter: drop-shadow(0 0 8px rgba(255,190,60,0.9)); animation: pf-spin 6s linear infinite; }
+
+/* ===== Алтарь Духов ===== */
+.sp-page { padding-bottom: 1rem; }
+.sp-head { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.6rem; }
+.sp-head h2 { margin: 0; font-size: 1.2rem; color: #f0d48a; }
+.sp-back { padding: 0.35rem 0.7rem; }
+.sp-tabs { display: flex; gap: 6px; margin-bottom: 0.7rem; }
+.sp-tabs button { flex: 1; padding: 0.55rem; border-radius: 12px; border: 1px solid rgba(240,212,138,.25); background: rgba(14,20,24,.85); color: #c9d2d4; font-weight: 700; }
+.sp-tabs button.active { background: linear-gradient(135deg, rgba(240,212,138,.22), rgba(240,212,138,.06)); color: #f0d48a; border-color: rgba(240,212,138,.6); }
+.sp-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #ff5a4a; box-shadow: 0 0 6px #ff5a4a; vertical-align: 2px; }
+.sp-banner { position: relative; display: flex; align-items: flex-end; gap: 0.6rem; min-height: 210px; padding: 0.8rem; border-radius: 18px; overflow: hidden;
+  background: radial-gradient(circle at 30% 40%, rgba(255,184,74,.28), transparent 60%), linear-gradient(160deg, #1b1410, #0a0d10); border: 1px solid rgba(255,184,74,.55); box-shadow: 0 0 24px rgba(255,184,74,.18); }
+.sp-banner-art { width: 52%; max-height: 230px; object-fit: contain; filter: drop-shadow(0 0 18px rgba(255,190,90,.45)); animation: spFloat 4s ease-in-out infinite; }
+.sp-banner-copy { flex: 1; display: grid; gap: 4px; padding-bottom: 0.4rem; }
+.sp-banner-k { font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; color: #ffb84a; }
+.sp-banner-copy b { font-size: 1.35rem; color: #ffe2a8; }
+.sp-banner-copy > span { font-size: .76rem; color: #c9b998; }
+.sp-banner-note { color: #d9d0bd !important; }
+@keyframes spFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+html.reduce-motion .sp-banner-art, html.reduce-motion .hero-spirit img { animation: none; }
+.sp-pity { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0.6rem 0; }
+.sp-pity div { display: grid; gap: 2px; padding: 0.45rem; border-radius: 12px; background: rgba(255,255,255,.04); text-align: center; }
+.sp-pity span { font-size: .64rem; color: #8b9799; }
+.sp-pity b { font-size: 1.05rem; color: #f0d48a; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+.sp-pity b img { width: 20px; height: 20px; object-fit: contain; }
+.sp-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.sp-btn { display: grid; gap: 2px; padding: 0.6rem 0.4rem; border-radius: 12px; border: 1px solid rgba(79,179,168,.6); background: linear-gradient(160deg, #1d5a55, #12302e); color: #fff; }
+.sp-btn span { font-size: .66rem; color: #b8e0da; }
+.sp-btn.is-free { grid-column: 1 / -1; border-color: #f0d48a; background: linear-gradient(135deg, #6a4a14, #2c1f0c); box-shadow: 0 0 14px rgba(240,212,138,.35); }
+.sp-btn.is-eth { border-color: rgba(176,108,255,.55); background: linear-gradient(160deg, #3a2457, #1a1226); }
+.sp-btn[disabled] { opacity: .45; }
+.sp-note { margin: .5rem 0 0; color: #ff9b8b; font-size: .8rem; text-align: center; }
+.sp-rates { margin-top: .8rem; padding: .7rem; border-radius: 14px; background: rgba(255,255,255,.03); font-size: .74rem; color: #aab5b7; display: flex; flex-wrap: wrap; gap: 6px 12px; }
+.sp-rates b { width: 100%; color: #d6dee0; }
+.sp-rates span { display: inline-flex; align-items: center; gap: 5px; }
+.sp-rates span i { width: 9px; height: 9px; border-radius: 50%; }
+.sp-rates p { margin: .2rem 0 0; width: 100%; line-height: 1.4; }
+.sp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.sp-card { position: relative; display: grid; justify-items: center; gap: 2px; padding: 6px 4px 8px; border-radius: 14px; background: radial-gradient(circle at 50% 35%, rgba(255,255,255,.07), rgba(10,14,17,.95) 70%); border: 1.5px solid #3a4448; color: #d6dee0; }
+.sp-card img { width: 100%; aspect-ratio: 1; object-fit: contain; }
+.sp-card b { font-size: .74rem; }
+.sp-card.is-locked img { filter: brightness(0) drop-shadow(0 0 4px rgba(255,255,255,.25)); opacity: .55; }
+.sp-card.is-on { box-shadow: 0 0 0 2px #6fe39a, 0 0 12px rgba(111,227,154,.4); }
+.sp-on { position: absolute; top: 6px; left: 6px; padding: 1px 6px; border-radius: 6px; background: #1f6b45; color: #d8ffe6; font-size: .6rem; font-weight: 700; }
+.sp-card.r-rare, .sp-sheet.r-rare { border-color: #5aa9ff; }
+.sp-card.r-epic, .sp-sheet.r-epic { border-color: #c07cff; }
+.sp-card.r-legendary, .sp-sheet.r-legendary { border-color: #ffb84a; box-shadow: 0 0 10px rgba(255,184,74,.25); }
+.sp-stars { color: #ffd15c; font-size: .7rem; letter-spacing: 1px; }
+.sp-stars i { font-style: normal; color: #3c4548; }
+.sp-stars.big { font-size: 1.1rem; }
+.sp-rar { font-size: .62rem; color: #8b9799; }
+.sp-sheet .sp-rar { display: block; margin-top: .2rem; font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; }
+.sp-rar.r-rare { color: #5aa9ff; } .sp-rar.r-epic { color: #c07cff; } .sp-rar.r-legendary { color: #ffb84a; }
+.sp-overlay { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; padding: 1rem; background: rgba(3,6,8,.82); backdrop-filter: blur(3px); }
+.sp-overlay[hidden] { display: none; }
+.sp-sheet { width: min(420px, 100%); max-height: 92vh; overflow-y: auto; padding: 1rem; border-radius: 18px; border: 1.5px solid #4a5458; background: linear-gradient(170deg, #141b1f, #080b0d); text-align: center; color: #d6dee0; }
+.sp-sheet-art { width: 70%; max-height: 260px; object-fit: contain; filter: drop-shadow(0 0 16px rgba(120,200,220,.35)); animation: spFloat 4s ease-in-out infinite; }
+.sp-sheet-art.is-locked { filter: brightness(0) drop-shadow(0 0 6px rgba(255,255,255,.3)); opacity: .6; animation: none; }
+.sp-sheet h3 { margin: .2rem 0 0; font-size: 1.3rem; color: #f0d48a; }
+.sp-myth { margin: .1rem 0 .3rem; font-size: .78rem; color: #8b9799; }
+.sp-sheet-rows { display: grid; gap: 6px; margin: .7rem 0 .2rem; text-align: left; }
+.sp-sheet-rows div { display: grid; gap: 2px; padding: .5rem .7rem; border-radius: 10px; background: rgba(255,255,255,.04); }
+.sp-sheet-rows span { font-size: .62rem; text-transform: uppercase; letter-spacing: .08em; color: #8b9799; }
+.sp-sheet-rows b { font-size: .9rem; color: #e6ecee; }
+.sp-sheet-rows i { font-style: normal; font-size: .72rem; color: #c9a95a; }
+.sp-reveal { position: relative; width: 100%; height: 100%; display: grid; place-items: center; }
+.sp-pillar { width: 18px; height: 0; border-radius: 12px; background: linear-gradient(to top, transparent, #b8e8ff, #fff); box-shadow: 0 0 40px 18px rgba(150,220,255,.6); animation: spPillar 1s ease-out forwards; }
+.sp-reveal.r-epic .sp-pillar { background: linear-gradient(to top, transparent, #d9a8ff, #fff); box-shadow: 0 0 50px 24px rgba(192,124,255,.7); }
+.sp-reveal.r-legendary .sp-pillar { background: linear-gradient(to top, transparent, #ffd27a, #fff); box-shadow: 0 0 70px 34px rgba(255,184,74,.8); animation-duration: 1.5s; }
+@keyframes spPillar { 0% { height: 0; opacity: 0; } 60% { opacity: 1; } 100% { height: 80vh; opacity: 1; width: 60px; } }
+.sp-results { width: min(460px, 100%); text-align: center; }
+.sp-results h3 { color: #f0d48a; margin: 0 0 .7rem; }
+.sp-rgrid { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 1rem; }
+.sp-rcard { width: 120px; display: grid; justify-items: center; gap: 2px; padding: 6px; border-radius: 14px; border: 1.5px solid #4a5458; background: radial-gradient(circle at 50% 35%, rgba(255,255,255,.1), #0b1013 70%); color: #d6dee0; animation: spCardIn .45s ease-out both; }
+.sp-results.is-ten .sp-rcard { width: 82px; }
+.sp-rcard img { width: 100%; aspect-ratio: 1; object-fit: contain; }
+.sp-rcard b { font-size: .72rem; }
+.sp-rcard span { font-size: .66rem; color: #ffd15c; font-weight: 700; }
+.sp-rcard.r-rare { border-color: #5aa9ff; box-shadow: 0 0 10px rgba(90,169,255,.35); }
+.sp-rcard.r-epic { border-color: #c07cff; box-shadow: 0 0 14px rgba(192,124,255,.5); }
+.sp-rcard.r-legendary { border-color: #ffb84a; box-shadow: 0 0 20px rgba(255,184,74,.7); }
+@keyframes spCardIn { from { opacity: 0; transform: translateY(14px) scale(.85); } to { opacity: 1; transform: none; } }
+.hero-spirit { position: absolute; left: -6%; bottom: 2%; z-index: 2; width: 46%; max-width: 130px; padding: 0; border: 0; background: none; }
+.hero-spirit img { width: 100%; height: auto; display: block; filter: drop-shadow(0 0 10px rgba(140,220,230,.45)); animation: spFloat 3.6s ease-in-out infinite; }
+.hero-spirit.r-epic img { filter: drop-shadow(0 0 12px rgba(192,124,255,.55)); }
+.hero-spirit.r-legendary img { filter: drop-shadow(0 0 14px rgba(255,184,74,.6)); }
 /* рамка на маленьких аватарах (чат, списки, рейтинги) */
 .ava-wrap { position: relative; display: inline-flex; flex: none; border-radius: 50%; vertical-align: middle; }
 .ava-wrap > .ava { margin: 0 !important; }
@@ -6182,6 +6268,7 @@ html.reduce-motion .cs-on-dot::after { animation: none; opacity: 0; }
       <section id="view-jeweler" class="game-view scroll-view"><div id="jeweler-root"></div></section>
       <section id="view-alchemy" class="game-view scroll-view"><div id="alchemy-root"></div></section>
       <section id="view-raid" class="game-view scroll-view"><div id="raid-root"></div></section>
+      <section id="view-spirits" class="game-view scroll-view"><div id="spirits-root"></div></section>
       <section id="view-rumors" class="game-view scroll-view"><div id="rumors-root"></div></section>
       <section id="view-arena" class="game-view scroll-view">
         <div id="arena-root"></div>
@@ -7365,7 +7452,7 @@ const MUSIC_TRACKS = {
 const MUSIC_VIEW_SCENE = {
   pantheon: "feast", arena: "feast",
   hunt: "forest", dungeons: "forest", worldboss: "forest",
-  dailies: "tavern", chat: "tavern", rest: "tavern", rumors: "tavern", merchant: "tavern", skillshop: "tavern", forge: "tavern", jeweler: "tavern", alchemy: "tavern"
+  spirits: "feast", dailies: "tavern", chat: "tavern", rest: "tavern", rumors: "tavern", merchant: "tavern", skillshop: "tavern", forge: "tavern", jeweler: "tavern", alchemy: "tavern"
 };
 
 const Sound = {
@@ -9233,6 +9320,7 @@ const Talents = {
       const r = Math.max(0, Number(t.mastery && t.mastery[m.id]) || 0);
       if (r) mods[m.key] = (mods[m.key] || 0) + Math.round(m.per * r * 10000) / 10000;
     });
+    if (typeof Spirits !== "undefined") mods.hpPct = (mods.hpPct || 0) + Spirits.hpPct();
     const next = {
       maxHealth: Math.round(Math.max(0, player.maxHealth) * (mods.hpPct || 0)),
       maxEnergy: Math.round(mods.energyFlat || 0),
@@ -13724,9 +13812,10 @@ const Combat = {
       const extra = typeof Rest !== "undefined" ? Rest.mods() : {};
       const jw = typeof Jeweler !== "undefined" ? Jeweler.mods() : {};
       const al = typeof Alchemy !== "undefined" ? Alchemy.mods() : {};
-      if (!Object.keys(extra).length && !Object.keys(jw).length && !Object.keys(al).length) return base;
+      const sp = typeof Spirits !== "undefined" ? Spirits.mods() : {};
+      if (!Object.keys(extra).length && !Object.keys(jw).length && !Object.keys(al).length && !Object.keys(sp).length) return base;
       const out = { ...base };
-      [extra, jw, al].forEach((m) => Object.entries(m).forEach(([k, v]) => { out[k] = (out[k] || 0) + v; }));
+      [extra, jw, al, sp].forEach((m) => Object.entries(m).forEach(([k, v]) => { out[k] = (out[k] || 0) + v; }));
       return out;
     }
     return unit.mods || null;
@@ -13902,6 +13991,7 @@ const Combat = {
     }
     this._pf = this._pf || {};
     this._pf.opener = false;
+    if (typeof Spirits !== "undefined") Spirits.onFightStart();
     this._ef = {};
     this._regAcc = { player: 0, enemy: 0 };
     this._dotAcc = { player: 0, enemy: 0 };
@@ -13995,6 +14085,7 @@ const Combat = {
     }
     this.fightTime = (this.fightTime || 0) + dt;
     if (this.raid && typeof Raid !== "undefined") Raid.onTick(this.fightTime);
+    if (typeof Spirits !== "undefined" && this.isActive && !this.showingResult) Spirits.onTick(dt);
     this.regenAndCooldowns(dt);
     if (this.tickDotsAndStatuses(dt)) return;
     this.tickCharges(dt);
@@ -14395,6 +14486,7 @@ const Combat = {
     const atkFlags = this.unitFlags(attacker);
     const opener = !!(atkMods && atkMods.openerCrit && !atkFlags.opener);
     if (atkMods && atkMods.openerCrit) atkFlags.opener = true;
+    const spiritCrit = attacker === GameState.player && typeof Spirits !== "undefined" && Spirits.takeCrit();
 
     if (ability?.effect?.critBonus) critChance += ability.effect.critBonus;
 
@@ -14407,7 +14499,7 @@ const Combat = {
     if (defMods && defMods.dodge) hitChance -= defMods.dodge;
     if (atkMods && atkMods.hitPct) hitChance += atkMods.hitPct;
     hitChance = Math.max(0.08, Math.min(0.95, hitChance));
-    if (!opener && Math.random() > hitChance) {
+    if (!opener && !spiritCrit && Math.random() > hitChance) {
       return { damage: 0, missed: true, isCrit: false, markBonus: 0 };
     }
 
@@ -14428,7 +14520,7 @@ const Combat = {
       attacker.effects = attacker.effects.filter(e => this.effectDuration(e) > 0);
       this.addLog("Усиление удара сработало");
     }
-    if (opener || Math.random() < critChance) {
+    if (opener || spiritCrit || Math.random() < critChance) {
       const critMul = 1.7 * (1 + ((atkMods && atkMods.critDmgPct) || 0));
       damage = Math.floor(damage * critMul);
       isCrit = true;
@@ -14714,7 +14806,7 @@ const Combat = {
     }
     const pnMult = (typeof Pantheon !== "undefined" && Pantheon.xpMult) ? Pantheon.xpMult() : 1;
     // опыт равен нанесённому урону (не больше здоровья врага), даётся и при поражении
-    const restMul = typeof Rest !== "undefined" ? Rest.xpMult() : 1;
+    const restMul = (typeof Rest !== "undefined" ? Rest.xpMult() : 1) * (typeof Spirits !== "undefined" ? Spirits.xpMult() : 1);
     const exp = Math.round((this.dmgXp || 0) * pnMult * restMul);
     this.dmgXp = 0;
     if (typeof Rest !== "undefined") Rest.onFightEnd();
@@ -16368,6 +16460,7 @@ const Raid = {
       add(hs[hs.length - 1] || "herb_blood_moss", rw.herbs);
     }
     if (rw.seal) add("master_seal", rw.seal);
+    if (rw.chests) add("summon_shard", rw.chests * (rw.days && rw.days.some((x) => x.killed) ? 2 : 1));
     (Array.isArray(rw.gear) ? rw.gear : (rw.gear ? [rw.gear] : [])).forEach((rar) => {
       const zones = HUNT_ZONES.filter((z) => Hunt.unlocked(z));
       let zone = zones[zones.length - 1] || HUNT_ZONES[0];
@@ -17245,6 +17338,7 @@ const Rumors = {
     if (session) { session.gold = (session.gold || 0) + rw.gold; session.exp = (session.exp || 0) + rw.xp; }
     if (rw.res) Hunt.addResource(rw.res, rw.resN, session, got);
     Hunt.addResource("res_scrap_ether", 2, session, got);
+    Hunt.addResource("summon_shard", 1, session, got);
     if (typeof Jeweler !== "undefined" && Math.random() < 0.35) Hunt.addResource(gemId(Jeweler.randomType(), 2), 1, session, got);
     const zone = Hunt.get(c.zoneId);
     if (zone && !Hunt.inventoryFull()) {
@@ -21531,6 +21625,222 @@ const ChatSheet = {
 };
 
 
+// ===================== Духи-спутники и Алтарь Духов (гача) =====================
+const SPIRIT_RARITY = {
+  common: { name: "Обычный", rate: 0.70, color: "#9fb3b8" },
+  rare: { name: "Редкий", rate: 0.22, color: "#5aa9ff" },
+  epic: { name: "Эпический", rate: 0.07, color: "#c07cff" },
+  legendary: { name: "Легендарный", rate: 0.01, color: "#ffb84a" }
+};
+// mod — бонус на ★1 (на ★5 вдвое больше); cd — перезарядка способности, сек
+const SPIRITS = [
+  { id: "domovoi", name: "Домовой", myth: "славянский дух очага", rarity: "common", mod: { hpPct: 0.05 }, modText: "здоровья",
+    ab: { name: "Тепло очага", text: "лечит 6% здоровья", cd: 25, kind: "heal", pct: 0.06 } },
+  { id: "kitsune", name: "Кицунэ", myth: "японская лиса-оборотень", rarity: "common", mod: { hastePct: 0.04 }, modText: "скорости атаки",
+    ab: { name: "Лисий огонь", text: "удар в 80% силы", cd: 18, kind: "strike", mul: 0.8, hits: 1 } },
+  { id: "sylph", name: "Сильф", myth: "дух воздуха из греческих мифов", rarity: "common", mod: { hitPct: 0.04 }, modText: "точности",
+    ab: { name: "Дуновение", text: "+10 энергии", cd: 20, kind: "energy", n: 10 } },
+  { id: "munin", name: "Мунин", myth: "ворон Одина", rarity: "common", mod: { xpPct: 0.06 }, modText: "опыта",
+    ab: { name: "Вороний глаз", text: "слепит врага на 3 с", cd: 30, kind: "blind", sec: 3 } },
+  { id: "anubis", name: "Шакал Анубиса", myth: "страж египетского загробья", rarity: "rare", mod: { bossPct: 0.05 }, modText: "урона по боссам",
+    ab: { name: "Страж", text: "щит на 10% здоровья", cd: 30, kind: "shield", pct: 0.10 } },
+  { id: "phoenix", name: "Птенец Феникса", myth: "огненная птица греков", rarity: "rare", mod: { healPct: 0.05 }, modText: "лечения",
+    ab: { name: "Возрождение", text: "раз за бой при 20% здоровья лечит 25%", cd: 0, kind: "rebirth", pct: 0.25 } },
+  { id: "bastet", name: "Бастет", myth: "египетская богиня-кошка", rarity: "rare", mod: { critPct: 0.03 }, modText: "шанса крита",
+    ab: { name: "Кошачий рывок", text: "следующий удар — гарантированный крит", cd: 22, kind: "crit" } },
+  { id: "leshy", name: "Леший", myth: "славянский хозяин леса", rarity: "rare", mod: { dmgTakenPct: 0.06 }, modText: "меньше входящего урона",
+    ab: { name: "Корни", text: "замедляют врага на 4 с", cd: 24, kind: "slow", sec: 4 } },
+  { id: "sleipnir", name: "Слейпнир", myth: "восьминогий конь Одина", rarity: "epic", mod: { hastePct: 0.08 }, modText: "скорости атаки",
+    ab: { name: "Галоп", text: "два удара по 70%", cd: 20, kind: "strike", mul: 0.7, hits: 2 } },
+  { id: "tengu", name: "Тэнгу", myth: "японский горный дух-воин", rarity: "epic", mod: { critDmgPct: 0.10 }, modText: "урона крита",
+    ab: { name: "Вихрь клинков", text: "три удара по 60%", cd: 24, kind: "strike", mul: 0.6, hits: 3 } },
+  { id: "fenrir", name: "Фенрир", myth: "волк из скандинавских мифов", rarity: "legendary", mod: { bossPct: 0.10 }, modText: "урона по боссам",
+    ab: { name: "Укус Фенрира", text: "удар 250% и кровотечение", cd: 28, kind: "strike", mul: 2.5, hits: 1, bleed: true } },
+  { id: "amaterasu", name: "Аматэрасу", myth: "японская богиня солнца", rarity: "legendary", mod: { hpPct: 0.08 }, modText: "здоровья",
+    ab: { name: "Солнечный свет", text: "снимает дебаффы, лечит 20% и даёт щит 10%", cd: 40, kind: "sun", pct: 0.20, shield: 0.10 } }
+];
+const SPIRIT_BY_ID = Object.fromEntries(SPIRITS.map((s) => [s.id, s]));
+const SPIRIT_COST = { one: 30, ten: 270 };
+const SPIRIT_PITY = { epic: 10, legendary: 80 };
+const SPIRIT_BANNERS = ["fenrir", "amaterasu"];
+const SPIRIT_BANNER_START = Date.UTC(2026, 11, 15);
+const SPIRIT_BANNER_DAYS = 14;
+
+ITEMS.summon_shard = { id: "summon_shard", name: "Осколок призыва", description: "Сияющий осколок. На Алтаре Духов один осколок — одна крутка.", type: "resource", stackable: true };
+
+const Spirits = {
+  st() {
+    const p = GameState.player;
+    if (!p) return { owned: {}, active: null, sinceEpic: 0, sinceLeg: 0, freeDay: "" };
+    if (!p.spirits || typeof p.spirits !== "object") p.spirits = {};
+    const s = p.spirits;
+    if (!s.owned || typeof s.owned !== "object") s.owned = {};
+    s.sinceEpic = Math.max(0, Math.floor(Number(s.sinceEpic) || 0));
+    s.sinceLeg = Math.max(0, Math.floor(Number(s.sinceLeg) || 0));
+    if (s.active && !SPIRIT_BY_ID[s.active]) s.active = null;
+    return s;
+  },
+  stars(id) { return Math.max(0, Math.min(5, Math.floor(Number(this.st().owned[id]) || 0))); },
+  active() { const s = this.st(); return s.active && this.stars(s.active) > 0 ? SPIRIT_BY_ID[s.active] : null; },
+  starMul(stars) { return 1 + 0.25 * (Math.max(1, stars) - 1); },
+  cd(sp, stars) { return sp.ab.cd * (stars >= 3 ? 0.8 : 1); },
+  power(stars) { return stars >= 5 ? 1.5 : 1; },
+  modsOf(sp, stars) {
+    const k = this.starMul(stars);
+    const out = {};
+    Object.entries(sp.mod).forEach(([key, v]) => { out[key] = Math.round(v * k * 1000) / 1000; });
+    return out;
+  },
+  modLine(sp, stars) {
+    const [key, v] = Object.entries(this.modsOf(sp, stars || 1))[0];
+    return (key === "dmgTakenPct" ? "−" : "+") + Math.round(v * 1000) / 10 + "% " + sp.modText;
+  },
+  bossFight() {
+    return typeof Combat !== "undefined" && (Combat.worldBoss || Combat.raid || (Combat.enemy && (Combat.enemy.isBoss || Combat.enemy.boss)));
+  },
+  // бонусы для боя (Combat.unitMods)
+  mods() {
+    const sp = this.active();
+    if (!sp) return {};
+    const m = this.modsOf(sp, this.stars(sp.id));
+    const out = {};
+    Object.entries(m).forEach(([k, v]) => {
+      if (k === "bossPct") { if (this.bossFight()) out.damagePct = (out.damagePct || 0) + v; return; }
+      if (k === "xpPct" || k === "hpPct") return;
+      out[k] = v;
+    });
+    return out;
+  },
+  hpPct() { const sp = this.active(); return sp ? (this.modsOf(sp, this.stars(sp.id)).hpPct || 0) : 0; },
+  xpMult() { const sp = this.active(); return sp ? 1 + (this.modsOf(sp, this.stars(sp.id)).xpPct || 0) : 1; },
+
+  // ---- бой ----
+  onFightStart() {
+    const sp = this.active();
+    this._t = sp ? this.cd(sp, this.stars(sp.id)) * 0.5 : 0;
+    this._reborn = false;
+    this._crit = false;
+  },
+  takeCrit() { if (this._crit) { this._crit = false; return true; } return false; },
+  say(sp, text) {
+    Combat.addLog(`Дух «${sp.name}»: ${text}`, { ui: true });
+    if (typeof BattleFX !== "undefined" && BattleFX.syncBars) BattleFX.syncBars();
+  },
+  onTick(dt) {
+    const sp = this.active();
+    const p = GameState.player;
+    const e = Combat.enemy;
+    if (!sp || !p || !e || p.health <= 0 || e.health <= 0) return;
+    const stars = this.stars(sp.id);
+    const pw = this.power(stars);
+    const ab = sp.ab;
+    if (ab.kind === "rebirth") {
+      if (!this._reborn && p.health <= p.maxHealth * 0.2) {
+        this._reborn = true;
+        Combat.applyStatuses(p, e, { heal: Math.round(p.maxHealth * ab.pct * pw) });
+        this.say(sp, ab.name);
+      }
+      return;
+    }
+    this._t -= dt;
+    if (this._t > 0) return;
+    this._t = this.cd(sp, stars);
+    if (ab.kind === "heal") Combat.applyStatuses(p, e, { heal: Math.round(p.maxHealth * ab.pct * pw) });
+    else if (ab.kind === "shield") Combat.applyStatuses(p, e, { shield: Math.round(p.maxHealth * ab.pct * pw) });
+    else if (ab.kind === "energy") Combat.applyStatuses(p, e, { energy: Math.round(ab.n * pw) });
+    else if (ab.kind === "blind") Combat.applyStatuses(p, e, { blind: Math.round(ab.sec * pw) });
+    else if (ab.kind === "slow") Combat.applyStatuses(p, e, { slow: Math.round(ab.sec * pw) });
+    else if (ab.kind === "crit") this._crit = true;
+    else if (ab.kind === "sun") {
+      const bad = ["slow", "weaken", "stun", "dot", "blind", "mark"];
+      p.effects = (p.effects || []).filter((x) => !bad.includes(x.type));
+      Combat.applyStatuses(p, e, { heal: Math.round(p.maxHealth * ab.pct * pw), shield: Math.round(p.maxHealth * ab.shield * pw) });
+    } else if (ab.kind === "strike") {
+      const effect = {};
+      if (ab.bleed) effect.dot = Math.max(1, Math.round((p.power || 10) * 0.6 * pw));
+      if (ab.bleed && stars >= 5) effect.stun = 1;
+      Combat.strike(p, e, { name: ab.name, damageMultiplier: ab.mul * pw, effect }, ab.hits || 1);
+      if (Object.keys(effect).length) Combat.applyStatuses(p, e, effect);
+    }
+    this.say(sp, ab.name);
+  },
+
+  // ---- алтарь ----
+  day() { return new Date().toISOString().slice(0, 10); },
+  freeReady() { return GameState.player && this.st().freeDay !== this.day(); },
+  shards() { return Math.floor(Number(GameState.inventory.summon_shard) || 0); },
+  banner(now = Date.now()) {
+    const n = Math.floor(Math.max(0, now - SPIRIT_BANNER_START) / (SPIRIT_BANNER_DAYS * 86400000));
+    const id = SPIRIT_BANNERS[n % SPIRIT_BANNERS.length];
+    const ends = SPIRIT_BANNER_START + (n + 1) * SPIRIT_BANNER_DAYS * 86400000;
+    return { spirit: SPIRIT_BY_ID[id], ends };
+  },
+  rollRarity() {
+    const s = this.st();
+    s.sinceEpic += 1; s.sinceLeg += 1;
+    let r;
+    if (s.sinceLeg >= SPIRIT_PITY.legendary) r = "legendary";
+    else {
+      const x = Math.random();
+      r = x < 0.01 ? "legendary" : x < 0.08 ? "epic" : x < 0.30 ? "rare" : "common";
+      if ((r === "common" || r === "rare") && s.sinceEpic >= SPIRIT_PITY.epic) r = "epic";
+    }
+    if (r === "legendary") { s.sinceLeg = 0; s.sinceEpic = 0; }
+    if (r === "epic") s.sinceEpic = 0;
+    return r;
+  },
+  rollOne() {
+    const r = this.rollRarity();
+    const pool = SPIRITS.filter((x) => x.rarity === r);
+    let sp = pool[Math.floor(Math.random() * pool.length)];
+    if (r === "legendary" && Math.random() < 0.75) sp = this.banner().spirit;
+    const s = this.st();
+    const had = this.stars(sp.id);
+    let refund = 0;
+    if (had >= 5) refund = r === "legendary" ? 10 : r === "epic" ? 5 : r === "rare" ? 2 : 1;
+    else s.owned[sp.id] = had + 1;
+    if (!s.active) s.active = sp.id;
+    return { id: sp.id, rarity: r, isNew: had === 0, stars: this.stars(sp.id), refund };
+  },
+  // pay: "free" | "shard" | "etherit"
+  summon(count, pay) {
+    if (!GameState.player) return { ok: false, message: "Нет героя" };
+    const n = count === 10 ? 10 : 1;
+    const s = this.st();
+    if (pay === "free") {
+      if (n !== 1 || !this.freeReady()) return { ok: false, message: "Бесплатный призыв уже был сегодня" };
+      s.freeDay = this.day();
+    } else if (pay === "shard") {
+      if (this.shards() < n) return { ok: false, message: "Не хватает осколков призыва" };
+      GameState.inventory.summon_shard = this.shards() - n;
+      if (GameState.inventory.summon_shard <= 0) delete GameState.inventory.summon_shard;
+    } else {
+      const cost = n === 10 ? SPIRIT_COST.ten : SPIRIT_COST.one;
+      if ((GameState.etherit || 0) < cost) return { ok: false, message: "Не хватает эфирита" };
+      GameState.etherit -= cost;
+    }
+    const res = [];
+    for (let i = 0; i < n; i += 1) res.push(this.rollOne());
+    const refund = res.reduce((a, r) => a + r.refund, 0);
+    if (refund) GameState.inventory.summon_shard = this.shards() + refund;
+    if (typeof Talents !== "undefined" && Talents.recompute) Talents.recompute();
+    Game.save();
+    return { ok: true, results: res, refund };
+  },
+  equip(id) {
+    if (!(this.stars(id) > 0)) return;
+    this.st().active = this.st().active === id ? null : id;
+    if (typeof Talents !== "undefined" && Talents.recompute) Talents.recompute();
+    Game.save();
+  },
+  art(id) { return Art.named("spirit_" + id + ".webp"); },
+  addShards(n, session, got) {
+    if (!(n > 0)) return;
+    if (typeof Hunt !== "undefined" && Hunt.addResource && session !== undefined) Hunt.addResource("summon_shard", n, session, got);
+    else GameState.inventory.summon_shard = this.shards() + n;
+  }
+};
+
 const SceneMenus = {
   current: null,
   menus: {
@@ -21566,6 +21876,7 @@ const SceneMenus = {
     market: {
       title: "Рынок",
       items: [
+        { id: "altar", icon: "spirit_kitsune", name: "Алтарь Духов", desc: "Призыв духов-спутников: бонус и способность в бою." },
         { id: "merchant", icon: "ui_merchant", name: "Торговец", desc: "Снаряжение за осколки." },
         { id: "skill_shop", icon: "ui_skill_shop", name: "Лавка умений", desc: "Свиток сброса и редкие умения." },
         { id: "auction", icon: "ui_auction", name: "Аукцион", desc: "Редкие лоты бессмертных.", soon: true }
@@ -21580,7 +21891,18 @@ const SceneMenus = {
       ]
     }
   },
+  syncMarketBadge() {
+    const btn = document.getElementById("btn-scene-market");
+    if (!btn) return;
+    let on = false;
+    try { on = !!(GameState.player && typeof Spirits !== "undefined" && Spirits.freeReady()); } catch { on = false; }
+    let badge = btn.querySelector(".scene-badge");
+    if (!on) { if (badge) badge.remove(); return; }
+    if (!badge) { badge = document.createElement("span"); badge.className = "scene-badge"; btn.style.position = "relative"; btn.append(badge); }
+    badge.textContent = "1";
+  },
   syncBadge() {
+    this.syncMarketBadge();
     this.syncSocialBadge();
     this.syncProfBadge();
     this.syncBattlesBadge();
@@ -21633,6 +21955,7 @@ const SceneMenus = {
       if (id === "jeweler" && typeof Jeweler !== "undefined" && Jeweler.jobReady()) return "Работа готова: заберите её";
       if (id === "alchemy" && typeof Alchemy !== "undefined" && Alchemy.jobReady()) return "Варка готова: заберите её";
       if (id === "raids" && typeof Raid !== "undefined" && Raid.claimable() > 0) return "Сундуки рейда готовы: " + Raid.claimable();
+      if (id === "altar" && typeof Spirits !== "undefined" && Spirits.freeReady()) return "Бесплатный призыв готов";
       if (id === "contracts" && typeof Dailies !== "undefined" && Dailies.claimableCount() > 0) return "Готовы награды: " + Dailies.claimableCount();
       if (id === "rest" && GameState.player.rest && GameState.player.rest.done) return "Отдых окончен: силы восстановлены";
       if (id === "rumors" && typeof Rumors !== "undefined") {
@@ -21757,6 +22080,10 @@ const SceneMenus = {
     }
     if (item.id === "raids") {
       if (typeof UI !== "undefined") UI.switchView("raid");
+      return;
+    }
+    if (item.id === "altar") {
+      if (typeof UI !== "undefined") UI.switchView("spirits");
       return;
     }
     if (item.id === "campaign") {
@@ -23599,6 +23926,8 @@ const UI = {
       this.switchView("forge");
     });
     document.getElementById("character-root")?.addEventListener("click", (e) => {
+      const hs = e.target.closest("[data-hero-spirit]");
+      if (hs) { this.spiritSheet(hs.dataset.heroSpirit); return; }
       if (e.target.closest("[data-action='open-forge']")) {
         this._forgeBackView = "character";
         this.switchView("forge");
@@ -23946,6 +24275,21 @@ const UI = {
     document.getElementById("btn-bag-alert")?.addEventListener("click", () => {
       this.invTab = "bag";
       this.switchView("backpack");
+    });
+    document.getElementById("spirits-root")?.addEventListener("click", (e) => {
+      const t = e.target.closest("button");
+      if (!t || t.disabled) return;
+      if (t.hasAttribute("data-sp-back")) { this.switchView("home"); return; }
+      if (t.dataset.spTab) { this.spiritTab = t.dataset.spTab; this.spiritNote = ""; this.renderSpirits(); return; }
+      if (t.dataset.spOpen) { this.spiritSheet(t.dataset.spOpen); return; }
+      if (t.dataset.spSummon) {
+        const r = Spirits.summon(Number(t.dataset.spSummon), t.dataset.pay);
+        this.spiritNote = r.ok ? "" : r.message;
+        if (r.ok) this.spiritReveal(r.results);
+        this.renderSpirits();
+        this.renderPlayerPanel();
+        if (typeof SceneMenus !== "undefined") SceneMenus.syncBadge();
+      }
     });
     document.getElementById("raid-root")?.addEventListener("click", (e) => {
       const t = e.target.closest("button");
@@ -24832,14 +25176,14 @@ const UI = {
     if (!combatView) return;
     const first = !this._combatPageOpen;
     if (first) {
-      const views = ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "merchant", "hunt", "forge", "dailies", "dungeons", "worldboss", "arena", "rest", "rumors", "jeweler", "alchemy", "raid"];
+      const views = ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "merchant", "hunt", "forge", "dailies", "dungeons", "worldboss", "arena", "rest", "rumors", "jeweler", "alchemy", "raid", "spirits"];
       this._returnView = views.find(id => document.getElementById("view-" + id)?.classList.contains("active")) || "home";
       const sheet = document.getElementById("home-sheet");
       this._returnSheet = !!(sheet && !sheet.hidden && sheet.classList.contains("open"));
     }
     this._combatPageOpen = true;
     this.closeHomeSheet();
-    ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "merchant", "hunt", "forge", "dailies", "dungeons", "worldboss", "arena", "rest", "rumors", "jeweler", "alchemy", "raid"].forEach(id => {
+    ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "merchant", "hunt", "forge", "dailies", "dungeons", "worldboss", "arena", "rest", "rumors", "jeweler", "alchemy", "raid", "spirits"].forEach(id => {
       document.getElementById("view-" + id)?.classList.remove("active");
     });
     combatView.classList.add("active");
@@ -25795,6 +26139,134 @@ const UI = {
     label.textContent = "Осталось " + Forge.fmtTime(left);
   },
 
+  // ---------- Алтарь Духов ----------
+  renderSpirits() {
+    const root = document.getElementById("spirits-root");
+    if (!root || !GameState.player) return;
+    const esc = (v) => this.escapeHtml(String(v));
+    const st = Spirits.st();
+    const tab = this.spiritTab === "collection" ? "collection" : "altar";
+    const owned = SPIRITS.filter((x) => Spirits.stars(x.id) > 0).length;
+    const starsHtml = (n) => `<span class="sp-stars">${"★".repeat(n)}<i>${"★".repeat(5 - n)}</i></span>`;
+    let body = "";
+    if (tab === "altar") {
+      const b = Spirits.banner();
+      const days = Math.max(1, Math.ceil((b.ends - Date.now()) / 86400000));
+      const sh = Spirits.shards();
+      const eth = GameState.etherit || 0;
+      const free = Spirits.freeReady();
+      body = `<div class="sp-banner r-${b.spirit.rarity}">
+          <img class="sp-banner-art" src="${Spirits.art(b.spirit.id)}" alt="">
+          <div class="sp-banner-copy">
+            <span class="sp-banner-k">Знамя · ещё ${days} дн.</span>
+            <b>${esc(b.spirit.name)}</b>
+            <span>${esc(b.spirit.myth)}</span>
+            <span class="sp-banner-note">Если выпадет легендарный дух, в 75% случаев это ${esc(b.spirit.name)}.</span>
+          </div>
+        </div>
+        <div class="sp-pity">
+          <div><span>До эпического</span><b>${Math.max(1, SPIRIT_PITY.epic - st.sinceEpic)}</b></div>
+          <div><span>До легендарного</span><b>${Math.max(1, SPIRIT_PITY.legendary - st.sinceLeg)}</b></div>
+          <div><span>Осколки</span><b><img alt="" src="${Art.named("item_summon_shard.webp")}" onerror="this.remove()">${sh}</b></div>
+        </div>
+        <div class="sp-actions">
+          ${free ? `<button type="button" class="sp-btn is-free" data-sp-summon="1" data-pay="free"><b>Бесплатный призыв</b><span>раз в день</span></button>` : ""}
+          <button type="button" class="sp-btn" data-sp-summon="1" data-pay="shard" ${sh < 1 ? "disabled" : ""}><b>Призвать ×1</b><span>1 осколок</span></button>
+          <button type="button" class="sp-btn" data-sp-summon="10" data-pay="shard" ${sh < 10 ? "disabled" : ""}><b>Призвать ×10</b><span>10 осколков</span></button>
+          <button type="button" class="sp-btn is-eth" data-sp-summon="1" data-pay="etherit" ${eth < SPIRIT_COST.one ? "disabled" : ""}><b>×1 за эфирит</b><span>${SPIRIT_COST.one} эфирита</span></button>
+          <button type="button" class="sp-btn is-eth" data-sp-summon="10" data-pay="etherit" ${eth < SPIRIT_COST.ten ? "disabled" : ""}><b>×10 за эфирит</b><span>${SPIRIT_COST.ten} эфирита · скидка 10%</span></button>
+        </div>
+        ${this.spiritNote ? `<p class="sp-note">${esc(this.spiritNote)}</p>` : ""}
+        <div class="sp-rates">
+          <b>Шансы</b>
+          ${Object.entries(SPIRIT_RARITY).map(([k, r]) => `<span class="r-${k}"><i style="background:${r.color}"></i>${r.name} ${Math.round(r.rate * 1000) / 10}%</span>`).join("")}
+          <p>Эпический или лучше — не реже чем раз в ${SPIRIT_PITY.epic} призывов, легендарный — не реже чем раз в ${SPIRIT_PITY.legendary}. Повторный дух добавляет звезду (до ★5): бонус растёт, на ★3 способность заряжается быстрее, на ★5 она в полтора раза сильнее. Повтор духа с ★5 возвращает осколки.</p>
+          <p>Осколки призыва: контракты таверны и сундуки рейда.</p>
+        </div>`;
+    } else {
+      body = `<div class="sp-grid">${SPIRITS.map((sp) => {
+        const n = Spirits.stars(sp.id);
+        const on = st.active === sp.id;
+        return `<button type="button" class="sp-card r-${sp.rarity}${n ? "" : " is-locked"}${on ? " is-on" : ""}" data-sp-open="${sp.id}">
+          <img alt="" src="${Spirits.art(sp.id)}" loading="lazy">
+          ${on ? `<span class="sp-on">В бою</span>` : ""}
+          <b>${n ? esc(sp.name) : "???"}</b>
+          ${n ? starsHtml(n) : `<span class="sp-rar">${SPIRIT_RARITY[sp.rarity].name}</span>`}
+        </button>`;
+      }).join("")}</div>`;
+    }
+    root.innerHTML = `<div class="sp-page">
+      <div class="sp-head"><button type="button" class="btn-quiet sp-back" data-sp-back>← Назад</button><h2>Алтарь Духов</h2></div>
+      <div class="sp-tabs">
+        <button type="button" class="${tab === "altar" ? "active" : ""}" data-sp-tab="altar">Призыв${Spirits.freeReady() ? ' <i class="sp-dot"></i>' : ""}</button>
+        <button type="button" class="${tab === "collection" ? "active" : ""}" data-sp-tab="collection">Коллекция · ${owned}/${SPIRITS.length}</button>
+      </div>
+      ${body}
+    </div>`;
+  },
+
+  spiritSheet(id) {
+    const sp = SPIRIT_BY_ID[id];
+    if (!sp) return;
+    const esc = (v) => this.escapeHtml(String(v));
+    const n = Spirits.stars(id);
+    const on = Spirits.st().active === id;
+    const cd = Spirits.cd(sp, Math.max(1, n));
+    const html = `<div class="sp-sheet r-${sp.rarity}">
+      <img class="sp-sheet-art${n ? "" : " is-locked"}" alt="" src="${Spirits.art(id)}">
+      <span class="sp-rar r-${sp.rarity}">${SPIRIT_RARITY[sp.rarity].name}</span>
+      <h3>${esc(sp.name)}</h3>
+      <p class="sp-myth">${esc(sp.myth)}</p>
+      ${n ? `<span class="sp-stars big">${"★".repeat(n)}<i>${"★".repeat(5 - n)}</i></span>` : `<p class="sp-myth">Ещё не призван</p>`}
+      <div class="sp-sheet-rows">
+        <div><span>Бонус</span><b>${esc(Spirits.modLine(sp, Math.max(1, n)))}</b>${n < 5 ? `<i>на ★5: ${esc(Spirits.modLine(sp, 5))}</i>` : ""}</div>
+        <div><span>Способность</span><b>«${esc(sp.ab.name)}»: ${esc(sp.ab.text)}</b><i>${sp.ab.cd ? "раз в " + Math.round(cd) + " с" + (n < 3 ? " · на ★3 чаще" : "") : "раз за бой"}${n < 5 ? " · на ★5 сильнее в 1,5 раза" : ""}</i></div>
+      </div>
+      <div class="bs-acts">
+        ${n ? `<button type="button" class="btn-primary" data-sp-equip="${id}">${on ? "Убрать из боя" : "Взять в бой"}</button>` : ""}
+        <button type="button" class="btn-flee" data-sp-close>Закрыть</button>
+      </div>
+    </div>`;
+    let el = document.getElementById("sp-overlay");
+    if (!el) { el = document.createElement("div"); el.id = "sp-overlay"; el.className = "sp-overlay"; document.body.append(el); this.bindSpiritOverlay(el); }
+    el.hidden = false;
+    el.innerHTML = html;
+  },
+
+  spiritReveal(results) {
+    const order = ["common", "rare", "epic", "legendary"];
+    const best = results.reduce((a, r) => Math.max(a, order.indexOf(r.rarity)), 0);
+    const bestR = order[best];
+    let el = document.getElementById("sp-overlay");
+    if (!el) { el = document.createElement("div"); el.id = "sp-overlay"; el.className = "sp-overlay"; document.body.append(el); this.bindSpiritOverlay(el); }
+    el.hidden = false;
+    el.innerHTML = `<div class="sp-reveal r-${bestR}"><div class="sp-pillar"></div><div class="sp-sparks"></div></div>`;
+    const cards = results.map((r, i) => {
+      const sp = SPIRIT_BY_ID[r.id];
+      return `<div class="sp-rcard r-${r.rarity}" style="animation-delay:${0.08 * i}s">
+        <img alt="" src="${Spirits.art(r.id)}">
+        <b>${this.escapeHtml(sp.name)}</b>
+        <span>${r.isNew ? "Новый!" : (r.refund ? "+" + r.refund + " оск." : "★" + r.stars)}</span>
+      </div>`;
+    }).join("");
+    clearTimeout(this._spRevealT);
+    this._spRevealT = setTimeout(() => {
+      el.innerHTML = `<div class="sp-results${results.length > 1 ? " is-ten" : ""}">
+        <h3>${results.length > 1 ? "Призыв ×10" : "Призыв"}</h3>
+        <div class="sp-rgrid">${cards}</div>
+        <button type="button" class="btn-primary" data-sp-close>Отлично</button>
+      </div>`;
+    }, best >= 2 ? 1700 : 1100);
+  },
+
+  bindSpiritOverlay(el) {
+    el.addEventListener("click", (e) => {
+      const t = e.target.closest("button");
+      if (e.target === el || (t && t.hasAttribute("data-sp-close"))) { el.hidden = true; el.innerHTML = ""; this.renderSpirits(); this.renderPlayerPanel(); return; }
+      if (t && t.dataset.spEquip) { Spirits.equip(t.dataset.spEquip); this.spiritSheet(t.dataset.spEquip); this.renderSpirits(); this.renderPlayerPanel(); }
+    });
+  },
+
   renderRaid() {
     const root = document.getElementById("raid-root");
     if (!root || typeof Raid === "undefined") return;
@@ -26392,7 +26864,7 @@ const UI = {
       this.showCombatPage();
       return;
     }
-    const views = ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "merchant", "hunt", "forge", "dailies", "dungeons", "worldboss", "arena", "rest", "rumors", "jeweler", "alchemy", "raid"];
+    const views = ["home", "pantheon", "character", "backpack", "chat", "talents", "skills", "skillshop", "merchant", "hunt", "forge", "dailies", "dungeons", "worldboss", "arena", "rest", "rumors", "jeweler", "alchemy", "raid", "spirits"];
     if (!views.includes(name)) name = "home";
     views.forEach(id => {
       document.getElementById(`view-${id}`)?.classList.toggle("active", id === name);
@@ -26412,6 +26884,7 @@ const UI = {
     if (name === "jeweler" && typeof Jeweler !== "undefined") { Jeweler.flash = null; Jeweler.pick = null; this.renderJeweler(); }
     if (name === "alchemy" && typeof Alchemy !== "undefined") { Alchemy.flash = null; this.renderAlchemy(); }
     if (name === "raid" && typeof Raid !== "undefined") { Raid.note = ""; this.renderRaid(); Raid.refresh(); }
+    if (name === "spirits") this.renderSpirits();
     if (name === "dailies" && typeof DailyUi !== "undefined") {
       if (typeof Dailies !== "undefined") Dailies.ensure();
       DailyUi.renderDailies();
@@ -27388,6 +27861,7 @@ const UI = {
         ${PAPER_LEFT.map(slotButton).join("")}
         <div class="hero-avatar-wrap">
           <img id="hero-avatar" class="hero-avatar art" alt="">
+          ${(typeof Spirits !== "undefined" && Spirits.active()) ? `<button type="button" class="hero-spirit r-${Spirits.active().rarity}" data-hero-spirit="${Spirits.active().id}" aria-label="Дух ${this.escapeHtml(Spirits.active().name)}"><img alt="" src="${Spirits.art(Spirits.active().id)}"></button>` : ""}
         </div>
         ${PAPER_RIGHT.map(slotButton).join("")}
       </div>
