@@ -3804,9 +3804,10 @@ html.reduce-motion .scene-menu-card { transition: none; }
   border: none;
   border-radius: 0;
   background: transparent;
-  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.5));
 }
 .hero-avatar.art-failed { display: none; }
+/* отдельный слой: обновление счётчика времени раз в секунду не перерисовывает героя (на iPhone мигала обводка) */
+.hero-avatar-wrap { transform: translateZ(0); will-change: transform; }
 .eq-slot {
   display: flex;
   flex-direction: column;
