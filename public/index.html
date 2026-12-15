@@ -4173,8 +4173,11 @@ html.reduce-motion .sp-ring, html.reduce-motion .sp-fx-core { animation: none !i
 .sp-rcard.r-rare .sp-rcard-front { border-color: #5aa9ff; box-shadow: 0 0 10px rgba(90,169,255,.4); }
 .sp-rcard.r-epic .sp-rcard-front { border-color: #c07cff; box-shadow: 0 0 14px rgba(192,124,255,.55); }
 .sp-rcard.r-legendary .sp-rcard-front { border-color: #ffb84a; box-shadow: 0 0 22px rgba(255,184,74,.75); background: radial-gradient(circle at 50% 35%, rgba(255,200,110,.3), #140d06 72%); }
-.hero-spirit { position: absolute; left: 0; bottom: 2%; z-index: 2; width: 42%; max-width: 120px; padding: 0; border: 0; background: none; }
-.hero-spirit img { width: 100%; height: auto; display: block; filter: drop-shadow(0 0 10px rgba(140,220,230,.45)); animation: spFloat 3.6s ease-in-out infinite; }
+/* с духом: герой чуть впереди и правее, дух позади и левее */
+.hero-avatar-wrap.has-spirit .hero-avatar { transform: translateX(14%); z-index: 2; }
+.hero-avatar-wrap::after { display: none; }
+.hero-spirit { position: absolute; left: 3%; bottom: 14%; z-index: 1; width: 46%; max-width: 130px; opacity: .94; padding: 0; border: 0; background: none; }
+.hero-spirit img { width: 100%; height: auto; display: block; filter: brightness(.88) drop-shadow(0 0 10px rgba(140,220,230,.45)); animation: spFloat 3.6s ease-in-out infinite; }
 .hero-spirit.r-epic img { filter: drop-shadow(0 0 12px rgba(192,124,255,.55)); }
 .hero-spirit.r-legendary img { filter: drop-shadow(0 0 14px rgba(255,184,74,.6)); }
 /* рамка на маленьких аватарах (чат, списки, рейтинги) */
@@ -27984,7 +27987,7 @@ const UI = {
       ${savePlaque}
       <div class="hero-stage">
         ${PAPER_LEFT.map(slotButton).join("")}
-        <div class="hero-avatar-wrap">
+        <div class="hero-avatar-wrap${(typeof Spirits !== "undefined" && Spirits.active()) ? " has-spirit" : ""}">
           <img id="hero-avatar" class="hero-avatar art" alt="">
           ${(typeof Spirits !== "undefined" && Spirits.active()) ? `<button type="button" class="hero-spirit r-${Spirits.active().rarity}" data-hero-spirit="${Spirits.active().id}" aria-label="Дух ${this.escapeHtml(Spirits.active().name)}"><img alt="" src="${Spirits.art(Spirits.active().id)}"></button>` : ""}
         </div>
