@@ -4117,6 +4117,19 @@ html.reduce-motion .sp-banner-art, html.reduce-motion .hero-spirit img { animati
 .sp-pity span { font-size: .64rem; color: #8b9799; }
 .sp-pity b { font-size: 1.05rem; color: #f0d48a; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
 .sp-pity b img { width: 20px; height: 20px; object-fit: contain; }
+.sp-awake { margin: .7rem 0 .2rem; padding: .65rem .7rem; border-radius: 12px; border: 1px solid rgba(240,197,106,.45); background: linear-gradient(160deg, rgba(70,52,18,.55), rgba(10,10,12,.9)); text-align: left; }
+.sp-awake.just { animation: sp-awake-flash .9s ease-out; }
+@keyframes sp-awake-flash { 0% { box-shadow: 0 0 0 0 rgba(255,214,120,.9); } 100% { box-shadow: 0 0 0 18px rgba(255,214,120,0); } }
+.sp-awake-top { display: flex; align-items: center; gap: .5rem; font-size: .78rem; color: #f0d48a; }
+.sp-awake-top b { margin-left: auto; }
+.sp-awake-pips i { font-style: normal; color: rgba(240,212,138,.25); margin-right: 2px; }
+.sp-awake-pips i.on { color: #ffd77a; text-shadow: 0 0 8px rgba(255,200,90,.9); }
+.sp-awake p { margin: .4rem 0; font-size: .74rem; color: #d6dcdd; }
+.sp-awake small { display: block; margin-top: .35rem; font-size: .66rem; color: #9aa6a8; }
+.sp-awake-btn { width: 100%; }
+.sp-ess-line { display: flex; align-items: baseline; gap: .5rem; margin: .5rem 0; padding: .5rem .7rem; border-radius: 10px; border: 1px solid rgba(240,197,106,.35); background: rgba(40,32,16,.5); font-size: .78rem; color: #c9d2d4; }
+.sp-ess-line b { color: #ffd77a; font-size: .95rem; }
+.sp-ess-line i { margin-left: auto; font-size: .66rem; color: #9aa6a8; }
 .sp-shard { margin: .6rem 0; padding: .7rem; border-radius: 14px; border: 1px solid rgba(79,179,168,.45); background: linear-gradient(160deg, rgba(20,50,48,.6), rgba(8,12,14,.9)); }
 .sp-shard.k-radiant { border-color: rgba(90,169,255,.6); background: linear-gradient(160deg, rgba(24,40,70,.65), rgba(8,12,16,.9)); }
 .sp-shard.k-divine { border-color: rgba(255,184,74,.7); background: linear-gradient(160deg, rgba(70,48,16,.65), rgba(12,9,6,.92)); box-shadow: 0 0 14px rgba(255,184,74,.15); }
@@ -4161,6 +4174,8 @@ html.reduce-motion .sp-banner-art, html.reduce-motion .hero-spirit img { animati
 .sp-card.r-legendary, .sp-sheet.r-legendary { border-color: #ffb84a; box-shadow: 0 0 10px rgba(255,184,74,.25); }
 .sp-stars { color: #ffd15c; font-size: .7rem; letter-spacing: 1px; }
 .sp-stars i { font-style: normal; color: #3c4548; }
+.sp-stars b.aw { font-weight: inherit; color: #ff4b3e; text-shadow: 0 0 6px rgba(255,60,40,.75); }
+.sp-awake-note { margin-left: auto; font-size: .66rem; color: #ff8a7a; }
 .sp-stars.big { font-size: 1.1rem; }
 .sp-rar { font-size: .62rem; color: #8b9799; }
 .sp-sheet .sp-rar { display: block; margin-top: .2rem; font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; }
@@ -21831,6 +21846,15 @@ ITEMS.summon_shard = { id: "summon_shard", name: "Осколок призыва"
 ITEMS.summon_shard_radiant = { id: "summon_shard_radiant", name: "Сияющий осколок", description: "Призыв без обычных духов: редкий, эпический или легендарный, крошечный шанс на мифического.", type: "resource", stackable: true };
 ITEMS.summon_shard_divine = { id: "summon_shard_divine", name: "Божественный осколок", description: "Призыв эпического или легендарного духа, 1% на мифического.", type: "resource", stackable: true };
 
+ITEMS.spirit_essence = { id: "spirit_essence", name: "Эссенция духа", description: "Остаётся, когда приходит дух, уже собранный полностью (★5, мифический ★6). Пробуждает такого духа: звёзды краснеют, бонус и способность растут.", type: "resource", stackable: true };
+// эссенция за повтор духа с ★5
+const SPIRIT_ESSENCE_DROP = { common: 1, rare: 3, epic: 8, legendary: 20, mythic: 50 };
+// пробуждение ★5-духа: до 5 ступеней, цена ступени = база × номер ступени
+const SPIRIT_AWAKEN_MAX = 5; // у мифических 6: и звёзд, и ступеней пробуждения
+const SPIRIT_AWAKEN_BASE = { common: 3, rare: 6, epic: 10, legendary: 15, mythic: 20 };
+const SPIRIT_AWAKEN_MOD = 0.1; // +10% к бонусу за ступень
+const SPIRIT_AWAKEN_POW = 0.06; // +6% к силе способности за ступень
+
 const Spirits = {
   st() {
     const p = GameState.player;
@@ -21838,26 +21862,53 @@ const Spirits = {
     if (!p.spirits || typeof p.spirits !== "object") p.spirits = {};
     const s = p.spirits;
     if (!s.owned || typeof s.owned !== "object") s.owned = {};
+    if (!s.awake || typeof s.awake !== "object") s.awake = {};
     s.sinceEpic = Math.max(0, Math.floor(Number(s.sinceEpic) || 0));
     s.sinceLeg = Math.max(0, Math.floor(Number(s.sinceLeg) || 0));
     if (s.active && !SPIRIT_BY_ID[s.active]) s.active = null;
     return s;
   },
-  stars(id) { return Math.max(0, Math.min(5, Math.floor(Number(this.st().owned[id]) || 0))); },
+  maxStars(id) { return SPIRIT_BY_ID[id]?.rarity === "mythic" ? 6 : 5; },
+  stars(id) { return Math.max(0, Math.min(this.maxStars(id), Math.floor(Number(this.st().owned[id]) || 0))); },
+  // звёзды: пробуждённые красные, остальные золотые, недостающие тусклые
+  starsHtml(id, big) {
+    const n = this.stars(id), max = this.maxStars(id), aw = this.awake(id);
+    return `<span class="sp-stars${big ? " big" : ""}">${"<b class=aw>★</b>".repeat(aw)}${"★".repeat(Math.max(0, n - aw))}<i>${"★".repeat(max - n)}</i></span>`;
+  },
   unlocked() { return !!(GameState.player && (GameState.player.level || 1) >= SPIRIT_LEVEL); },
   // дух в бою только с 25 уровня
   active() { if (!this.unlocked()) return null; const s = this.st(); return s.active && this.stars(s.active) > 0 ? SPIRIT_BY_ID[s.active] : null; },
   starMul(stars) { return 1 + 0.25 * (Math.max(1, stars) - 1); },
   cd(sp, stars) { return sp.ab.cd * (stars >= 3 ? 0.8 : 1); },
-  power(stars) { return stars >= 5 ? 1.5 : 1; },
-  modsOf(sp, stars) {
-    const k = this.starMul(stars);
+  power(stars, aw) { return (stars >= 5 ? 1.5 : 1) * (1 + SPIRIT_AWAKEN_POW * (aw || 0)); },
+  awake(id) { const m = this.maxStars(id); return this.stars(id) >= m ? Math.max(0, Math.min(m, Math.floor(Number(this.st().awake[id]) || 0))) : 0; },
+  essence() { return Math.max(0, Math.floor(Number(GameState.inventory?.spirit_essence) || 0)); },
+  awakenCost(id) {
+    const sp = SPIRIT_BY_ID[id];
+    const lv = this.awake(id);
+    if (!sp || this.stars(id) < this.maxStars(id) || lv >= this.maxStars(id)) return 0;
+    return SPIRIT_AWAKEN_BASE[sp.rarity] * (lv + 1);
+  },
+  awaken(id) {
+    const cost = this.awakenCost(id);
+    if (!cost) return { ok: false, message: "Пробуждение недоступно" };
+    if (this.essence() < cost) return { ok: false, message: "Не хватает эссенции духа" };
+    GameState.inventory.spirit_essence = this.essence() - cost;
+    if (GameState.inventory.spirit_essence <= 0) delete GameState.inventory.spirit_essence;
+    this.st().awake[id] = this.awake(id) + 1;
+    if (typeof Talents !== "undefined" && Talents.recompute) Talents.recompute();
+    Game.save();
+    return { ok: true, level: this.awake(id) };
+  },
+  modsOf(sp, stars, aw) {
+    if (aw === undefined) aw = stars >= this.maxStars(sp.id) ? this.awake(sp.id) : 0;
+    const k = this.starMul(stars) * (1 + SPIRIT_AWAKEN_MOD * aw);
     const out = {};
     Object.entries(sp.mod).forEach(([key, v]) => { out[key] = Math.round(v * k * 1000) / 1000; });
     return out;
   },
-  modLine(sp, stars) {
-    const [key, v] = Object.entries(this.modsOf(sp, stars || 1))[0];
+  modLine(sp, stars, aw) {
+    const [key, v] = Object.entries(this.modsOf(sp, stars || 1, aw))[0];
     return (key === "dmgTakenPct" ? "−" : "+") + Math.round(v * 1000) / 10 + "% " + sp.modText;
   },
   bossFight() {
@@ -21897,7 +21948,7 @@ const Spirits = {
     const e = Combat.enemy;
     if (!sp || !p || !e || p.health <= 0 || e.health <= 0) return;
     const stars = this.stars(sp.id);
-    const pw = this.power(stars);
+    const pw = this.power(stars, this.awake(sp.id));
     const ab = sp.ab;
     if (ab.kind === "rebirth") {
       if (!this._reborn && p.health <= p.maxHealth * 0.2) {
@@ -21967,11 +22018,11 @@ const Spirits = {
     if (r === "legendary" && Math.random() < 0.75) sp = this.banner().spirit;
     const s = this.st();
     const had = this.stars(sp.id);
-    let refund = 0;
-    if (had >= 5) refund = r === "mythic" ? 20 : r === "legendary" ? 10 : r === "epic" ? 5 : r === "rare" ? 2 : 1;
+    let essence = 0;
+    if (had >= this.maxStars(sp.id)) essence = SPIRIT_ESSENCE_DROP[r] || 1;
     else s.owned[sp.id] = had + 1;
     if (!s.active) s.active = sp.id;
-    return { id: sp.id, rarity: r, isNew: had === 0, stars: this.stars(sp.id), refund };
+    return { id: sp.id, rarity: r, isNew: had === 0, stars: this.stars(sp.id), essence };
   },
   // pay: "free" | "shard" | "etherit"
   summon(count, pay, kind) {
@@ -21996,11 +22047,11 @@ const Spirits = {
     const res = [];
     const rollKind = pay === "shard" ? kind : "common";
     for (let i = 0; i < n; i += 1) res.push(this.rollOne(rollKind));
-    const refund = res.reduce((a, r) => a + r.refund, 0);
-    if (refund) GameState.inventory.summon_shard = this.shards("common") + refund;
+    const essence = res.reduce((a, r) => a + (r.essence || 0), 0);
+    if (essence) GameState.inventory.spirit_essence = this.essence() + essence;
     if (typeof Talents !== "undefined" && Talents.recompute) Talents.recompute();
     Game.save();
-    return { ok: true, results: res, refund };
+    return { ok: true, results: res, essence };
   },
   equip(id) {
     if (!(this.stars(id) > 0)) return;
@@ -26322,7 +26373,7 @@ const UI = {
     const st = Spirits.st();
     const tab = this.spiritTab === "collection" ? "collection" : "altar";
     const owned = SPIRITS.filter((x) => Spirits.stars(x.id) > 0).length;
-    const starsHtml = (n) => `<span class="sp-stars">${"★".repeat(n)}<i>${"★".repeat(5 - n)}</i></span>`;
+    const starsHtml = (n, id) => Spirits.starsHtml(id);
     let body = "";
     if (!Spirits.unlocked()) {
       root.innerHTML = `<div class="sp-page">
@@ -26373,18 +26424,18 @@ const UI = {
           <button type="button" class="sp-btn is-eth" data-sp-summon="10" data-pay="etherit" ${eth < SPIRIT_COST.ten ? "disabled" : ""}><b>×10 за эфирит</b><span>${SPIRIT_COST.ten} эфирита · скидка 10%</span></button>
         </div>
         <div class="sp-rates">
-          <p>За эфирит шансы как у осколка призыва. Эпический или лучше — не реже чем раз в ${SPIRIT_PITY.epic} призывов, легендарный — не реже чем раз в ${SPIRIT_PITY.legendary}; мифические духи без гарантии. Повторный дух добавляет звезду (до ★5): бонус растёт, на ★3 способность заряжается быстрее, на ★5 она в полтора раза сильнее. Повтор духа с ★5 возвращает осколки призыва.</p>
+          <p>За эфирит шансы как у осколка призыва. Эпический или лучше — не реже чем раз в ${SPIRIT_PITY.epic} призывов, легендарный — не реже чем раз в ${SPIRIT_PITY.legendary}; мифические духи без гарантии. Повторный дух добавляет звезду (до ★5): бонус растёт, на ★3 способность заряжается быстрее, на ★5 она в полтора раза сильнее. Мифические духи растут до ★6. Повтор полностью собранного духа даёт эссенцию духа (обычный 1, редкий 3, эпический 8, легендарный 20, мифический 50). Эссенция пробуждает такого духа: звёзды по одной становятся красными, каждая даёт +10% к бонусу и +6% к силе способности.</p>
           <p>Где взять: осколки призыва — контракты таверны и сундуки рейда; сияющие — золотой сундук рейда, награда мирового босса, календарь подарков; божественные — победа Пантеона над Кроносом на «Мифической» и «Адской», календарь подарков.</p>
         </div>`;
     } else {
-      body = `<div class="sp-grid">${SPIRITS.map((sp) => {
+      body = `<div class="sp-ess-line"><span>Эссенция духа</span><b>${Spirits.essence()}</b><i>пробуждает полностью собранных духов</i></div><div class="sp-grid">${SPIRITS.map((sp) => {
         const n = Spirits.stars(sp.id);
         const on = st.active === sp.id;
         return `<button type="button" class="sp-card r-${sp.rarity}${n ? "" : " is-locked"}${on ? " is-on" : ""}" data-sp-open="${sp.id}">
           <img alt="" src="${Spirits.art(sp.id)}" loading="lazy">
           ${on ? `<span class="sp-on">В бою</span>` : ""}
           <b>${n ? esc(sp.name) : "???"}</b>
-          ${n ? starsHtml(n) : `<span class="sp-rar">${SPIRIT_RARITY[sp.rarity].name}</span>`}
+          ${n ? starsHtml(n, sp.id) : `<span class="sp-rar">${SPIRIT_RARITY[sp.rarity].name}</span>`}
         </button>`;
       }).join("")}</div>`;
     }
@@ -26405,16 +26456,30 @@ const UI = {
     const n = Spirits.stars(id);
     const on = Spirits.st().active === id;
     const cd = Spirits.cd(sp, Math.max(1, n));
+    const aw = Spirits.awake(id);
+    const awCost = Spirits.awakenCost(id);
+    const ess = Spirits.essence();
+    const awPow = Math.round((Spirits.power(n, aw) - 1) * 100);
+    const mx = Spirits.maxStars(id);
+    const awBlock = n >= mx ? `<div class="sp-awake">
+        <div class="sp-awake-top"><span>Пробуждение</span><span class="sp-awake-note">каждая звезда краснеет</span></div>
+        ${aw < mx
+          ? `<p>Следующая звезда: бонус ${esc(Spirits.modLine(sp, n, aw + 1))}, способность +${Math.round((Spirits.power(n, aw + 1) - 1) * 100)}%</p>
+             <button type="button" class="btn-primary sp-awake-btn" data-sp-awaken="${id}" ${ess < awCost ? "disabled" : ""}>Пробудить · ${awCost} эссенции</button>
+             <small>У вас эссенции: ${ess}. Её дают повторы полностью собранных духов.</small>`
+          : `<p>Дух пробуждён полностью: способность сильнее на ${awPow}%.</p>`}
+      </div>` : "";
     const html = `<div class="sp-sheet r-${sp.rarity}">
       <img class="sp-sheet-art${n ? "" : " is-locked"}" alt="" src="${Spirits.art(id)}">
       <span class="sp-rar r-${sp.rarity}">${SPIRIT_RARITY[sp.rarity].name}</span>
       <h3>${esc(sp.name)}</h3>
       <p class="sp-myth">${esc(sp.myth)}</p>
-      ${n ? `<span class="sp-stars big">${"★".repeat(n)}<i>${"★".repeat(5 - n)}</i></span>` : `<p class="sp-myth">Ещё не призван</p>`}
+      ${n ? Spirits.starsHtml(id, true) : `<p class="sp-myth">Ещё не призван</p>`}
       <div class="sp-sheet-rows">
-        <div><span>Бонус</span><b>${esc(Spirits.modLine(sp, Math.max(1, n)))}</b>${n < 5 ? `<i>на ★5: ${esc(Spirits.modLine(sp, 5))}</i>` : ""}</div>
-        <div><span>Способность</span><b>«${esc(sp.ab.name)}»: ${esc(sp.ab.text)}</b><i>${sp.ab.cd ? "раз в " + Math.round(cd) + " с" + (n < 3 ? " · на ★3 чаще" : "") : "раз за бой"}${n < 5 ? " · на ★5 сильнее в 1,5 раза" : ""}</i></div>
+        <div><span>Бонус</span><b>${esc(Spirits.modLine(sp, Math.max(1, n)))}</b>${n < mx ? `<i>на ★${mx}: ${esc(Spirits.modLine(sp, mx, 0))}</i>` : ""}</div>
+        <div><span>Способность</span><b>«${esc(sp.ab.name)}»: ${esc(sp.ab.text)}</b><i>${sp.ab.cd ? "раз в " + Math.round(cd) + " с" + (n < 3 ? " · на ★3 чаще" : "") : "раз за бой"}${n < 5 ? " · на ★5 сильнее в 1,5 раза" : ` · сила +${awPow}%`}</i></div>
       </div>
+      ${awBlock}
       <div class="bs-acts">
         ${n ? `<button type="button" class="btn-primary" data-sp-equip="${id}">${on ? "Убрать из боя" : "Взять в бой"}</button>` : ""}
         <button type="button" class="btn-flee" data-sp-close>Закрыть</button>
@@ -26535,7 +26600,7 @@ const UI = {
           <div class="sp-rcard-front">
             <img alt="" src="${Spirits.art(r.id)}">
             <b>${this.escapeHtml(sp.name)}</b>
-            <span>${r.isNew ? "Новый!" : (r.refund ? "+" + r.refund + " оск." : "★" + r.stars)}</span>
+            <span>${r.isNew ? "Новый!" : (r.essence ? "+" + r.essence + " эсс." : "★" + r.stars)}</span>
           </div>
         </div>
       </div>`;
@@ -26553,6 +26618,14 @@ const UI = {
       const t = e.target.closest("button");
       if (this._spSkip) { this._spSkip(); return; }
       if (e.target === el || (t && t.hasAttribute("data-sp-close"))) { el.hidden = true; el.innerHTML = ""; this.renderSpirits(); this.renderPlayerPanel(); return; }
+      if (t && t.dataset.spAwaken) {
+        const res = Spirits.awaken(t.dataset.spAwaken);
+        if (!res.ok && res.message) this.addLog(res.message);
+        this.spiritSheet(t.dataset.spAwaken);
+        this.renderSpirits(); this.renderPlayerPanel();
+        if (res.ok) document.querySelector("#sp-overlay .sp-awake")?.classList.add("just");
+        return;
+      }
       if (t && t.dataset.spEquip) { Spirits.equip(t.dataset.spEquip); this.spiritSheet(t.dataset.spEquip); this.renderSpirits(); this.renderPlayerPanel(); }
     });
   },
