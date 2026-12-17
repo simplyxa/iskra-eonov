@@ -4127,9 +4127,45 @@ html.reduce-motion .sp-banner-art, html.reduce-motion .hero-spirit img { animati
 .sp-awake p { margin: .4rem 0; font-size: .74rem; color: #d6dcdd; }
 .sp-awake small { display: block; margin-top: .35rem; font-size: .66rem; color: #9aa6a8; }
 .sp-awake-btn { width: 100%; }
-.sp-ess-line { display: flex; align-items: baseline; gap: .5rem; margin: .5rem 0; padding: .5rem .7rem; border-radius: 10px; border: 1px solid rgba(240,197,106,.35); background: rgba(40,32,16,.5); font-size: .78rem; color: #c9d2d4; }
+.sp-ess-ico { width: 16px; height: 16px; border-radius: 4px; vertical-align: -3px; margin-right: 4px; }
+.sp-ess-line { display: flex; align-items: center; white-space: nowrap; gap: .5rem; margin: .5rem 0; padding: .5rem .7rem; border-radius: 10px; border: 1px solid rgba(240,197,106,.35); background: rgba(40,32,16,.5); font-size: .78rem; color: #c9d2d4; }
 .sp-ess-line b { color: #ffd77a; font-size: .95rem; }
+.sp-ess-line img { width: 30px; height: 30px; border-radius: 7px; align-self: center; }
 .sp-ess-line i { margin-left: auto; font-size: .66rem; color: #9aa6a8; }
+.sp-stage { --fx: 120,220,235; --charge: 0; --shake: 0px; position: relative; height: 230px; margin: .6rem 0 .5rem; border-radius: 18px; overflow: hidden; border: 1px solid rgba(var(--fx), .45); box-shadow: 0 0 22px rgba(var(--fx), .18), inset 0 0 40px rgba(0,0,0,.7); background: #05080a; transition: border-color .3s, box-shadow .3s; }
+.sp-stage-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; opacity: .85; }
+.sp-stage-glow { position: absolute; left: 50%; top: 42%; width: 260px; height: 260px; margin: -130px 0 0 -130px; border-radius: 50%; background: radial-gradient(circle, rgba(var(--fx), calc(.28 + var(--charge) * .5)) 0%, rgba(var(--fx), 0) 65%); transition: background .3s; }
+.sp-stage-ped { position: absolute; left: 50%; bottom: -14px; width: 190px; transform: translateX(-50%); filter: drop-shadow(0 0 12px rgba(var(--fx), .45)); }
+.sp-stage-ring { position: absolute; left: 50%; top: 44%; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; border: 2px solid rgba(var(--fx), .0); pointer-events: none; }
+.sp-stage.pulse .sp-stage-ring { animation: spRingWave .7s ease-out; }
+@keyframes spRingWave { 0% { transform: scale(.4); border-color: rgba(var(--fx), .95); box-shadow: 0 0 20px rgba(var(--fx), .8); } 100% { transform: scale(2.6); border-color: rgba(var(--fx), 0); box-shadow: 0 0 0 rgba(var(--fx), 0); } }
+.sp-stage-shard { position: absolute; left: 50%; top: 44%; width: 118px; height: 118px; margin: -59px 0 0 -59px; animation: spShardIdle 3.2s ease-in-out infinite; }
+.sp-stage-shard img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 14px rgba(var(--fx), .8)); }
+@keyframes spShardIdle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+.sp-stage.is-summon .sp-stage-shard { animation: spShardShake .09s linear infinite; }
+.sp-stage.is-summon .sp-stage-shard img { filter: drop-shadow(0 0 calc(14px + var(--charge) * 26px) rgba(var(--fx), 1)) brightness(calc(1 + var(--charge) * .9)); }
+@keyframes spShardShake { 0% { transform: translate(var(--shake), 0) scale(calc(1 + var(--charge) * .18)); } 25% { transform: translate(0, var(--shake)) scale(calc(1 + var(--charge) * .18)); } 50% { transform: translate(calc(var(--shake) * -1), 0) scale(calc(1 + var(--charge) * .18)); } 75% { transform: translate(0, calc(var(--shake) * -1)) scale(calc(1 + var(--charge) * .18)); } 100% { transform: translate(var(--shake), 0) scale(calc(1 + var(--charge) * .18)); } }
+.sp-stage.is-burst .sp-stage-shard { visibility: hidden; }
+.sp-stage-cv { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.sp-stage-flash { position: absolute; inset: 0; background: radial-gradient(circle at 50% 44%, rgba(255,255,255,.95), rgba(var(--fx), .7) 30%, rgba(var(--fx), 0) 70%); opacity: 0; pointer-events: none; }
+.sp-stage.is-burst .sp-stage-flash { animation: spFlash .9s ease-out forwards; }
+@keyframes spFlash { 0% { opacity: 0; } 12% { opacity: 1; } 100% { opacity: 0; } }
+.sp-stage.quake { animation: spQuake .45s linear; }
+@keyframes spQuake { 0%, 100% { transform: none; } 20% { transform: translate(-4px, 2px); } 40% { transform: translate(4px, -2px); } 60% { transform: translate(-3px, -1px); } 80% { transform: translate(3px, 1px); } }
+.sp-stage-tip { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; font-size: .62rem; color: rgba(255,255,255,.55); opacity: 0; }
+.sp-stage.is-summon .sp-stage-tip { opacity: 1; }
+.sp-srow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.sp-stile { position: relative; display: grid; justify-items: center; gap: 1px; padding: 6px 4px 7px; border-radius: 14px; border: 1.5px solid rgba(79,179,168,.35); background: linear-gradient(170deg, rgba(20,44,44,.7), rgba(8,12,14,.92)); color: #d6dee0; }
+.sp-stile.k-radiant { border-color: rgba(90,169,255,.35); background: linear-gradient(170deg, rgba(22,36,64,.75), rgba(8,12,16,.92)); }
+.sp-stile.k-divine { border-color: rgba(255,184,74,.35); background: linear-gradient(170deg, rgba(64,44,14,.75), rgba(12,9,6,.92)); }
+.sp-stile img { width: 54px; height: 54px; object-fit: contain; filter: drop-shadow(0 0 6px rgba(255,255,255,.15)); }
+.sp-stile b { font-size: .7rem; color: #f0d48a; }
+.sp-stile span { font-size: .72rem; font-weight: 800; color: #fff; }
+.sp-stile.is-on { border-color: #4fb3a8; box-shadow: 0 0 14px rgba(79,179,168,.45), inset 0 0 12px rgba(79,179,168,.2); }
+.sp-stile.k-radiant.is-on { border-color: #5aa9ff; box-shadow: 0 0 14px rgba(90,169,255,.5), inset 0 0 12px rgba(90,169,255,.2); }
+.sp-stile.k-divine.is-on { border-color: #ffb84a; box-shadow: 0 0 14px rgba(255,184,74,.5), inset 0 0 12px rgba(255,184,74,.2); }
+.sp-stile.is-on::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 10px; height: 10px; margin-left: -5px; transform: rotate(45deg); background: inherit; border-right: 1.5px solid; border-bottom: 1.5px solid; border-color: inherit; }
+html.reduce-motion .sp-stage-shard { animation: none; }
 .sp-shard { margin: .6rem 0; padding: .7rem; border-radius: 14px; border: 1px solid rgba(79,179,168,.45); background: linear-gradient(160deg, rgba(20,50,48,.6), rgba(8,12,14,.9)); }
 .sp-shard.k-radiant { border-color: rgba(90,169,255,.6); background: linear-gradient(160deg, rgba(24,40,70,.65), rgba(8,12,16,.9)); }
 .sp-shard.k-divine { border-color: rgba(255,184,74,.7); background: linear-gradient(160deg, rgba(70,48,16,.65), rgba(12,9,6,.92)); box-shadow: 0 0 14px rgba(255,184,74,.15); }
@@ -13140,7 +13176,7 @@ const Hunt = {
       const def = Game.itemDef(id);
       if (!def || !(inv[id] > 0)) return;
       if (def.slot) n += Math.max(0, Math.trunc(Number(inv[id]) || 0));
-      else if (def.type === "resource" && !def.forgeMat) n += 1;
+      else if (def.type === "resource" && !def.forgeMat && !def.altar) n += 1;
     });
     return n;
   },
@@ -18790,7 +18826,7 @@ const Stash = {
   // можно ли хранить: снаряжение и ресурсы рюкзака
   storable(id) {
     const def = Game.itemDef(id);
-    return !!(def && /^[a-z0-9_]+$/.test(id) && (def.slot || (def.type === "resource" && !def.forgeMat)));
+    return !!(def && /^[a-z0-9_]+$/.test(id) && (def.slot || (def.type === "resource" && !def.forgeMat && !def.altar)));
   },
   // ячейки считаются как в рюкзаке: вещь снаряжения — ячейка, вид ресурса — ячейка
   count() {
@@ -21775,9 +21811,9 @@ const SPIRIT_RARITY = {
 const SPIRIT_LEVEL = 25;
 // осколки призыва: у каждого свои шансы редкости
 const SPIRIT_SHARDS = {
-  common: { item: "summon_shard", name: "Осколок призыва", rates: { common: 0.70, rare: 0.22, epic: 0.07, legendary: 0.01, mythic: 0 } },
-  radiant: { item: "summon_shard_radiant", name: "Сияющий осколок", rates: { common: 0, rare: 0.75, epic: 0.20, legendary: 0.048, mythic: 0.002 } },
-  divine: { item: "summon_shard_divine", name: "Божественный осколок", rates: { common: 0, rare: 0, epic: 0.84, legendary: 0.15, mythic: 0.01 } }
+  common: { item: "summon_shard", short: "Призыва", name: "Осколок призыва", rates: { common: 0.70, rare: 0.22, epic: 0.07, legendary: 0.01, mythic: 0 } },
+  radiant: { item: "summon_shard_radiant", short: "Сияющий", name: "Сияющий осколок", rates: { common: 0, rare: 0.75, epic: 0.20, legendary: 0.048, mythic: 0.002 } },
+  divine: { item: "summon_shard_divine", short: "Божественный", name: "Божественный осколок", rates: { common: 0, rare: 0, epic: 0.84, legendary: 0.15, mythic: 0.01 } }
 };
 // mod — бонус на ★1 (на ★5 вдвое больше); cd — перезарядка способности, сек
 const SPIRITS = [
@@ -21838,15 +21874,17 @@ const SPIRITS = [
 const SPIRIT_BY_ID = Object.fromEntries(SPIRITS.map((s) => [s.id, s]));
 const SPIRIT_COST = { one: 30, ten: 270 };
 const SPIRIT_PITY = { epic: 10, legendary: 80 };
+const SPIRIT_FX_COL = { common: [120, 220, 235], rare: [90, 169, 255], epic: [192, 124, 255], legendary: [255, 190, 80], mythic: [255, 70, 70] };
+const SPIRIT_SHARD_BASE = { common: "common", radiant: "rare", divine: "epic" };
 const SPIRIT_BANNERS = ["fenrir", "amaterasu", "jormungandr", "garuda"];
 const SPIRIT_BANNER_START = Date.UTC(2026, 11, 15);
 const SPIRIT_BANNER_DAYS = 14;
 
-ITEMS.summon_shard = { id: "summon_shard", name: "Осколок призыва", description: "На Алтаре Духов один осколок — один призыв: от обычного до легендарного духа.", type: "resource", stackable: true };
-ITEMS.summon_shard_radiant = { id: "summon_shard_radiant", name: "Сияющий осколок", description: "Призыв без обычных духов: редкий, эпический или легендарный, крошечный шанс на мифического.", type: "resource", stackable: true };
-ITEMS.summon_shard_divine = { id: "summon_shard_divine", name: "Божественный осколок", description: "Призыв эпического или легендарного духа, 1% на мифического.", type: "resource", stackable: true };
+ITEMS.summon_shard = { id: "summon_shard", altar: true, name: "Осколок призыва", description: "На Алтаре Духов один осколок — один призыв: от обычного до легендарного духа.", type: "resource", stackable: true };
+ITEMS.summon_shard_radiant = { id: "summon_shard_radiant", altar: true, name: "Сияющий осколок", description: "Призыв без обычных духов: редкий, эпический или легендарный, крошечный шанс на мифического.", type: "resource", stackable: true };
+ITEMS.summon_shard_divine = { id: "summon_shard_divine", altar: true, name: "Божественный осколок", description: "Призыв эпического или легендарного духа, 1% на мифического.", type: "resource", stackable: true };
 
-ITEMS.spirit_essence = { id: "spirit_essence", name: "Эссенция духа", description: "Остаётся, когда приходит дух, уже собранный полностью (★5, мифический ★6). Пробуждает такого духа: звёзды краснеют, бонус и способность растут.", type: "resource", stackable: true };
+ITEMS.spirit_essence = { id: "spirit_essence", altar: true, name: "Эссенция духа", description: "Остаётся, когда приходит дух, уже собранный полностью (★5, мифический ★6). Пробуждает такого духа: звёзды краснеют, бонус и способность растут.", type: "resource", stackable: true };
 // эссенция за повтор духа с ★5
 const SPIRIT_ESSENCE_DROP = { common: 1, rare: 3, epic: 8, legendary: 20, mythic: 50 };
 // пробуждение ★5-духа: до 5 ступеней, цена ступени = база × номер ступени
@@ -22102,7 +22140,7 @@ const SceneMenus = {
     market: {
       title: "Рынок",
       items: [
-        { id: "altar", icon: "spirit_kitsune", name: "Алтарь Духов", desc: "Призыв духов-спутников: бонус и способность в бою." },
+        { id: "altar", icon: "ui_altar", name: "Алтарь Духов", desc: "Призыв духов-спутников: бонус и способность в бою." },
         { id: "merchant", icon: "ui_merchant", name: "Торговец", desc: "Снаряжение за осколки." },
         { id: "skill_shop", icon: "ui_skill_shop", name: "Лавка умений", desc: "Свиток сброса и редкие умения." },
         { id: "auction", icon: "ui_auction", name: "Аукцион", desc: "Редкие лоты бессмертных.", soon: true }
@@ -24501,15 +24539,22 @@ const UI = {
       this.switchView("backpack");
     });
     document.getElementById("spirits-root")?.addEventListener("click", (e) => {
+      if (this._spBusy) { if (this._spSkip && e.target.closest(".sp-stage")) this._spSkip(); return; }
       const t = e.target.closest("button");
       if (!t || t.disabled) return;
       if (t.hasAttribute("data-sp-back")) { this.switchView("home"); return; }
       if (t.dataset.spTab) { this.spiritTab = t.dataset.spTab; this.spiritNote = ""; this.renderSpirits(); return; }
       if (t.dataset.spOpen) { this.spiritSheet(t.dataset.spOpen); return; }
+      if (t.dataset.spPick) {
+        if (this._spBusy) return;
+        this.spiritShard = t.dataset.spPick; this.spiritNote = ""; this.renderSpirits(); return;
+      }
       if (t.dataset.spSummon) {
+        if (this._spBusy) return;
+        const kind = t.dataset.pay === "shard" ? t.dataset.kind : "common";
         const r = Spirits.summon(Number(t.dataset.spSummon), t.dataset.pay, t.dataset.kind);
         this.spiritNote = r.ok ? "" : r.message;
-        if (r.ok) this.spiritReveal(r.results);
+        if (r.ok) { this.spiritStageBurst(r.results, kind); this.renderPlayerPanel(); return; }
         this.renderSpirits();
         this.renderPlayerPanel();
         if (typeof SceneMenus !== "undefined") SceneMenus.syncBadge();
@@ -26389,12 +26434,13 @@ const UI = {
       const eth = GameState.etherit || 0;
       const free = Spirits.freeReady();
       const pct = (v) => (Math.round(v * 1000) / 10).toString().replace(".", ",") + "%";
+      const sel = SPIRIT_SHARDS[this.spiritShard] ? this.spiritShard : "common";
       const shardBlock = (kind) => {
         const d = SPIRIT_SHARDS[kind];
         const n = Spirits.shards(kind);
         const rates = Object.entries(d.rates).filter(([, v]) => v > 0).map(([k, v]) => `<span class="r-${k}"><i style="background:${SPIRIT_RARITY[k].color}"></i>${SPIRIT_RARITY[k].name} ${pct(v)}</span>`).join("");
         return `<div class="sp-shard k-${kind}">
-          <div class="sp-shard-head"><img alt="" src="${Art.file("item", d.item)}" onerror="this.remove()"><div><b>${d.name}</b><span>у вас: ${n}</span></div></div>
+          <div class="sp-shard-head"><div><b>${d.name}</b><span>у вас: ${n}</span></div></div>
           <div class="sp-shard-rates">${rates}</div>
           <div class="sp-shard-btns">
             <button type="button" class="sp-btn" data-sp-summon="1" data-pay="shard" data-kind="${kind}" ${n < 1 ? "disabled" : ""}><b>×1</b><span>1 осколок</span></button>
@@ -26416,9 +26462,14 @@ const UI = {
           <div><span>До легендарного</span><b>${Math.max(1, SPIRIT_PITY.legendary - st.sinceLeg)}</b></div>
           <div><span>Мифических</span><b>${SPIRITS.filter((x) => x.rarity === "mythic" && Spirits.stars(x.id) > 0).length} / ${SPIRITS.filter((x) => x.rarity === "mythic").length}</b></div>
         </div>
-        ${free ? `<div class="sp-actions"><button type="button" class="sp-btn is-free" data-sp-summon="1" data-pay="free"><b>Бесплатный призыв</b><span>раз в день, шансы как у осколка призыва</span></button></div>` : ""}
+        ${this.spiritStageHtml(sel)}
+        <div class="sp-srow">${["common", "radiant", "divine"].map((k) => `<button type="button" class="sp-stile k-${k}${k === sel ? " is-on" : ""}" data-sp-pick="${k}">
+            <img alt="" src="${Art.file("item", SPIRIT_SHARDS[k].item)}">
+            <b>${SPIRIT_SHARDS[k].short}</b><span>×${Spirits.shards(k)}</span>
+          </button>`).join("")}</div>
         ${this.spiritNote ? `<p class="sp-note">${esc(this.spiritNote)}</p>` : ""}
-        ${shardBlock("common")}${shardBlock("radiant")}${shardBlock("divine")}
+        ${shardBlock(sel)}
+        ${free ? `<div class="sp-actions"><button type="button" class="sp-btn is-free" data-sp-summon="1" data-pay="free"><b>Бесплатный призыв</b><span>раз в день, шансы как у осколка призыва</span></button></div>` : ""}
         <div class="sp-actions">
           <button type="button" class="sp-btn is-eth" data-sp-summon="1" data-pay="etherit" ${eth < SPIRIT_COST.one ? "disabled" : ""}><b>×1 за эфирит</b><span>${SPIRIT_COST.one} эфирита</span></button>
           <button type="button" class="sp-btn is-eth" data-sp-summon="10" data-pay="etherit" ${eth < SPIRIT_COST.ten ? "disabled" : ""}><b>×10 за эфирит</b><span>${SPIRIT_COST.ten} эфирита · скидка 10%</span></button>
@@ -26428,7 +26479,7 @@ const UI = {
           <p>Где взять: осколки призыва — контракты таверны и сундуки рейда; сияющие — золотой сундук рейда, награда мирового босса, календарь подарков; божественные — победа Пантеона над Кроносом на «Мифической» и «Адской», календарь подарков.</p>
         </div>`;
     } else {
-      body = `<div class="sp-ess-line"><span>Эссенция духа</span><b>${Spirits.essence()}</b><i>пробуждает полностью собранных духов</i></div><div class="sp-grid">${SPIRITS.map((sp) => {
+      body = `<div class="sp-ess-line"><img alt="" src="${Art.file("item", "spirit_essence")}"><span>Эссенция духа</span><b>${Spirits.essence()}</b><i>для пробуждения</i></div><div class="sp-grid">${SPIRITS.map((sp) => {
         const n = Spirits.stars(sp.id);
         const on = st.active === sp.id;
         return `<button type="button" class="sp-card r-${sp.rarity}${n ? "" : " is-locked"}${on ? " is-on" : ""}" data-sp-open="${sp.id}">
@@ -26466,7 +26517,7 @@ const UI = {
         ${aw < mx
           ? `<p>Следующая звезда: бонус ${esc(Spirits.modLine(sp, n, aw + 1))}, способность +${Math.round((Spirits.power(n, aw + 1) - 1) * 100)}%</p>
              <button type="button" class="btn-primary sp-awake-btn" data-sp-awaken="${id}" ${ess < awCost ? "disabled" : ""}>Пробудить · ${awCost} эссенции</button>
-             <small>У вас эссенции: ${ess}. Её дают повторы полностью собранных духов.</small>`
+             <small><img class="sp-ess-ico" alt="" src="${Art.file("item", "spirit_essence")}">У вас эссенции: ${ess}. Её дают повторы полностью собранных духов.</small>`
           : `<p>Дух пробуждён полностью: способность сильнее на ${awPow}%.</p>`}
       </div>` : "";
     const html = `<div class="sp-sheet r-${sp.rarity}">
@@ -26489,6 +26540,149 @@ const UI = {
     if (!el) { el = document.createElement("div"); el.id = "sp-overlay"; el.className = "sp-overlay"; document.body.append(el); this.bindSpiritOverlay(el); }
     el.hidden = false;
     el.innerHTML = html;
+  },
+
+  spiritStageHtml(kind) {
+    return `<div class="sp-stage k-${kind}" style="--fx:${SPIRIT_FX_COL[SPIRIT_SHARD_BASE[kind]].join(",")}">
+      <img class="sp-stage-bg" alt="" src="${Art.named("create_sanctum.webp")}">
+      <div class="sp-stage-glow"></div>
+      <img class="sp-stage-ped" alt="" src="${Art.named("create_pedestal.webp")}">
+      <div class="sp-stage-ring"></div>
+      <div class="sp-stage-shard"><img alt="" src="${Art.file("item", SPIRIT_SHARDS[kind].item)}"></div>
+      <canvas class="sp-stage-cv"></canvas>
+      <div class="sp-stage-flash"></div>
+      <span class="sp-stage-tip">Нажмите на сцену, чтобы пропустить</span>
+    </div>`;
+  },
+
+  // осколок на сцене заряжается, по очереди окрашиваясь в цвета редкостей до лучшей выпавшей, и лопается
+  spiritStageBurst(results, kind) {
+    const stage = document.querySelector("#spirits-root .sp-stage");
+    const order = ["common", "rare", "epic", "legendary", "mythic"];
+    const best = results.reduce((a, r) => Math.max(a, order.indexOf(r.rarity)), 0);
+    const bestR = order[best];
+    const reduce = document.documentElement.classList.contains("reduce-motion");
+    const showResults = () => {
+      let el = document.getElementById("sp-overlay");
+      if (!el) { el = document.createElement("div"); el.id = "sp-overlay"; el.className = "sp-overlay"; document.body.append(el); this.bindSpiritOverlay(el); }
+      el.hidden = false;
+      this.spiritResults(el, results, bestR);
+    };
+    if (!stage || reduce) { this.renderSpirits(); showResults(); return; }
+    const start = best === 0 ? 0 : Math.max(1, order.indexOf(SPIRIT_SHARD_BASE[kind]));
+    const seq = best === 0 ? ["common"] : order.slice(Math.min(start, best), best + 1);
+    const STEP = 720, CHARGE = 900, BURST = 1000;
+    const total = CHARGE + STEP * (seq.length - 1) + BURST;
+    const shardEl = stage.querySelector(".sp-stage-shard");
+    const img = shardEl.querySelector("img");
+    const cv = stage.querySelector(".sp-stage-cv");
+    const ctx = cv.getContext("2d");
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = stage.clientWidth, H = stage.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    ctx.scale(dpr, dpr);
+    const sr = shardEl.getBoundingClientRect(), st = stage.getBoundingClientRect();
+    const cx = sr.left - st.left + sr.width / 2, cy = sr.top - st.top + sr.height / 2, size = sr.width;
+    this._spBusy = true;
+    stage.classList.add("is-summon");
+    stage.scrollIntoView({ block: "center", behavior: "smooth" });
+    const sparks = [];
+    const frags = [];
+    let step = -1, burst = false, done = false;
+    const t0 = performance.now();
+    const setStep = (i) => {
+      step = i;
+      const r = seq[i];
+      stage.style.setProperty("--fx", SPIRIT_FX_COL[r].join(","));
+      stage.dataset.r = r;
+      stage.classList.remove("pulse"); void stage.offsetWidth; stage.classList.add("pulse");
+      if (order.indexOf(r) >= 3) { stage.classList.remove("quake"); void stage.offsetWidth; stage.classList.add("quake"); }
+      if (navigator.vibrate && order.indexOf(r) >= 3) { try { navigator.vibrate(order.indexOf(r) >= 4 ? [60, 40, 120] : 50); } catch { /* */ } }
+      if (typeof Sound !== "undefined" && Sound.play) { try { Sound.play(order.indexOf(r) >= 2 ? "levelup" : "heal"); } catch { /* */ } }
+    };
+    const doBurst = () => {
+      burst = true;
+      const col = SPIRIT_FX_COL[bestR];
+      stage.classList.add("is-burst");
+      // осколок раскалывается на клинья
+      const n = 12;
+      for (let i = 0; i < n; i++) {
+        const a0 = (i / n) * Math.PI * 2, a1 = ((i + 1) / n) * Math.PI * 2, am = (a0 + a1) / 2;
+        const sp = 3 + Math.random() * 4;
+        frags.push({ a0, a1, x: 0, y: 0, vx: Math.cos(am) * sp, vy: Math.sin(am) * sp - 1.5, rot: 0, vr: (Math.random() - 0.5) * 0.3, life: 1 });
+      }
+      const many = 70 + best * 40;
+      for (let i = 0; i < many; i++) {
+        const a = Math.random() * Math.PI * 2, v = 2 + Math.random() * (6 + best * 2);
+        sparks.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, d: 0.012 + Math.random() * 0.02, s: 1 + Math.random() * 2.5, c: Math.random() < 0.3 ? [255, 255, 255] : col });
+      }
+      if (navigator.vibrate) { try { navigator.vibrate(best >= 3 ? [80, 40, 160] : 40); } catch { /* */ } }
+    };
+    const finish = () => {
+      if (done) return;
+      done = true;
+      cancelAnimationFrame(this._spRaf);
+      this._spBusy = false;
+      this._spSkip = null;
+      this.renderSpirits();
+      showResults();
+    };
+    this._spSkip = finish;
+    const frame = (now) => {
+      if (done) return;
+      const el = now - t0;
+      const want = Math.min(seq.length - 1, el < CHARGE ? 0 : 1 + Math.floor((el - CHARGE) / STEP));
+      if (want !== step) setStep(want);
+      const chargeEnd = CHARGE + STEP * (seq.length - 1);
+      const k = Math.min(1, el / chargeEnd);
+      stage.style.setProperty("--charge", k.toFixed(3));
+      stage.style.setProperty("--shake", (k * k * (2 + best * 1.5)).toFixed(2) + "px");
+      if (!burst && el >= chargeEnd) doBurst();
+      ctx.clearRect(0, 0, W, H);
+      ctx.globalCompositeOperation = "source-over";
+      // до взрыва эфир стекается к осколку
+      if (!burst) {
+        const col = SPIRIT_FX_COL[seq[Math.max(0, step)]];
+        for (let i = 0; i < 2 + Math.round(k * 6); i++) {
+          const a = Math.random() * Math.PI * 2, d = 90 + Math.random() * 90;
+          sparks.push({ x: cx + Math.cos(a) * d, y: cy + Math.sin(a) * d, vx: -Math.cos(a) * 2.2, vy: -Math.sin(a) * 2.2, life: 1, d: 0.025, s: 1 + Math.random() * 1.6, c: col, pull: true });
+        }
+      } else if (img.complete && img.naturalWidth) {
+        frags.forEach((f) => {
+          f.x += f.vx; f.y += f.vy; f.vy += 0.18; f.rot += f.vr; f.life -= 0.022;
+          if (f.life <= 0) return;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, f.life);
+          ctx.translate(cx + f.x, cy + f.y);
+          ctx.rotate(f.rot);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.arc(0, 0, size * 0.75, f.a0, f.a1);
+          ctx.closePath();
+          ctx.clip();
+          ctx.drawImage(img, -size / 2, -size / 2, size, size);
+          ctx.restore();
+        });
+      }
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const p = sparks[i];
+        p.x += p.vx; p.y += p.vy;
+        if (p.pull) { p.vx *= 1.04; p.vy *= 1.04; if (Math.hypot(cx - p.x, cy - p.y) < 14) { sparks.splice(i, 1); continue; } }
+        else { p.vx *= 0.97; p.vy = p.vy * 0.97 + 0.05; }
+        p.life -= p.d;
+        if (p.life <= 0) { sparks.splice(i, 1); continue; }
+        ctx.fillStyle = `rgba(${p.c.join(",")},${p.life.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.s, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalCompositeOperation = "source-over";
+      if (el >= total) { finish(); return; }
+      this._spRaf = requestAnimationFrame(frame);
+    };
+    setStep(0);
+    this._spRaf = requestAnimationFrame(frame);
   },
 
   spiritReveal(results) {
@@ -27030,7 +27224,7 @@ const UI = {
           cells.push(`<button type="button" class="bag-cell r-${rare}${plusGlowClass(def.plus)}" data-bag-item="${id}">${icon(id, def)}${plusGlowClass(def.plus) ? '<span class="pg-fx"></span>' : ""}${def.plus ? `<span class="bc-plus">+${def.plus}</span>` : ""}${mark ? `<span class="bc-mark is-${mark}">${mark === "up" ? "▲" : "▼"}</span>` : ""}</button>`);
         }
       });
-      items.filter(([id, n]) => { const d = Game.itemDef(id); return d && d.type === "resource" && !d.forgeMat && n > 0 && /^[a-z0-9_]+$/.test(id); })
+      items.filter(([id, n]) => { const d = Game.itemDef(id); return d && d.type === "resource" && !d.forgeMat && !d.altar && n > 0 && /^[a-z0-9_]+$/.test(id); })
         .forEach(([id, n]) => {
           const def = Game.itemDef(id);
           cells.push(`<button type="button" class="bag-cell is-res" data-bag-item="${id}">${icon(id, def)}${def.ess ? `<span class="bc-plus">+${def.ess.n}</span>` : ""}<span class="bc-count">${Number(n) || 0}</span></button>`);
