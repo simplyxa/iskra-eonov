@@ -22,3 +22,15 @@ jobs:
           --build-arg GAME_BUILD_TIME=${{ github.event.head_commit.timestamp }}
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      - name: Keep the app in Frankfurt (next to the Neon database)
+        run: |
+          set -e
+          if flyctl machines list --json | jq -e '[.[] | select(.region=="fra")] | length == 0' >/dev/null; then
+            flyctl scale count 1 --region fra --yes
+          fi
+          for id in $(flyctl machines list --json | jq -r '.[] | select(.region!="fra") | .id'); do
+            flyctl machine destroy "$id" --force
+          done
+          flyctl machines list
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
