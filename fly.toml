@@ -4,7 +4,7 @@
 #
 
 app = 'iskra-eonov'
-primary_region = 'iad'
+primary_region = 'fra'
 
 [env]
   ADMIN_LOGINS = 'Admin'
@@ -19,6 +19,6 @@ primary_region = 'iad'
   processes = ['app']
 
 [[vm]]
-  memory = '256mb'
+  memory = '512mb'
   cpu_kind = 'shared'
   cpus = 1
