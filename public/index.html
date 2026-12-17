@@ -1746,6 +1746,9 @@ html.reduce-motion .plus-glow, html.reduce-motion .pg-fx::before, html.reduce-mo
 .gift-cell.is-today { border-color: #f0d48a; box-shadow: 0 0 0 2px #f0d48a, 0 0 14px rgba(240,212,138,0.6); animation: gift-pulse 1.6s ease-in-out infinite; }
 @keyframes gift-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
 html.reduce-motion .gift-cell.is-today { animation: none; }
+.gift-hint { margin: 0.5rem 0 0; font-size: 0.7rem; color: var(--text-muted); text-align: center; opacity: 0.75; }
+.gift-cell.is-today::before { content: "Забрать"; position: absolute; left: 50%; bottom: 2px; transform: translateX(-50%); z-index: 3; font-size: 0.5rem; font-weight: 800; color: #1a1206; background: #f0c56a; border-radius: 999px; padding: 0 4px; white-space: nowrap; }
+.gift-cell.is-today .ga { display: none; }
 .gift-pick { min-height: 1.2em; margin: 0.6rem 0 0; font-size: 0.82rem; color: #f0d48a; text-align: center; }
 .forge-job { display: grid; grid-template-columns: 52px 1fr auto; gap: 10px; align-items: center; margin: 0 0 12px; padding: 10px; border-radius: 12px; background: linear-gradient(180deg, rgba(36,24,12,0.9), rgba(12,12,12,0.92)); border: 1px solid rgba(212,162,74,0.5); }
 .forge-job.is-ready { border-color: #7ee0a8; box-shadow: 0 0 12px rgba(126,224,168,0.35); }
@@ -3065,6 +3068,13 @@ html.reduce-motion .scene-btn-reward { animation: none; }
   overflow: hidden;
 }
 .scene-panel-row.is-ready .ttl { color: #f0c56a; }
+.scene-panel-row.is-ready { background: linear-gradient(90deg, rgba(240,197,106,0.22), rgba(240,197,106,0.04)); animation: promo-ready 1.8s ease-in-out infinite; }
+.scene-panel-row.is-ready img { box-shadow: 0 0 0 1px rgba(240,197,106,0.8), 0 0 8px rgba(240,197,106,0.6); }
+.scene-panel-row .ttl-col { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
+.scene-panel-row .rdy { font-size: 9px; font-weight: 800; letter-spacing: 0.02em; color: #1a1206; background: linear-gradient(180deg, #ffe09a, #e0a93e); border-radius: 999px; padding: 1px 7px; box-shadow: 0 0 8px rgba(240,197,106,0.55); }
+@keyframes promo-ready { 0%, 100% { box-shadow: inset 0 0 0 1px rgba(240,197,106,0.45); } 50% { box-shadow: inset 0 0 0 1px rgba(240,197,106,0.95), 0 0 10px rgba(240,197,106,0.4); } }
+html.reduce-motion .scene-panel-row.is-ready { animation: none; box-shadow: inset 0 0 0 1px rgba(240,197,106,0.8); }
+.scene-panel.has-ready .scene-panel-title::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 6px; vertical-align: middle; border-radius: 50%; background: #f0c56a; box-shadow: 0 0 6px #f0c56a; }
 .scene-panel-empty {
   color: var(--text-muted);
   font-size: 10px;
@@ -6386,10 +6396,7 @@ html.reduce-motion .cs-on-dot::after { animation: none; opacity: 0; }
       <p id="daily-text" class="gift-lead"></p>
       <div id="gift-grid" class="gift-grid"></div>
       <p id="gift-pick" class="gift-pick"></p>
-      <div class="modal-actions">
-        <button type="button" class="btn-primary" id="btn-claim-daily">Забрать</button>
-        <button type="button" class="btn-quiet" data-close-modal="daily">Закрыть</button>
-      </div>
+      <p class="gift-hint">Нажмите мимо окна, чтобы закрыть</p>
     </div>
   </div>
 
@@ -21185,6 +21192,8 @@ const Board = {
       ready: !!(Game.dailyReady && Game.dailyReady())
     }].concat(this.promotions || []);
     this.fill("promos-list", promos, "Акций пока нет");
+    this._dailyReady = !!(Game.dailyReady && Game.dailyReady());
+    document.getElementById("panel-promos")?.classList.toggle("has-ready", promos.some(x => x.ready));
     if (typeof SceneMenus !== "undefined") SceneMenus.syncBadge();
   },
   fill(id, items, emptyText) {
@@ -21208,6 +21217,15 @@ const Board = {
       ttl.className = "ttl";
       ttl.textContent = item.title || "";
       btn.append(img, ttl);
+      if (item.ready) {
+        const col = document.createElement("span");
+        col.className = "ttl-col";
+        const rdy = document.createElement("span");
+        rdy.className = "rdy";
+        rdy.textContent = "Забрать!";
+        ttl.replaceWith(col);
+        col.append(ttl, rdy);
+      }
       btn.addEventListener("click", () => this.open(item));
       box.append(btn);
     });
@@ -24345,26 +24363,18 @@ const UI = {
     });
     document.getElementById("gift-grid")?.addEventListener("click", (e) => {
       const cell = e.target.closest("[data-gift-day]");
-      if (cell) this.renderGift(Number(cell.dataset.giftDay));
+      if (!cell) return;
+      if (cell.classList.contains("is-today")) this.claimDailyGift();
+      else this.renderGift(Number(cell.dataset.giftDay));
     });
-    document.getElementById("btn-claim-daily")?.addEventListener("click", () => {
-      const rewards = Game.claimDaily();
-      if (rewards) {
-        if (typeof UI !== "undefined") {
-          UI.renderAll();
-          UI.addLog("Вы забрали Дар Искры.");
-        }
-        this.closeModal("daily");
-        HomeScene.syncReward();
-        if (typeof RewardPopup !== "undefined") {
-          RewardPopup.show({
-            title: "Дар Искры",
-            lead: "Ежедневная награда получена",
-            items: rewards
-          });
-        }
-      }
-    });
+    // новый день наступил, пока игра открыта: показать, что дар снова можно забрать
+    const giftWatch = () => {
+      try {
+        if (typeof Board !== "undefined" && GameState.player && Game.dailyReady() !== Board._dailyReady) Board.render();
+      } catch { /* ignore */ }
+    };
+    setInterval(giftWatch, 30000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) giftWatch(); });
     const sceneClick = (id, fn) => {
       document.getElementById(id)?.addEventListener("click", (e) => {
         flashPress(e.currentTarget);
@@ -27336,6 +27346,25 @@ const UI = {
     this.switchView("worldboss");
   },
 
+  claimDailyGift() {
+    const rewards = Game.claimDaily();
+    if (rewards) {
+      if (typeof UI !== "undefined") {
+        UI.renderAll();
+        UI.addLog("Вы забрали Дар Искры.");
+      }
+      this.closeModal("daily");
+      HomeScene.syncReward();
+      if (typeof RewardPopup !== "undefined") {
+        RewardPopup.show({
+          title: "Дар Искры",
+          lead: "Ежедневная награда получена",
+          items: rewards
+        });
+      }
+    }
+  },
+
   openDaily() {
     this.renderGift();
     this.openModal("daily");
@@ -27350,12 +27379,10 @@ const UI = {
     const f = Gift.state();
     const cur = f.giftDay;
     const p = document.getElementById("daily-text");
-    const btn = document.getElementById("btn-claim-daily");
     const grid = document.getElementById("gift-grid");
     const pick = document.getElementById("gift-pick");
-    if (p) p.textContent = (ready ? "Сегодня день " + (cur + 1) + " из 30." : "Сегодняшний дар получен. Завтра день " + (cur + 1) + ".")
+    if (p) p.textContent = (ready ? "Сегодня день " + (cur + 1) + " из 30 — нажмите на светящуюся ячейку." : "Сегодняшний дар получен. Завтра день " + (cur + 1) + ".")
       + " Пропуск не сбрасывает прогресс." + (f.giftCycle ? " Круг " + (f.giftCycle + 1) + "." : "");
-    if (btn) btn.hidden = !ready;
     if (grid) {
       grid.innerHTML = GIFT_DAYS.map((_, i) => {
         const pv = Gift.preview(i);
