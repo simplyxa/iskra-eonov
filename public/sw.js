@@ -93,7 +93,11 @@ function isArt(url) {
 async function navigateResponse(request) {
   for (let i = 0; i < 2; i += 1) {
     try {
-      return await fetch(request);
+      // не ждать вечно: на слабой сети запрос может зависнуть, и экран остаётся белым
+      return await Promise.race([
+        fetch(request),
+        new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 15000)),
+      ]);
     } catch (err) {
       if (i === 0) await new Promise((r) => setTimeout(r, 800));
     }
