@@ -4127,8 +4127,10 @@ html.reduce-motion .sp-banner-art, html.reduce-motion .hero-spirit img { animati
 .sp-awake p { margin: .4rem 0; font-size: .74rem; color: #d6dcdd; }
 .sp-awake small { display: block; margin-top: .35rem; font-size: .66rem; color: #9aa6a8; }
 .sp-awake-btn { width: 100%; }
-.sp-ess-line { display: flex; align-items: baseline; gap: .5rem; margin: .5rem 0; padding: .5rem .7rem; border-radius: 10px; border: 1px solid rgba(240,197,106,.35); background: rgba(40,32,16,.5); font-size: .78rem; color: #c9d2d4; }
+.sp-ess-ico { width: 16px; height: 16px; border-radius: 4px; vertical-align: -3px; margin-right: 4px; }
+.sp-ess-line { display: flex; align-items: center; white-space: nowrap; gap: .5rem; margin: .5rem 0; padding: .5rem .7rem; border-radius: 10px; border: 1px solid rgba(240,197,106,.35); background: rgba(40,32,16,.5); font-size: .78rem; color: #c9d2d4; }
 .sp-ess-line b { color: #ffd77a; font-size: .95rem; }
+.sp-ess-line img { width: 30px; height: 30px; border-radius: 7px; align-self: center; }
 .sp-ess-line i { margin-left: auto; font-size: .66rem; color: #9aa6a8; }
 .sp-shard { margin: .6rem 0; padding: .7rem; border-radius: 14px; border: 1px solid rgba(79,179,168,.45); background: linear-gradient(160deg, rgba(20,50,48,.6), rgba(8,12,14,.9)); }
 .sp-shard.k-radiant { border-color: rgba(90,169,255,.6); background: linear-gradient(160deg, rgba(24,40,70,.65), rgba(8,12,16,.9)); }
@@ -13140,7 +13142,7 @@ const Hunt = {
       const def = Game.itemDef(id);
       if (!def || !(inv[id] > 0)) return;
       if (def.slot) n += Math.max(0, Math.trunc(Number(inv[id]) || 0));
-      else if (def.type === "resource" && !def.forgeMat) n += 1;
+      else if (def.type === "resource" && !def.forgeMat && !def.altar) n += 1;
     });
     return n;
   },
@@ -18790,7 +18792,7 @@ const Stash = {
   // можно ли хранить: снаряжение и ресурсы рюкзака
   storable(id) {
     const def = Game.itemDef(id);
-    return !!(def && /^[a-z0-9_]+$/.test(id) && (def.slot || (def.type === "resource" && !def.forgeMat)));
+    return !!(def && /^[a-z0-9_]+$/.test(id) && (def.slot || (def.type === "resource" && !def.forgeMat && !def.altar)));
   },
   // ячейки считаются как в рюкзаке: вещь снаряжения — ячейка, вид ресурса — ячейка
   count() {
@@ -21842,11 +21844,11 @@ const SPIRIT_BANNERS = ["fenrir", "amaterasu", "jormungandr", "garuda"];
 const SPIRIT_BANNER_START = Date.UTC(2026, 11, 15);
 const SPIRIT_BANNER_DAYS = 14;
 
-ITEMS.summon_shard = { id: "summon_shard", name: "Осколок призыва", description: "На Алтаре Духов один осколок — один призыв: от обычного до легендарного духа.", type: "resource", stackable: true };
-ITEMS.summon_shard_radiant = { id: "summon_shard_radiant", name: "Сияющий осколок", description: "Призыв без обычных духов: редкий, эпический или легендарный, крошечный шанс на мифического.", type: "resource", stackable: true };
-ITEMS.summon_shard_divine = { id: "summon_shard_divine", name: "Божественный осколок", description: "Призыв эпического или легендарного духа, 1% на мифического.", type: "resource", stackable: true };
+ITEMS.summon_shard = { id: "summon_shard", altar: true, name: "Осколок призыва", description: "На Алтаре Духов один осколок — один призыв: от обычного до легендарного духа.", type: "resource", stackable: true };
+ITEMS.summon_shard_radiant = { id: "summon_shard_radiant", altar: true, name: "Сияющий осколок", description: "Призыв без обычных духов: редкий, эпический или легендарный, крошечный шанс на мифического.", type: "resource", stackable: true };
+ITEMS.summon_shard_divine = { id: "summon_shard_divine", altar: true, name: "Божественный осколок", description: "Призыв эпического или легендарного духа, 1% на мифического.", type: "resource", stackable: true };
 
-ITEMS.spirit_essence = { id: "spirit_essence", name: "Эссенция духа", description: "Остаётся, когда приходит дух, уже собранный полностью (★5, мифический ★6). Пробуждает такого духа: звёзды краснеют, бонус и способность растут.", type: "resource", stackable: true };
+ITEMS.spirit_essence = { id: "spirit_essence", altar: true, name: "Эссенция духа", description: "Остаётся, когда приходит дух, уже собранный полностью (★5, мифический ★6). Пробуждает такого духа: звёзды краснеют, бонус и способность растут.", type: "resource", stackable: true };
 // эссенция за повтор духа с ★5
 const SPIRIT_ESSENCE_DROP = { common: 1, rare: 3, epic: 8, legendary: 20, mythic: 50 };
 // пробуждение ★5-духа: до 5 ступеней, цена ступени = база × номер ступени
@@ -26428,7 +26430,7 @@ const UI = {
           <p>Где взять: осколки призыва — контракты таверны и сундуки рейда; сияющие — золотой сундук рейда, награда мирового босса, календарь подарков; божественные — победа Пантеона над Кроносом на «Мифической» и «Адской», календарь подарков.</p>
         </div>`;
     } else {
-      body = `<div class="sp-ess-line"><span>Эссенция духа</span><b>${Spirits.essence()}</b><i>пробуждает полностью собранных духов</i></div><div class="sp-grid">${SPIRITS.map((sp) => {
+      body = `<div class="sp-ess-line"><img alt="" src="${Art.file("item", "spirit_essence")}"><span>Эссенция духа</span><b>${Spirits.essence()}</b><i>для пробуждения</i></div><div class="sp-grid">${SPIRITS.map((sp) => {
         const n = Spirits.stars(sp.id);
         const on = st.active === sp.id;
         return `<button type="button" class="sp-card r-${sp.rarity}${n ? "" : " is-locked"}${on ? " is-on" : ""}" data-sp-open="${sp.id}">
@@ -26466,7 +26468,7 @@ const UI = {
         ${aw < mx
           ? `<p>Следующая звезда: бонус ${esc(Spirits.modLine(sp, n, aw + 1))}, способность +${Math.round((Spirits.power(n, aw + 1) - 1) * 100)}%</p>
              <button type="button" class="btn-primary sp-awake-btn" data-sp-awaken="${id}" ${ess < awCost ? "disabled" : ""}>Пробудить · ${awCost} эссенции</button>
-             <small>У вас эссенции: ${ess}. Её дают повторы полностью собранных духов.</small>`
+             <small><img class="sp-ess-ico" alt="" src="${Art.file("item", "spirit_essence")}">У вас эссенции: ${ess}. Её дают повторы полностью собранных духов.</small>`
           : `<p>Дух пробуждён полностью: способность сильнее на ${awPow}%.</p>`}
       </div>` : "";
     const html = `<div class="sp-sheet r-${sp.rarity}">
@@ -27030,7 +27032,7 @@ const UI = {
           cells.push(`<button type="button" class="bag-cell r-${rare}${plusGlowClass(def.plus)}" data-bag-item="${id}">${icon(id, def)}${plusGlowClass(def.plus) ? '<span class="pg-fx"></span>' : ""}${def.plus ? `<span class="bc-plus">+${def.plus}</span>` : ""}${mark ? `<span class="bc-mark is-${mark}">${mark === "up" ? "▲" : "▼"}</span>` : ""}</button>`);
         }
       });
-      items.filter(([id, n]) => { const d = Game.itemDef(id); return d && d.type === "resource" && !d.forgeMat && n > 0 && /^[a-z0-9_]+$/.test(id); })
+      items.filter(([id, n]) => { const d = Game.itemDef(id); return d && d.type === "resource" && !d.forgeMat && !d.altar && n > 0 && /^[a-z0-9_]+$/.test(id); })
         .forEach(([id, n]) => {
           const def = Game.itemDef(id);
           cells.push(`<button type="button" class="bag-cell is-res" data-bag-item="${id}">${icon(id, def)}${def.ess ? `<span class="bc-plus">+${def.ess.n}</span>` : ""}<span class="bc-count">${Number(n) || 0}</span></button>`);
