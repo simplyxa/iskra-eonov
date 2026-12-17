@@ -4089,6 +4089,26 @@ html.reduce-motion .sp-banner-art, html.reduce-motion .hero-spirit img { animati
 .sp-pity span { font-size: .64rem; color: #8b9799; }
 .sp-pity b { font-size: 1.05rem; color: #f0d48a; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
 .sp-pity b img { width: 20px; height: 20px; object-fit: contain; }
+.sp-shard { margin: .6rem 0; padding: .7rem; border-radius: 14px; border: 1px solid rgba(79,179,168,.45); background: linear-gradient(160deg, rgba(20,50,48,.6), rgba(8,12,14,.9)); }
+.sp-shard.k-radiant { border-color: rgba(90,169,255,.6); background: linear-gradient(160deg, rgba(24,40,70,.65), rgba(8,12,16,.9)); }
+.sp-shard.k-divine { border-color: rgba(255,184,74,.7); background: linear-gradient(160deg, rgba(70,48,16,.65), rgba(12,9,6,.92)); box-shadow: 0 0 14px rgba(255,184,74,.15); }
+.sp-shard-head { display: flex; align-items: center; gap: .6rem; }
+.sp-shard-head img { width: 38px; height: 38px; object-fit: contain; }
+.sp-shard-head b { display: block; color: #f0d48a; }
+.sp-shard-head span { font-size: .72rem; color: #aab5b7; }
+.sp-shard-rates { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: .45rem 0; font-size: .7rem; color: #c9d2d4; }
+.sp-shard-rates span { display: inline-flex; align-items: center; gap: 4px; }
+.sp-shard-rates i { width: 8px; height: 8px; border-radius: 50%; }
+.sp-shard-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.sp-locked { display: grid; justify-items: center; gap: .5rem; margin-top: 2rem; text-align: center; color: #aab5b7; }
+.sp-locked img { width: 60%; max-width: 240px; filter: brightness(0) drop-shadow(0 0 10px rgba(255,190,90,.5)); opacity: .7; }
+.sp-locked b { color: #f0d48a; font-size: 1.15rem; }
+.sp-card.r-mythic, .sp-sheet.r-mythic { border-color: #ff5a5a; box-shadow: 0 0 14px rgba(255,90,90,.35); }
+.sp-rar.r-mythic { color: #ff6a6a; }
+.sp-rcard.r-mythic .sp-rcard-front { border-color: #ff5a5a; box-shadow: 0 0 26px rgba(255,80,80,.8); background: radial-gradient(circle at 50% 35%, rgba(255,110,110,.32), #160707 72%); }
+.sp-results.r-mythic .sp-results-glow { background: radial-gradient(circle at 50% 40%, rgba(255,80,80,.5), transparent 62%); }
+.sp-fx.r-mythic.is-burst { animation: spShake .35s linear 4; }
+.hero-spirit.r-mythic img { filter: brightness(.9) drop-shadow(0 0 14px rgba(255,90,90,.6)); }
 .sp-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .sp-btn { display: grid; gap: 2px; padding: 0.6rem 0.4rem; border-radius: 12px; border: 1px solid rgba(79,179,168,.6); background: linear-gradient(160deg, #1d5a55, #12302e); color: #fff; }
 .sp-btn span { font-size: .66rem; color: #b8e0da; }
@@ -16493,6 +16513,11 @@ const Raid = {
     }
     if (rw.seal) add("master_seal", rw.seal);
     if (rw.chests) add("summon_shard", rw.chests * (rw.days && rw.days.some((x) => x.killed) ? 2 : 1));
+    const days = Array.isArray(rw.days) ? rw.days : [];
+    const radiant = days.filter((x) => x.chests >= 3).length;
+    const divine = days.filter((x) => x.killed && x.tier >= 3).length;
+    if (radiant) add("summon_shard_radiant", radiant);
+    if (divine) add("summon_shard_divine", divine);
     (Array.isArray(rw.gear) ? rw.gear : (rw.gear ? [rw.gear] : [])).forEach((rar) => {
       const zones = HUNT_ZONES.filter((z) => Hunt.unlocked(z));
       let zone = zones[zones.length - 1] || HUNT_ZONES[0];
@@ -16795,12 +16820,12 @@ const GIFT_DAYS = [
   { kind: "item", id: "master_seal", n: 1 },
   { kind: "etherit", n: 15 },
   { kind: "gear", rarity: "rare" },
-  { kind: "item", id: "health_potion", n: 5 },
+  { kind: "item", id: "summon_shard_radiant", n: 1 },
   { kind: "res", n: 12 },
   { kind: "gold", k: 4 },
   { kind: "mat", n: 2 },
   { kind: "gem", grade: 2, n: 1 },
-  { kind: "etherit", n: 20 },
+  { kind: "item", id: "summon_shard_divine", n: 1 },
   { kind: "gold", k: 5 },
   { kind: "gear", rarity: "epic" },
   { kind: "item", id: "res_scrap_ether", n: 15 },
@@ -18662,7 +18687,9 @@ const DailyUi = {
       if (e.target.closest("#btn-wb-claim")) {
         const res = await WorldBoss.claim();
         if (res && res.ok && res.rewardList && typeof UI !== "undefined") {
-          UI.addLog("Вы забрали награду за вклад в победу над Тираном.");
+          Game.addItem("summon_shard_radiant", 1);
+          Game.save();
+          UI.addLog("Вы забрали награду за вклад в победу над Тираном. +1 сияющий осколок.");
           UI.renderPlayerPanel && UI.renderPlayerPanel();
           UI.offerLevelUp({ delay: 80 });
         } else if (res && !res.ok) {
@@ -21662,7 +21689,15 @@ const SPIRIT_RARITY = {
   common: { name: "Обычный", rate: 0.70, color: "#9fb3b8" },
   rare: { name: "Редкий", rate: 0.22, color: "#5aa9ff" },
   epic: { name: "Эпический", rate: 0.07, color: "#c07cff" },
-  legendary: { name: "Легендарный", rate: 0.01, color: "#ffb84a" }
+  legendary: { name: "Легендарный", rate: 0.01, color: "#ffb84a" },
+  mythic: { name: "Мифический", rate: 0, color: "#ff5a5a" }
+};
+const SPIRIT_LEVEL = 25;
+// осколки призыва: у каждого свои шансы редкости
+const SPIRIT_SHARDS = {
+  common: { item: "summon_shard", name: "Осколок призыва", rates: { common: 0.70, rare: 0.22, epic: 0.07, legendary: 0.01, mythic: 0 } },
+  radiant: { item: "summon_shard_radiant", name: "Сияющий осколок", rates: { common: 0, rare: 0.75, epic: 0.20, legendary: 0.048, mythic: 0.002 } },
+  divine: { item: "summon_shard_divine", name: "Божественный осколок", rates: { common: 0, rare: 0, epic: 0.84, legendary: 0.15, mythic: 0.01 } }
 };
 // mod — бонус на ★1 (на ★5 вдвое больше); cd — перезарядка способности, сек
 const SPIRITS = [
@@ -21689,16 +21724,47 @@ const SPIRITS = [
   { id: "fenrir", name: "Фенрир", myth: "волк из скандинавских мифов", rarity: "legendary", mod: { bossPct: 0.10 }, modText: "урона по боссам",
     ab: { name: "Укус Фенрира", text: "удар 250% и кровотечение", cd: 28, kind: "strike", mul: 2.5, hits: 1, bleed: true } },
   { id: "amaterasu", name: "Аматэрасу", myth: "японская богиня солнца", rarity: "legendary", mod: { hpPct: 0.08 }, modText: "здоровья",
-    ab: { name: "Солнечный свет", text: "снимает дебаффы, лечит 20% и даёт щит 10%", cd: 40, kind: "sun", pct: 0.20, shield: 0.10 } }
+    ab: { name: "Солнечный свет", text: "снимает дебаффы, лечит 20% и даёт щит 10%", cd: 40, kind: "sun", pct: 0.20, shield: 0.10 } },
+  // ---- второй набор ----
+  { id: "kikimora", name: "Кикимора", myth: "славянская болотная хозяйка", rarity: "common", mod: { dodge: 0.03 }, modText: "уклонения",
+    ab: { name: "Морок", text: "ослабляет врага на 4 с", cd: 22, kind: "weaken", sec: 4 } },
+  { id: "satyr", name: "Сатир", myth: "лесной дух греческих мифов", rarity: "common", mod: { healPct: 0.05 }, modText: "лечения",
+    ab: { name: "Свирель", text: "лечит 4% здоровья и даёт 6 энергии", cd: 20, kind: "heal", pct: 0.04, energy: 6 } },
+  { id: "tanuki", name: "Тануки", myth: "японский енот-оборотень", rarity: "common", mod: { xpPct: 0.04 }, modText: "опыта",
+    ab: { name: "Обманка", text: "+30% уклонения на два удара врага", cd: 26, kind: "evade", sec: 4, val: 0.30 } },
+  { id: "khepri", name: "Скарабей Хепри", myth: "египетский жук восходящего солнца", rarity: "common", mod: { hpPct: 0.04 }, modText: "здоровья",
+    ab: { name: "Восход", text: "щит на 6% здоровья", cd: 22, kind: "shield", pct: 0.06 } },
+  { id: "valkyrie", name: "Валькирия", myth: "дева-воительница Одина", rarity: "rare", mod: { damagePct: 0.04 }, modText: "урона",
+    ab: { name: "Копьё валькирии", text: "удар 150%", cd: 22, kind: "strike", mul: 1.5, hits: 1 } },
+  { id: "cerberus", name: "Цербер", myth: "трёхглавый страж греческого Аида", rarity: "rare", mod: { lifestealPct: 0.03 }, modText: "вампиризма",
+    ab: { name: "Три пасти", text: "три укуса по 45%", cd: 24, kind: "strike", mul: 0.45, hits: 3 } },
+  { id: "qilin", name: "Цилинь", myth: "китайский зверь-благодать", rarity: "rare", mod: { hpPct: 0.06 }, modText: "здоровья",
+    ab: { name: "Нефритовое пламя", text: "лечит 10% здоровья", cd: 28, kind: "heal", pct: 0.10 } },
+  { id: "banshee", name: "Банши", myth: "кельтская вестница смерти", rarity: "rare", mod: { armorPenPct: 0.08 }, modText: "пробития брони",
+    ab: { name: "Вопль", text: "оглушает врага на 2 с", cd: 30, kind: "stun", sec: 2 } },
+  { id: "firebird", name: "Жар-птица", myth: "славянская огненная птица", rarity: "epic", mod: { critPct: 0.05 }, modText: "шанса крита",
+    ab: { name: "Огненное перо", text: "удар 180% и горение", cd: 24, kind: "strike", mul: 1.8, hits: 1, bleed: true } },
+  { id: "quetzalcoatl", name: "Кецалькоатль", myth: "пернатый змей ацтеков", rarity: "epic", mod: { hitPct: 0.06 }, modText: "точности",
+    ab: { name: "Ветер небес", text: "щит 12% здоровья и +15 энергии", cd: 30, kind: "shield", pct: 0.12, energy: 15 } },
+  { id: "jormungandr", name: "Ёрмунганд", myth: "мировой змей скандинавских мифов", rarity: "legendary", mod: { dmgTakenPct: 0.10 }, modText: "меньше входящего урона",
+    ab: { name: "Кольца мира", text: "оглушает на 3 с и ослабляет врага", cd: 32, kind: "stun", sec: 3, weaken: 5 } },
+  { id: "garuda", name: "Гаруда", myth: "божественный орёл индийских мифов", rarity: "legendary", mod: { hastePct: 0.10 }, modText: "скорости атаки",
+    ab: { name: "Пикирование", text: "четыре удара по 70%", cd: 26, kind: "strike", mul: 0.7, hits: 4 } },
+  { id: "kronos_shadow", name: "Тень Кроноса", myth: "титан времени, вырвавшийся из Тартара", rarity: "mythic", mod: { damagePct: 0.10 }, modText: "урона",
+    ab: { name: "Остановка времени", text: "оглушает врага на 3 с, затем удар 300%", cd: 34, kind: "strike", mul: 3.0, hits: 1, stun: 3 } },
+  { id: "ra_avatar", name: "Аватар Ра", myth: "египетский бог солнца", rarity: "mythic", mod: { hpPct: 0.12 }, modText: "здоровья",
+    ab: { name: "Солнечная ладья", text: "лечит 30%, щит 20% и снимает дебаффы", cd: 40, kind: "sun", pct: 0.30, shield: 0.20 } }
 ];
 const SPIRIT_BY_ID = Object.fromEntries(SPIRITS.map((s) => [s.id, s]));
 const SPIRIT_COST = { one: 30, ten: 270 };
 const SPIRIT_PITY = { epic: 10, legendary: 80 };
-const SPIRIT_BANNERS = ["fenrir", "amaterasu"];
+const SPIRIT_BANNERS = ["fenrir", "amaterasu", "jormungandr", "garuda"];
 const SPIRIT_BANNER_START = Date.UTC(2026, 11, 15);
 const SPIRIT_BANNER_DAYS = 14;
 
-ITEMS.summon_shard = { id: "summon_shard", name: "Осколок призыва", description: "Сияющий осколок. На Алтаре Духов один осколок — одна крутка.", type: "resource", stackable: true };
+ITEMS.summon_shard = { id: "summon_shard", name: "Осколок призыва", description: "На Алтаре Духов один осколок — один призыв: от обычного до легендарного духа.", type: "resource", stackable: true };
+ITEMS.summon_shard_radiant = { id: "summon_shard_radiant", name: "Сияющий осколок", description: "Призыв без обычных духов: редкий, эпический или легендарный, крошечный шанс на мифического.", type: "resource", stackable: true };
+ITEMS.summon_shard_divine = { id: "summon_shard_divine", name: "Божественный осколок", description: "Призыв эпического или легендарного духа, 1% на мифического.", type: "resource", stackable: true };
 
 const Spirits = {
   st() {
@@ -21713,7 +21779,9 @@ const Spirits = {
     return s;
   },
   stars(id) { return Math.max(0, Math.min(5, Math.floor(Number(this.st().owned[id]) || 0))); },
-  active() { const s = this.st(); return s.active && this.stars(s.active) > 0 ? SPIRIT_BY_ID[s.active] : null; },
+  unlocked() { return !!(GameState.player && (GameState.player.level || 1) >= SPIRIT_LEVEL); },
+  // дух в бою только с 25 уровня
+  active() { if (!this.unlocked()) return null; const s = this.st(); return s.active && this.stars(s.active) > 0 ? SPIRIT_BY_ID[s.active] : null; },
   starMul(stars) { return 1 + 0.25 * (Math.max(1, stars) - 1); },
   cd(sp, stars) { return sp.ab.cd * (stars >= 3 ? 0.8 : 1); },
   power(stars) { return stars >= 5 ? 1.5 : 1; },
@@ -21777,8 +21845,11 @@ const Spirits = {
     this._t -= dt;
     if (this._t > 0) return;
     this._t = this.cd(sp, stars);
-    if (ab.kind === "heal") Combat.applyStatuses(p, e, { heal: Math.round(p.maxHealth * ab.pct * pw) });
-    else if (ab.kind === "shield") Combat.applyStatuses(p, e, { shield: Math.round(p.maxHealth * ab.pct * pw) });
+    if (ab.kind === "heal") Combat.applyStatuses(p, e, { heal: Math.round(p.maxHealth * ab.pct * pw), ...(ab.energy ? { energy: Math.round(ab.energy * pw) } : {}) });
+    else if (ab.kind === "shield") Combat.applyStatuses(p, e, { shield: Math.round(p.maxHealth * ab.pct * pw), ...(ab.energy ? { energy: Math.round(ab.energy * pw) } : {}) });
+    else if (ab.kind === "weaken") Combat.applyStatuses(p, e, { weaken: Math.round(ab.sec * pw) });
+    else if (ab.kind === "evade") Combat.applyStatuses(p, e, { evadeBonus: Math.min(0.6, ab.val * pw), evadeTurns: Math.round(ab.sec * pw) });
+    else if (ab.kind === "stun") Combat.applyStatuses(p, e, { stun: Math.round(ab.sec * pw), ...(ab.weaken ? { weaken: Math.round(ab.weaken * pw) } : {}) });
     else if (ab.kind === "energy") Combat.applyStatuses(p, e, { energy: Math.round(ab.n * pw) });
     else if (ab.kind === "blind") Combat.applyStatuses(p, e, { blind: Math.round(ab.sec * pw) });
     else if (ab.kind === "slow") Combat.applyStatuses(p, e, { slow: Math.round(ab.sec * pw) });
@@ -21791,6 +21862,7 @@ const Spirits = {
       const effect = {};
       if (ab.bleed) effect.dot = Math.max(1, Math.round((p.power || 10) * 0.6 * pw));
       if (ab.bleed && stars >= 5) effect.stun = 1;
+      if (ab.stun) Combat.applyStatuses(p, e, { stun: Math.round(ab.stun * pw) });
       Combat.strike(p, e, { name: ab.name, damageMultiplier: ab.mul * pw, effect }, ab.hits || 1);
       if (Object.keys(effect).length) Combat.applyStatuses(p, e, effect);
     }
@@ -21799,62 +21871,68 @@ const Spirits = {
 
   // ---- алтарь ----
   day() { return new Date().toISOString().slice(0, 10); },
-  freeReady() { return GameState.player && this.st().freeDay !== this.day(); },
-  shards() { return Math.floor(Number(GameState.inventory.summon_shard) || 0); },
+  freeReady() { return !!(this.unlocked() && this.st().freeDay !== this.day()); },
+  shards(kind) { const sh = SPIRIT_SHARDS[kind || "common"]; return sh ? Math.floor(Number(GameState.inventory[sh.item]) || 0) : 0; },
   banner(now = Date.now()) {
     const n = Math.floor(Math.max(0, now - SPIRIT_BANNER_START) / (SPIRIT_BANNER_DAYS * 86400000));
     const id = SPIRIT_BANNERS[n % SPIRIT_BANNERS.length];
     const ends = SPIRIT_BANNER_START + (n + 1) * SPIRIT_BANNER_DAYS * 86400000;
     return { spirit: SPIRIT_BY_ID[id], ends };
   },
-  rollRarity() {
+  rollRarity(kind) {
     const s = this.st();
+    const rates = (SPIRIT_SHARDS[kind] || SPIRIT_SHARDS.common).rates;
     s.sinceEpic += 1; s.sinceLeg += 1;
-    let r;
-    if (s.sinceLeg >= SPIRIT_PITY.legendary) r = "legendary";
-    else {
-      const x = Math.random();
-      r = x < 0.01 ? "legendary" : x < 0.08 ? "epic" : x < 0.30 ? "rare" : "common";
-      if ((r === "common" || r === "rare") && s.sinceEpic >= SPIRIT_PITY.epic) r = "epic";
+    const x = Math.random();
+    let acc = 0, r = "common";
+    for (const k of ["mythic", "legendary", "epic", "rare", "common"]) { acc += rates[k] || 0; if (x < acc) { r = k; break; } }
+    if (r === "common" && !rates.common) r = rates.rare ? "rare" : "epic";
+    if (r !== "mythic") {
+      if (s.sinceLeg >= SPIRIT_PITY.legendary) r = "legendary";
+      else if ((r === "common" || r === "rare") && s.sinceEpic >= SPIRIT_PITY.epic) r = "epic";
     }
-    if (r === "legendary") { s.sinceLeg = 0; s.sinceEpic = 0; }
+    if (r === "legendary" || r === "mythic") { s.sinceLeg = 0; s.sinceEpic = 0; }
     if (r === "epic") s.sinceEpic = 0;
     return r;
   },
-  rollOne() {
-    const r = this.rollRarity();
+  rollOne(kind) {
+    const r = this.rollRarity(kind);
     const pool = SPIRITS.filter((x) => x.rarity === r);
     let sp = pool[Math.floor(Math.random() * pool.length)];
     if (r === "legendary" && Math.random() < 0.75) sp = this.banner().spirit;
     const s = this.st();
     const had = this.stars(sp.id);
     let refund = 0;
-    if (had >= 5) refund = r === "legendary" ? 10 : r === "epic" ? 5 : r === "rare" ? 2 : 1;
+    if (had >= 5) refund = r === "mythic" ? 20 : r === "legendary" ? 10 : r === "epic" ? 5 : r === "rare" ? 2 : 1;
     else s.owned[sp.id] = had + 1;
     if (!s.active) s.active = sp.id;
     return { id: sp.id, rarity: r, isNew: had === 0, stars: this.stars(sp.id), refund };
   },
   // pay: "free" | "shard" | "etherit"
-  summon(count, pay) {
+  summon(count, pay, kind) {
     if (!GameState.player) return { ok: false, message: "Нет героя" };
+    if (!this.unlocked()) return { ok: false, message: `Алтарь откроется на ${SPIRIT_LEVEL} уровне` };
+    kind = SPIRIT_SHARDS[kind] ? kind : "common";
     const n = count === 10 ? 10 : 1;
     const s = this.st();
     if (pay === "free") {
       if (n !== 1 || !this.freeReady()) return { ok: false, message: "Бесплатный призыв уже был сегодня" };
       s.freeDay = this.day();
     } else if (pay === "shard") {
-      if (this.shards() < n) return { ok: false, message: "Не хватает осколков призыва" };
-      GameState.inventory.summon_shard = this.shards() - n;
-      if (GameState.inventory.summon_shard <= 0) delete GameState.inventory.summon_shard;
+      const item = SPIRIT_SHARDS[kind].item;
+      if (this.shards(kind) < n) return { ok: false, message: "Не хватает: " + SPIRIT_SHARDS[kind].name.toLowerCase() };
+      GameState.inventory[item] = this.shards(kind) - n;
+      if (GameState.inventory[item] <= 0) delete GameState.inventory[item];
     } else {
       const cost = n === 10 ? SPIRIT_COST.ten : SPIRIT_COST.one;
       if ((GameState.etherit || 0) < cost) return { ok: false, message: "Не хватает эфирита" };
       GameState.etherit -= cost;
     }
     const res = [];
-    for (let i = 0; i < n; i += 1) res.push(this.rollOne());
+    const rollKind = pay === "shard" ? kind : "common";
+    for (let i = 0; i < n; i += 1) res.push(this.rollOne(rollKind));
     const refund = res.reduce((a, r) => a + r.refund, 0);
-    if (refund) GameState.inventory.summon_shard = this.shards() + refund;
+    if (refund) GameState.inventory.summon_shard = this.shards("common") + refund;
     if (typeof Talents !== "undefined" && Talents.recompute) Talents.recompute();
     Game.save();
     return { ok: true, results: res, refund };
@@ -21869,7 +21947,7 @@ const Spirits = {
   addShards(n, session, got) {
     if (!(n > 0)) return;
     if (typeof Hunt !== "undefined" && Hunt.addResource && session !== undefined) Hunt.addResource("summon_shard", n, session, got);
-    else GameState.inventory.summon_shard = this.shards() + n;
+    else GameState.inventory.summon_shard = this.shards("common") + n;
   }
 };
 
@@ -24315,7 +24393,7 @@ const UI = {
       if (t.dataset.spTab) { this.spiritTab = t.dataset.spTab; this.spiritNote = ""; this.renderSpirits(); return; }
       if (t.dataset.spOpen) { this.spiritSheet(t.dataset.spOpen); return; }
       if (t.dataset.spSummon) {
-        const r = Spirits.summon(Number(t.dataset.spSummon), t.dataset.pay);
+        const r = Spirits.summon(Number(t.dataset.spSummon), t.dataset.pay, t.dataset.kind);
         this.spiritNote = r.ok ? "" : r.message;
         if (r.ok) this.spiritReveal(r.results);
         this.renderSpirits();
@@ -26181,12 +26259,33 @@ const UI = {
     const owned = SPIRITS.filter((x) => Spirits.stars(x.id) > 0).length;
     const starsHtml = (n) => `<span class="sp-stars">${"★".repeat(n)}<i>${"★".repeat(5 - n)}</i></span>`;
     let body = "";
+    if (!Spirits.unlocked()) {
+      root.innerHTML = `<div class="sp-page">
+        <div class="sp-head"><button type="button" class="btn-quiet sp-back" data-sp-back>← Назад</button><h2>Алтарь Духов</h2></div>
+        <div class="sp-locked"><img alt="" src="${Spirits.art(Spirits.banner().spirit.id)}"><b>Откроется на ${SPIRIT_LEVEL} уровне</b><span>Духи-спутники сражаются рядом с героем: дают бонус и способность в бою.</span></div>
+      </div>`;
+      return;
+    }
     if (tab === "altar") {
       const b = Spirits.banner();
       const days = Math.max(1, Math.ceil((b.ends - Date.now()) / 86400000));
-      const sh = Spirits.shards();
+      const sh = Spirits.shards("common");
       const eth = GameState.etherit || 0;
       const free = Spirits.freeReady();
+      const pct = (v) => (Math.round(v * 1000) / 10).toString().replace(".", ",") + "%";
+      const shardBlock = (kind) => {
+        const d = SPIRIT_SHARDS[kind];
+        const n = Spirits.shards(kind);
+        const rates = Object.entries(d.rates).filter(([, v]) => v > 0).map(([k, v]) => `<span class="r-${k}"><i style="background:${SPIRIT_RARITY[k].color}"></i>${SPIRIT_RARITY[k].name} ${pct(v)}</span>`).join("");
+        return `<div class="sp-shard k-${kind}">
+          <div class="sp-shard-head"><img alt="" src="${Art.file("item", d.item)}" onerror="this.remove()"><div><b>${d.name}</b><span>у вас: ${n}</span></div></div>
+          <div class="sp-shard-rates">${rates}</div>
+          <div class="sp-shard-btns">
+            <button type="button" class="sp-btn" data-sp-summon="1" data-pay="shard" data-kind="${kind}" ${n < 1 ? "disabled" : ""}><b>×1</b><span>1 осколок</span></button>
+            <button type="button" class="sp-btn" data-sp-summon="10" data-pay="shard" data-kind="${kind}" ${n < 10 ? "disabled" : ""}><b>×10</b><span>10 осколков</span></button>
+          </div>
+        </div>`;
+      };
       body = `<div class="sp-banner r-${b.spirit.rarity}">
           <img class="sp-banner-art" src="${Spirits.art(b.spirit.id)}" alt="">
           <div class="sp-banner-copy">
@@ -26199,21 +26298,18 @@ const UI = {
         <div class="sp-pity">
           <div><span>До эпического</span><b>${Math.max(1, SPIRIT_PITY.epic - st.sinceEpic)}</b></div>
           <div><span>До легендарного</span><b>${Math.max(1, SPIRIT_PITY.legendary - st.sinceLeg)}</b></div>
-          <div><span>Осколки</span><b><img alt="" src="${Art.named("item_summon_shard.webp")}" onerror="this.remove()">${sh}</b></div>
+          <div><span>Мифических</span><b>${SPIRITS.filter((x) => x.rarity === "mythic" && Spirits.stars(x.id) > 0).length} / ${SPIRITS.filter((x) => x.rarity === "mythic").length}</b></div>
         </div>
+        ${free ? `<div class="sp-actions"><button type="button" class="sp-btn is-free" data-sp-summon="1" data-pay="free"><b>Бесплатный призыв</b><span>раз в день, шансы как у осколка призыва</span></button></div>` : ""}
+        ${this.spiritNote ? `<p class="sp-note">${esc(this.spiritNote)}</p>` : ""}
+        ${shardBlock("common")}${shardBlock("radiant")}${shardBlock("divine")}
         <div class="sp-actions">
-          ${free ? `<button type="button" class="sp-btn is-free" data-sp-summon="1" data-pay="free"><b>Бесплатный призыв</b><span>раз в день</span></button>` : ""}
-          <button type="button" class="sp-btn" data-sp-summon="1" data-pay="shard" ${sh < 1 ? "disabled" : ""}><b>Призвать ×1</b><span>1 осколок</span></button>
-          <button type="button" class="sp-btn" data-sp-summon="10" data-pay="shard" ${sh < 10 ? "disabled" : ""}><b>Призвать ×10</b><span>10 осколков</span></button>
           <button type="button" class="sp-btn is-eth" data-sp-summon="1" data-pay="etherit" ${eth < SPIRIT_COST.one ? "disabled" : ""}><b>×1 за эфирит</b><span>${SPIRIT_COST.one} эфирита</span></button>
           <button type="button" class="sp-btn is-eth" data-sp-summon="10" data-pay="etherit" ${eth < SPIRIT_COST.ten ? "disabled" : ""}><b>×10 за эфирит</b><span>${SPIRIT_COST.ten} эфирита · скидка 10%</span></button>
         </div>
-        ${this.spiritNote ? `<p class="sp-note">${esc(this.spiritNote)}</p>` : ""}
         <div class="sp-rates">
-          <b>Шансы</b>
-          ${Object.entries(SPIRIT_RARITY).map(([k, r]) => `<span class="r-${k}"><i style="background:${r.color}"></i>${r.name} ${Math.round(r.rate * 1000) / 10}%</span>`).join("")}
-          <p>Эпический или лучше — не реже чем раз в ${SPIRIT_PITY.epic} призывов, легендарный — не реже чем раз в ${SPIRIT_PITY.legendary}. Повторный дух добавляет звезду (до ★5): бонус растёт, на ★3 способность заряжается быстрее, на ★5 она в полтора раза сильнее. Повтор духа с ★5 возвращает осколки.</p>
-          <p>Осколки призыва: контракты таверны и сундуки рейда.</p>
+          <p>За эфирит шансы как у осколка призыва. Эпический или лучше — не реже чем раз в ${SPIRIT_PITY.epic} призывов, легендарный — не реже чем раз в ${SPIRIT_PITY.legendary}; мифические духи без гарантии. Повторный дух добавляет звезду (до ★5): бонус растёт, на ★3 способность заряжается быстрее, на ★5 она в полтора раза сильнее. Повтор духа с ★5 возвращает осколки призыва.</p>
+          <p>Где взять: осколки призыва — контракты таверны и сундуки рейда; сияющие — золотой сундук рейда, награда мирового босса, календарь подарков; божественные — победа Пантеона над Кроносом на «Мифической» и «Адской», календарь подарков.</p>
         </div>`;
     } else {
       body = `<div class="sp-grid">${SPIRITS.map((sp) => {
@@ -26266,10 +26362,10 @@ const UI = {
   },
 
   spiritReveal(results) {
-    const order = ["common", "rare", "epic", "legendary"];
+    const order = ["common", "rare", "epic", "legendary", "mythic"];
     const best = results.reduce((a, r) => Math.max(a, order.indexOf(r.rarity)), 0);
     const bestR = order[best];
-    const COL = { common: [120, 220, 235], rare: [90, 169, 255], epic: [192, 124, 255], legendary: [255, 190, 80] };
+    const COL = { common: [120, 220, 235], rare: [90, 169, 255], epic: [192, 124, 255], legendary: [255, 190, 80], mythic: [255, 70, 70] };
     let el = document.getElementById("sp-overlay");
     if (!el) { el = document.createElement("div"); el.id = "sp-overlay"; el.className = "sp-overlay"; document.body.append(el); this.bindSpiritOverlay(el); }
     el.hidden = false;
@@ -26305,7 +26401,7 @@ const UI = {
     ctx.scale(dpr, dpr);
     const cx = W / 2, cy = H * 0.44;
     const reduce = document.documentElement.classList.contains("reduce-motion");
-    const total = reduce ? 600 : (best >= 3 ? 3600 : best === 2 ? 3000 : 2300);
+    const total = reduce ? 600 : (best >= 4 ? 4600 : best >= 3 ? 3600 : best === 2 ? 3000 : 2300);
     const tColor = best >= 1 ? 0.45 : 1; // доля времени, когда портал окрашивается в цвет редкости
     const parts = [];
     let t0 = performance.now();
