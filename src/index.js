@@ -334,6 +334,8 @@ function originAllowed(origin) {
     .filter(Boolean);
   const list = new Set([
     "https://iskra-eonov.fly.dev",
+    "https://skyumbra.com",
+    "https://www.skyumbra.com",
     "http://localhost:3000",
     "http://127.0.0.1:3000",
     ...extras,

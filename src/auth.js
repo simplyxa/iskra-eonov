@@ -39,7 +39,12 @@ export async function maybePromoteAdmin(sql, userId, loginNormalized) {
 }
 
 
-export function publicBaseUrl() {
+const KNOWN_HOSTS = new Set(["skyumbra.com", "www.skyumbra.com", "iskra-eonov.fly.dev"]);
+
+// Keep OAuth redirects on whichever known domain the player came from.
+export function publicBaseUrl(req) {
+  const host = String(req?.headers?.host || "").toLowerCase().replace(/:\d+$/, "");
+  if (KNOWN_HOSTS.has(host)) return `https://${host}`;
   const raw = String(process.env.PUBLIC_BASE_URL || "https://iskra-eonov.fly.dev").trim().replace(/\/+$/, "");
   return raw || "https://iskra-eonov.fly.dev";
 }
@@ -298,16 +303,16 @@ async function finishSocialLogin(sql, { provider, providerUserId, displayName, a
   return userPublic(sql, userId, session);
 }
 
-function redirectHome(res, query) {
-  const loc = `${publicBaseUrl()}/${query || ""}`;
+function redirectHome(res, query, req) {
+  const loc = `${publicBaseUrl(req)}/${query || ""}`;
   res.writeHead(302, { Location: loc, "Cache-Control": "no-store" });
   res.end();
 }
 
-function redirectWithSession(res, session) {
+function redirectWithSession(res, session, req) {
   // Token lives in the URL fragment so it is not sent to the server on later requests.
   res.writeHead(302, {
-    Location: `${publicBaseUrl()}/?auth=ok#session=${encodeURIComponent(session)}`,
+    Location: `${publicBaseUrl(req)}/?auth=ok#session=${encodeURIComponent(session)}`,
     "Cache-Control": "no-store",
   });
   res.end();
@@ -354,7 +359,7 @@ export async function handleAuth(req, res, ctx) {
   const { method, reqPath, url, sql, send, readBody, bearerToken, clientIp, isUuid } = ctx;
   const presented = bearerToken(req);
   const providers = enabledProviders();
-  const base = publicBaseUrl();
+  const base = publicBaseUrl(req);
 
   if (method === "GET" && reqPath === "/api/auth/providers") {
     return send(req, res, 200, {
@@ -498,11 +503,11 @@ export async function handleAuth(req, res, ctx) {
 
   if (method === "GET" && reqPath === "/api/auth/google/callback") {
     try {
-      if (!providers.google) return redirectHome(res, "?auth=error");
+      if (!providers.google) return redirectHome(res, "?auth=error", req);
       const state = url.searchParams.get("state");
       const code = url.searchParams.get("code");
       const saved = await takeOauthState(sql, "google", state);
-      if (!code || !saved) return redirectHome(res, "?auth=error");
+      if (!code || !saved) return redirectHome(res, "?auth=error", req);
       const token = await exchangeForm("https://oauth2.googleapis.com/token", {
         code,
         client_id: process.env.GOOGLE_CLIENT_ID,
@@ -515,18 +520,18 @@ export async function handleAuth(req, res, ctx) {
         headers: { Authorization: `Bearer ${token.access_token}` },
       });
       const info = await infoRes.json().catch(() => ({}));
-      if (!info.sub) return redirectHome(res, "?auth=error");
+      if (!info.sub) return redirectHome(res, "?auth=error", req);
       const result = await finishSocialLogin(sql, {
         provider: "google",
         providerUserId: String(info.sub),
         displayName: info.given_name || (info.email ? String(info.email).split("@")[0] : ""),
         attachPlayerId: saved.attach_player_id,
       });
-      if (result?.error === "banned") return redirectHome(res, "?auth=banned");
-      return redirectWithSession(res, result.session);
+      if (result?.error === "banned") return redirectHome(res, "?auth=banned", req);
+      return redirectWithSession(res, result.session, req);
     } catch (err) {
       console.error("google oauth", err);
-      return redirectHome(res, "?auth=error");
+      return redirectHome(res, "?auth=error", req);
     }
   }
 
@@ -548,11 +553,11 @@ export async function handleAuth(req, res, ctx) {
 
   if (method === "GET" && reqPath === "/api/auth/discord/callback") {
     try {
-      if (!providers.discord) return redirectHome(res, "?auth=error");
+      if (!providers.discord) return redirectHome(res, "?auth=error", req);
       const state = url.searchParams.get("state");
       const code = url.searchParams.get("code");
       const saved = await takeOauthState(sql, "discord", state);
-      if (!code || !saved) return redirectHome(res, "?auth=error");
+      if (!code || !saved) return redirectHome(res, "?auth=error", req);
       const token = await exchangeForm("https://discord.com/api/oauth2/token", {
         code,
         client_id: process.env.DISCORD_CLIENT_ID,
@@ -565,18 +570,18 @@ export async function handleAuth(req, res, ctx) {
         headers: { Authorization: `Bearer ${token.access_token}` },
       });
       const info = await infoRes.json().catch(() => ({}));
-      if (!info.id) return redirectHome(res, "?auth=error");
+      if (!info.id) return redirectHome(res, "?auth=error", req);
       const result = await finishSocialLogin(sql, {
         provider: "discord",
         providerUserId: String(info.id),
         displayName: info.username || "",
         attachPlayerId: saved.attach_player_id,
       });
-      if (result?.error === "banned") return redirectHome(res, "?auth=banned");
-      return redirectWithSession(res, result.session);
+      if (result?.error === "banned") return redirectHome(res, "?auth=banned", req);
+      return redirectWithSession(res, result.session, req);
     } catch (err) {
       console.error("discord oauth", err);
-      return redirectHome(res, "?auth=error");
+      return redirectHome(res, "?auth=error", req);
     }
   }
 
@@ -598,12 +603,12 @@ export async function handleAuth(req, res, ctx) {
 
   if (method === "GET" && reqPath === "/api/auth/vk/callback") {
     try {
-      if (!providers.vk) return redirectHome(res, "?auth=error");
+      if (!providers.vk) return redirectHome(res, "?auth=error", req);
       const state = url.searchParams.get("state");
       const code = url.searchParams.get("code");
       const deviceId = url.searchParams.get("device_id") || "";
       const saved = await takeOauthState(sql, "vk", state);
-      if (!code || !saved) return redirectHome(res, "?auth=error");
+      if (!code || !saved) return redirectHome(res, "?auth=error", req);
       const params = {
         grant_type: "authorization_code",
         code,
@@ -626,18 +631,18 @@ export async function handleAuth(req, res, ctx) {
       const info = await infoRes.json().catch(() => ({}));
       const user = info.user || info;
       const vkId = user.user_id || user.id;
-      if (!vkId) return redirectHome(res, "?auth=error");
+      if (!vkId) return redirectHome(res, "?auth=error", req);
       const result = await finishSocialLogin(sql, {
         provider: "vk",
         providerUserId: String(vkId),
         displayName: user.first_name || user.screen_name || "",
         attachPlayerId: saved.attach_player_id,
       });
-      if (result?.error === "banned") return redirectHome(res, "?auth=banned");
-      return redirectWithSession(res, result.session);
+      if (result?.error === "banned") return redirectHome(res, "?auth=banned", req);
+      return redirectWithSession(res, result.session, req);
     } catch (err) {
       console.error("vk oauth", err);
-      return redirectHome(res, "?auth=error");
+      return redirectHome(res, "?auth=error", req);
     }
   }
 
