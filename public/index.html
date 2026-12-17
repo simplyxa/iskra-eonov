@@ -1968,10 +1968,28 @@ html.reduce-motion .gift-cell.is-today { animation: none; }
   to { opacity: 1; transform: none; }
 }
 #modal-defeat .modal-card {
-  background: linear-gradient(180deg, #1a1010 0%, #121416 60%);
-  border-color: rgba(180, 40, 40, 0.4);
+  background: radial-gradient(120% 60% at 50% 0%, rgba(150, 28, 28, 0.38), transparent 70%), linear-gradient(180deg, #1a0e0e 0%, #111315 65%);
+  border-color: rgba(200, 60, 50, 0.45);
+  box-shadow: 0 0 40px rgba(160, 20, 20, 0.35), inset 0 1px 0 rgba(255, 140, 120, 0.12);
 }
-#modal-defeat h2 { color: #ff8a8a; }
+.defeat-card { text-align: center; overflow: hidden; }
+.defeat-sigil { position: relative; width: 84px; height: 84px; margin: 0.2rem auto 0.3rem; }
+.defeat-sigil img { position: absolute; inset: 10px; width: 64px; height: 64px; object-fit: contain; filter: grayscale(0.85) sepia(0.6) hue-rotate(-30deg) saturate(2.2) brightness(0.8) drop-shadow(0 0 10px rgba(255, 60, 40, 0.65)); animation: defeat-flicker 2.4s ease-in-out infinite; }
+.defeat-ring { position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(255, 90, 70, 0.55); box-shadow: 0 0 18px rgba(255, 50, 30, 0.45), inset 0 0 18px rgba(255, 50, 30, 0.3); animation: defeat-ring 2.4s ease-in-out infinite; }
+@keyframes defeat-flicker { 0%, 100% { opacity: 0.85; } 45% { opacity: 1; } 50% { opacity: 0.55; } 55% { opacity: 1; } }
+@keyframes defeat-ring { 0%, 100% { transform: scale(0.96); opacity: 0.7; } 50% { transform: scale(1.04); opacity: 1; } }
+html.reduce-motion .defeat-sigil img, html.reduce-motion .defeat-ring { animation: none; }
+#modal-defeat h2 { color: #ff8a7a; margin: 0.1rem 0 0.3rem; letter-spacing: 0.06em; text-transform: uppercase; font-size: 1.25rem; text-shadow: 0 0 14px rgba(255, 60, 40, 0.55); }
+.defeat-lead { margin: 0 0 0.8rem; font-size: 0.86rem; color: #d8c8c4; }
+.defeat-sub { font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: #c9a464; margin: 0 0 0.45rem; }
+.defeat-tips { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 0.9rem; }
+.defeat-tip { display: flex; align-items: center; gap: 7px; padding: 7px; text-align: left; border-radius: 10px; border: 1px solid rgba(201, 164, 100, 0.28); background: linear-gradient(180deg, rgba(40, 34, 30, 0.85), rgba(18, 18, 20, 0.9)); color: var(--text); font: inherit; cursor: pointer; }
+.defeat-tip:active { transform: scale(0.97); border-color: rgba(240, 197, 106, 0.7); }
+.defeat-tip img { width: 34px; height: 34px; border-radius: 8px; object-fit: cover; flex-shrink: 0; box-shadow: 0 0 0 1px rgba(201, 164, 100, 0.4); }
+.defeat-tip span { display: flex; flex-direction: column; min-width: 0; }
+.defeat-tip b { font-size: 0.8rem; color: #f0d48a; }
+.defeat-tip small { font-size: 0.64rem; line-height: 1.2; color: var(--text-muted); }
+.defeat-rise { width: 100%; }
 .hunt-summary-row { display: flex; justify-content: space-between; margin: 0.3rem 0; color: #c5d0d2; }
 
 html.reduce-motion .battle-shake.shaking,
@@ -6474,12 +6492,33 @@ html.reduce-motion .cs-on-dot::after { animation: none; opacity: 0; }
   </div>
 
   <div id="modal-defeat" class="modal-overlay" hidden>
-    <div class="modal-card" role="dialog" aria-labelledby="defeat-title">
-      <h2 id="defeat-title">Поражение</h2>
-      <p>Вы падаете, но искра не гаснет. Здоровье восстановлено частично.</p>
-      <div class="modal-actions">
-        <button type="button" class="btn-primary" id="btn-defeat-continue">Встать</button>
+    <div class="modal-card defeat-card" role="dialog" aria-labelledby="defeat-title">
+      <div class="defeat-sigil" aria-hidden="true">
+        <span class="defeat-ring"></span>
+        <img src="/art/emblem.webp?v=3" alt="" />
       </div>
+      <h2 id="defeat-title">Поражение</h2>
+      <p class="defeat-lead">Вы падаете, но искра не гаснет. Вы встанете с третью здоровья.</p>
+      <div class="defeat-sub">Как стать сильнее</div>
+      <div class="defeat-tips">
+        <button type="button" class="defeat-tip" data-defeat-go="forge">
+          <img src="/art/ui_ftab_enhance.webp?v=__ART_VERSION__" alt="" />
+          <span><b>Кузница</b><small>Скуйте и заточите снаряжение</small></span>
+        </button>
+        <button type="button" class="defeat-tip" data-defeat-go="jeweler">
+          <img src="/art/ui_prof_jeweler.webp?v=__ART_VERSION__" alt="" />
+          <span><b>Ювелир</b><small>Вставьте самоцветы в вещи</small></span>
+        </button>
+        <button type="button" class="defeat-tip" data-defeat-go="talents">
+          <img src="/art/ui_branch_might.webp?v=__ART_VERSION__" alt="" />
+          <span><b>Таланты</b><small>Вложите свободные очки</small></span>
+        </button>
+        <button type="button" class="defeat-tip" data-defeat-go="rest">
+          <img src="/art/ui_rest.webp?v=__ART_VERSION__" alt="" />
+          <span><b>Отдых</b><small>Восстановите силы и поешьте</small></span>
+        </button>
+      </div>
+      <button type="button" class="btn-primary defeat-rise" id="btn-defeat-continue">Встать</button>
     </div>
   </div>
 
@@ -14925,6 +14964,7 @@ const Combat = {
         Game.checkLevelUp();
       }
       GameState.player.health = Math.floor(GameState.player.maxHealth * 0.3);
+      this.downed = true;
       if (this.hunt && typeof Hunt !== "undefined") Hunt.finish("death");
       if (this.dungeon && typeof Dungeon !== "undefined") Dungeon.onDefeatOrFlee();
       if (this.worldBoss && typeof WorldBoss !== "undefined") WorldBoss.submitHit();
@@ -15078,6 +15118,7 @@ const BattleFX = {
     return new Promise(resolve => setTimeout(resolve, d));
   },
   onCombatStart() {
+    Combat.downed = false;
     this.speed = Combat.hunt ? (Combat.huntSpeed || 1) : 1;
     this.syncBars(true);
     this.renderFloatsClear();
@@ -15090,10 +15131,12 @@ const BattleFX = {
     const p = GameState.player;
     const e = Combat.enemy || Combat.displayEnemy;
     if (p) {
-      setVitalBar("hero-hp-bar", "hero-hp-trail", (p.health / Math.max(1, p.maxHealth)) * 100, snap);
+      // пока висит окно поражения, герой лежит: полоска пустая, лечение покажем после «Встать»
+      const hp = Combat.downed ? 0 : p.health;
+      setVitalBar("hero-hp-bar", "hero-hp-trail", (hp / Math.max(1, p.maxHealth)) * 100, snap);
       setVitalBar("hero-en-bar", "hero-en-trail", (p.energy / Math.max(1, p.maxEnergy)) * 100, snap);
       const ht = document.getElementById("hero-hp-text");
-      if (ht) ht.textContent = `${Math.max(0, Math.ceil(p.health))} / ${p.maxHealth}`;
+      if (ht) ht.textContent = `${Math.max(0, Math.ceil(hp))} / ${p.maxHealth}`;
     }
     if (e) {
       const rd = Combat.raid && typeof Raid !== "undefined";
@@ -15342,7 +15385,11 @@ const BattleFX = {
   },
   async showDefeat() {
     Combat.showingResult = true;
+    Combat.downed = true;
+    this.syncBars(true);
+    await this.delay(450);
     await this.waitModal("defeat", "btn-defeat-continue");
+    Combat.downed = false;
   },
   async showHuntSummary() {
     const s = Combat.huntSession || { kills: 0, exp: 0, gold: 0, items: [], waves: 0, resources: {} };
@@ -24361,6 +24408,12 @@ const UI = {
     document.addEventListener("contextmenu", (e) => {
       if (e.target && e.target.closest && e.target.closest("img, button, svg")) e.preventDefault();
     });
+    document.querySelector("#modal-defeat .defeat-tips")?.addEventListener("click", (e) => {
+      const tip = e.target.closest("[data-defeat-go]");
+      if (!tip) return;
+      this._defeatGoto = tip.dataset.defeatGo;
+      document.getElementById("btn-defeat-continue")?.click();
+    });
     document.getElementById("gift-grid")?.addEventListener("click", (e) => {
       const cell = e.target.closest("[data-gift-day]");
       if (!cell) return;
@@ -25317,6 +25370,7 @@ const UI = {
 
   leaveCombatPage() {
     if (!this._combatPageOpen && !document.getElementById("view-combat")?.classList.contains("active")) {
+      if (this._defeatGoto) { const go = this._defeatGoto; this._defeatGoto = null; this.switchView(go); }
       this.renderAll();
       Game.save();
       this.offerLevelUp({ delay: 320 });
@@ -25324,8 +25378,9 @@ const UI = {
       if (typeof UpdateNotice !== "undefined") UpdateNotice.offer({ delay: 700 });
       return;
     }
-    const back = this._returnView || "home";
-    const sheet = this._returnSheet;
+    const back = this._defeatGoto || this._returnView || "home";
+    const sheet = this._defeatGoto ? false : this._returnSheet;
+    this._defeatGoto = null;
     this._combatPageOpen = false;
     this._returnView = null;
     this._returnSheet = false;
