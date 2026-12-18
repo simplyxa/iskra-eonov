@@ -35,6 +35,7 @@ import {
   accessIsBanned,
 } from "./admin.js";
 import { sanitizeTalents } from "./talents.js";
+import { startChangelogJob } from "./changelog.js";
 import { initWorldBossTables, handleWorldBoss, handleClock, createSqlStore } from "./world-boss.js";
 
 dotenv.config();
@@ -947,6 +948,7 @@ initDb()
       console.log(`Server running on port ${port}`, APP_VERSION.label);
     });
     scheduleVersionRefresh();
+    if (sql) startChangelogJob(sql);
   })
   .catch((err) => {
     console.error("Failed to init DB", err);
