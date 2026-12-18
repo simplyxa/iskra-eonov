@@ -1,0 +1,312 @@
+{
+ "nodes": {
+  "might_power": {
+   "max": 3,
+   "branch": "might"
+  },
+  "might_crit": {
+   "max": 3,
+   "branch": "might"
+  },
+  "might_haste": {
+   "max": 3,
+   "branch": "might"
+  },
+  "might_wound": {
+   "max": 2,
+   "branch": "might"
+  },
+  "might_predatory": {
+   "max": 1,
+   "branch": "might"
+  },
+  "might_rupture": {
+   "max": 1,
+   "branch": "might"
+  },
+  "might_onslaught": {
+   "max": 1,
+   "branch": "might"
+  },
+  "might_pierce": {
+   "max": 3,
+   "branch": "might"
+  },
+  "might_eye": {
+   "max": 3,
+   "branch": "might"
+  },
+  "might_bleedcrit": {
+   "max": 2,
+   "branch": "might"
+  },
+  "might_thirst": {
+   "max": 2,
+   "branch": "might"
+  },
+  "might_gash": {
+   "max": 2,
+   "branch": "might"
+  },
+  "might_execute": {
+   "max": 1,
+   "branch": "might"
+  },
+  "stout_vital": {
+   "max": 3,
+   "branch": "stout"
+  },
+  "stout_guard": {
+   "max": 3,
+   "branch": "stout"
+  },
+  "stout_dodge": {
+   "max": 3,
+   "branch": "stout"
+  },
+  "stout_iron": {
+   "max": 2,
+   "branch": "stout"
+  },
+  "stout_secondwind": {
+   "max": 1,
+   "branch": "stout"
+  },
+  "stout_barrier": {
+   "max": 1,
+   "branch": "stout"
+  },
+  "stout_stance": {
+   "max": 1,
+   "branch": "stout"
+  },
+  "stout_thorns": {
+   "max": 3,
+   "branch": "stout"
+  },
+  "stout_regen": {
+   "max": 3,
+   "branch": "stout"
+  },
+  "stout_laststand": {
+   "max": 2,
+   "branch": "stout"
+  },
+  "stout_aegis": {
+   "max": 2,
+   "branch": "stout"
+  },
+  "stout_hide": {
+   "max": 2,
+   "branch": "stout"
+  },
+  "stout_undying": {
+   "max": 1,
+   "branch": "stout"
+  },
+  "ether_will": {
+   "max": 3,
+   "branch": "ether"
+  },
+  "ether_pool": {
+   "max": 3,
+   "branch": "ether"
+  },
+  "ether_mend": {
+   "max": 2,
+   "branch": "ether"
+  },
+  "ether_duration": {
+   "max": 2,
+   "branch": "ether"
+  },
+  "ether_siphon": {
+   "max": 1,
+   "branch": "ether"
+  },
+  "ether_surge": {
+   "max": 1,
+   "branch": "ether"
+  },
+  "ether_nova": {
+   "max": 1,
+   "branch": "ether"
+  },
+  "ether_thrift": {
+   "max": 3,
+   "branch": "ether"
+  },
+  "ether_flow": {
+   "max": 3,
+   "branch": "ether"
+  },
+  "ether_plague": {
+   "max": 2,
+   "branch": "ether"
+  },
+  "ether_leech": {
+   "max": 2,
+   "branch": "ether"
+  },
+  "ether_spring": {
+   "max": 2,
+   "branch": "ether"
+  },
+  "ether_resonance": {
+   "max": 1,
+   "branch": "ether"
+  },
+  "hyb_bloodsteel": {
+   "max": 2,
+   "branch": "hybrid"
+  },
+  "hyb_storm": {
+   "max": 2,
+   "branch": "hybrid"
+  },
+  "hyb_warden": {
+   "max": 2,
+   "branch": "hybrid"
+  }
+ },
+ "classNodes": {
+  "guardian": [
+   {
+    "id": "guardian_c1",
+    "max": 3
+   },
+   {
+    "id": "guardian_c2",
+    "max": 2
+   },
+   {
+    "id": "guardian_c3",
+    "max": 2
+   },
+   {
+    "id": "guardian_c4",
+    "max": 2
+   },
+   {
+    "id": "guardian_c5",
+    "max": 1
+   }
+  ],
+  "star_priest": [
+   {
+    "id": "star_priest_c1",
+    "max": 3
+   },
+   {
+    "id": "star_priest_c2",
+    "max": 2
+   },
+   {
+    "id": "star_priest_c3",
+    "max": 2
+   },
+   {
+    "id": "star_priest_c4",
+    "max": 2
+   },
+   {
+    "id": "star_priest_c5",
+    "max": 1
+   }
+  ],
+  "void_herald": [
+   {
+    "id": "void_herald_c1",
+    "max": 3
+   },
+   {
+    "id": "void_herald_c2",
+    "max": 2
+   },
+   {
+    "id": "void_herald_c3",
+    "max": 2
+   },
+   {
+    "id": "void_herald_c4",
+    "max": 2
+   },
+   {
+    "id": "void_herald_c5",
+    "max": 1
+   }
+  ],
+  "dawn_blade": [
+   {
+    "id": "dawn_blade_c1",
+    "max": 3
+   },
+   {
+    "id": "dawn_blade_c2",
+    "max": 2
+   },
+   {
+    "id": "dawn_blade_c3",
+    "max": 2
+   },
+   {
+    "id": "dawn_blade_c4",
+    "max": 2
+   },
+   {
+    "id": "dawn_blade_c5",
+    "max": 1
+   }
+  ],
+  "ether_shadow": [
+   {
+    "id": "ether_shadow_c1",
+    "max": 3
+   },
+   {
+    "id": "ether_shadow_c2",
+    "max": 2
+   },
+   {
+    "id": "ether_shadow_c3",
+    "max": 2
+   },
+   {
+    "id": "ether_shadow_c4",
+    "max": 2
+   },
+   {
+    "id": "ether_shadow_c5",
+    "max": 1
+   }
+  ]
+ },
+ "mastery": {
+  "m_power": 25,
+  "m_life": 25,
+  "m_temper": 25,
+  "m_flow": 25
+ },
+ "treeActive": [
+  "might_rupture",
+  "might_onslaught",
+  "stout_barrier",
+  "stout_stance",
+  "ether_surge",
+  "ether_nova"
+ ],
+ "shop": [
+  "void_curse",
+  "second_breath",
+  "aeon_blade"
+ ],
+ "sets": 3,
+ "spentKeys": [
+  "might",
+  "stout",
+  "ether",
+  "cls",
+  "hybrid",
+  "mastery"
+ ]
+}

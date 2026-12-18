@@ -1,39 +1,19 @@
-export const TALENT_NODE_MAX = {
-  might_power: 3,
-  might_crit: 3,
-  might_haste: 3,
-  might_wound: 2,
-  might_predatory: 1,
-  might_rupture: 1,
-  might_onslaught: 1,
-  stout_vital: 3,
-  stout_guard: 3,
-  stout_dodge: 3,
-  stout_iron: 2,
-  stout_secondwind: 1,
-  stout_barrier: 1,
-  stout_stance: 1,
-  ether_will: 3,
-  ether_pool: 3,
-  ether_mend: 2,
-  ether_duration: 2,
-  ether_siphon: 1,
-  ether_surge: 1,
-  ether_nova: 1,
-};
+import fs from "node:fs";
+
+// Полный список узлов берётся из клиента: scripts/gen-talent-data.mjs пишет src/talent-data.json.
+const TALENT_DATA = JSON.parse(fs.readFileSync(new URL("./talent-data.json", import.meta.url), "utf8"));
+
+export const TALENT_NODE_MAX = Object.fromEntries(Object.entries(TALENT_DATA.nodes).map(([id, n]) => [id, n.max]));
 
 export const TALENT_NODE_IDS = new Set(Object.keys(TALENT_NODE_MAX));
 
-export const SHOP_SKILL_IDS = new Set(["void_curse", "second_breath", "aeon_blade"]);
+export const SHOP_SKILL_IDS = new Set(TALENT_DATA.shop);
 
-export const TREE_ACTIVE_IDS = new Set([
-  "might_rupture",
-  "might_onslaught",
-  "stout_barrier",
-  "stout_stance",
-  "ether_surge",
-  "ether_nova",
-]);
+export const TREE_ACTIVE_IDS = new Set(TALENT_DATA.treeActive);
+
+export const TALENT_MASTERY_MAX = { ...TALENT_DATA.mastery };
+export const TALENT_SET_COUNT = TALENT_DATA.sets;
+const SPENT_KEYS = TALENT_DATA.spentKeys;
 
 export const EQUIP_SLOT_COUNT = 4;
 
@@ -85,12 +65,55 @@ export function talentPointsEarned(level) {
   return (lv - 1) + Math.floor(lv / 5);
 }
 
+function emptySpent() {
+  return Object.fromEntries(SPENT_KEYS.map((k) => [k, 0]));
+}
+
+// узел героя: ветки, сплетения и узлы его класса
+function nodeInfo(id, classId) {
+  const n = TALENT_DATA.nodes[id];
+  if (n) return { max: n.max, branch: n.branch };
+  const cls = (TALENT_DATA.classNodes[classId] || []).find((x) => x.id === id);
+  return cls ? { max: cls.max, branch: "cls" } : null;
+}
+
+// чистит узлы и мастерство; возвращает очищенное и сколько очков потрачено по веткам
+function cleanTree(rawNodes, rawMastery, classId) {
+  const nodes = {};
+  const mastery = {};
+  const spent = emptySpent();
+  let total = 0;
+  const srcN = rawNodes && typeof rawNodes === "object" && !Array.isArray(rawNodes) ? rawNodes : {};
+  for (const [id, rank] of Object.entries(srcN)) {
+    const info = nodeInfo(id, classId);
+    if (!info) continue;
+    const r = clampInt(rank, 0, info.max, 0);
+    if (r < 1) continue;
+    nodes[id] = r;
+    spent[info.branch] += r;
+    total += r;
+  }
+  const srcM = rawMastery && typeof rawMastery === "object" && !Array.isArray(rawMastery) ? rawMastery : {};
+  for (const [id, rank] of Object.entries(srcM)) {
+    if (!(id in TALENT_MASTERY_MAX)) continue;
+    const r = clampInt(rank, 0, TALENT_MASTERY_MAX[id], 0);
+    if (r < 1) continue;
+    mastery[id] = r;
+    spent.mastery += r;
+    total += r;
+  }
+  return { nodes, mastery, spent, total };
+}
+
 export function emptyTalents() {
   return {
     points: 0,
     earned: 0,
-    spent: { might: 0, stout: 0, ether: 0 },
+    spent: emptySpent(),
     nodes: {},
+    mastery: {},
+    sets: [],
+    activeSet: 0,
     equipped: [null, null, null, null],
     respecs: 0,
     shopSkills: [],
@@ -117,11 +140,6 @@ export function sanitizeSkillLevels(raw) {
     out[id] = n;
   }
   return out;
-}
-
-function branchOf(id) {
-  const prefix = String(id).split("_")[0];
-  return prefix === "might" || prefix === "stout" || prefix === "ether" ? prefix : null;
 }
 
 function clampInt(value, min, max, fallback = 0) {
@@ -203,31 +221,26 @@ export function sanitizeTalents(data) {
     : {};
   const out = emptyTalents();
   const earned = talentPointsEarned(player.level);
-  const rawNodes = src.nodes && typeof src.nodes === "object" && !Array.isArray(src.nodes) ? src.nodes : {};
-  const nodes = {};
-  const spent = { might: 0, stout: 0, ether: 0 };
-  let spentTotal = 0;
-  for (const [id, rank] of Object.entries(rawNodes)) {
-    if (!TALENT_NODE_IDS.has(id)) continue;
-    const max = TALENT_NODE_MAX[id] || 1;
-    const r = clampInt(rank, 0, max, 0);
-    if (r < 1) continue;
-    const branch = branchOf(id);
-    if (!branch) continue;
-    nodes[id] = r;
-    spent[branch] += r;
-    spentTotal += r;
-  }
+  const tree = cleanTree(src.nodes, src.mastery, player.classId);
   out.earned = earned;
-  if (spentTotal > earned) {
-    out.nodes = {};
-    out.spent = { might: 0, stout: 0, ether: 0 };
+  if (tree.total > earned) {
     out.points = earned;
   } else {
-    out.nodes = nodes;
-    out.spent = spent;
-    out.points = earned - spentTotal;
+    out.nodes = tree.nodes;
+    out.mastery = tree.mastery;
+    out.spent = tree.spent;
+    out.points = earned - tree.total;
   }
+  // запасные наборы талантов: свой расклад узлов, мастерства и умений
+  out.activeSet = clampInt(src.activeSet, 0, Math.max(0, TALENT_SET_COUNT - 1), 0);
+  const rawSets = Array.isArray(src.sets) ? src.sets.slice(0, TALENT_SET_COUNT) : [];
+  out.sets = rawSets.map((set) => {
+    if (!set || typeof set !== "object" || Array.isArray(set)) return null;
+    const t = cleanTree(set.nodes, set.mastery, player.classId);
+    if (t.total > earned) return null;
+    const eq = Array.isArray(set.equipped) ? set.equipped.filter((id) => id === null || typeof id === "string").slice(0, EQUIP_SLOT_COUNT) : [];
+    return { nodes: t.nodes, mastery: t.mastery, equipped: eq };
+  });
   const shop = Array.isArray(src.shopSkills)
     ? [...new Set(src.shopSkills.filter((id) => typeof id === "string" && SHOP_SKILL_IDS.has(id)))]
     : [];
