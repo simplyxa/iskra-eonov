@@ -250,3 +250,27 @@ if (failed) {
   process.exit(1);
 }
 console.log("\nall admin tests passed");
+
+// таланты новых ярусов, класса, сплетений, мастерство и наборы не теряются при сохранении на сервер
+{
+  const full = sanitizeTalents({
+    player: {
+      classId: "guardian", rank: "Искра", level: 40,
+      talents: {
+        loadoutV: 1,
+        nodes: { might_power: 3, might_pierce: 2, stout_aegis: 1, guardian_c1: 3, void_herald_c1: 3, hyb_storm: 1 },
+        mastery: { m_power: 4, fake: 3 },
+        activeSet: 1,
+        sets: [{ nodes: { ether_will: 2, guardian_c2: 1 }, mastery: { m_life: 2 }, equipped: ["chrono_shield", null] }, null],
+        equipped: ["chrono_shield"],
+      },
+    },
+  });
+  const t = full.player.talents;
+  check("sanitize keeps extended, class and hybrid nodes", t.nodes.might_pierce === 2 && t.nodes.stout_aegis === 1 && t.nodes.guardian_c1 === 3 && t.nodes.hyb_storm === 1);
+  check("sanitize drops other class nodes", !("void_herald_c1" in t.nodes));
+  check("sanitize keeps mastery and counts it", t.mastery.m_power === 4 && !("fake" in t.mastery) && t.spent.mastery === 4 && t.spent.cls === 3 && t.spent.hybrid === 1);
+  check("sanitize keeps talent sets", t.activeSet === 1 && t.sets[0] && t.sets[0].nodes.ether_will === 2 && t.sets[0].nodes.guardian_c2 === 1 && t.sets[0].mastery.m_life === 2 && t.sets[1] === null);
+  const spentAll = 3 + 2 + 1 + 3 + 1 + 4;
+  check("sanitize points include all branches", t.points === talentPointsEarned(40) - spentAll);
+}
