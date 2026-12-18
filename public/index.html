@@ -17796,11 +17796,15 @@ const JEWEL_DRILLS = [
   { id: "jw_drill_1", name: "Медное сверло", lvl: 6, gold: 120, mat: 2, ether: 0, sec: 300, xp: 12, chance: 1 },
   { id: "jw_drill_2", name: "Стальное сверло", lvl: 8, gold: 350, mat: 4, ether: 5, sec: 900, xp: 22, chance: 0.85 },
   { id: "jw_drill_3", name: "Алмазное сверло", lvl: 11, gold: 900, mat: 6, ether: 15, sec: 1800, xp: 40, chance: 0.65 },
-  { id: "jw_drill_4", name: "Эфирное сверло", lvl: 14, gold: 2200, mat: 10, ether: 40, sec: 3600, xp: 70, chance: 0.45 }
+  { id: "jw_drill_4", name: "Эфирное сверло", lvl: 14, gold: 2200, mat: 10, ether: 40, sec: 3600, xp: 70, chance: 0.45 },
+  { id: "jw_drill_5", name: "Звёздное сверло", lvl: 15, gold: 5000, mat: 14, ether: 90, sec: 7200, xp: 110, chance: 0.3 }
 ];
+// все гнёзда сверлятся по очереди; N-е гнездо открывается с уровня героя
+const JEWEL_SOCKET_MAX = 5;
+const JEWEL_SOCKET_HERO_LVL = [10, 15, 20, 25, 30];
 JEWEL_DRILLS.forEach((d, i) => {
   ITEMS[d.id] = { id: d.id, name: d.name, tool: true, type: "resource", stackable: true,
-    description: "Инструмент ювелира. Сверлит лишнее гнездо в вещи, у которой " + (i === 0 ? "гнёзд нет" : "уже " + i + " " + (i === 1 ? "гнездо" : "гнезда")) + ". Удача: " + Math.round(d.chance * 100) + "%, при неудаче сверло ломается." };
+    description: "Инструмент ювелира. Сверлит " + (i + 1) + "-е гнездо в вещи (нужен " + JEWEL_SOCKET_HERO_LVL[i] + " уровень героя). Удача: " + Math.round(d.chance * 100) + "%, при неудаче сверло ломается." };
 });
 const JEWEL_AMULET_PL = { rare: "Редкие", epic: "Эпические", legendary: "Легендарные" };
 const JEWEL_AMULET = {
@@ -17982,7 +17986,7 @@ const Jeweler = {
       const b = Hunt.bonusFor("amulet", j.rarity, j.level);
       Object.keys(b).forEach((k) => { b[k] = k === "crit" ? Math.round(b[k] * 1.1 * 1000) / 1000 : Math.round(b[k] * 1.1); });
       const n = GEM_SOCKETS[j.rarity];
-      GameState.itemCatalog[id] = { s: "amulet", r: j.rarity, l: j.level, b, p: 0, z: j.zoneId, c: 2, j: Array(n).fill(gemId(j.type, j.grade)) };
+      GameState.itemCatalog[id] = { s: "amulet", r: j.rarity, l: j.level, b, p: 0, z: j.zoneId, c: 2, d: n, j: Array(n).fill(gemId(j.type, j.grade)) };
       Game.addItem(id, 1);
       xp = JEWEL_AMULET[j.rarity].xp;
       msg = "Готов амулет «" + Game.itemDef(id).name + "».";
@@ -18007,7 +18011,7 @@ const Jeweler = {
 
   sockets(rec) {
     if (!rec || !rec.s || rec.base) return 0;
-    return (GEM_SOCKETS[rec.r || "common"] || 0) + (rec.h ? 1 : 0);
+    return Math.max(0, Math.min(JEWEL_SOCKET_MAX, Math.floor(Number(rec.d) || 0)));
   },
 
   slots(rec) {
@@ -18089,7 +18093,10 @@ const Jeweler = {
   canDrill(itemId) {
     const rec = this.rec(itemId);
     if (!rec) return { ok: false, message: "В эту вещь не сверлят." };
-    if (rec.h) return { ok: false, message: "Лишнее гнездо уже просверлено." };
+    const n = this.sockets(rec);
+    if (n >= JEWEL_SOCKET_MAX) return { ok: false, message: "Больше гнёзд не бывает: их уже " + JEWEL_SOCKET_MAX + "." };
+    const heroNeed = JEWEL_SOCKET_HERO_LVL[n];
+    if ((GameState.player?.level || 1) < heroNeed) return { ok: false, heroLock: heroNeed, message: (n + 1) + "-е гнездо можно сверлить с " + heroNeed + " уровня героя." };
     if (this.level() < JEWEL_DRILL_LEVEL) return { ok: false, message: "Сверление откроется на " + JEWEL_DRILL_LEVEL + " уровне ювелира." };
     const d = this.drillFor(rec);
     if (!d) return { ok: false, message: "В эту вещь больше не просверлить." };
@@ -18143,7 +18150,7 @@ const Jeweler = {
       Game.save();
       return { success: false, message: d.name + " сломалось, вещь цела. Попробуйте новым сверлом." + note };
     }
-    rec.h = 1;
+    rec.d = this.sockets(rec) + 1;
     const note = this.gainXp(15 + JEWEL_DRILLS.indexOf(d) * 10);
     this.refresh(itemId);
     return { success: true, message: "Просверлено новое гнездо." + note };
@@ -18165,7 +18172,7 @@ const Jeweler = {
     });
     return out.filter(({ id }) => {
       const r = this.rec(id);
-      return this.sockets(r) > 0 || (!r.h && this.level() >= JEWEL_DRILL_LEVEL);
+      return this.sockets(r) > 0 || this.level() >= JEWEL_DRILL_LEVEL;
     });
   },
 
@@ -19805,7 +19812,7 @@ const Game = {
     };
 
     GameState.currentLocation = "start_plaza";
-    GameState.flags = { defeated: {} };
+    GameState.flags = { defeated: {}, sock5: 1 };
     GameState.gameStarted = true;
     GameState.etherit = 0;
     GameState.playTimeMs = 0;
@@ -20811,6 +20818,13 @@ const Game = {
     GameState.staminaMax = data.staminaMax;
     GameState.staminaAt = data.staminaAt;
     GameState.itemCatalog = data.itemCatalog && typeof data.itemCatalog === "object" ? data.itemCatalog : {};
+    // гнёзда теперь только сверлом: старым вещам записываем, сколько гнёзд у них уже было
+    if (!GameState.flags.sock5) {
+      Object.values(GameState.itemCatalog).forEach((r) => {
+        if (r && r.s && !r.base && typeof r.d !== "number") r.d = Math.min(5, (GEM_SOCKETS[r.r || "common"] || 0) + (r.h ? 1 : 0));
+      });
+      GameState.flags.sock5 = 1;
+    }
     GameState.levelUpPending = data.levelUpPending && typeof data.levelUpPending === "object" ? data.levelUpPending : null;
     GameState.dailies = data.dailies && typeof data.dailies === "object" ? data.dailies : null;
     GameState.dungeons = data.dungeons && typeof data.dungeons === "object" ? data.dungeons : {};
@@ -26379,7 +26393,7 @@ const UI = {
       body += `<p class="rest-note">Огранка: в тусклый ${GEM_CUT_GOLD[1]} зол., в чистый ${GEM_CUT_GOLD[2]}, в безупречный ${GEM_CUT_GOLD[3]} и ${GEM_CUT_ETHER[3]} эфирит, в сияющий ${GEM_CUT_GOLD[4]} и ${GEM_CUT_ETHER[4]} эфирита.</p>`;
     } else if (J.tab === "sockets") {
       const list = J.gearList();
-      body = `<p class="rest-note">Лишнее гнездо сверлят свёрлами из вкладки «Свёрла». Вставить камень бесплатно. Вынуть с сохранением камня стоит золото (скидка ${Math.round(J.removeDiscount() * 100)}% за уровень ювелира), разбить камень бесплатно. Три камня одного вида в вещи дают резонанс.</p>`;
+      body = `<p class="rest-note">Гнёзда сверлят свёрлами из вкладки «Свёрла»: 1-е с ${JEWEL_SOCKET_HERO_LVL[0]} ур. героя, дальше каждые 5 уровней, всего до ${JEWEL_SOCKET_MAX}. Вставить камень бесплатно. Вынуть с сохранением камня стоит золото (скидка ${Math.round(J.removeDiscount() * 100)}% за уровень ювелира), разбить камень бесплатно. Три камня одного вида в вещи дают резонанс.</p>`;
       body += list.length ? list.map(({ id, worn }) => {
         const def = Game.itemDef(id);
         const rec = J.rec(id);
@@ -26391,7 +26405,7 @@ const UI = {
         }).join("");
         const dNeed = J.drillFor(rec);
         const dChk = J.canDrill(id);
-        const drill = !rec.h && dNeed ? `<button type="button" class="jw-drill" data-jw-drill="${esc(id)}" ${dChk.ok ? "" : "disabled"}>${st.lvl < JEWEL_DRILL_LEVEL ? "Сверление с " + JEWEL_DRILL_LEVEL + " ур."
+        const drill = dNeed ? `<button type="button" class="jw-drill" data-jw-drill="${esc(id)}" ${dChk.ok ? "" : "disabled"}>${st.lvl < JEWEL_DRILL_LEVEL ? "Сверление с " + JEWEL_DRILL_LEVEL + " ур. ювелира" : dChk.heroLock ? "Гнездо " + (J.sockets(rec) + 1) + " · с " + dChk.heroLock + " ур. героя"
           : `<img alt="" src="${Art.file("item", dNeed.id)}" onerror="this.remove()">Сверлить · ${esc(dNeed.name.toLowerCase())} ${J.have(dNeed.id)}/1 · ${Math.round(dNeed.chance * 100)}%`}</button>` : "";
         let picker = "";
         if (J.pick && J.pick.id === id) {
@@ -26413,16 +26427,16 @@ const UI = {
           <div class="jw-sockets">${sockets || '<span class="rest-note">Гнёзд нет</span>'}${drill}</div>
           ${picker}
         </div>`;
-      }).join("") : `<p class="empty">Нет снаряжения с гнёздами. Гнёзда есть у необычных вещей и лучше.</p>`;
+      }).join("") : `<p class="empty">Нет снаряжения с гнёздами. Гнёзда сверлит ювелир с ${JEWEL_DRILL_LEVEL} уровня.</p>`;
     } else if (J.tab === "drills") {
-      body = `<p class="rest-note">Свёрла нужны, чтобы просверлить в вещи лишнее гнездо (одно на вещь). Чем больше гнёзд у вещи уже есть, тем крепче нужно сверло и тем меньше удача. Если не повезёт, сверло ломается, а вещь остаётся целой.</p>`;
+      body = `<p class="rest-note">Гнёзда в вещах появляются только сверлом, по одному, до ${JEWEL_SOCKET_MAX}. Каждое следующее гнездо требует сверло крепче, удача ниже, а открывается оно с уровня героя: ${JEWEL_SOCKET_HERO_LVL.map((l, i) => (i + 1) + "-е с " + l).join(", ")}. Если не повезёт, сверло ломается, а вещь остаётся целой.</p>`;
       body += JEWEL_DRILLS.map((d, i) => {
         const c = J.drillCost(i);
         const chk = J.canMakeDrill(i);
         const locked = st.lvl < d.lvl;
         return `<div class="jw-dcard t${i + 1}${locked ? " is-locked" : ""}">
           <div class="jw-dtop"><img class="jw-dimg" alt="" src="${Art.file("item", d.id)}" onerror="this.classList.add('art-failed')">
-            <div class="jw-dmeta"><b>${esc(d.name)}</b><span>для вещей с ${i} ${i === 1 ? "гнездом" : "гнёздами"} → ${i + 1}</span><span>удача ${Math.round(d.chance * 100)}% · у вас ${J.have(d.id)}</span></div></div>
+            <div class="jw-dmeta"><b>${esc(d.name)}</b><span>${i + 1}-е гнездо · с ${JEWEL_SOCKET_HERO_LVL[i]} ур. героя</span><span>удача ${Math.round(d.chance * 100)}% · у вас ${J.have(d.id)}</span></div></div>
           <div class="jw-dcost">${c.gold} зол.${c.ether ? " · " + c.ether + " эф." : ""} · ${c.matId ? this.forgeNeedHtml(c.matId, c.matN) : ""} · ${Forge.fmtTime(c.sec)}</div>
           ${locked ? `<p class="rest-note">Откроется на ${d.lvl} уровне ювелира.</p>` : `<button type="button" class="forge-act" data-jw-mkdrill="${i}" ${chk.ok ? "" : "disabled"}>Сделать</button>${chk.ok ? "" : `<p class="rest-note">${esc(chk.message)}</p>`}`}
         </div>`;
