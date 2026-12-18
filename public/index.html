@@ -2689,6 +2689,8 @@ html.reduce-motion .bag-alert { animation: none; }
   padding: 1px 8px calc(4px + var(--sa-bottom, env(safe-area-inset-bottom, 0px)));
   user-select: none;
 }
+.title-legal { margin: .3rem 0 0; text-align: center; font-size: 11px; line-height: 1.7; color: var(--text-muted); opacity: .8; }
+.title-legal a { color: inherit; }
 #screen-title .game-version-text,
 #screen-create .game-version-text {
   margin-top: auto;
@@ -2741,6 +2743,9 @@ html.reduce-motion .bag-alert { animation: none; }
 #modal-settings .admin-preview-box .account-note { font-size: .72rem; }
 #modal-settings .admin-preview-box select { max-width: 52%; padding: .35rem .5rem; border-radius: 8px; border: 1px solid rgba(255,255,255,.14); background: #0a0f10; color: #dbe3e4; font-size: 14px; }
 #modal-settings .admin-preview-box .setting-row { display: flex; align-items: center; justify-content: space-between; gap: .6rem; font-size: .82rem; margin: .3rem 0; }
+.st-legal { display: grid; gap: .35rem; }
+.st-legal a { font-size: .82rem; color: #9fd8cf; text-decoration: none; }
+.st-legal span { font-size: .68rem; color: #6f7b7d; }
 .st-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: .2rem; }
 .st-rnote { margin: .1rem 0 0; font-size: .7rem; color: #8b9799; }
 .st-hint { margin: .2rem 0 0; text-align: center; font-size: .66rem; color: #6f7b7d; }
@@ -6198,6 +6203,7 @@ html.reduce-motion .cs-on-dot::after { animation: none; opacity: 0; }
       <button type="button" id="btn-title-auth" class="btn-quiet" style="margin-top:0.6rem;">Войти в аккаунт</button>
     </div>
     <p class="game-version-text" aria-label="Версия игры">__GAME_LABEL__</p>
+    <p class="title-legal">© 2026 Skyumbra · 18+<br><a href="/terms" target="_blank" rel="noopener">Соглашение</a> | <a href="/privacy" target="_blank" rel="noopener">Политика конфиденциальности</a> | <a href="/contacts" target="_blank" rel="noopener">Контакты</a></p>
   </div>
 
   <!-- ===== Создание персонажа ===== -->
@@ -6843,6 +6849,18 @@ html.reduce-motion .cs-on-dot::after { animation: none; opacity: 0; }
           <span>Меньше анимаций</span>
           <button type="button" id="btn-reduce-motion" class="st-switch" aria-pressed="false">Выкл.</button>
         </div>
+        <div class="st-row">
+          <span>Скрывать мат в чате</span>
+          <button type="button" id="btn-hide-mat" class="st-switch" aria-pressed="true">Вкл.</button>
+        </div>
+      </section>
+
+      <section class="st-sec st-legal">
+        <div class="st-sec-t">О игре</div>
+        <a href="/terms" target="_blank" rel="noopener">Пользовательское соглашение</a>
+        <a href="/privacy" target="_blank" rel="noopener">Политика конфиденциальности</a>
+        <a href="/contacts" target="_blank" rel="noopener">Контакты · support@skyumbra.com</a>
+        <span>© 2026 Skyumbra · 18+</span>
       </section>
 
       <div class="admin-preview-box st-sec" id="admin-boss-preview" hidden>
@@ -21160,7 +21178,18 @@ const Game = {
 };
 
 const PREFS_KEY = "aeonira_prefs";
+// Мат в чате разрешён (игра 18+). Пока включено «Скрывать мат», такие слова закрываются звёздочками.
+const MAT_ROOTS = ["хуй", "хуя", "хуе", "хуё", "хуи", "пизд", "ебан", "ебат", "ебал", "ебло", "ебуч", "уеб", "долбоеб", "блят", "бляд", "сука", "суки", "сучк", "мудак", "мудил", "гондон", "залуп", "шлюх", "fuck", "shit", "bitch", "cunt"];
+function maskMat(text) {
+  if (typeof Prefs !== "undefined" && !Prefs.hideMat) return String(text || "");
+  return String(text || "").replace(/[^\s]+/g, (w) => {
+    const flat = w.toLowerCase().replace(/ё/g, "е").replace(/[^a-zа-я]/g, "");
+    return MAT_ROOTS.some((r) => flat.includes(r.replace(/ё/g, "е"))) ? w.replace(/[^\s]/g, "*") : w;
+  });
+}
+
 const Prefs = {
+  hideMat: true,
   reducedMotion: false,
   userSet: false,
   // Параллакс от датчика. На iPhone включается только вручную: система спрашивает
@@ -21181,6 +21210,7 @@ const Prefs = {
         this.reducedMotion = prefers;
       }
       // наклон телефона убран из игры: датчик больше не используется
+      if (typeof d.hideMat === "boolean") this.hideMat = d.hideMat;
     } catch {
       this.reducedMotion = prefers;
     }
@@ -21191,6 +21221,7 @@ const Prefs = {
     const d = {};
     if (this.userSet) d.reducedMotion = this.reducedMotion;
     if (this.tiltSet) d.tilt = this.tilt;
+    d.hideMat = this.hideMat;
     try { localStorage.setItem(PREFS_KEY, JSON.stringify(d)); } catch {}
   },
   setReducedMotion(on) {
@@ -21199,6 +21230,12 @@ const Prefs = {
     this.save();
     this.syncUI();
     if (typeof HomeScene !== "undefined") HomeScene.onPrefs();
+  },
+  setHideMat(on) {
+    this.hideMat = !!on;
+    this.save();
+    this.syncUI();
+    if (typeof ChatSheet !== "undefined" && ChatSheet.paint) try { ChatSheet.paint(); } catch { /* */ }
   },
   setTilt(on) {
     this.tilt = !!on;
@@ -21214,6 +21251,8 @@ const Prefs = {
     const btn = document.getElementById("btn-reduce-motion");
     if (btn) { btn.textContent = this.reducedMotion ? "Вкл." : "Выкл."; btn.setAttribute("aria-pressed", this.reducedMotion ? "true" : "false"); }
     document.documentElement.classList.toggle("reduce-motion", this.reducedMotion);
+    const mb = document.getElementById("btn-hide-mat");
+    if (mb) { mb.textContent = this.hideMat ? "Вкл." : "Выкл."; mb.setAttribute("aria-pressed", this.hideMat ? "true" : "false"); }
   }
 };
 
@@ -22019,7 +22058,7 @@ const ChatSheet = {
     form.style.display = "";
     const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 50 || !box.childElementCount;
     box.innerHTML = d.msgs.length
-      ? d.msgs.map((c) => '<div class="m' + (c.mine ? " mine" : "") + '">' + Avatars.html(c.avatar, "", c.frame) + '<div class="mb"><b>' + this.esc(c.name) + ":</b> " + this.esc(c.text) + (c.mine ? "" : '<button type="button" data-report="' + c.id + '" title="Пожаловаться">⚑</button>') + "</div></div>").join("")
+      ? d.msgs.map((c) => '<div class="m' + (c.mine ? " mine" : "") + '">' + Avatars.html(c.avatar, "", c.frame) + '<div class="mb"><b>' + this.esc(c.name) + ":</b> " + this.esc(maskMat(c.text)) + (c.mine ? "" : '<button type="button" data-report="' + c.id + '" title="Пожаловаться">⚑</button>') + "</div></div>").join("")
       : '<div class="cs-empty">Пока тихо. Напишите первым.</div>';
     if (atEnd) box.scrollTop = box.scrollHeight;
   },
@@ -24732,6 +24771,7 @@ const UI = {
     document.getElementById("btn-reduce-motion")?.addEventListener("click", () => {
       Prefs.setReducedMotion(!Prefs.reducedMotion);
     });
+    document.getElementById("btn-hide-mat")?.addEventListener("click", () => Prefs.setHideMat(!Prefs.hideMat));
     document.getElementById("st-speed")?.addEventListener("click", (e) => {
       const b = e.target.closest("[data-speed]");
       if (b) { Sound.setTextSpeed(b.dataset.speed); Sound.syncUI(); }

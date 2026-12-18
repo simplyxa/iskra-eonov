@@ -11,14 +11,15 @@ ok(!r.ok && r.error === "too_fast", "rate limit");
 r = await postWorldChat(store, { playerId: id(1), text: "снова", now: new Date(t.getTime() + 4000) });
 ok(r.ok, "post after gap");
 r = await postWorldChat(store, { playerId: id(2), text: "ты пиздец", now: t });
-ok(r.ok, "post with bad word is masked, not blocked");
+ok(r.ok, "post with mat is allowed");
 r = await postWorldChat(store, { playerId: id(99), text: "x", now: t });
 ok(!r.ok && r.error === "unknown_player", "unknown player");
 r = await postWorldChat(store, { playerId: id(3), text: "   ", now: t });
 ok(!r.ok && r.error === "empty", "empty rejected");
 let c = await getWorldChat(store, { playerId: id(1), since: 0 });
 ok(c.messages.length === 3 && c.messages[0].text === "Привет, мир!" && c.messages[0].mine && !c.messages[2].mine, "list with mine flag");
-ok(c.messages[2].text.includes("*") && !c.messages[2].text.includes("п"), "bad word masked");
+ok(c.messages[2].text === "ты пиздец", "mat kept (players hide it on their side)");
+{ const { chatText } = await import("../src/pantheon.js"); ok(chatText("ты пидор") === "** *****" && chatText("ну сука") === "ну сука", "slurs masked, mat kept"); }
 const target = c.messages[0].id;
 c = await getWorldChat(store, { playerId: id(1), since: target });
 ok(c.messages.length === 2, "since filter");

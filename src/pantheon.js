@@ -47,6 +47,17 @@ function squash(text) {
   return normalizeName(text).replace(/[^a-zа-я0-9]/g, "");
 }
 
+// В чатах мат разрешён (игра 18+, у игрока есть переключатель «Скрывать мат»), а оскорбления групп — нет.
+const SLURS = ["пидор", "пидар", "нацист", "nigger", "faggot"];
+export function hasSlurs(text) {
+  const flat = squash(text);
+  return SLURS.some((w) => flat.includes(w));
+}
+// текст для чата: мат остаётся, оскорбления групп закрываются звёздочками
+export function chatText(clean) {
+  return hasSlurs(clean) ? clean.replace(/\S/g, "*") : clean;
+}
+
 export function hasBadWords(text) {
   const flat = squash(text);
   return BAD_WORDS.some((w) => flat.includes(w));
@@ -785,7 +796,7 @@ export async function postChat(store, { playerId, text, now }) {
   if (!clean) return fail(400, "empty");
   const last = store.chatLast.get(playerId) || 0;
   if (t.getTime() - last < PANTHEON.chatGapMs) return fail(429, "too_fast");
-  const shown = hasBadWords(clean) ? clean.replace(/\S/g, "*") : clean;
+  const shown = chatText(clean);
   store.chatLast.set(playerId, t.getTime());
   const row = await store.addChat({ pantheonId: me.pantheonId, playerId, name: me.name, text: shown });
   return { ok: true, id: row.id };
