@@ -17,7 +17,7 @@ const SPENT_KEYS = TALENT_DATA.spentKeys;
 
 export const EQUIP_SLOT_COUNT = 4;
 
-export const RANK_NAMES = ["Искра", "Уголь", "Пламя", "Маяк", "Созвездие"];
+export const RANK_NAMES = ["Искра", "Уголь", "Пламя", "Маяк", "Созвездие", "Звезда", "Солнце", "Эон", "Вечность", "Абсолют"];
 
 export const CLASS_SKILL_IDS = {
   guardian: ["chrono_shield", "time_strike", "flow_slow"],
