@@ -2713,7 +2713,8 @@ html.reduce-motion .bag-alert { animation: none; }
 .st-lbl i { font-style: normal; font-size: .7rem; color: #7f8b8d; margin-left: 4px; }
 .st-wide { width: 100%; margin-top: .45rem; }
 .st-acc { display: flex; align-items: center; gap: .6rem; }
-.st-acc-ava { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 1.1rem; color: #f0d48a; background: radial-gradient(circle at 35% 30%, #3a3018, #15120a); box-shadow: 0 0 0 1px rgba(240,212,138,.5), 0 0 12px rgba(240,212,138,.2); flex-shrink: 0; }
+.st-acc-ava { display: grid; place-items: center; flex-shrink: 0; padding: 4px; }
+.ava.ava-st { --ava: 46px; }
 .st-acc-txt { display: grid; min-width: 0; flex: 1; }
 .st-acc-txt strong { font-size: 1rem; color: #f0d48a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .st-acc-txt span { font-size: .72rem; color: #8b9799; }
@@ -4473,6 +4474,19 @@ html.reduce-motion .pf-frame { animation: none !important; }
 .st-k { font-size: 0.7rem; color: #8b9799; }
 .st-v { font-size: 1.05rem; font-weight: 700; color: #e8eef0; line-height: 1.2; }
 .st-v .bonus { color: var(--green); font-size: 0.74rem; font-weight: 600; }
+.jw-dcard { margin: .5rem 0; padding: .6rem .65rem; border-radius: 12px; border: 1px solid rgba(201,164,100,.3); background: linear-gradient(170deg, rgba(40,32,20,.6), rgba(10,10,12,.9)); }
+.jw-dcard.t2 { border-color: rgba(190,205,215,.35); }
+.jw-dcard.t3 { border-color: rgba(120,200,255,.4); }
+.jw-dcard.t4 { border-color: rgba(79,224,214,.5); box-shadow: 0 0 12px rgba(79,224,214,.15); }
+.jw-dcard.is-locked { opacity: .55; }
+.jw-dtop { display: flex; align-items: center; gap: .6rem; }
+.jw-dimg { width: 48px; height: 48px; border-radius: 10px; object-fit: cover; flex-shrink: 0; background: #0b0f11; }
+.jw-dmeta { display: grid; min-width: 0; }
+.jw-dmeta b { font-size: .88rem; color: #f0d48a; }
+.jw-dmeta span { font-size: .7rem; color: #9aa6a8; }
+.jw-dcost { margin: .45rem 0 .4rem; font-size: .74rem; color: #c9d2d4; }
+.jw-dcard .forge-act { width: 100%; }
+.jw-drill img { width: 18px; height: 18px; border-radius: 4px; vertical-align: -4px; margin-right: 4px; }
 .fc-cmp { margin: .55rem 0 .2rem; padding: .55rem .6rem; border-radius: 12px; background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.07); }
 .fc-cmp .bs-stats { margin: .2rem 0; }
 .fc-cmp .bs-verdict { margin: .35rem 0 0; }
@@ -6731,7 +6745,7 @@ html.reduce-motion .cs-on-dot::after { animation: none; opacity: 0; }
         </div>
         <div id="account-user" hidden>
           <div class="st-acc">
-            <div class="st-acc-ava" aria-hidden="true">✦</div>
+            <div class="st-acc-ava" id="st-acc-ava" aria-hidden="true"></div>
             <div class="st-acc-txt">
               <strong class="account-login" id="account-hero-name"></strong>
               <span>аккаунт <b id="account-login"></b></span>
@@ -7214,6 +7228,11 @@ const Account = {
     const guestName = document.getElementById("guest-hero-name");
     if (guestName) guestName.textContent = hero;
     if (guestRow) guestRow.hidden = !(!logged && hero);
+    const stAva = document.getElementById("st-acc-ava");
+    if (stAva && typeof Avatars !== "undefined") {
+      const pl = GameState.player;
+      stAva.innerHTML = pl ? Avatars.html(Avatars.mine(), "ava-st", pl.frame || "base") : "";
+    }
     const rename = document.getElementById("hero-rename-box");
     if (rename) rename.hidden = !hero;
     const input = document.getElementById("hero-name-input");
@@ -13252,7 +13271,7 @@ const Hunt = {
       const def = Game.itemDef(id);
       if (!def || !(inv[id] > 0)) return;
       if (def.slot) n += Math.max(0, Math.trunc(Number(inv[id]) || 0));
-      else if (def.type === "resource" && !def.forgeMat && !def.altar) n += 1;
+      else if (def.type === "resource" && !def.forgeMat && !def.altar && !def.tool) n += 1;
     });
     return n;
   },
@@ -17772,7 +17791,17 @@ const GEM_CUT_XP = [0, 5, 12, 30, 60];
 const GEM_SOCKETS = { common: 0, uncommon: 1, rare: 1, epic: 2, legendary: 3, mythic: 3 };
 const JEWEL_MAX_LEVEL = 15;
 const JEWEL_DRILL_LEVEL = 6;
-const JEWEL_DRILL_ETHER = 10;
+// свёрла ювелир делает сам; какое нужно, зависит от того, сколько гнёзд уже есть у вещи
+const JEWEL_DRILLS = [
+  { id: "jw_drill_1", name: "Медное сверло", lvl: 6, gold: 120, mat: 2, ether: 0, sec: 300, xp: 12, chance: 1 },
+  { id: "jw_drill_2", name: "Стальное сверло", lvl: 8, gold: 350, mat: 4, ether: 5, sec: 900, xp: 22, chance: 0.85 },
+  { id: "jw_drill_3", name: "Алмазное сверло", lvl: 11, gold: 900, mat: 6, ether: 15, sec: 1800, xp: 40, chance: 0.65 },
+  { id: "jw_drill_4", name: "Эфирное сверло", lvl: 14, gold: 2200, mat: 10, ether: 40, sec: 3600, xp: 70, chance: 0.45 }
+];
+JEWEL_DRILLS.forEach((d, i) => {
+  ITEMS[d.id] = { id: d.id, name: d.name, tool: true, type: "resource", stackable: true,
+    description: "Инструмент ювелира. Сверлит лишнее гнездо в вещи, у которой " + (i === 0 ? "гнёзд нет" : "уже " + i + " " + (i === 1 ? "гнездо" : "гнезда")) + ". Удача: " + Math.round(d.chance * 100) + "%, при неудаче сверло ломается." };
+});
 const JEWEL_AMULET_PL = { rare: "Редкие", epic: "Эпические", legendary: "Легендарные" };
 const JEWEL_AMULET = {
   rare: { lvl: 3, gold: 22, mat: 2, sec: 600, xp: 20 },
@@ -17942,7 +17971,12 @@ const Jeweler = {
     if (this.jobLeft() > 0) return { success: false, message: "Ещё в работе: осталось " + Forge.fmtTime(this.jobLeft()) + "." };
     let msg;
     let xp;
-    if (j.kind === "amulet") {
+    if (j.kind === "drill") {
+      const d = JEWEL_DRILLS[j.tier] || JEWEL_DRILLS[0];
+      Game.addItem(d.id, 1);
+      xp = d.xp;
+      msg = "Готово: " + d.name.toLowerCase() + ".";
+    } else if (j.kind === "amulet") {
       if (Hunt.inventoryFull()) return { success: false, message: "Рюкзак полон. Освободите ячейку." };
       const id = Hunt.newItemId();
       const b = Hunt.bonusFor("amulet", j.rarity, j.level);
@@ -18057,17 +18091,60 @@ const Jeweler = {
     if (!rec) return { ok: false, message: "В эту вещь не сверлят." };
     if (rec.h) return { ok: false, message: "Лишнее гнездо уже просверлено." };
     if (this.level() < JEWEL_DRILL_LEVEL) return { ok: false, message: "Сверление откроется на " + JEWEL_DRILL_LEVEL + " уровне ювелира." };
-    if ((GameState.etherit || 0) < JEWEL_DRILL_ETHER) return { ok: false, message: "Не хватает эфирита: нужно " + JEWEL_DRILL_ETHER + "." };
-    return { ok: true };
+    const d = this.drillFor(rec);
+    if (!d) return { ok: false, message: "В эту вещь больше не просверлить." };
+    if (this.have(d.id) < 1) return { ok: false, drill: d, message: "Нужно " + d.name.toLowerCase() + ". Сделайте его во вкладке «Свёрла»." };
+    return { ok: true, drill: d };
+  },
+
+  // чем больше гнёзд, тем крепче нужно сверло и тем меньше удача
+  drillFor(rec) { return JEWEL_DRILLS[this.sockets(rec)] || null; },
+
+  canMakeDrill(tier) {
+    const d = JEWEL_DRILLS[tier];
+    if (!d) return { ok: false, message: "Нет такого сверла." };
+    if (this.level() < d.lvl) return { ok: false, message: d.name + " откроется на " + d.lvl + " уровне ювелира." };
+    if (this.job()) return { ok: false, message: "Верстак занят." };
+    const c = this.drillCost(tier);
+    if ((GameState.gold || 0) < c.gold) return { ok: false, message: "Не хватает золота: нужно " + c.gold + "." };
+    if (c.ether && (GameState.etherit || 0) < c.ether) return { ok: false, message: "Не хватает эфирита: нужно " + c.ether + "." };
+    if (c.matId && this.have(c.matId) < c.matN) return { ok: false, message: "Не хватает материала: " + ITEMS[c.matId].name + " " + this.have(c.matId) + "/" + c.matN + "." };
+    return { ok: true, cost: c };
+  },
+
+  drillCost(tier) {
+    const d = JEWEL_DRILLS[tier];
+    const zone = Hunt.get(Forge.defaultZone()) || HUNT_ZONES[0];
+    return { gold: d.gold, ether: d.ether, matId: Forge.zoneMat(zone.id), matN: d.mat, sec: d.sec };
+  },
+
+  makeDrill(tier) {
+    const chk = this.canMakeDrill(tier);
+    if (!chk.ok) return { success: false, message: chk.message };
+    const c = chk.cost;
+    GameState.gold -= c.gold;
+    if (c.ether) GameState.etherit -= c.ether;
+    if (c.matId) this.take(c.matId, c.matN);
+    const now = Date.now();
+    this.state().job = { kind: "drill", tier, start: now, end: now + c.sec * 1000 };
+    Game.save();
+    if (typeof SceneMenus !== "undefined") SceneMenus.syncBadge();
+    return { success: true, message: JEWEL_DRILLS[tier].name + " в работе. Будет готово через " + Forge.fmtTime(c.sec) + "." };
   },
 
   drill(itemId) {
     const chk = this.canDrill(itemId);
     if (!chk.ok) return { success: false, message: chk.message };
-    GameState.etherit -= JEWEL_DRILL_ETHER;
+    const d = chk.drill;
+    this.take(d.id, 1);
     const rec = this.rec(itemId);
+    if (Math.random() >= d.chance) {
+      const note = this.gainXp(5);
+      Game.save();
+      return { success: false, message: d.name + " сломалось, вещь цела. Попробуйте новым сверлом." + note };
+    }
     rec.h = 1;
-    const note = this.gainXp(15);
+    const note = this.gainXp(15 + JEWEL_DRILLS.indexOf(d) * 10);
     this.refresh(itemId);
     return { success: true, message: "Просверлено новое гнездо." + note };
   },
@@ -18902,7 +18979,7 @@ const Stash = {
   // можно ли хранить: снаряжение и ресурсы рюкзака
   storable(id) {
     const def = Game.itemDef(id);
-    return !!(def && /^[a-z0-9_]+$/.test(id) && (def.slot || (def.type === "resource" && !def.forgeMat && !def.altar)));
+    return !!(def && /^[a-z0-9_]+$/.test(id) && (def.slot || (def.type === "resource" && !def.forgeMat && !def.altar && !def.tool)));
   },
   // ячейки считаются как в рюкзаке: вещь снаряжения — ячейка, вид ресурса — ячейка
   count() {
@@ -24688,6 +24765,7 @@ const UI = {
       if (t.dataset.jwInsert && J.pick) { const pk = J.pick; J.pick = null; return this.jewelerAction(J.insert(pk.id, pk.idx, t.dataset.jwInsert)); }
       if (t.dataset.jwRemove && J.pick) { const pk = J.pick; J.pick = null; return this.jewelerAction(J.remove(pk.id, pk.idx, t.dataset.jwRemove === "1")); }
       if (t.dataset.jwDrill) return this.jewelerAction(J.drill(t.dataset.jwDrill));
+      if (t.dataset.jwMkdrill !== undefined) return this.jewelerAction(J.makeDrill(Number(t.dataset.jwMkdrill)));
       if (t.dataset.jwArar) { J.amuletRarity = t.dataset.jwArar; J.flash = null; this.renderJeweler(); return; }
       if (t.dataset.jwAgem) { J.amuletGem = t.dataset.jwAgem; J.flash = null; this.renderJeweler(); return; }
       if (t.dataset.jwAgrade) { J.amuletGrade = Number(t.dataset.jwAgrade); J.flash = null; this.renderJeweler(); return; }
@@ -26262,8 +26340,9 @@ const UI = {
     const need = J.xpNeed(st.lvl);
     const next = J.nextUnlock();
     const gemImg = (id, cls) => `<img class="${cls || "jw-gem-img"}" alt="" src="${Art.file("item", id)}" onerror="this.classList.add('art-failed')">`;
-    const readyKind = J.jobReady() ? ((J.job() || {}).kind === "amulet" ? "amulet" : "cut") : null;
-    const tabs = [["cut", "Огранка"], ["sockets", "Гнёзда"], ["amulet", "Амулеты"]].map(([id, label]) =>
+    const jk = (J.job() || {}).kind;
+    const readyKind = J.jobReady() ? (jk === "amulet" ? "amulet" : jk === "drill" ? "drills" : "cut") : null;
+    const tabs = [["cut", "Огранка"], ["sockets", "Гнёзда"], ["drills", "Свёрла"], ["amulet", "Амулеты"]].map(([id, label]) =>
       `<button type="button" class="inv-tab forge-tab${J.tab === id ? " is-on" : ""}" data-jw-tab="${id}" style="position:relative">${label}${readyKind === id ? '<i class="rum-dot ftab-dot" style="position:absolute;top:-4px;right:-3px"></i>' : ""}</button>`).join("");
     const flash = J.flash ? `<div class="forge-flash ${J.flash.ok ? "is-ok" : "is-err"}">${esc(J.flash.text)}</div>` : "";
     let job = "";
@@ -26272,8 +26351,9 @@ const UI = {
       const left = J.jobLeft();
       const total = Math.max(1, (j.end - j.start) / 1000);
       const pct = Math.min(100, Math.round((1 - left / total) * 100));
-      const title = j.kind === "amulet" ? HUNT_RARITY_NAME[j.rarity] + " амулет · " + gemName(j.type, j.grade).toLowerCase() + " ×" + GEM_SOCKETS[j.rarity] : gemName(j.type, j.grade);
-      const art = j.kind === "amulet" ? Art.file("item", huntIconId(j.zoneId, "amulet", currentClassId())) : Art.file("item", gemId(j.type, j.grade));
+      const dj = j.kind === "drill" ? (JEWEL_DRILLS[j.tier] || JEWEL_DRILLS[0]) : null;
+      const title = dj ? dj.name : j.kind === "amulet" ? HUNT_RARITY_NAME[j.rarity] + " амулет · " + gemName(j.type, j.grade).toLowerCase() + " ×" + GEM_SOCKETS[j.rarity] : gemName(j.type, j.grade);
+      const art = dj ? Art.file("item", dj.id) : j.kind === "amulet" ? Art.file("item", huntIconId(j.zoneId, "amulet", currentClassId())) : Art.file("item", gemId(j.type, j.grade));
       job = `<div class="forge-job${left ? "" : " is-ready"}">
         <img class="art" alt="" src="${art}" onerror="this.classList.add('art-failed')">
         <div class="copy"><div class="name">${esc(title)}</div>
@@ -26299,7 +26379,7 @@ const UI = {
       body += `<p class="rest-note">Огранка: в тусклый ${GEM_CUT_GOLD[1]} зол., в чистый ${GEM_CUT_GOLD[2]}, в безупречный ${GEM_CUT_GOLD[3]} и ${GEM_CUT_ETHER[3]} эфирит, в сияющий ${GEM_CUT_GOLD[4]} и ${GEM_CUT_ETHER[4]} эфирита.</p>`;
     } else if (J.tab === "sockets") {
       const list = J.gearList();
-      body = `<p class="rest-note">Вставить камень бесплатно. Вынуть с сохранением камня стоит золото (скидка ${Math.round(J.removeDiscount() * 100)}% за уровень ювелира), разбить камень бесплатно. Три камня одного вида в вещи дают резонанс.</p>`;
+      body = `<p class="rest-note">Лишнее гнездо сверлят свёрлами из вкладки «Свёрла». Вставить камень бесплатно. Вынуть с сохранением камня стоит золото (скидка ${Math.round(J.removeDiscount() * 100)}% за уровень ювелира), разбить камень бесплатно. Три камня одного вида в вещи дают резонанс.</p>`;
       body += list.length ? list.map(({ id, worn }) => {
         const def = Game.itemDef(id);
         const rec = J.rec(id);
@@ -26309,7 +26389,10 @@ const UI = {
           const on = J.pick && J.pick.id === id && J.pick.idx === i;
           return `<button type="button" class="jw-socket${gid ? " is-full" : ""}${on ? " is-pick" : ""}" data-jw-sock="${esc(id)}|${i}">${gid ? gemImg(gid, "jw-sock-img") : "+"}</button>`;
         }).join("");
-        const drill = !rec.h ? `<button type="button" class="jw-drill" data-jw-drill="${esc(id)}" ${J.canDrill(id).ok ? "" : "disabled"}>${st.lvl >= JEWEL_DRILL_LEVEL ? "Сверлить гнездо · " + JEWEL_DRILL_ETHER + " эф." : "Сверление с " + JEWEL_DRILL_LEVEL + " ур."}</button>` : "";
+        const dNeed = J.drillFor(rec);
+        const dChk = J.canDrill(id);
+        const drill = !rec.h && dNeed ? `<button type="button" class="jw-drill" data-jw-drill="${esc(id)}" ${dChk.ok ? "" : "disabled"}>${st.lvl < JEWEL_DRILL_LEVEL ? "Сверление с " + JEWEL_DRILL_LEVEL + " ур."
+          : `<img alt="" src="${Art.file("item", dNeed.id)}" onerror="this.remove()">Сверлить · ${esc(dNeed.name.toLowerCase())} ${J.have(dNeed.id)}/1 · ${Math.round(dNeed.chance * 100)}%`}</button>` : "";
         let picker = "";
         if (J.pick && J.pick.id === id) {
           const gid = slots[J.pick.idx];
@@ -26331,6 +26414,19 @@ const UI = {
           ${picker}
         </div>`;
       }).join("") : `<p class="empty">Нет снаряжения с гнёздами. Гнёзда есть у необычных вещей и лучше.</p>`;
+    } else if (J.tab === "drills") {
+      body = `<p class="rest-note">Свёрла нужны, чтобы просверлить в вещи лишнее гнездо (одно на вещь). Чем больше гнёзд у вещи уже есть, тем крепче нужно сверло и тем меньше удача. Если не повезёт, сверло ломается, а вещь остаётся целой.</p>`;
+      body += JEWEL_DRILLS.map((d, i) => {
+        const c = J.drillCost(i);
+        const chk = J.canMakeDrill(i);
+        const locked = st.lvl < d.lvl;
+        return `<div class="jw-dcard t${i + 1}${locked ? " is-locked" : ""}">
+          <div class="jw-dtop"><img class="jw-dimg" alt="" src="${Art.file("item", d.id)}" onerror="this.classList.add('art-failed')">
+            <div class="jw-dmeta"><b>${esc(d.name)}</b><span>для вещей с ${i} ${i === 1 ? "гнездом" : "гнёздами"} → ${i + 1}</span><span>удача ${Math.round(d.chance * 100)}% · у вас ${J.have(d.id)}</span></div></div>
+          <div class="jw-dcost">${c.gold} зол.${c.ether ? " · " + c.ether + " эф." : ""} · ${c.matId ? this.forgeNeedHtml(c.matId, c.matN) : ""} · ${Forge.fmtTime(c.sec)}</div>
+          ${locked ? `<p class="rest-note">Откроется на ${d.lvl} уровне ювелира.</p>` : `<button type="button" class="forge-act" data-jw-mkdrill="${i}" ${chk.ok ? "" : "disabled"}>Сделать</button>${chk.ok ? "" : `<p class="rest-note">${esc(chk.message)}</p>`}`}
+        </div>`;
+      }).join("");
     } else {
       const r = J.amuletRarity;
       const a = JEWEL_AMULET[r];
@@ -27318,7 +27414,7 @@ const UI = {
           cells.push(`<button type="button" class="bag-cell r-${rare}${plusGlowClass(def.plus)}" data-bag-item="${id}">${icon(id, def)}${plusGlowClass(def.plus) ? '<span class="pg-fx"></span>' : ""}${def.plus ? `<span class="bc-plus">+${def.plus}</span>` : ""}${mark ? `<span class="bc-mark is-${mark}">${mark === "up" ? "▲" : "▼"}</span>` : ""}</button>`);
         }
       });
-      items.filter(([id, n]) => { const d = Game.itemDef(id); return d && d.type === "resource" && !d.forgeMat && !d.altar && n > 0 && /^[a-z0-9_]+$/.test(id); })
+      items.filter(([id, n]) => { const d = Game.itemDef(id); return d && d.type === "resource" && !d.forgeMat && !d.altar && !d.tool && n > 0 && /^[a-z0-9_]+$/.test(id); })
         .forEach(([id, n]) => {
           const def = Game.itemDef(id);
           cells.push(`<button type="button" class="bag-cell is-res" data-bag-item="${id}">${icon(id, def)}${def.ess ? `<span class="bc-plus">+${def.ess.n}</span>` : ""}<span class="bc-count">${Number(n) || 0}</span></button>`);
