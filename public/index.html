@@ -4190,7 +4190,6 @@ html.reduce-motion .sp-stage-shard { animation: none; }
 .sp-btn { display: grid; gap: 2px; padding: 0.6rem 0.4rem; border-radius: 12px; border: 1px solid rgba(79,179,168,.6); background: linear-gradient(160deg, #1d5a55, #12302e); color: #fff; }
 .sp-btn span { font-size: .66rem; color: #b8e0da; }
 .sp-btn.is-free { grid-column: 1 / -1; border-color: #f0d48a; background: linear-gradient(135deg, #6a4a14, #2c1f0c); box-shadow: 0 0 14px rgba(240,212,138,.35); }
-.sp-btn.is-eth { border-color: rgba(176,108,255,.55); background: linear-gradient(160deg, #3a2457, #1a1226); }
 .sp-btn[disabled] { opacity: .45; }
 .sp-note { margin: .5rem 0 0; color: #ff9b8b; font-size: .8rem; text-align: center; }
 .sp-rates { margin-top: .8rem; padding: .7rem; border-radius: 14px; background: rgba(255,255,255,.03); font-size: .74rem; color: #aab5b7; display: flex; flex-wrap: wrap; gap: 6px 12px; }
@@ -21872,7 +21871,6 @@ const SPIRITS = [
     ab: { name: "Солнечная ладья", text: "лечит 30%, щит 20% и снимает дебаффы", cd: 40, kind: "sun", pct: 0.30, shield: 0.20 } }
 ];
 const SPIRIT_BY_ID = Object.fromEntries(SPIRITS.map((s) => [s.id, s]));
-const SPIRIT_COST = { one: 30, ten: 270 };
 const SPIRIT_PITY = { epic: 10, legendary: 80 };
 const SPIRIT_FX_COL = { common: [120, 220, 235], rare: [90, 169, 255], epic: [192, 124, 255], legendary: [255, 190, 80], mythic: [255, 70, 70] };
 const SPIRIT_SHARD_BASE = { common: "common", radiant: "rare", divine: "epic" };
@@ -22078,9 +22076,7 @@ const Spirits = {
       GameState.inventory[item] = this.shards(kind) - n;
       if (GameState.inventory[item] <= 0) delete GameState.inventory[item];
     } else {
-      const cost = n === 10 ? SPIRIT_COST.ten : SPIRIT_COST.one;
-      if ((GameState.etherit || 0) < cost) return { ok: false, message: "Не хватает эфирита" };
-      GameState.etherit -= cost;
+      return { ok: false, message: "Духов призывают только осколками" };
     }
     const res = [];
     const rollKind = pay === "shard" ? kind : "common";
@@ -26431,7 +26427,6 @@ const UI = {
       const b = Spirits.banner();
       const days = Math.max(1, Math.ceil((b.ends - Date.now()) / 86400000));
       const sh = Spirits.shards("common");
-      const eth = GameState.etherit || 0;
       const free = Spirits.freeReady();
       const pct = (v) => (Math.round(v * 1000) / 10).toString().replace(".", ",") + "%";
       const sel = SPIRIT_SHARDS[this.spiritShard] ? this.spiritShard : "common";
@@ -26470,12 +26465,8 @@ const UI = {
         ${this.spiritNote ? `<p class="sp-note">${esc(this.spiritNote)}</p>` : ""}
         ${shardBlock(sel)}
         ${free ? `<div class="sp-actions"><button type="button" class="sp-btn is-free" data-sp-summon="1" data-pay="free"><b>Бесплатный призыв</b><span>раз в день, шансы как у осколка призыва</span></button></div>` : ""}
-        <div class="sp-actions">
-          <button type="button" class="sp-btn is-eth" data-sp-summon="1" data-pay="etherit" ${eth < SPIRIT_COST.one ? "disabled" : ""}><b>×1 за эфирит</b><span>${SPIRIT_COST.one} эфирита</span></button>
-          <button type="button" class="sp-btn is-eth" data-sp-summon="10" data-pay="etherit" ${eth < SPIRIT_COST.ten ? "disabled" : ""}><b>×10 за эфирит</b><span>${SPIRIT_COST.ten} эфирита · скидка 10%</span></button>
-        </div>
         <div class="sp-rates">
-          <p>За эфирит шансы как у осколка призыва. Эпический или лучше — не реже чем раз в ${SPIRIT_PITY.epic} призывов, легендарный — не реже чем раз в ${SPIRIT_PITY.legendary}; мифические духи без гарантии. Повторный дух добавляет звезду (до ★5): бонус растёт, на ★3 способность заряжается быстрее, на ★5 она в полтора раза сильнее. Мифические духи растут до ★6. Повтор полностью собранного духа даёт эссенцию духа (обычный 1, редкий 3, эпический 8, легендарный 20, мифический 50). Эссенция пробуждает такого духа: звёзды по одной становятся красными, каждая даёт +10% к бонусу и +6% к силе способности.</p>
+          <p>Эпический или лучше — не реже чем раз в ${SPIRIT_PITY.epic} призывов, легендарный — не реже чем раз в ${SPIRIT_PITY.legendary}; мифические духи без гарантии. Повторный дух добавляет звезду (до ★5): бонус растёт, на ★3 способность заряжается быстрее, на ★5 она в полтора раза сильнее. Мифические духи растут до ★6. Повтор полностью собранного духа даёт эссенцию духа (обычный 1, редкий 3, эпический 8, легендарный 20, мифический 50). Эссенция пробуждает такого духа: звёзды по одной становятся красными, каждая даёт +10% к бонусу и +6% к силе способности.</p>
           <p>Где взять: осколки призыва — контракты таверны и сундуки рейда; сияющие — золотой сундук рейда, награда мирового босса, календарь подарков; божественные — победа Пантеона над Кроносом на «Мифической» и «Адской», календарь подарков.</p>
         </div>`;
     } else {
