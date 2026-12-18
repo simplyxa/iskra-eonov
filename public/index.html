@@ -2741,6 +2741,7 @@ html.reduce-motion .bag-alert { animation: none; }
 #modal-settings .admin-preview-box select { max-width: 52%; padding: .35rem .5rem; border-radius: 8px; border: 1px solid rgba(255,255,255,.14); background: #0a0f10; color: #dbe3e4; font-size: 14px; }
 #modal-settings .admin-preview-box .setting-row { display: flex; align-items: center; justify-content: space-between; gap: .6rem; font-size: .82rem; margin: .3rem 0; }
 .st-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: .2rem; }
+.st-note { margin: .1rem 0 0; font-size: .7rem; color: #8b9799; }
 .st-hint { margin: .2rem 0 0; text-align: center; font-size: .66rem; color: #6f7b7d; }
 .settings-version {
   margin-top: 0.8rem;
@@ -6739,6 +6740,7 @@ html.reduce-motion .cs-on-dot::after { animation: none; opacity: 0; }
             <button type="button" class="st-mini is-accent" id="btn-save-hero-name">Сохранить</button>
           </div>
           <p id="hero-name-error" hidden></p>
+          <p class="st-note" id="hero-rename-note"></p>
         </div>
         <div id="gender-settings" hidden>
           <div class="st-lbl">Пол персонажа <i>портрет и обращение</i></div>
@@ -6933,6 +6935,8 @@ async function reserveNick() {
   } catch { /* нет связи */ }
   return null;
 }
+
+const HERO_RENAME_COST = 300;
 
 function cleanHeroName(name) {
   if (typeof name !== "string") return null;
@@ -7204,6 +7208,11 @@ const Account = {
     if (rename) rename.hidden = !hero;
     const input = document.getElementById("hero-name-input");
     if (input && hero && document.activeElement !== input) input.value = hero;
+    const renameBtn = document.getElementById("btn-save-hero-name");
+    const renameNote = document.getElementById("hero-rename-note");
+    const freeRename = !(GameState.player && GameState.player.renames > 0);
+    if (renameBtn) renameBtn.textContent = freeRename ? "Сохранить" : `Сменить · ${HERO_RENAME_COST}`;
+    if (renameNote) renameNote.textContent = freeRename ? "Первая смена имени бесплатно, дальше — " + HERO_RENAME_COST + " эфирита." : "Смена имени стоит " + HERO_RENAME_COST + " эфирита.";
     const adminBtn = document.getElementById("btn-open-admin");
     const isAdmin = !!(logged && this.user && this.user.role === "admin");
     if (adminBtn) adminBtn.hidden = !isAdmin;
@@ -19722,6 +19731,7 @@ const Game = {
   },
 
   renameHero(raw) {
+    // смена имени в настройках: первая бесплатно, дальше HERO_RENAME_COST эфирита (учёт в player.renames)
     const cleaned = cleanHeroName(raw);
     if (!cleaned || !GameState.player) return null;
     GameState.player.name = cleaned;
@@ -24754,12 +24764,23 @@ const UI = {
         show("Имена вида Игрок_число выдаются автоматически.");
         return;
       }
-      const cleaned = Game.renameHero(wanted);
-      if (!cleaned) {
+      const p = GameState.player;
+      const next = cleanHeroName(wanted);
+      if (!next) {
         show("Имя: 1–20 символов, буквы, цифры, пробел и - _ . '");
         return;
       }
+      if (p && next === p.name) { show("Это и так ваше имя."); return; }
+      const paid = !!(p && p.renames > 0);
+      if (paid && (GameState.etherit || 0) < HERO_RENAME_COST) {
+        show(`Не хватает эфирита: смена имени стоит ${HERO_RENAME_COST}.`);
+        return;
+      }
+      if (paid) GameState.etherit -= HERO_RENAME_COST;
+      if (p) p.renames = (Number(p.renames) || 0) + 1;
+      const cleaned = Game.renameHero(next);
       show("");
+      if (typeof Account !== "undefined") Account.syncUI();
       if (typeof UI !== "undefined") {
         UI.renderAll();
         UI.addLog("Теперь вас зовут " + cleaned + ".");
