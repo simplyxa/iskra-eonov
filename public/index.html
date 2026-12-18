@@ -2698,6 +2698,51 @@ html.reduce-motion .bag-alert { animation: none; }
   color: var(--text-muted);
   opacity: 0.8;
 }
+/* ---- Настройки ---- */
+#modal-settings .st-card { max-width: 420px; padding: 1rem 1rem .8rem; border-radius: 20px; border: 1px solid rgba(201,164,100,.35); background: radial-gradient(120% 50% at 50% 0%, rgba(79,179,168,.16), transparent 70%), linear-gradient(180deg, #121a1c 0%, #0c1113 100%); box-shadow: 0 18px 50px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.05); }
+.st-x { position: absolute; right: 0; top: -4px; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04); color: #a9b4b6; font-size: 1.3rem; line-height: 1; padding: 0; cursor: pointer; }
+.st-seg button:not(.active), #modal-settings .gender-btn:not(.active) { background: transparent !important; box-shadow: none !important; color: #a9b4b6 !important; border: 0 !important; }
+.st-head { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: .7rem; }
+.st-head svg { width: 22px; height: 22px; fill: #c9a464; filter: drop-shadow(0 0 6px rgba(201,164,100,.5)); }
+.st-head h2 { margin: 0; font-size: 1.15rem; letter-spacing: .14em; text-transform: uppercase; color: #f0d48a; }
+.st-sec { margin: 0 0 .6rem; padding: .7rem .75rem; border-radius: 14px; border: 1px solid rgba(255,255,255,.06); background: rgba(255,255,255,.025); }
+.st-sec-t { margin: 0 0 .5rem; font-size: .64rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #6fc7bb; }
+.st-row { display: flex; align-items: center; justify-content: space-between; gap: .8rem; min-height: 38px; font-size: .9rem; color: #dbe3e4; }
+.st-row + .st-row { border-top: 1px solid rgba(255,255,255,.05); }
+.st-lbl { margin: .2rem 0 .35rem; font-size: .82rem; color: #c9d2d4; }
+.st-lbl i { font-style: normal; font-size: .7rem; color: #7f8b8d; margin-left: 4px; }
+.st-wide { width: 100%; margin-top: .45rem; }
+.st-acc { display: flex; align-items: center; gap: .6rem; }
+.st-acc-ava { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 1.1rem; color: #f0d48a; background: radial-gradient(circle at 35% 30%, #3a3018, #15120a); box-shadow: 0 0 0 1px rgba(240,212,138,.5), 0 0 12px rgba(240,212,138,.2); flex-shrink: 0; }
+.st-acc-txt { display: grid; min-width: 0; flex: 1; }
+.st-acc-txt strong { font-size: 1rem; color: #f0d48a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-acc-txt span { font-size: .72rem; color: #8b9799; }
+.st-acc-txt b { color: #c9d2d4; font-weight: 600; }
+.st-mini { padding: .45rem .8rem; border-radius: 10px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.05); color: #dbe3e4; font: inherit; font-size: .82rem; cursor: pointer; }
+.st-mini:active { transform: scale(.97); }
+.st-mini.is-accent { border-color: #4fb3a8; background: linear-gradient(180deg, #1f6d66, #13423e); color: #fff; }
+.st-mini.is-danger { border-color: rgba(220,80,70,.5); color: #ff9a8f; background: rgba(120,20,20,.18); }
+#modal-settings .hero-rename { margin: .65rem 0 .2rem; gap: 6px; }
+#modal-settings .hero-rename label { font-size: .82rem; color: #c9d2d4; }
+#modal-settings .hero-rename input { min-width: 0; padding: .5rem .7rem; border-radius: 10px; border: 1px solid rgba(255,255,255,.14); background: #0a0f10; color: #f0f4f4; font-size: 16px; }
+#modal-settings .hero-rename input:focus { outline: none; border-color: #4fb3a8; box-shadow: 0 0 0 2px rgba(79,179,168,.25); }
+.st-seg { display: flex; gap: 4px; padding: 3px; margin: 0 0 .4rem; border-radius: 12px; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.07); }
+.st-seg button, #modal-settings .gender-btn { flex: 1; padding: .45rem .3rem; border: 0; border-radius: 9px; background: transparent; color: #a9b4b6; font: inherit; font-size: .82rem; box-shadow: none; cursor: pointer; }
+.st-seg button.active, #modal-settings .gender-btn.active { background: linear-gradient(180deg, #3a3018, #241d0e); color: #f0d48a; box-shadow: inset 0 0 0 1px rgba(240,212,138,.55); }
+.st-switch { position: relative; width: 50px; height: 28px; flex-shrink: 0; padding: 0; border-radius: 999px; border: 1px solid rgba(255,255,255,.15); background: #263033; font-size: 0; color: transparent; cursor: pointer; transition: background .2s, border-color .2s; }
+.st-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #c9d2d4; box-shadow: 0 1px 3px rgba(0,0,0,.5); transition: transform .2s, background .2s; }
+.st-switch[aria-pressed="true"] { background: linear-gradient(180deg, #2a8a80, #1a5a54); border-color: #4fb3a8; }
+.st-switch[aria-pressed="true"]::after { transform: translateX(22px); background: #fff; }
+.st-range input[type="range"] { -webkit-appearance: none; appearance: none; width: 55%; height: 6px; border-radius: 999px; background: linear-gradient(90deg, #4fb3a8, #c9a464); outline: none; }
+.st-range input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3cf, #d9b45f); border: 2px solid #1a1408; box-shadow: 0 0 8px rgba(240,212,138,.6); }
+.st-range input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: #e8c877; border: 2px solid #1a1408; }
+#modal-settings .btn-admin { margin-top: .55rem; border-radius: 12px; }
+#modal-settings .admin-preview-box .account-note { font-size: .72rem; }
+#modal-settings .admin-preview-box select { max-width: 52%; padding: .35rem .5rem; border-radius: 8px; border: 1px solid rgba(255,255,255,.14); background: #0a0f10; color: #dbe3e4; font-size: 14px; }
+#modal-settings .admin-preview-box .setting-row { display: flex; align-items: center; justify-content: space-between; gap: .6rem; font-size: .82rem; margin: .3rem 0; }
+.st-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: .2rem; }
+.st-rnote { margin: .1rem 0 0; font-size: .7rem; color: #8b9799; }
+.st-hint { margin: .2rem 0 0; text-align: center; font-size: .66rem; color: #6f7b7d; }
 .settings-version {
   margin-top: 0.8rem;
   text-align: center;
@@ -6660,76 +6705,90 @@ html.reduce-motion .cs-on-dot::after { animation: none; opacity: 0; }
   </div>
 
   <div id="modal-settings" class="modal-overlay" hidden>
-    <div class="modal-card" role="dialog" aria-labelledby="settings-title">
-      <h2 id="settings-title">Настройки</h2>
-      <div class="account-box" style="border-top:none;margin-top:0;padding-top:0;">
+    <div class="modal-card st-card" role="dialog" aria-labelledby="settings-title">
+      <div class="st-head">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.7 7.7 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11a7.7 7.7 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
+        <h2 id="settings-title">Настройки</h2>
+        <button type="button" class="st-x" data-close-modal="settings" aria-label="Закрыть">×</button>
+      </div>
+
+      <section class="st-sec">
+        <div class="st-sec-t">Профиль</div>
         <div id="account-anon">
           <p class="account-note">Сохраните прогресс — войдите, и он будет доступен на других устройствах.</p>
-          <div class="setting-row account-meta" id="guest-hero-row" hidden><span>Герой:</span><strong class="account-login" id="guest-hero-name"></strong></div>
-          <button type="button" class="btn-primary" id="btn-open-auth">Войти / Регистрация</button>
+          <div class="st-row account-meta" id="guest-hero-row" hidden><span>Герой</span><strong class="account-login" id="guest-hero-name"></strong></div>
+          <button type="button" class="btn-primary st-wide" id="btn-open-auth">Войти / Регистрация</button>
         </div>
         <div id="account-user" hidden>
-          <div class="setting-row account-meta"><span>Аккаунт:</span><strong class="account-login" id="account-login"></strong></div>
-          <div class="setting-row account-meta"><span>Герой:</span><strong class="account-login" id="account-hero-name"></strong></div>
-          <button type="button" class="btn-quiet" id="btn-account-logout">Выйти</button>
+          <div class="st-acc">
+            <div class="st-acc-ava" aria-hidden="true">✦</div>
+            <div class="st-acc-txt">
+              <strong class="account-login" id="account-hero-name"></strong>
+              <span>аккаунт <b id="account-login"></b></span>
+            </div>
+            <button type="button" class="st-mini" id="btn-account-logout">Выйти</button>
+          </div>
           <button type="button" class="btn-admin" id="btn-open-admin" hidden>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 5.2 5.6.8-4 3.9.9 5.6L12 15.8 6.1 17.5 7 11.9 3 8l5.6-.8z"/></svg>
             Админка
           </button>
         </div>
-      </div>
-      <div id="hero-rename-box" class="hero-rename" hidden>
-        <label for="hero-name-input">Имя героя</label>
-        <div class="rename-row">
-          <input type="text" id="hero-name-input" maxlength="20" autocomplete="off" />
-          <button type="button" class="btn-primary" id="btn-save-hero-name">Сохранить</button>
+        <div id="hero-rename-box" class="hero-rename" hidden>
+          <label for="hero-name-input">Имя героя</label>
+          <div class="rename-row">
+            <input type="text" id="hero-name-input" maxlength="20" autocomplete="off" />
+            <button type="button" class="st-mini is-accent" id="btn-save-hero-name">Сохранить</button>
+          </div>
+          <p id="hero-name-error" hidden></p>
+          <p class="st-rnote" id="hero-rename-note"></p>
         </div>
-        <p id="hero-name-error" hidden></p>
-      </div>
-      <div id="gender-settings" hidden>
-        <p class="account-note">Пол персонажа (портрет и обращение). Можно менять в любой момент.</p>
-        <div class="gender-pick">
-          <button type="button" class="gender-btn" id="set-gender-male" data-set-gender="male">Мужской</button>
-          <button type="button" class="gender-btn" id="set-gender-female" data-set-gender="female">Женский</button>
+        <div id="gender-settings" hidden>
+          <div class="st-lbl">Пол персонажа <i>портрет и обращение</i></div>
+          <div class="st-seg gender-pick">
+            <button type="button" class="gender-btn" id="set-gender-male" data-set-gender="male">Мужской</button>
+            <button type="button" class="gender-btn" id="set-gender-female" data-set-gender="female">Женский</button>
+          </div>
         </div>
-      </div>
-      <div class="setting-row">
-        <span>Форум игроков</span>
-        <a class="btn-quiet" href="/forum" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block;">Открыть</a>
-      </div>
-      <div class="setting-row">
-        <label for="set-music">Музыка</label>
-        <input type="range" id="set-music" min="0" max="100" value="40" />
-      </div>
-      <div class="setting-row">
-        <label for="set-sfx">Эффекты</label>
-        <input type="range" id="set-sfx" min="0" max="100" value="70" />
-      </div>
-      <div class="setting-row">
-        <span>Без звука</span>
-        <button type="button" id="btn-mute" class="btn-quiet">Выкл.</button>
-      </div>
-      <div class="setting-row">
-        <span>Проверить звук</span>
-        <button type="button" id="btn-test-sound" class="btn-primary">Проверить звук</button>
-      </div>
-      <div class="setting-row">
-        <label for="set-text-speed">Скорость текста</label>
-        <select id="set-text-speed">
+      </section>
+
+      <section class="st-sec">
+        <div class="st-sec-t">Звук</div>
+        <div class="st-row st-range">
+          <label for="set-music">Музыка</label>
+          <input type="range" id="set-music" min="0" max="100" value="40" />
+        </div>
+        <div class="st-row st-range">
+          <label for="set-sfx">Эффекты</label>
+          <input type="range" id="set-sfx" min="0" max="100" value="70" />
+        </div>
+        <div class="st-row">
+          <span>Без звука</span>
+          <button type="button" id="btn-mute" class="st-switch" aria-pressed="false">Выкл.</button>
+        </div>
+        <button type="button" id="btn-test-sound" class="st-mini st-wide">♪ Проверить звук</button>
+      </section>
+
+      <section class="st-sec">
+        <div class="st-sec-t">Игра</div>
+        <div class="st-lbl">Скорость текста</div>
+        <div class="st-seg" id="st-speed">
+          <button type="button" data-speed="slow">Медленно</button>
+          <button type="button" data-speed="normal">Обычная</button>
+          <button type="button" data-speed="fast">Быстро</button>
+        </div>
+        <select id="set-text-speed" hidden>
           <option value="slow">Медленно</option>
           <option value="normal" selected>Обычная</option>
           <option value="fast">Быстро</option>
         </select>
-      </div>
-      <div class="setting-row">
-        <span>Меньше анимаций</span>
-        <button type="button" id="btn-reduce-motion" class="btn-quiet">Выкл.</button>
-      </div>
-      <div class="setting-row" id="row-tilt" hidden>
-        <span>Наклон телефона на главной</span>
-        <button type="button" id="btn-tilt" class="btn-quiet">Выкл.</button>
-      </div>
-      <div class="admin-preview-box" id="admin-boss-preview" hidden>
+        <div class="st-row">
+          <span>Меньше анимаций</span>
+          <button type="button" id="btn-reduce-motion" class="st-switch" aria-pressed="false">Выкл.</button>
+        </div>
+      </section>
+
+      <div class="admin-preview-box st-sec" id="admin-boss-preview" hidden>
+        <div class="st-sec-t">Админ · предпросмотр</div>
         <p class="account-note">Предпросмотр кнопки «В бой» (только для админа, на этом устройстве)</p>
         <div class="setting-row">
           <label for="set-boss-preview">Состояние кнопки</label>
@@ -6768,12 +6827,12 @@ html.reduce-motion .cs-on-dot::after { animation: none; opacity: 0; }
           </select>
         </div>
       </div>
-      <p class="settings-version game-version-text" aria-label="Версия игры">__GAME_LABEL__</p>
-      <div class="modal-actions">
-        <button type="button" class="btn-quiet" id="btn-logout">На титульный экран</button>
-        <button type="button" class="btn-flee" id="btn-reset-save">Сбросить сохранение</button>
-        <button type="button" class="btn-primary" data-close-modal="settings">Закрыть</button>
+      <div class="st-foot">
+        <button type="button" class="st-mini" id="btn-logout">На титульный экран</button>
+        <button type="button" class="st-mini is-danger" id="btn-reset-save">Сбросить сохранение</button>
       </div>
+      <p class="settings-version game-version-text" aria-label="Версия игры">__GAME_LABEL__</p>
+      <p class="st-hint">Нажмите мимо окна, чтобы закрыть</p>
     </div>
   </div>
 
@@ -6876,6 +6935,8 @@ async function reserveNick() {
   } catch { /* нет связи */ }
   return null;
 }
+
+const HERO_RENAME_COST = 300;
 
 function cleanHeroName(name) {
   if (typeof name !== "string") return null;
@@ -7147,6 +7208,11 @@ const Account = {
     if (rename) rename.hidden = !hero;
     const input = document.getElementById("hero-name-input");
     if (input && hero && document.activeElement !== input) input.value = hero;
+    const renameBtn = document.getElementById("btn-save-hero-name");
+    const renameNote = document.getElementById("hero-rename-note");
+    const freeRename = !(GameState.player && GameState.player.renames > 0);
+    if (renameBtn) renameBtn.textContent = freeRename ? "Сохранить" : `Сменить · ${HERO_RENAME_COST}`;
+    if (renameNote) renameNote.textContent = freeRename ? "Первая смена имени бесплатно, дальше — " + HERO_RENAME_COST + " эфирита." : "Смена имени стоит " + HERO_RENAME_COST + " эфирита.";
     const adminBtn = document.getElementById("btn-open-admin");
     const isAdmin = !!(logged && this.user && this.user.role === "admin");
     if (adminBtn) adminBtn.hidden = !isAdmin;
@@ -8386,13 +8452,14 @@ const Sound = {
       musicBtn.setAttribute("aria-pressed", this.musicOn && !this.muted ? "true" : "false");
     }
     const muteBtn = document.getElementById("btn-mute");
-    if (muteBtn) muteBtn.textContent = this.muted ? "Вкл." : "Выкл.";
+    if (muteBtn) { muteBtn.textContent = this.muted ? "Вкл." : "Выкл."; muteBtn.setAttribute("aria-pressed", this.muted ? "true" : "false"); }
     const sfx = document.getElementById("set-sfx");
     const mus = document.getElementById("set-music");
     const speed = document.getElementById("set-text-speed");
     if (sfx) sfx.value = String(Math.round(this.sfxVolume * 100));
     if (mus) mus.value = String(Math.round(this.musicVolume * 100));
     if (speed) speed.value = this.textSpeed;
+    document.querySelectorAll("#st-speed [data-speed]").forEach((b) => b.classList.toggle("active", b.dataset.speed === this.textSpeed));
   }
 };
 
@@ -19664,6 +19731,7 @@ const Game = {
   },
 
   renameHero(raw) {
+    // смена имени в настройках: первая бесплатно, дальше HERO_RENAME_COST эфирита (учёт в player.renames)
     const cleaned = cleanHeroName(raw);
     if (!cleaned || !GameState.player) return null;
     GameState.player.name = cleaned;
@@ -20886,7 +20954,8 @@ const Prefs = {
   load() {
     const prefers = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     const needsAsk = typeof HomeScene !== "undefined" && HomeScene.asksEveryLoad();
-    this.tilt = !needsAsk;
+    this.tilt = false;
+    void needsAsk;
     try {
       const d = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}");
       if (typeof d.reducedMotion === "boolean") {
@@ -20895,10 +20964,7 @@ const Prefs = {
       } else {
         this.reducedMotion = prefers;
       }
-      if (typeof d.tilt === "boolean") {
-        this.tilt = d.tilt;
-        this.tiltSet = true;
-      }
+      // наклон телефона убран из игры: датчик больше не используется
     } catch {
       this.reducedMotion = prefers;
     }
@@ -20930,12 +20996,8 @@ const Prefs = {
   },
   syncUI() {
     const btn = document.getElementById("btn-reduce-motion");
-    if (btn) btn.textContent = this.reducedMotion ? "Вкл." : "Выкл.";
+    if (btn) { btn.textContent = this.reducedMotion ? "Вкл." : "Выкл."; btn.setAttribute("aria-pressed", this.reducedMotion ? "true" : "false"); }
     document.documentElement.classList.toggle("reduce-motion", this.reducedMotion);
-    const row = document.getElementById("row-tilt");
-    if (row) row.hidden = !(typeof HomeScene !== "undefined" && HomeScene.hasTiltSensor());
-    const tiltBtn = document.getElementById("btn-tilt");
-    if (tiltBtn) tiltBtn.textContent = this.tilt ? "Вкл." : "Выкл.";
   }
 };
 
@@ -24453,10 +24515,9 @@ const UI = {
     document.getElementById("btn-reduce-motion")?.addEventListener("click", () => {
       Prefs.setReducedMotion(!Prefs.reducedMotion);
     });
-    document.getElementById("btn-tilt")?.addEventListener("click", () => {
-      // После отказа iOS второй раз не спрашивает до перезапуска браузера.
-      if (!Prefs.tilt) HomeScene.tiltPermission = null;
-      Prefs.setTilt(!Prefs.tilt);
+    document.getElementById("st-speed")?.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-speed]");
+      if (b) { Sound.setTextSpeed(b.dataset.speed); Sound.syncUI(); }
     });
     document.getElementById("btn-sheet-close")?.addEventListener("click", () => this.closeHomeSheet());
     document.getElementById("btn-full-log")?.addEventListener("click", () => {
@@ -24703,12 +24764,23 @@ const UI = {
         show("Имена вида Игрок_число выдаются автоматически.");
         return;
       }
-      const cleaned = Game.renameHero(wanted);
-      if (!cleaned) {
+      const p = GameState.player;
+      const next = cleanHeroName(wanted);
+      if (!next) {
         show("Имя: 1–20 символов, буквы, цифры, пробел и - _ . '");
         return;
       }
+      if (p && next === p.name) { show("Это и так ваше имя."); return; }
+      const paid = !!(p && p.renames > 0);
+      if (paid && (GameState.etherit || 0) < HERO_RENAME_COST) {
+        show(`Не хватает эфирита: смена имени стоит ${HERO_RENAME_COST}.`);
+        return;
+      }
+      if (paid) GameState.etherit -= HERO_RENAME_COST;
+      if (p) p.renames = (Number(p.renames) || 0) + 1;
+      const cleaned = Game.renameHero(next);
       show("");
+      if (typeof Account !== "undefined") Account.syncUI();
       if (typeof UI !== "undefined") {
         UI.renderAll();
         UI.addLog("Теперь вас зовут " + cleaned + ".");
