@@ -2713,7 +2713,8 @@ html.reduce-motion .bag-alert { animation: none; }
 .st-lbl i { font-style: normal; font-size: .7rem; color: #7f8b8d; margin-left: 4px; }
 .st-wide { width: 100%; margin-top: .45rem; }
 .st-acc { display: flex; align-items: center; gap: .6rem; }
-.st-acc-ava { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 1.1rem; color: #f0d48a; background: radial-gradient(circle at 35% 30%, #3a3018, #15120a); box-shadow: 0 0 0 1px rgba(240,212,138,.5), 0 0 12px rgba(240,212,138,.2); flex-shrink: 0; }
+.st-acc-ava { display: grid; place-items: center; flex-shrink: 0; padding: 4px; }
+.ava.ava-st { --ava: 46px; }
 .st-acc-txt { display: grid; min-width: 0; flex: 1; }
 .st-acc-txt strong { font-size: 1rem; color: #f0d48a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .st-acc-txt span { font-size: .72rem; color: #8b9799; }
@@ -6731,7 +6732,7 @@ html.reduce-motion .cs-on-dot::after { animation: none; opacity: 0; }
         </div>
         <div id="account-user" hidden>
           <div class="st-acc">
-            <div class="st-acc-ava" aria-hidden="true">✦</div>
+            <div class="st-acc-ava" id="st-acc-ava" aria-hidden="true"></div>
             <div class="st-acc-txt">
               <strong class="account-login" id="account-hero-name"></strong>
               <span>аккаунт <b id="account-login"></b></span>
@@ -7214,6 +7215,11 @@ const Account = {
     const guestName = document.getElementById("guest-hero-name");
     if (guestName) guestName.textContent = hero;
     if (guestRow) guestRow.hidden = !(!logged && hero);
+    const stAva = document.getElementById("st-acc-ava");
+    if (stAva && typeof Avatars !== "undefined") {
+      const pl = GameState.player;
+      stAva.innerHTML = pl ? Avatars.html(Avatars.mine(), "ava-st", pl.frame || "base") : "";
+    }
     const rename = document.getElementById("hero-rename-box");
     if (rename) rename.hidden = !hero;
     const input = document.getElementById("hero-name-input");
