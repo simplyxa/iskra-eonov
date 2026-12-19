@@ -4439,6 +4439,27 @@ html.reduce-motion .pf-frame { animation: none !important; }
 .hc-info { flex: 1; min-width: 0; text-align: left; }
 .hc-info h2 { margin: 0; font-size: 1.15rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hc-info .char-class { margin-bottom: 6px; }
+.rt-card { max-width: 460px; }
+.rt-tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 3px; margin: .2rem 0 .5rem; border-radius: 12px; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.07); }
+.rt-tabs button { flex: 1 1 30%; padding: .4rem .3rem; border: 0; border-radius: 9px; background: transparent !important; color: #a9b4b6; font: inherit; font-size: .76rem; box-shadow: none !important; }
+.rt-tabs button.active { background: linear-gradient(180deg, #3a3018, #241d0e) !important; color: #f0d48a; box-shadow: inset 0 0 0 1px rgba(240,197,106,.55) !important; }
+.rt-note { margin: 0 0 .4rem; font-size: .68rem; color: #8b9799; }
+.rt-list { display: grid; gap: 4px; }
+.rt-row { display: flex; align-items: center; gap: .5rem; padding: .4rem .5rem; border-radius: 12px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.05); }
+.rt-row.mine { background: rgba(79,179,168,.12); border-color: rgba(79,179,168,.5); }
+.rt-place { width: 26px; flex-shrink: 0; text-align: center; font-weight: 800; font-size: .82rem; color: #8b9799; }
+.rt-place.p1 { color: #ffd77a; text-shadow: 0 0 8px rgba(255,200,90,.7); }
+.rt-place.p2 { color: #d7dde2; }
+.rt-place.p3 { color: #e0a070; }
+.ava.ava-rt { --ava: 34px; }
+.rt-row .pn-emblem { width: 34px; height: 34px; font-size: 1rem; flex-shrink: 0; }
+.rt-who { display: grid; flex: 1; min-width: 0; }
+.rt-who b { font-size: .84rem; color: #e6ecee; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rt-who span { font-size: .66rem; color: #8b9799; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rt-val { text-align: right; font-weight: 800; font-size: .86rem; color: #f0d48a; white-space: nowrap; }
+.rt-val i { display: block; font-style: normal; font-weight: 400; font-size: .6rem; color: #8b9799; }
+.rt-sep { margin: .5rem 0 .1rem; font-size: .64rem; letter-spacing: .12em; text-transform: uppercase; color: #6fc7bb; }
+.rt-empty { text-align: center; color: #8b9799; font-size: .8rem; padding: 1rem 0; }
 .hc-rank { display: block; width: 100%; padding: 0; margin: 0; border: 0; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
 .hc-rank.is-ready .hc-line span:last-child { color: #f0c56a; font-weight: 700; }
 .hc-rank.is-ready .hc-bar i { background: linear-gradient(90deg, #c9a464, #ffe09a); box-shadow: 0 0 8px rgba(240,197,106,.7); }
@@ -21658,6 +21679,72 @@ const Board = {
   }
 };
 
+// Рейтинги таверны: герои по статам и Пантеоны (данные с сервера, обновляются раз в минуту)
+const Ratings = {
+  tab: "might",
+  data: {},
+  tabs: [["might", "Мощь"], ["level", "Уровень"], ["power", "Сила"], ["vitality", "Защита"], ["health", "Здоровье"], ["pantheons", "Пантеоны"]],
+  esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); },
+  pid() { return typeof Pantheon !== "undefined" && Pantheon.pid ? Pantheon.pid() : (GameState.playerId || null); },
+  el() {
+    let el = document.getElementById("ratings-overlay");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "ratings-overlay";
+      el.className = "rk-overlay";
+      document.body.append(el);
+      el.addEventListener("click", (e) => {
+        if (e.target === el || e.target.closest("[data-rt-close]")) { el.hidden = true; return; }
+        const t = e.target.closest("[data-rt-tab]");
+        if (t) { this.tab = t.dataset.rtTab; this.paint(); this.load(); }
+      });
+    }
+    return el;
+  },
+  open() { this.el().hidden = false; this.paint(); this.load(); },
+  async load() {
+    const tab = this.tab;
+    const pid = this.pid();
+    const q = pid ? "playerId=" + encodeURIComponent(pid) : "";
+    const url = tab === "pantheons" ? "/api/ratings/pantheons?" + q : "/api/ratings?kind=" + tab + (q ? "&" + q : "");
+    try {
+      const res = await fetch(url, { cache: "no-store" });
+      const body = await res.json();
+      this.data[tab] = body && body.ok ? body : { error: true };
+    } catch { this.data[tab] = { error: true }; }
+    if (this.tab === tab) this.paint();
+  },
+  fmt(n) { return Number(n || 0).toLocaleString("ru-RU"); },
+  paint() {
+    const el = this.el();
+    const d = this.data[this.tab];
+    const tabs = this.tabs.map(([id, name]) => `<button type="button" class="${id === this.tab ? "active" : ""}" data-rt-tab="${id}">${name}</button>`).join("");
+    let body;
+    if (!d) body = '<p class="rt-empty">Загрузка…</p>';
+    else if (d.error) body = '<p class="rt-empty">Не удалось загрузить рейтинг. Проверьте связь и попробуйте ещё раз.</p>';
+    else if (this.tab === "pantheons") {
+      body = d.list.length ? d.list.map((r) => `<div class="rt-row${r.mine ? " mine" : ""}"><span class="rt-place p${r.place}">${r.place}</span>${Pantheon.emblemHtml(r.emblem)}
+        <div class="rt-who"><b>${this.esc(r.name)}</b><span>Ур. ${r.level} · ${r.members} уч. · глава ${this.esc(r.leader)}</span></div><span class="rt-val">${this.fmt(r.xp)}<i>опыт</i></span></div>`).join("") : '<p class="rt-empty">Пантеонов пока нет.</p>';
+      if (d.mine && !d.list.some((r) => r.mine)) body += `<div class="rt-sep">Ваш Пантеон</div><div class="rt-row mine"><span class="rt-place">${d.mine.place}</span><div class="rt-who"><b>${this.esc(d.mine.name)}</b><span>Ур. ${d.mine.level}</span></div><span class="rt-val">${this.fmt(d.mine.xp)}<i>опыт</i></span></div>`;
+    } else {
+      const unit = { might: "мощь", level: "", power: "сила", vitality: "защита", health: "здоровье" }[this.tab];
+      const val = (r) => this.tab === "level" ? `${r.level}<i>ур.</i>` : `${this.fmt(r.value)}<i>${unit}</i>`;
+      body = d.list.length ? d.list.map((r) => `<div class="rt-row${r.mine ? " mine" : ""}"><span class="rt-place p${r.place}">${r.place}</span>${Avatars.html(r.avatar, "ava-rt", r.frame)}
+        <div class="rt-who"><b>${this.esc(r.name)}</b><span>${this.esc((CLASSES[r.classId] && CLASSES[r.classId].name) || "")} · ур. ${r.level} · ${this.esc(r.rank)}</span></div><span class="rt-val">${val(r)}</span></div>`).join("") : '<p class="rt-empty">Героев пока нет.</p>';
+      if (d.me && !d.list.some((r) => r.mine)) body += `<div class="rt-sep">Ваше место</div><div class="rt-row mine"><span class="rt-place">${this.fmt(d.me.place)}</span><div class="rt-who"><b>${this.esc(GameState.player ? GameState.player.name : "")}</b></div><span class="rt-val">${this.tab === "level" ? (GameState.player ? GameState.player.level : "") + "<i>ур.</i>" : this.fmt(d.me.value) + "<i>" + unit + "</i>"}</span></div>`;
+    }
+    const note = this.tab === "pantheons" ? "Пантеоны по накопленному опыту." : this.tab === "might" ? "Мощь — общая оценка статов героя: сила, защита, здоровье, точность, скорость, воля и крит." : "";
+    el.innerHTML = `<div class="rk-card rt-card">
+      <button type="button" class="st-x" data-rt-close aria-label="Закрыть">×</button>
+      <div class="rk-head"><span>Таверна</span><h3>Рейтинги</h3></div>
+      <div class="rt-tabs">${tabs}</div>
+      ${note ? `<p class="rt-note">${note}</p>` : ""}
+      <div class="rt-list">${body}</div>
+      <p class="st-hint">Обновляется раз в минуту · нажмите мимо окна, чтобы закрыть</p>
+    </div>`;
+  }
+};
+
 const Pantheon = {
   state: null,
   list: null,
@@ -22447,7 +22534,8 @@ const SceneMenus = {
         { id: "elara", icon: "npc_mentor_elara", name: "Наставница Элара", desc: "Сюжет и то, что уже было." },
         { id: "rest", icon: "ui_rest", name: "Отдых", desc: "Очаг, комната, ночлег и кухня." },
         { id: "rumors", icon: "ui_rumors", name: "Слухи", desc: "Бармен, контракты, вести площади и торговец." },
-        { id: "contracts", icon: "ui_contracts", name: "Ежедневные поручения", desc: "Контракты дня и серия наград." }
+        { id: "contracts", icon: "ui_contracts", name: "Ежедневные поручения", desc: "Контракты дня и серия наград." },
+        { id: "ratings", icon: "ui_ratings", name: "Рейтинги", desc: "Сильнейшие герои и Пантеоны." }
       ]
     },
     market: {
@@ -22637,6 +22725,10 @@ const SceneMenus = {
     }
     if (item.id === "contracts") {
       if (typeof UI !== "undefined") UI.switchView("dailies");
+      return;
+    }
+    if (item.id === "ratings") {
+      Ratings.open();
       return;
     }
     if (item.id === "rest") {
