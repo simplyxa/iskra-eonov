@@ -2689,6 +2689,8 @@ html.reduce-motion .bag-alert { animation: none; }
   padding: 1px 8px calc(4px + var(--sa-bottom, env(safe-area-inset-bottom, 0px)));
   user-select: none;
 }
+.title-legal { margin: .3rem 0 0; text-align: center; font-size: 11px; line-height: 1.7; color: var(--text-muted); opacity: .8; }
+.title-legal a { color: inherit; }
 #screen-title .game-version-text,
 #screen-create .game-version-text {
   margin-top: auto;
@@ -2741,6 +2743,9 @@ html.reduce-motion .bag-alert { animation: none; }
 #modal-settings .admin-preview-box .account-note { font-size: .72rem; }
 #modal-settings .admin-preview-box select { max-width: 52%; padding: .35rem .5rem; border-radius: 8px; border: 1px solid rgba(255,255,255,.14); background: #0a0f10; color: #dbe3e4; font-size: 14px; }
 #modal-settings .admin-preview-box .setting-row { display: flex; align-items: center; justify-content: space-between; gap: .6rem; font-size: .82rem; margin: .3rem 0; }
+.st-legal { display: grid; gap: .35rem; }
+.st-legal a { font-size: .82rem; color: #9fd8cf; text-decoration: none; }
+.st-legal span { font-size: .68rem; color: #6f7b7d; }
 .st-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: .2rem; }
 .st-rnote { margin: .1rem 0 0; font-size: .7rem; color: #8b9799; }
 .st-hint { margin: .2rem 0 0; text-align: center; font-size: .66rem; color: #6f7b7d; }
@@ -4434,6 +4439,40 @@ html.reduce-motion .pf-frame { animation: none !important; }
 .hc-info { flex: 1; min-width: 0; text-align: left; }
 .hc-info h2 { margin: 0; font-size: 1.15rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hc-info .char-class { margin-bottom: 6px; }
+.hc-rank { display: block; width: 100%; padding: 0; margin: 0; border: 0; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.hc-rank.is-ready .hc-line span:last-child { color: #f0c56a; font-weight: 700; }
+.hc-rank.is-ready .hc-bar i { background: linear-gradient(90deg, #c9a464, #ffe09a); box-shadow: 0 0 8px rgba(240,197,106,.7); }
+.rk-overlay { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: center; justify-content: center; padding: 14px; background: rgba(0,0,0,.72); backdrop-filter: blur(3px); }
+.rk-overlay[hidden] { display: none; }
+.rk-card { position: relative; width: 100%; max-width: 420px; max-height: 88vh; overflow-y: auto; padding: 1rem; border-radius: 20px; border: 1px solid rgba(201,164,100,.4); background: radial-gradient(120% 45% at 50% 0%, rgba(240,197,106,.16), transparent 70%), linear-gradient(180deg, #14191b, #0c1012); box-shadow: 0 18px 50px rgba(0,0,0,.6); }
+.rk-card.rk-up { animation: rkUp .9s ease-out; }
+@keyframes rkUp { 0% { box-shadow: 0 0 0 0 rgba(255,214,120,.9); } 100% { box-shadow: 0 0 0 26px rgba(255,214,120,0); } }
+.rk-card .st-x { top: 10px; right: 10px; }
+.rk-head { text-align: center; margin-bottom: .6rem; }
+.rk-head span { font-size: .64rem; letter-spacing: .16em; text-transform: uppercase; color: #6fc7bb; }
+.rk-head h3 { margin: .1rem 0; font-size: 1.5rem; color: #f0d48a; letter-spacing: .06em; text-shadow: 0 0 14px rgba(240,197,106,.45); }
+.rk-head p { margin: 0; font-size: .74rem; color: #c9d2d4; }
+.rk-sec { margin: .6rem 0; padding: .65rem .7rem; border-radius: 14px; border: 1px solid rgba(255,255,255,.06); background: rgba(255,255,255,.025); }
+.rk-t { margin-bottom: .45rem; font-size: .66rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #6fc7bb; }
+.rk-req { display: flex; gap: .55rem; align-items: flex-start; padding: .4rem 0; border-top: 1px solid rgba(255,255,255,.05); }
+.rk-req:first-of-type { border-top: 0; }
+.rk-req > i { flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: .72rem; font-weight: 800; color: #1a1206; border: 1px solid rgba(255,255,255,.2); }
+.rk-req.ok > i { background: linear-gradient(180deg, #ffe09a, #c9a464); border-color: #f0c56a; }
+.rk-req div { display: grid; flex: 1; min-width: 0; gap: 2px; }
+.rk-req b { font-size: .8rem; font-weight: 600; color: #dbe3e4; }
+.rk-req.ok b { color: #f0d48a; }
+.rk-req span { font-size: .68rem; color: #8b9799; }
+.rk-req em { display: block; height: 4px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; }
+.rk-req em u { display: block; height: 100%; background: linear-gradient(90deg, #4fb3a8, #c9a464); }
+.rk-gain { margin: .5rem 0; font-size: .74rem; color: #c9d2d4; }
+.rk-btn { width: 100%; }
+.rk-ladder { display: grid; gap: 4px; }
+.rk-step { display: flex; justify-content: space-between; gap: .6rem; padding: .35rem .5rem; border-radius: 9px; font-size: .72rem; color: #7f8b8d; }
+.rk-step b { color: #a9b4b6; white-space: nowrap; }
+.rk-step span { text-align: right; }
+.rk-step.done b { color: #c9a464; }
+.rk-step.cur { background: rgba(240,197,106,.12); box-shadow: inset 0 0 0 1px rgba(240,197,106,.45); color: #dbe3e4; }
+.rk-step.cur b { color: #f0d48a; }
 .hc-line { display: flex; justify-content: space-between; gap: 6px; font-size: 0.7rem; color: #8b9799; }
 .hc-line b { color: #e8eef0; }
 .hc-bar { height: 6px; margin: 3px 0 6px; border-radius: 3px; overflow: hidden; background: rgba(255,255,255,0.08); }
@@ -6164,6 +6203,7 @@ html.reduce-motion .cs-on-dot::after { animation: none; opacity: 0; }
       <button type="button" id="btn-title-auth" class="btn-quiet" style="margin-top:0.6rem;">Войти в аккаунт</button>
     </div>
     <p class="game-version-text" aria-label="Версия игры">__GAME_LABEL__</p>
+    <p class="title-legal">© 2026 Skyumbra · 18+<br><a href="/terms" target="_blank" rel="noopener">Соглашение</a> | <a href="/privacy" target="_blank" rel="noopener">Политика конфиденциальности</a> | <a href="/contacts" target="_blank" rel="noopener">Контакты</a></p>
   </div>
 
   <!-- ===== Создание персонажа ===== -->
@@ -6809,6 +6849,18 @@ html.reduce-motion .cs-on-dot::after { animation: none; opacity: 0; }
           <span>Меньше анимаций</span>
           <button type="button" id="btn-reduce-motion" class="st-switch" aria-pressed="false">Выкл.</button>
         </div>
+        <div class="st-row">
+          <span>Скрывать мат в чате</span>
+          <button type="button" id="btn-hide-mat" class="st-switch" aria-pressed="true">Вкл.</button>
+        </div>
+      </section>
+
+      <section class="st-sec st-legal">
+        <div class="st-sec-t">О игре</div>
+        <a href="/terms" target="_blank" rel="noopener">Пользовательское соглашение</a>
+        <a href="/privacy" target="_blank" rel="noopener">Политика конфиденциальности</a>
+        <a href="/contacts" target="_blank" rel="noopener">Контакты · support@skyumbra.com</a>
+        <span>© 2026 Skyumbra · 18+</span>
       </section>
 
       <div class="admin-preview-box st-sec" id="admin-boss-preview" hidden>
@@ -10747,14 +10799,94 @@ const UNIQUE_ENEMIES = {
   boss_void_crown: true
 };
 
-// need — сколько «шагов» (ранг квеста или уровни сверх первого) нужно для ступени.
+// Ранги героя: каждый следующий — испытание из нескольких задач; ранг даёт прибавку к статам (итог за все ранги).
+// Задачи: level — уровень, plus — сумма заточки надетых вещей, raidDmg — урон Кроносу за один бой,
+// raidChest — последний сундук Кроноса на сложности не ниже (1 обычная … 5 адская),
+// wbTier — вклад в мирового босса (1 малый, 2 средний, 3 большой), arena — лучший рейтинг арены.
 const RANKS = [
-  { name: "Искра", need: 0 },
-  { name: "Уголь", need: 1 },
-  { name: "Пламя", need: 3 },
-  { name: "Маяк", need: 5 },
-  { name: "Созвездие", need: 8 }
+  { name: "Искра", bonus: {}, reqs: [] },
+  { name: "Уголь", bonus: { power: 2, vitality: 2, maxHealth: 15, accuracy: 1, will: 1 }, reqs: [{ k: "level", n: 5 }] },
+  { name: "Пламя", bonus: { power: 5, vitality: 5, maxHealth: 35, accuracy: 2, will: 2 }, reqs: [{ k: "level", n: 10 }, { k: "plus", n: 10 }] },
+  { name: "Маяк", bonus: { power: 9, vitality: 9, maxHealth: 60, accuracy: 4, will: 4 }, reqs: [{ k: "level", n: 15 }, { k: "plus", n: 25 }, { k: "raidDmg", n: 10000 }] },
+  { name: "Созвездие", bonus: { power: 14, vitality: 14, maxHealth: 90, accuracy: 6, will: 6 }, reqs: [{ k: "level", n: 20 }, { k: "plus", n: 40 }, { k: "raidDmg", n: 25000 }, { k: "wbTier", n: 2 }] },
+  { name: "Звезда", bonus: { power: 20, vitality: 20, maxHealth: 130, accuracy: 8, will: 8 }, reqs: [{ k: "level", n: 25 }, { k: "plus", n: 60 }, { k: "raidDmg", n: 50000 }, { k: "raidChest", n: 1 }, { k: "arena", n: 1100 }] },
+  { name: "Солнце", bonus: { power: 27, vitality: 27, maxHealth: 180, accuracy: 11, will: 11, crit: 0.01 }, reqs: [{ k: "level", n: 30 }, { k: "plus", n: 85 }, { k: "raidDmg", n: 100000 }, { k: "raidChest", n: 2 }, { k: "wbTier", n: 3 }] },
+  { name: "Эон", bonus: { power: 35, vitality: 35, maxHealth: 240, accuracy: 14, will: 14, crit: 0.01 }, reqs: [{ k: "level", n: 35 }, { k: "plus", n: 110 }, { k: "raidDmg", n: 200000 }, { k: "raidChest", n: 3 }, { k: "arena", n: 1250 }] },
+  { name: "Вечность", bonus: { power: 44, vitality: 44, maxHealth: 310, accuracy: 17, will: 17, crit: 0.02 }, reqs: [{ k: "level", n: 40 }, { k: "plus", n: 140 }, { k: "raidDmg", n: 400000 }, { k: "raidChest", n: 4 }, { k: "arena", n: 1400 }] },
+  { name: "Абсолют", bonus: { power: 55, vitality: 55, maxHealth: 400, accuracy: 21, will: 21, crit: 0.03 }, reqs: [{ k: "level", n: 45 }, { k: "plus", n: 170 }, { k: "raidDmg", n: 800000 }, { k: "raidChest", n: 5 }, { k: "wbTier", n: 3 }, { k: "arena", n: 1500 }] }
 ];
+const RANK_RAID_TIER = ["", "обычной", "сложной", "героической", "мифической", "адской"];
+const RANK_WB_TIER = ["", "малый", "средний", "большой"];
+
+const Ranks = {
+  index(p) { const i = RANKS.findIndex((r) => r.name === (p || GameState.player || {}).rank); return i < 0 ? 0 : i; },
+  stats(p) {
+    const pl = p || GameState.player;
+    if (!pl.rankStats || typeof pl.rankStats !== "object") pl.rankStats = { raidBest: 0, raidChest: 0, wbTier: 0 };
+    return pl.rankStats;
+  },
+  plusSum(p) {
+    const eq = (p && p.equipment) || {};
+    return Object.values(eq).reduce((a, id) => a + ((id && Game.itemDef(id) && Game.itemDef(id).plus) || 0), 0);
+  },
+  value(k, p) {
+    p = p || GameState.player;
+    const st = this.stats(p);
+    if (k === "level") return p.level || 1;
+    if (k === "plus") return this.plusSum(p);
+    if (k === "raidDmg") return st.raidBest || 0;
+    if (k === "raidChest") return st.raidChest || 0;
+    if (k === "wbTier") return st.wbTier || 0;
+    if (k === "arena") return p.arenaBest || 0;
+    return 0;
+  },
+  reqText(r) {
+    const n = r.n;
+    if (r.k === "level") return "Достигнуть " + n + " уровня";
+    if (r.k === "plus") return "Заточка надетых вещей в сумме +" + n;
+    if (r.k === "raidDmg") return "Нанести Кроносу " + n.toLocaleString("ru-RU") + " урона за один бой";
+    if (r.k === "raidChest") return "Забрать последний сундук Кроноса на " + RANK_RAID_TIER[n] + " сложности" + (n < 5 ? " или выше" : "");
+    if (r.k === "wbTier") return "Сделать " + RANK_WB_TIER[n] + " вклад в победу над мировым боссом" + (n < 3 ? " или больше" : "");
+    if (r.k === "arena") return "Рейтинг арены " + n;
+    return "";
+  },
+  progressText(r, v) {
+    if (r.k === "raidChest") return v ? "лучшее: " + RANK_RAID_TIER[v] : "ещё нет";
+    if (r.k === "wbTier") return v ? "лучший: " + RANK_WB_TIER[v] : "ещё нет";
+    return v.toLocaleString("ru-RU") + " / " + r.n.toLocaleString("ru-RU");
+  },
+  next(p) { return RANKS[this.index(p) + 1] || null; },
+  ready(p) {
+    const nx = this.next(p);
+    return !!nx && nx.reqs.every((r) => this.value(r.k, p) >= r.n);
+  },
+  // прибавка ранга: у каждого ранга итоговая (не суммируется с прошлыми)
+  bonus(p) { return RANKS[this.index(p)].bonus || {}; },
+  rankUp() {
+    const p = GameState.player;
+    if (!p) return { success: false, message: "Нет героя" };
+    const nx = this.next(p);
+    if (!nx) return { success: false, message: "Это высший ранг." };
+    if (!this.ready(p)) return { success: false, message: "Испытание ранга ещё не пройдено." };
+    const prev = p.rank || "Искра";
+    p.rank = nx.name;
+    Game.recomputeGear();
+    Game.syncAbilities();
+    Game.save();
+    if (typeof Sound !== "undefined") Sound.play("levelup");
+    return { success: true, message: "Новый ранг: «" + nx.name + "» (было: «" + prev + "»). Статы выросли." };
+  },
+  noteRaidHit(dmg) { const st = this.stats(); if (dmg > (st.raidBest || 0)) st.raidBest = Math.round(dmg); },
+  noteRaidDays(days) {
+    const st = this.stats();
+    (days || []).forEach((d) => { if ((d.chests || 0) >= 3 && (d.tier || 0) + 1 > (st.raidChest || 0)) st.raidChest = (d.tier || 0) + 1; });
+  },
+  noteWorldBoss(tier) {
+    const v = tier === "high" ? 3 : tier === "mid" ? 2 : tier === "low" ? 1 : 0;
+    const st = this.stats();
+    if (v > (st.wbTier || 0)) st.wbTier = v;
+  }
+};
 
 const QUESTS = {
   first_awakening: {
@@ -16438,6 +16570,8 @@ const WorldBoss = {
       const body = await res.json().catch(() => null);
       if (body && body.view) this.snapshot = body.view;
       if (body && body.ok && body.rewards) {
+        Ranks.noteWorldBoss(body.rewards.tier);
+        Game.checkRank();
         const list = [];
         if (body.rewards.gold) list.push({ kind: "gold", amount: body.rewards.gold });
         if (body.rewards.experience) list.push({ kind: "xp", amount: body.rewards.experience });
@@ -16629,6 +16763,7 @@ const Raid = {
       const body = await res.json().catch(() => null);
       if (body && body.view) this.data = body.view;
       this.lastHit = body || { ok: false };
+      if (body && body.ok && body.damage) { Ranks.noteRaidHit(body.damage); Game.checkRank(); }
     } catch (e) {
       this.lastHit = { ok: false, error: "network" };
     }
@@ -16649,6 +16784,8 @@ const Raid = {
     if (body && body.view) this.data = body.view;
     if (body && body.ok && body.reward) {
       const rw = body.reward;
+      Ranks.noteRaidDays(rw.days);
+      Game.checkRank();
       const list = this.grant(rw);
       Game.save();
       const killed = (rw.days || []).some((x) => x.killed);
@@ -20039,19 +20176,12 @@ const Game = {
   checkRank() {
     const player = GameState.player;
     if (!player) return;
-    const score = Math.max(player.rankProgress || 0, (player.level || 1) - 1);
-    let name = RANKS[0].name;
-    for (const row of RANKS) {
-      if (score >= row.need) name = row.name;
-    }
-    if (player.rank !== name) {
-      const prev = player.rank || "Искра";
-      player.rank = name;
-      if (typeof UI !== "undefined") UI.addLog(`Новый ранг: ${name} (было: ${prev}).`);
-      const pending = GameState.levelUpPending;
-      if (typeof Sound !== "undefined" && !(pending && pending.to > pending.from)) {
-        Sound.play("quest");
-      }
+    if (!RANKS.some((r) => r.name === player.rank)) player.rank = RANKS[0].name;
+    // ранг больше не растёт сам: когда испытание пройдено, напоминаем один раз
+    const nx = Ranks.next(player);
+    if (nx && Ranks.ready(player) && player.rankReadyNote !== nx.name) {
+      player.rankReadyNote = nx.name;
+      if (typeof UI !== "undefined") UI.addLog(`Испытание ранга «${nx.name}» пройдено! Повысьте ранг на странице героя.`);
     }
     this.syncAbilities();
   },
@@ -20154,6 +20284,9 @@ const Game = {
       next.speed += bonus.speed || 0;
       next.will += bonus.will || 0;
     });
+    // прибавка ранга героя
+    const rb = typeof Ranks !== "undefined" ? Ranks.bonus(player) : {};
+    Object.keys(next).forEach((k) => { next[k] += rb[k] || 0; });
     if (typeof Forge !== "undefined" && Forge.setBonusTotal) {
       const set = Forge.setBonusTotal();
       const sb = set.bonus || {};
@@ -21045,7 +21178,18 @@ const Game = {
 };
 
 const PREFS_KEY = "aeonira_prefs";
+// Мат в чате разрешён (игра 18+). Пока включено «Скрывать мат», такие слова закрываются звёздочками.
+const MAT_ROOTS = ["хуй", "хуя", "хуе", "хуё", "хуи", "пизд", "ебан", "ебат", "ебал", "ебло", "ебуч", "уеб", "долбоеб", "блят", "бляд", "сука", "суки", "сучк", "мудак", "мудил", "гондон", "залуп", "шлюх", "fuck", "shit", "bitch", "cunt"];
+function maskMat(text) {
+  if (typeof Prefs !== "undefined" && !Prefs.hideMat) return String(text || "");
+  return String(text || "").replace(/[^\s]+/g, (w) => {
+    const flat = w.toLowerCase().replace(/ё/g, "е").replace(/[^a-zа-я]/g, "");
+    return MAT_ROOTS.some((r) => flat.includes(r.replace(/ё/g, "е"))) ? w.replace(/[^\s]/g, "*") : w;
+  });
+}
+
 const Prefs = {
+  hideMat: true,
   reducedMotion: false,
   userSet: false,
   // Параллакс от датчика. На iPhone включается только вручную: система спрашивает
@@ -21066,6 +21210,7 @@ const Prefs = {
         this.reducedMotion = prefers;
       }
       // наклон телефона убран из игры: датчик больше не используется
+      if (typeof d.hideMat === "boolean") this.hideMat = d.hideMat;
     } catch {
       this.reducedMotion = prefers;
     }
@@ -21076,6 +21221,7 @@ const Prefs = {
     const d = {};
     if (this.userSet) d.reducedMotion = this.reducedMotion;
     if (this.tiltSet) d.tilt = this.tilt;
+    d.hideMat = this.hideMat;
     try { localStorage.setItem(PREFS_KEY, JSON.stringify(d)); } catch {}
   },
   setReducedMotion(on) {
@@ -21084,6 +21230,12 @@ const Prefs = {
     this.save();
     this.syncUI();
     if (typeof HomeScene !== "undefined") HomeScene.onPrefs();
+  },
+  setHideMat(on) {
+    this.hideMat = !!on;
+    this.save();
+    this.syncUI();
+    if (typeof ChatSheet !== "undefined" && ChatSheet.paint) try { ChatSheet.paint(); } catch { /* */ }
   },
   setTilt(on) {
     this.tilt = !!on;
@@ -21099,6 +21251,8 @@ const Prefs = {
     const btn = document.getElementById("btn-reduce-motion");
     if (btn) { btn.textContent = this.reducedMotion ? "Вкл." : "Выкл."; btn.setAttribute("aria-pressed", this.reducedMotion ? "true" : "false"); }
     document.documentElement.classList.toggle("reduce-motion", this.reducedMotion);
+    const mb = document.getElementById("btn-hide-mat");
+    if (mb) { mb.textContent = this.hideMat ? "Вкл." : "Выкл."; mb.setAttribute("aria-pressed", this.hideMat ? "true" : "false"); }
   }
 };
 
@@ -21904,7 +22058,7 @@ const ChatSheet = {
     form.style.display = "";
     const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 50 || !box.childElementCount;
     box.innerHTML = d.msgs.length
-      ? d.msgs.map((c) => '<div class="m' + (c.mine ? " mine" : "") + '">' + Avatars.html(c.avatar, "", c.frame) + '<div class="mb"><b>' + this.esc(c.name) + ":</b> " + this.esc(c.text) + (c.mine ? "" : '<button type="button" data-report="' + c.id + '" title="Пожаловаться">⚑</button>') + "</div></div>").join("")
+      ? d.msgs.map((c) => '<div class="m' + (c.mine ? " mine" : "") + '">' + Avatars.html(c.avatar, "", c.frame) + '<div class="mb"><b>' + this.esc(c.name) + ":</b> " + this.esc(maskMat(c.text)) + (c.mine ? "" : '<button type="button" data-report="' + c.id + '" title="Пожаловаться">⚑</button>') + "</div></div>").join("")
       : '<div class="cs-empty">Пока тихо. Напишите первым.</div>';
     if (atEnd) box.scrollTop = box.scrollHeight;
   },
@@ -24349,6 +24503,7 @@ const UI = {
       this.switchView("forge");
     });
     document.getElementById("character-root")?.addEventListener("click", (e) => {
+      if (e.target.closest("[data-rank-open]")) { this.rankSheet(); return; }
       const hs = e.target.closest("[data-hero-spirit]");
       if (hs) { this.spiritSheet(hs.dataset.heroSpirit); return; }
       if (e.target.closest("[data-action='open-forge']")) {
@@ -24616,6 +24771,7 @@ const UI = {
     document.getElementById("btn-reduce-motion")?.addEventListener("click", () => {
       Prefs.setReducedMotion(!Prefs.reducedMotion);
     });
+    document.getElementById("btn-hide-mat")?.addEventListener("click", () => Prefs.setHideMat(!Prefs.hideMat));
     document.getElementById("st-speed")?.addEventListener("click", (e) => {
       const b = e.target.closest("[data-speed]");
       if (b) { Sound.setTextSpeed(b.dataset.speed); Sound.syncUI(); }
@@ -28541,16 +28697,14 @@ const UI = {
     Game.ensureEquipment();
     Game.ensureMeta();
     const cls = CLASSES[p.classId];
-    const rankIndex = RANKS.findIndex(row => row.name === p.rank);
-    const nextRank = RANKS[rankIndex + 1];
-    const score = Math.max(p.rankProgress || 0, (p.level || 1) - 1);
+    const rankIndex = Ranks.index(p);
+    const nextRank = Ranks.next(p);
     let rankPct = 100;
-    let rankText = "Максимальный ранг";
+    let rankText = "Высший ранг";
     if (nextRank) {
-      const prevNeed = RANKS[rankIndex] ? RANKS[rankIndex].need : 0;
-      const span = Math.max(1, nextRank.need - prevNeed);
-      rankPct = Math.max(0, Math.min(100, ((score - prevNeed) / span) * 100));
-      rankText = `До ранга «${nextRank.name}»: ${Math.max(0, nextRank.need - score)}`;
+      const done = nextRank.reqs.filter((r) => Ranks.value(r.k, p) >= r.n).length;
+      rankPct = Math.round((done / Math.max(1, nextRank.reqs.length)) * 100);
+      rankText = Ranks.ready(p) ? "Можно повысить!" : `Испытание «${nextRank.name}»: ${done}/${nextRank.reqs.length}`;
     }
     const bonus = p.gearBonus || {};
     const statRow = (key, label, value, extra) => {
@@ -28758,10 +28912,63 @@ const UI = {
           <div class="char-class" id="stat-class">${this.escapeHtml(p.className)}</div>
           <div class="hc-line"><span>Уровень <b id="stat-level">${p.level}</b></span><span id="stat-exp">${p.experience} / ${p.experienceToNext}</span></div>
           <div class="hc-bar"><i style="width:${xpPct}%"></i></div>
-          <div class="hc-line"><span>Ранг <b id="stat-rank">${this.escapeHtml(p.rank)}</b></span><span>${this.escapeHtml(rankText)}</span></div>
-          <div class="hc-bar is-rank"><i style="width:${rankPct}%"></i></div>
+          <button type="button" class="hc-rank${Ranks.ready(p) ? " is-ready" : ""}" data-rank-open>
+            <div class="hc-line"><span>Ранг <b id="stat-rank">${this.escapeHtml(p.rank)}</b></span><span>${this.escapeHtml(rankText)} ›</span></div>
+            <div class="hc-bar is-rank"><i style="width:${rankPct}%"></i></div>
+          </button>
         </div>
       </div>`;
+  },
+
+  // окно рангов: текущая прибавка, испытание следующего ранга и лестница всех рангов
+  rankSheet() {
+    const p = GameState.player;
+    if (!p) return;
+    const esc = (t) => this.escapeHtml(t);
+    let el = document.getElementById("rank-overlay");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "rank-overlay";
+      el.className = "rk-overlay";
+      document.body.append(el);
+      el.addEventListener("click", (e) => {
+        if (e.target === el || e.target.closest("[data-rank-close]")) { el.hidden = true; return; }
+        if (e.target.closest("[data-rank-up]")) {
+          const res = Ranks.rankUp();
+          this.addLog(res.message);
+          this._rankFlash = res;
+          this.renderAll();
+          this.rankSheet();
+          if (res.success) el.querySelector(".rk-card")?.classList.add("rk-up");
+        }
+      });
+    }
+    const idx = Ranks.index(p);
+    const cur = RANKS[idx];
+    const nx = Ranks.next(p);
+    const statNames = { power: "Сила", vitality: "Защита", maxHealth: "Здоровье", accuracy: "Точность", will: "Воля", crit: "Крит" };
+    const bonusText = (b) => Object.entries(b || {}).map(([k, v]) => (statNames[k] || k) + " +" + (k === "crit" ? Math.round(v * 100) + "%" : v)).join(", ") || "нет";
+    const reqs = nx ? nx.reqs.map((r) => {
+      const v = Ranks.value(r.k, p);
+      const ok = v >= r.n;
+      const pct = r.k === "raidChest" || r.k === "wbTier" ? (ok ? 100 : Math.round(v / r.n * 100)) : Math.min(100, Math.round(v / r.n * 100));
+      return `<div class="rk-req${ok ? " ok" : ""}"><i>${ok ? "✓" : ""}</i><div><b>${esc(Ranks.reqText(r))}</b><span>${esc(Ranks.progressText(r, v))}</span><em><u style="width:${pct}%"></u></em></div></div>`;
+    }).join("") : "";
+    const ladder = RANKS.map((r, i) => `<div class="rk-step${i < idx ? " done" : i === idx ? " cur" : ""}"><b>${esc(r.name)}</b><span>${i ? esc(bonusText(r.bonus)) : "начальный ранг"}</span></div>`).join("");
+    const flash = this._rankFlash ? `<div class="forge-flash ${this._rankFlash.success ? "is-ok" : "is-err"}">${esc(this._rankFlash.message)}</div>` : "";
+    this._rankFlash = null;
+    el.innerHTML = `<div class="rk-card">
+      <button type="button" class="st-x" data-rank-close aria-label="Закрыть">×</button>
+      <div class="rk-head"><span>Ранг героя</span><h3>${esc(cur.name)}</h3><p>Прибавка ранга: ${esc(bonusText(cur.bonus))}</p></div>
+      ${flash}
+      ${nx ? `<div class="rk-sec"><div class="rk-t">Испытание ранга «${esc(nx.name)}»</div>${reqs}
+        <p class="rk-gain">Награда: ${esc(bonusText(nx.bonus))} (вместо нынешней прибавки)</p>
+        <button type="button" class="btn-primary rk-btn" data-rank-up ${Ranks.ready(p) ? "" : "disabled"}>${Ranks.ready(p) ? "Повысить ранг" : "Испытание не пройдено"}</button></div>`
+        : `<p class="rk-gain">Вы достигли высшего ранга.</p>`}
+      <div class="rk-sec"><div class="rk-t">Все ранги</div><div class="rk-ladder">${ladder}</div></div>
+      <p class="st-hint">Нажмите мимо окна, чтобы закрыть</p>
+    </div>`;
+    el.hidden = false;
   },
 
   // всплывающее окно: вкладки «Портрет» и «Рамка»

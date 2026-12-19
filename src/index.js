@@ -5,6 +5,7 @@ import { handleNews, initNewsTables, pushNews, createSqlStore as createNewsStore
 import { handleRaid, initRaidTables, createSqlStore as createRaidStore } from "./raid.js";
 import { handleArena, initArenaTables, createSqlStore as createArenaStore } from "./arena.js";
 import { handleBlog, renderRobots, renderSitemap } from "./blog.js";
+import { handleLegal, legalPaths } from "./legal.js";
 import { handleForum, initForumTables, createSqlStore as createForumStore, sitemapThreads } from "./forum.js";
 import { handlePantheon, initPantheonTables, createSqlStore as createPantheonStore, damageBonusPct } from "./pantheon.js";
 import http from "http";
@@ -35,6 +36,7 @@ import {
   accessIsBanned,
 } from "./admin.js";
 import { sanitizeTalents } from "./talents.js";
+import { startChangelogJob } from "./changelog.js";
 import { initWorldBossTables, handleWorldBoss, handleClock, createSqlStore } from "./world-boss.js";
 
 dotenv.config();
@@ -882,9 +884,11 @@ const server = http.createServer(async (req, res) => {
     if (method === "GET" && reqPath === "/sitemap.xml") {
       let extra = [];
       try { extra = await sitemapThreads(forumStore, 300); } catch (e) { console.error(e); }
+      extra = extra.concat(legalPaths().map((loc) => ({ loc, pr: "0.2" })));
       res.writeHead(200, { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" });
       return res.end(renderSitemap(req, extra));
     }
+    if (method === "GET" && (reqPath === "/terms" || reqPath === "/privacy" || reqPath === "/contacts") && handleLegal(req, res, reqPath)) return;
     if (method === "GET" && (reqPath === "/blog" || reqPath.startsWith("/blog/"))) {
       if (handleBlog(req, res, reqPath)) return;
     }
@@ -947,6 +951,7 @@ initDb()
       console.log(`Server running on port ${port}`, APP_VERSION.label);
     });
     scheduleVersionRefresh();
+    if (sql) startChangelogJob(sql);
   })
   .catch((err) => {
     console.error("Failed to init DB", err);

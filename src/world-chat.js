@@ -1,6 +1,6 @@
 import { rowAvatar, playerAvatar, rowFrame, playerFrame } from "./avatars.js";
 // Общий чат мира. Хранилище: createMemoryStore() для тестов, createSqlStore(sql) для сервера.
-import { cleanText, hasBadWords } from "./pantheon.js";
+import { cleanText, chatText } from "./pantheon.js";
 
 export const WORLD_CHAT = { max: 200, keep: 200, show: 60, gapMs: 3000, reportHideAt: 3 };
 
@@ -96,7 +96,7 @@ export async function postWorldChat(store, { playerId, text, now }) {
   const last = store.last.get(playerId) || 0;
   if (t.getTime() - last < WORLD_CHAT.gapMs) return fail(429, "too_fast");
   store.last.set(playerId, t.getTime());
-  const shown = hasBadWords(clean) ? clean.replace(/\S/g, "*") : clean;
+  const shown = chatText(clean);
   const id = await store.add({ playerId, name: info.name, text: shown });
   return { ok: true, id };
 }

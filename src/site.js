@@ -40,6 +40,8 @@ p{margin:.8em 0}ul,ol{padding-left:22px}li{margin:.3em 0}
 .cta{background:linear-gradient(135deg,#102a32,#0b1a20);border:1px solid #2a5058;border-radius:14px;padding:18px;margin:28px 0;text-align:center}
 .cta p{margin:.2em 0 .8em}
 footer{border-top:1px solid var(--line);padding:22px 0;color:var(--dim);font-size:14px}
+.legal-foot{margin-top:12px;text-align:center;font-size:13px;line-height:1.8}
+.legal h1{margin-bottom:4px}.legal-upd{color:var(--dim);font-size:13px;margin-top:0}.legal h2{font-size:18px;margin:22px 0 8px}.legal li{margin:4px 0}.legal-card{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:14px 0}
 .crumbs{font-size:14px;color:var(--dim);margin-bottom:8px}
 table.list{width:100%;border-collapse:collapse}table.list td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 .post{border-bottom:1px solid var(--line);padding:12px 0}.post .who{font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.post .who .meta{font-weight:400}.ava{width:30px;height:30px;flex:none;display:inline-block;overflow:hidden;border-radius:50%;box-shadow:0 0 0 1.5px #c9a24a,0 0 7px rgba(90,210,220,.35);background:#0a1418}.ava img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.32);transform-origin:50% 36%}.ava.pf-ether{box-shadow:0 0 0 2px #4fe0d6,0 0 8px rgba(79,224,214,.65)}.ava.pf-ember{box-shadow:0 0 0 2px #ff8a3a,0 0 9px rgba(255,100,30,.75)}.ava.pf-gem{box-shadow:0 0 0 2px #e0405a,0 0 0 3.5px #4a7dff,0 0 8px rgba(176,108,255,.6)}.ava.pf-arena_bronze{box-shadow:0 0 0 2.5px #b87333,0 0 6px rgba(184,115,51,.6)}.ava.pf-arena_silver{box-shadow:0 0 0 2.5px #d8e2ea,0 0 7px rgba(200,220,235,.65)}.ava.pf-arena_gold{box-shadow:0 0 0 2.5px #ffd15c,0 0 9px rgba(255,200,60,.75)}.ava.pf-arena_champion{box-shadow:0 0 0 2.5px #ffd15c,0 0 0 4px #ff5a3c,0 0 10px rgba(255,190,60,.9)}.ava.pf-raid_kronos{box-shadow:0 0 0 2.5px #b06cff,0 0 0 4px #ffd15c,0 0 10px rgba(176,108,255,.9)}.ava.pf-newyear{box-shadow:0 0 0 2.5px #2f8a4a,0 0 0 4px #e04040,0 0 9px rgba(255,220,140,.5)}.post .body{white-space:pre-wrap;word-wrap:break-word;margin:.4em 0}
@@ -87,7 +89,8 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(
 <main><div class="wrap">
 ${body}
 </div></main>
-<footer><div class="wrap">Skyumbra — текстовая RPG в браузере. <a href="${playUrl("footer", "site")}">Играть бесплатно</a> · <a href="/blog">Блог</a> · <a href="/forum">Форум</a></div></footer>
+<footer><div class="wrap">Skyumbra — текстовая RPG в браузере. <a href="${playUrl("footer", "site")}">Играть бесплатно</a> · <a href="/blog">Блог</a> · <a href="/forum">Форум</a>
+<div class="legal-foot">© 2026 Skyumbra · 18+<br><a href="/terms">Соглашение</a> | <a href="/privacy">Политика конфиденциальности</a> | <a href="/contacts">Контакты</a></div></div></footer>
 </body></html>`;
 }
 

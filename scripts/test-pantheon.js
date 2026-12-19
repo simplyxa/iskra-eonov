@@ -131,7 +131,7 @@ r = await postChat(store, { playerId: id(2), text: "ещё", now: new Date(t0.ge
 ok(!r.ok && r.error === "too_fast", "chat rate limit");
 r = await postChat(store, { playerId: id(3), text: "ты пиздец", now: t0 });
 let chat = await getChat(store, { playerId: id(4), since: 0 });
-ok(chat.ok && chat.messages.length === 2 && chat.messages[1].text.indexOf("*") >= 0, "bad words masked in chat");
+ok(chat.ok && chat.messages.length === 2 && chat.messages[1].text === "ты пиздец", "mat kept in chat");
 ok(chat.messages[0].mine === false, "mine flag is per viewer");
 const mid1 = chat.messages[0].id;
 await report(store, { playerId: id(3), kind: "chat", target: mid1 });
