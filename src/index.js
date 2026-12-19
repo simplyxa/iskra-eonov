@@ -37,6 +37,7 @@ import {
 } from "./admin.js";
 import { sanitizeTalents } from "./talents.js";
 import { startChangelogJob } from "./changelog.js";
+import { heroRatings, pantheonRatings } from "./ratings.js";
 import { initWorldBossTables, handleWorldBoss, handleClock, createSqlStore } from "./world-boss.js";
 
 dotenv.config();
@@ -632,6 +633,18 @@ const server = http.createServer(async (req, res) => {
         damageBonus: (pid) => damageBonusPct(createPantheonStore(sql), pid),
         onEvent: onNewsEvent,
       });
+    }
+
+    if (method === "GET" && (reqPath === "/api/ratings" || reqPath === "/api/ratings/pantheons")) {
+      const pid = url.searchParams.get("playerId");
+      const playerId = pid && isUuid(pid) ? pid : null;
+      try {
+        const body = reqPath === "/api/ratings/pantheons" ? await pantheonRatings(sql, playerId) : await heroRatings(sql, url.searchParams.get("kind") || "might", playerId);
+        return send(req, res, 200, body);
+      } catch (e) {
+        console.error("ratings", e);
+        return send(req, res, 500, { ok: false, error: "ratings_failed" });
+      }
     }
 
     if (reqPath === "/api/online") {
