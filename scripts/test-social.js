@@ -1,6 +1,6 @@
 import {
   createMemorySocialStore, heroProfile, findHeroes, friendsList, friendAction, badges,
-  sendMail, lootMail, mailList, mailClaim, mailDelete, mailRead, cleanLootItem, cleanBody, SOCIAL,
+  sendMail, lootMail, mailList, dialogs, dialog, mailClaim, mailDelete, mailRead, cleanLootItem, cleanBody, SOCIAL,
 } from "../src/social.js";
 
 let fails = 0;
@@ -45,20 +45,29 @@ ok((await friendAction(store, { playerId: B, hid: 10001, action: "add" })).relat
 
 // письма
 const now = new Date("2026-12-20T12:00:00Z");
-ok((await sendMail(store, { playerId: A, to: "бета", subject: "Привет", body: "Строка 1\n\n\n\nСтрока 2", now })).ok, "mail by name");
-let box = await mailList(store, { playerId: B, now });
-ok(box.letters.length === 1 && box.letters[0].body === "Строка 1\n\nСтрока 2" && box.letters[0].fromHid === undefined || box.letters[0].from === "Арон", "letter delivered");
-ok(box.unread === 1, "unread counted");
-await mailRead(store, { playerId: B, id: box.letters[0].id });
-ok((await mailList(store, { playerId: B, now })).unread === 0, "read clears unread");
+const sent = await sendMail(store, { playerId: A, to: "бета", subject: "", body: "Строка 1\n\n\n\nСтрока 2", now });
+ok(sent.ok && sent.hid === 10002 && sent.message.mine && sent.message.text === "Строка 1\n\nСтрока 2", "message by name");
+await sendMail(store, { playerId: B, to: "#10001", body: "Ответ", now: new Date(now.getTime() + 1000) });
+let dl = await dialogs(store, { playerId: B, now });
+ok(dl.dialogs.length === 1 && dl.dialogs[0].hero.hid === 10001 && dl.dialogs[0].unread === 1 && dl.dialogs[0].last.mine, "dialog list for B");
+ok((await badges(store, { playerId: B, now })).mail === 1, "badge counts unread message");
+let dg = await dialog(store, { playerId: B, hid: 10001, now });
+ok(dg.messages.length === 2 && !dg.messages[0].mine && dg.messages[1].mine && dg.hero.name === "Арон", "dialog both directions in order");
+ok((await dialogs(store, { playerId: B, now })).dialogs[0].unread === 0, "opening dialog marks read");
+dg = await dialog(store, { playerId: A, hid: 10002, now });
+ok(dg.messages[0].mine && dg.messages[0].read === true && dg.messages[1].mine === false, "sender sees read mark");
+ok((await mailList(store, { playerId: B, now })).letters.length === 0, "chat messages are not parcels");
+let burst = null;
+for (let i = 0; i < 10; i++) burst = await sendMail(store, { playerId: A, to: "#10002", body: "спам " + i, now: new Date(now.getTime() + 2000) });
+ok(burst.error === "too_fast", "burst limit");
 ok((await sendMail(store, { playerId: A, to: "#10003", subject: "x", body: "y", now })).error === "no_hero", "cannot mail banned");
 ok((await sendMail(store, { playerId: A, to: "Бета", subject: "x", body: "  ", now })).error === "empty", "empty body refused");
-ok((await mailClaim(store, { playerId: B, id: box.letters[0].id, now })).error === "already_claimed", "nothing to claim in text letter");
+ok((await mailClaim(store, { playerId: B, id: sent.message.id, now })).error === "already_claimed", "nothing to claim in text message");
 
 // добыча по почте
 const loot = await lootMail(store, { playerId: A, source: "hunt", items: [{ id: "h_new1", rec: { ...item, evil: 1 } }, { id: "bad id", rec: item }, { id: "h_new2", rec: { s: "boots", r: "epic", l: 5, b: {} } }], now });
 ok(loot.ok && loot.count === 2, "loot mail keeps valid items only");
-box = await mailList(store, { playerId: A, now });
+let box = await mailList(store, { playerId: A, now });
 const lm = box.letters.find((m) => m.kind === "loot");
 ok(lm && lm.from === "Охота" && lm.subject.includes("2 вещи") && !("evil" in lm.items[0].rec), "loot letter shape");
 ok((await mailDelete(store, { playerId: A, id: lm.id })).error === "has_items", "cannot delete unclaimed loot");
