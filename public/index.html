@@ -2897,6 +2897,9 @@ html.reduce-motion .bag-alert { animation: none; }
 .home-layer-art.is-var { transition: none; }
 .home-layer-art.is-base { background-color: #081014; }
 .home-layer-art.is-front { z-index: 4; }
+.home-flat-tint { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+/* цельный фон без слоёв: показываем картину целиком, без запаса под сдвиг */
+.home-scene.is-flat .home-layer-art { inset: 0; width: 100%; height: 100%; background-position: center 55%; }
 .home-scene.is-layered > .home-layer:not(.home-layer-art) {
   opacity: 0;
   transition: opacity 0.6s ease;
@@ -24138,13 +24141,17 @@ const HomeScene = {
     this.layerEls.forEach((l) => l.el.remove());
     this.layerEls = [];
     this.skyVarEls = [];
-    scene.classList.remove("is-layered");
+    scene.classList.remove("is-layered", "is-flat");
+    this.flat = false;
+    this.tintFlat({ dawn: 0, day: 0, sunset: 1, night: 0 });
   },
 
   buildLayers(scene, specs, skyVars) {
     const before = document.getElementById("home-tint");
     this.skyVarEls = [];
     this._gradeKey = "";
+    this.flat = specs.length === 1;
+    scene.classList.toggle("is-flat", this.flat);
     this.layerEls = specs.map((spec, i) => {
       const el = document.createElement("div");
       el.className = "home-layer home-layer-art" + (spec.base ? " is-base" : "") + (spec.front ? " is-front" : "");
@@ -24184,15 +24191,68 @@ const HomeScene = {
     fore: { dawn: [0.94, 1.04, -3], day: [1.00, 1.00, 0], sunset: [0.78, 1.10, -6],  night: [0.40, 0.72, 10] }
   },
 
+  // цельный фон «Затмение» нарисован в закатном свете; остальные фазы получаем
+  // цветокоррекцией: фильтр + два слоя смешивания (multiply и soft-light), сверху вниз три цвета.
+  // Если появятся отдельные картины фаз (home_layer_sky_<сезон>_<фаза>.webp), они перекроют это.
+  GRADE_FLAT: { dawn: [0.98, 0.9, -6], day: [1.06, 0.88, -4], sunset: [1.00, 1.00, 0], night: [0.95, 0.9, 0] },
+  TINT_FLAT: {
+    mul: {
+      dawn: [[196, 200, 236], [226, 220, 238], [236, 236, 244]],
+      day: [[214, 228, 255], [240, 244, 255], [255, 255, 255]],
+      sunset: [[255, 255, 255], [255, 255, 255], [255, 255, 255]],
+      night: [[84, 98, 150], [116, 130, 170], [140, 150, 182]]
+    },
+    soft: {
+      dawn: [[214, 150, 176], [176, 150, 186], [128, 128, 140]],
+      day: [[86, 146, 232], [150, 170, 204], [150, 150, 150]],
+      sunset: [[128, 128, 128], [128, 128, 128], [128, 128, 128]],
+      night: [[70, 100, 150], [86, 116, 156], [104, 122, 150]]
+    }
+  },
+
+  tintFlat(weights) {
+    const scene = document.getElementById("home-scene");
+    if (!scene) return;
+    const mk = (id, mode) => {
+      let el = document.getElementById(id);
+      if (!el) {
+        el = document.createElement("div");
+        el.id = id;
+        el.className = "home-flat-tint";
+        el.style.mixBlendMode = mode;
+        el.setAttribute("aria-hidden", "true");
+        scene.insertBefore(el, document.getElementById("home-tint"));
+      }
+      return el;
+    };
+    const paint = (el, table) => {
+      const stops = [0, 1, 2].map((k) => [0, 1, 2].map((c) => {
+        let v = 0;
+        for (const id in weights) v += table[id][k][c] * weights[id];
+        return Math.round(v);
+      }));
+      el.style.background = "linear-gradient(to bottom, rgb(" + stops[0] + ") 0%, rgb(" + stops[1] + ") 45%, rgb(" + stops[2] + ") 100%)";
+    };
+    // есть нарисованные картины фаз — цветокоррекция не нужна
+    if (this.skyVarEls && this.skyVarEls.length) weights = { dawn: 0, day: 0, sunset: 1, night: 0 };
+    if (!this.flat) {
+      ["home-flat-mul", "home-flat-soft"].forEach((id) => { const el = document.getElementById(id); if (el) el.remove(); });
+      return;
+    }
+    paint(mk("home-flat-mul", "multiply"), this.TINT_FLAT.mul);
+    paint(mk("home-flat-soft", "soft-light"), this.TINT_FLAT.soft);
+  },
+
   gradeLayers(weights, force) {
     if (!this.layerEls.length) return;
     const key = ["dawn", "day", "sunset", "night"].map((k) => Math.round(weights[k] * 50)).join(",");
     if (!force && key === this._gradeKey) return;
     this._gradeKey = key;
+    this.tintFlat(weights);
     const ids = ["dawn", "day", "sunset", "night"];
     this.layerEls.forEach((l) => {
       if (l.isVar) return;
-      const g = this.GRADE[l.el.dataset.layer];
+      const g = this.flat ? (this.skyVarEls && this.skyVarEls.length ? null : this.GRADE_FLAT) : this.GRADE[l.el.dataset.layer];
       if (!g) return;
       let b = 0, sat = 0, hue = 0;
       ids.forEach((id) => { b += g[id][0] * weights[id]; sat += g[id][1] * weights[id]; hue += g[id][2] * weights[id]; });
@@ -24912,6 +24972,13 @@ const HomeScene = {
     const midX = tx * 10, midY = ty * 10 * 0.85;
     const nearX = tx * 18, nearY = ty * 18 * 0.85;
 
+    // цельная картина без слоёв: свет и туман уже нарисованы, поверх только искры и снег
+    if (this.flat) {
+      this.drawEclipse(ctx, w, h, dt, now, weights, !!frozen);
+      this.drawSnow(ctx, w, h, frozen ? 0 : dt, 0, 0, weights, !!frozen);
+      return;
+    }
+
     ctx.save();
     ctx.translate(farX, farY);
     this.drawSky(ctx, w, h, weights);
@@ -24994,6 +25061,317 @@ const HomeScene = {
     ctx.restore();
 
     this.drawSnow(ctx, w, h, frozen ? 0 : dt, nearX, nearY, weights, !!frozen);
+  },
+
+  // ---- «Затмение»: живая сцена поверх цельного фона (координаты в пикселях картины 1080×1920) ----
+  ECL: {
+    W: 1080, H: 1920, posY: 0.55,
+    sun: { x: 670, y: 515, r: 118 },
+    falls: [
+      { x: 205, y0: 965, y1: 1200, w: 54 }, { x: 268, y0: 990, y1: 1175, w: 14 },
+      { x: 893, y0: 1012, y1: 1205, w: 46 }, { x: 822, y0: 1085, y1: 1200, w: 14 }, { x: 902, y0: 800, y1: 930, w: 12 }
+    ],
+    ring: { x: 540, y: 1398, rx: 262, ry: 88 },
+    windows: [[383, 778], [607, 835], [470, 655], [532, 700], [118, 935], [1010, 965]],
+    // по фазам: [свечение короны, лучи, водопады, руны, туман]
+    mood: {
+      dawn:   { corona: [255, 186, 170], glow: 0.55, rays: 0.35, falls: 0.55, ring: 0.55, mist: 0.9, birds: 1 },
+      day:    { corona: [255, 244, 214], glow: 0.5,  rays: 0.45, falls: 0.6,  ring: 0.45, mist: 0.35, glints: 1 },
+      sunset: { corona: [255, 178, 84],  glow: 1.0,  rays: 1.0,  falls: 0.7,  ring: 0.7,  mist: 0.55, embers: 1 },
+      night:  { corona: [120, 236, 226], glow: 0.95, rays: 0.25, falls: 1.0,  ring: 1.0,  mist: 0.45, stars: 1 }
+    }
+  },
+
+  eclMap(w, h) {
+    const E = this.ECL;
+    const s = Math.max(w / E.W, h / E.H);
+    return { s, dx: (w - E.W * s) * 0.5, dy: (h - E.H * s) * E.posY };
+  },
+
+  eclMix(weights, key) {
+    let v = 0;
+    for (const id in weights) v += (this.ECL.mood[id][key] || 0) * weights[id];
+    return v;
+  },
+
+  eclInit() {
+    const r = Math.random;
+    this.ecl = {
+      t: 0,
+      stars: Array.from({ length: 90 }, () => ({ x: r() * 1080, y: r() * 640, s: 0.6 + r() * 1.6, p: r() * 6.3, f: 0.6 + r() * 2.2 })),
+      streaks: this.ECL.falls.map((f) => Array.from({ length: Math.max(4, Math.round(f.w / 5)) }, () => ({ u: r(), x: r(), v: 0.35 + r() * 0.5, l: 0.08 + r() * 0.14 }))),
+      motes: Array.from({ length: 26 }, () => this.eclMote(true)),
+      fog: [0, 1, 2].map((i) => ({ x: r(), y: 1060 + i * 55 + r() * 30, w: 520 + r() * 260, s: (6 + r() * 8) * (i % 2 ? -1 : 1), a: 0.5 + r() * 0.4 })),
+      glints: Array.from({ length: 14 }, () => this.eclGlint()),
+      birds: null, nextBirds: 4 + r() * 8,
+      shoot: null, nextShoot: 6 + r() * 10,
+      sweep: r() * 6.3
+    };
+  },
+
+  eclMote(any) {
+    const a = Math.random() * Math.PI * 2;
+    const R = this.ECL.ring;
+    return { x: R.x + Math.cos(a) * R.rx * (0.7 + Math.random() * 0.3), y: R.y + Math.sin(a) * R.ry * (0.7 + Math.random() * 0.3), v: 18 + Math.random() * 30, life: 3 + Math.random() * 4, age: any ? Math.random() * 4 : 0, r: 1 + Math.random() * 1.8, gold: Math.random() < 0.35 };
+  },
+
+  eclGlint() {
+    return { x: 120 + Math.random() * 840, y: 1250 + Math.random() * 560, age: -Math.random() * 6, life: 0.6 + Math.random() * 0.6 };
+  },
+
+  drawEclipse(ctx, w, h, dt, now, weights, frozen) {
+    if (!this.ecl) this.eclInit();
+    const E = this.ECL;
+    const S = this.ecl;
+    const { s, dx, dy } = this.eclMap(w, h);
+    const X = (x) => dx + x * s;
+    const Y = (y) => dy + y * s;
+    const step = frozen ? 0 : Math.min(0.1, dt || 0);
+    S.t += step;
+    const t = S.t;
+    const col = [0, 1, 2].map((i) => { let v = 0; for (const id in weights) v += E.mood[id].corona[i] * weights[id]; return Math.round(v); });
+    const rgba = (c, a) => "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + Math.max(0, Math.min(1, a)).toFixed(3) + ")";
+    const stars = this.eclMix(weights, "stars");
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+
+    // звёзды и падающая звезда (ночь)
+    if (stars > 0.02) {
+      S.stars.forEach((st) => {
+        const a = stars * (0.35 + 0.45 * (0.5 + 0.5 * Math.sin(t * st.f + st.p)));
+        ctx.fillStyle = "rgba(220,240,255," + a.toFixed(3) + ")";
+        ctx.beginPath();
+        ctx.arc(X(st.x), Y(st.y), st.s * s * 1.6, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      if (!frozen) {
+        S.nextShoot -= step;
+        if (!S.shoot && S.nextShoot <= 0) { S.shoot = { x: 150 + Math.random() * 700, y: 60 + Math.random() * 280, age: 0 }; S.nextShoot = 9 + Math.random() * 14; }
+        if (S.shoot) {
+          S.shoot.age += step;
+          const k = S.shoot.age / 0.9;
+          if (k >= 1) S.shoot = null;
+          else {
+            const x = S.shoot.x + k * 260, y = S.shoot.y + k * 120;
+            const g = ctx.createLinearGradient(X(x - 110), Y(y - 50), X(x), Y(y));
+            g.addColorStop(0, "rgba(200,240,255,0)");
+            g.addColorStop(1, "rgba(220,250,255," + (stars * 0.85 * Math.sin(k * Math.PI)).toFixed(3) + ")");
+            ctx.strokeStyle = g;
+            ctx.lineWidth = 2 * s * 1.5;
+            ctx.beginPath(); ctx.moveTo(X(x - 110), Y(y - 50)); ctx.lineTo(X(x), Y(y)); ctx.stroke();
+          }
+        }
+      }
+    }
+
+    // корона затмения: дышит и медленно вращает лучи
+    const glow = this.eclMix(weights, "glow");
+    const sx = X(E.sun.x), sy = Y(E.sun.y), sr = E.sun.r * s;
+    const breathe = 0.82 + 0.18 * Math.sin(t * 0.9) + 0.05 * Math.sin(t * 3.1);
+    let g = ctx.createRadialGradient(sx, sy, sr * 0.92, sx, sy, sr * 2.6);
+    g.addColorStop(0, rgba(col, 0.42 * glow * breathe));
+    g.addColorStop(0.25, rgba(col, 0.16 * glow * breathe));
+    g.addColorStop(1, rgba(col, 0));
+    ctx.fillStyle = g;
+    // кольцо без середины: чёрный диск затмения остаётся тёмным
+    ctx.beginPath(); ctx.arc(sx, sy, sr * 2.6, 0, Math.PI * 2); ctx.arc(sx, sy, sr * 0.97, 0, Math.PI * 2, true); ctx.fill();
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.rotate(t * 0.05);
+    for (let i = 0; i < 18; i++) {
+      const a = (i / 18) * Math.PI * 2;
+      const len = sr * (1.5 + 0.45 * Math.sin(t * 0.7 + i * 1.7));
+      const lg = ctx.createLinearGradient(0, 0, Math.cos(a) * len, Math.sin(a) * len);
+      lg.addColorStop(0.55, rgba(col, 0.22 * glow * breathe));
+      lg.addColorStop(1, rgba(col, 0));
+      ctx.fillStyle = lg;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a - 0.05) * sr, Math.sin(a - 0.05) * sr);
+      ctx.lineTo(Math.cos(a) * len, Math.sin(a) * len);
+      ctx.lineTo(Math.cos(a + 0.05) * sr, Math.sin(a + 0.05) * sr);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+    // ночью на кольце бегает «бриллиант»
+    if (stars > 0.05) {
+      const a = t * 0.35;
+      const bx = sx + Math.cos(a) * sr, by = sy + Math.sin(a) * sr;
+      const bg = ctx.createRadialGradient(bx, by, 0, bx, by, sr * 0.35);
+      bg.addColorStop(0, "rgba(255,255,240," + (0.75 * stars).toFixed(3) + ")");
+      bg.addColorStop(1, "rgba(255,255,240,0)");
+      ctx.fillStyle = bg;
+      ctx.beginPath(); ctx.arc(bx, by, sr * 0.35, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // лучи света вниз от затмения (сильнее на закате)
+    const rays = this.eclMix(weights, "rays");
+    if (rays > 0.02) {
+      [[-0.55, 0.55], [-0.15, 0.8], [0.35, 0.6], [0.75, 0.45], [1.1, 0.35]].forEach(([ang, k], i) => {
+        const a = Math.PI / 2 + ang * 0.75 + Math.sin(t * 0.18 + i) * 0.05;
+        const len = 900 * s;
+        const width = (60 + i * 14) * s;
+        const ex = sx + Math.cos(a) * len, ey = sy + Math.sin(a) * len;
+        const lg = ctx.createLinearGradient(sx, sy, ex, ey);
+        const pulse = 0.65 + 0.35 * Math.sin(t * 0.45 + i * 2.1);
+        lg.addColorStop(0, rgba(col, 0.14 * rays * k * pulse));
+        lg.addColorStop(1, rgba(col, 0));
+        ctx.fillStyle = lg;
+        const nx = -Math.sin(a), ny = Math.cos(a);
+        ctx.beginPath();
+        ctx.moveTo(sx + nx * sr * 0.3, sy + ny * sr * 0.3);
+        ctx.lineTo(ex + nx * width, ey + ny * width);
+        ctx.lineTo(ex - nx * width, ey - ny * width);
+        ctx.lineTo(sx - nx * sr * 0.3, sy - ny * sr * 0.3);
+        ctx.closePath();
+        ctx.fill();
+      });
+    }
+
+    // окна цитадели мерцают тёплым светом
+    const win = 0.25 + stars * 0.6 + this.eclMix(weights, "embers") * 0.25;
+    E.windows.forEach(([x, y], i) => {
+      const a = win * (0.55 + 0.45 * Math.sin(t * (1.3 + i * 0.37) + i * 2));
+      const wg = ctx.createRadialGradient(X(x), Y(y), 0, X(x), Y(y), 16 * s * 1.4);
+      wg.addColorStop(0, "rgba(120,240,225," + (a * 0.55).toFixed(3) + ")");
+      wg.addColorStop(1, "rgba(120,240,225,0)");
+      ctx.fillStyle = wg;
+      ctx.beginPath(); ctx.arc(X(x), Y(y), 16 * s * 1.4, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // водопады: бегущие вниз струи и пар у подножия
+    const falls = this.eclMix(weights, "falls");
+    E.falls.forEach((f, fi) => {
+      const len = f.y1 - f.y0;
+      S.streaks[fi].forEach((st) => {
+        st.u += step * st.v;
+        if (st.u > 1 + st.l) { st.u = -st.l; st.x = Math.random(); }
+        const x = X(f.x + (st.x - 0.5) * f.w * 0.8);
+        const y0 = Y(f.y0 + Math.max(0, st.u - st.l) * len), y1 = Y(f.y0 + Math.min(1, st.u) * len);
+        if (y1 <= y0) return;
+        const lg = ctx.createLinearGradient(0, y0, 0, y1);
+        lg.addColorStop(0, "rgba(150,255,240,0)");
+        lg.addColorStop(1, "rgba(190,255,245," + (0.38 * falls).toFixed(3) + ")");
+        ctx.strokeStyle = lg;
+        ctx.lineWidth = Math.max(1, 2.2 * s * 1.5);
+        ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y1); ctx.stroke();
+      });
+      const px = X(f.x), py = Y(f.y1);
+      const pr = (f.w * 1.6 + 30) * s * (1 + 0.08 * Math.sin(t * 1.7 + fi));
+      const pg = ctx.createRadialGradient(px, py, 0, px, py, pr);
+      pg.addColorStop(0, "rgba(170,250,240," + (0.22 * falls).toFixed(3) + ")");
+      pg.addColorStop(1, "rgba(170,250,240,0)");
+      ctx.fillStyle = pg;
+      ctx.beginPath(); ctx.ellipse(px, py, pr, pr * 0.55, 0, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.restore();
+
+    // туман над морем облаков (обычное наложение)
+    const mist = this.eclMix(weights, "mist");
+    const mc = stars > 0.5 ? [150, 175, 200] : [235, 232, 238];
+    S.fog.forEach((f) => {
+      f.x += (f.s * step) / 1080;
+      if (f.x > 1.35) f.x = -0.35;
+      if (f.x < -0.35) f.x = 1.35;
+      const cx = X(f.x * 1080), cy = Y(f.y);
+      const rx = f.w * s * 0.5, ry = 34 * s * 1.4;
+      const fg = ctx.createRadialGradient(cx, cy, 0, cx, cy, rx);
+      fg.addColorStop(0, rgba(mc, 0.16 * mist * f.a));
+      fg.addColorStop(1, rgba(mc, 0));
+      ctx.fillStyle = fg;
+      ctx.save();
+      ctx.translate(cx, cy); ctx.scale(1, ry / rx); ctx.translate(-cx, -cy);
+      ctx.beginPath(); ctx.arc(cx, cy, rx, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    });
+
+    // птицы на рассвете
+    const birds = this.eclMix(weights, "birds");
+    if (birds > 0.3 && !frozen) {
+      S.nextBirds -= step;
+      if (!S.birds && S.nextBirds <= 0) {
+        const dir = Math.random() < 0.5 ? 1 : -1;
+        S.birds = { x: dir > 0 ? -80 : 1160, y: 240 + Math.random() * 260, dir, flock: Array.from({ length: 5 + Math.floor(Math.random() * 4) }, (_, i) => ({ ox: -i * 26 + Math.random() * 10, oy: (i % 2 ? 1 : -1) * i * 9 + Math.random() * 8, p: Math.random() * 6 })) };
+        S.nextBirds = 14 + Math.random() * 16;
+      }
+      if (S.birds) {
+        const B = S.birds;
+        B.x += B.dir * 55 * step;
+        B.y -= 4 * step;
+        ctx.strokeStyle = "rgba(40,36,48," + (0.7 * birds).toFixed(3) + ")";
+        ctx.lineWidth = 1.6 * s * 1.5;
+        B.flock.forEach((b) => {
+          const x = X(B.x + b.ox * B.dir), y = Y(B.y + b.oy);
+          const flap = Math.sin(t * 9 + b.p) * 5 * s * 1.5;
+          const span = 9 * s * 1.5;
+          ctx.beginPath();
+          ctx.moveTo(x - span, y - flap); ctx.quadraticCurveTo(x - span * 0.4, y - span * 0.15, x, y);
+          ctx.quadraticCurveTo(x + span * 0.4, y - span * 0.15, x + span, y - flap);
+          ctx.stroke();
+        });
+        if (B.x < -260 || B.x > 1340) S.birds = null;
+      }
+    }
+
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    // круг рун: дыхание и бегущая по кольцу вспышка
+    const ring = this.eclMix(weights, "ring");
+    const R = E.ring;
+    const rx = R.rx * s, ry = R.ry * s, cx = X(R.x), cy = Y(R.y);
+    const breath = 0.6 + 0.4 * Math.sin(t * 1.15);
+    ctx.lineWidth = 7 * s * 1.5;
+    ctx.strokeStyle = "rgba(90,255,235," + (0.12 * ring * breath).toFixed(3) + ")";
+    ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
+    S.sweep += step * 0.9;
+    for (let i = 0; i < 2; i++) {
+      const a0 = S.sweep + i * Math.PI;
+      for (let k = 0; k < 14; k++) {
+        const a = a0 - k * 0.045;
+        const px = cx + Math.cos(a) * rx, py = cy + Math.sin(a) * ry;
+        const al = ring * 0.5 * (1 - k / 14);
+        const rg = ctx.createRadialGradient(px, py, 0, px, py, 10 * s * 1.5);
+        rg.addColorStop(0, "rgba(170,255,240," + al.toFixed(3) + ")");
+        rg.addColorStop(1, "rgba(170,255,240,0)");
+        ctx.fillStyle = rg;
+        ctx.beginPath(); ctx.arc(px, py, 10 * s * 1.5, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    const cg = ctx.createRadialGradient(cx, cy, 0, cx, cy, rx * 0.9);
+    cg.addColorStop(0, "rgba(90,255,230," + (0.08 * ring * breath).toFixed(3) + ")");
+    cg.addColorStop(1, "rgba(90,255,230,0)");
+    ctx.fillStyle = cg;
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(1, ry / rx); ctx.translate(-cx, -cy);
+    ctx.beginPath(); ctx.arc(cx, cy, rx * 0.9, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    // искры, поднимающиеся с круга
+    const ember = this.eclMix(weights, "embers");
+    S.motes.forEach((m, i) => {
+      m.age += step;
+      m.y -= m.v * step;
+      m.x += Math.sin(m.age * 1.3 + i) * 6 * step;
+      if (m.age >= m.life) Object.assign(m, this.eclMote(false));
+      const k = m.age / m.life;
+      const a = Math.sin(k * Math.PI) * (0.45 + 0.4 * ring);
+      const c = m.gold || ember > 0.5 ? "255,205,110" : "130,255,235";
+      ctx.fillStyle = "rgba(" + c + "," + a.toFixed(3) + ")";
+      ctx.beginPath(); ctx.arc(X(m.x), Y(m.y), m.r * s * 1.6, 0, Math.PI * 2); ctx.fill();
+    });
+    // днём снег на площади поблёскивает
+    const glints = this.eclMix(weights, "glints");
+    if (glints > 0.05) {
+      S.glints.forEach((gl, i) => {
+        gl.age += step;
+        if (gl.age > gl.life) S.glints[i] = this.eclGlint();
+        if (gl.age < 0) return;
+        const a = Math.sin((gl.age / gl.life) * Math.PI) * glints * 0.9;
+        const x = X(gl.x), y = Y(gl.y), r = 7 * s * 1.5;
+        ctx.strokeStyle = "rgba(255,255,255," + a.toFixed(3) + ")";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(x - r, y); ctx.lineTo(x + r, y); ctx.moveTo(x, y - r); ctx.lineTo(x, y + r); ctx.stroke();
+      });
+    }
+    ctx.restore();
   },
 
   drawSparks(ctx, w, h, dt, midX, midY, sparkMul, frozen) {
