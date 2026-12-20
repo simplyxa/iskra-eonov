@@ -4497,6 +4497,71 @@ html.reduce-motion .pf-frame { animation: none !important; }
 .hc-rank { display: block; width: 100%; padding: 0; margin: 0; border: 0; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
 .hc-rank.is-ready .hc-line span:last-child { color: #f0c56a; font-weight: 700; }
 .hc-rank.is-ready .hc-bar i { background: linear-gradient(90deg, #c9a464, #ffe09a); box-shadow: 0 0 8px rgba(240,197,106,.7); }
+/* ---- общение: профиль, друзья, почта ---- */
+.rk-overlay.sx-overlay { z-index: 9100; }
+.sx-card { max-width: 440px; }
+.ava.ava-hp { --ava: 72px; }
+.sx-top { display: flex; align-items: center; gap: .8rem; margin-bottom: .6rem; }
+.sx-top .pn-emblem { width: 64px; height: 64px; font-size: 1.8rem; flex-shrink: 0; }
+.sx-id { display: grid; gap: 2px; min-width: 0; }
+.sx-id b { font-size: 1.15rem; color: #f3e3b4; overflow: hidden; text-overflow: ellipsis; }
+.sx-id span { font-size: .74rem; color: #9fb0b2; }
+.sx-id .sx-rank { color: #f0c56a; }
+.sx-seen.on { color: #6fe0a4; }
+.sx-pan { display: flex; align-items: center; gap: .6rem; width: 100%; padding: .45rem .6rem; margin-bottom: .5rem; border-radius: 12px; border: 1px solid rgba(240,197,106,.35); background: rgba(240,197,106,.07); color: inherit; font: inherit; text-align: left; }
+.sx-pan .pn-emblem { width: 34px; height: 34px; font-size: 1rem; }
+.sx-pan span { display: grid; }
+.sx-pan b { font-size: .86rem; color: #f0d48a; }
+.sx-pan i { font-style: normal; font-size: .66rem; color: #8b9799; }
+.sx-nopan { margin: 0 0 .5rem; font-size: .72rem; color: #7d898b; }
+.sx-might { display: flex; justify-content: space-between; align-items: baseline; padding: .45rem .7rem; border-radius: 12px; background: linear-gradient(90deg, rgba(240,197,106,.16), rgba(240,197,106,.03)); border: 1px solid rgba(240,197,106,.3); }
+.sx-might span { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: #c9a464; }
+.sx-might b { font-size: 1.2rem; color: #ffe3a0; }
+.sx-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: .45rem 0 .2rem; }
+.sx-stat { display: grid; text-align: center; padding: .35rem .2rem; border-radius: 10px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.06); }
+.sx-stat span { font-size: .6rem; color: #8b9799; }
+.sx-stat b { font-size: .84rem; color: #e6ecee; }
+.sx-gear { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.sx-cell { position: relative; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; padding: 3px; border-radius: 10px; border: 1px solid #44504f; background: radial-gradient(circle at 50% 35%, #1d2729, #0b1012); }
+.sx-cell img { width: 100%; height: 100%; object-fit: contain; }
+.sx-cell i { position: absolute; right: 3px; bottom: 1px; font-style: normal; font-size: .62rem; font-weight: 800; color: #ffe3a0; text-shadow: 0 1px 2px #000; }
+.sx-cell.empty span { font-size: .52rem; color: #5e6a6c; text-align: center; line-height: 1.1; }
+.sx-cell.on { outline: 2px solid #f0c56a; }
+.sx-cell.r-uncommon { border-color: #3fb980; } .sx-cell.r-rare { border-color: #5aa8ff; }
+.sx-cell.r-epic { border-color: #b57cff; } .sx-cell.r-legendary { border-color: #d4a24a; box-shadow: 0 0 10px rgba(212,162,74,.35); }
+.sx-cell.r-mythic { border-color: #ff5a5a; box-shadow: 0 0 12px rgba(255,90,90,.4); }
+.sx-item { margin-top: .5rem; padding: .5rem .6rem; border-radius: 12px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.08); display: grid; gap: 2px; }
+.sx-item > b { font-size: .86rem; color: #f3e3b4; }
+.sx-item > span { font-size: .68rem; color: #8b9799; }
+.sx-acts { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: .7rem; }
+.sx-msg { min-height: 1em; margin: .3rem 0 0; text-align: center; font-size: .74rem; color: #f0c56a; }
+.sx-desc { margin: 0 0 .5rem; font-size: .78rem; color: #b9c4c6; }
+.sx-hrow { width: 100%; text-align: left; color: inherit; font: inherit; cursor: pointer; }
+.sx-on { display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; background: #4fdc8f; box-shadow: 0 0 6px #4fdc8f; vertical-align: middle; }
+.sx-mini { display: flex; gap: 6px; }
+.sx-mini i { width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-style: normal; font-weight: 800; color: #0d1a14; background: #6fe0a4; }
+.sx-mini i.no { background: rgba(210,58,54,.2); color: #ff9c98; border: 1px solid #d23a36; }
+.sx-find { display: flex; gap: 6px; margin-bottom: .5rem; }
+.sx-find input, .sx-write input, .sx-write textarea { flex: 1; width: 100%; box-sizing: border-box; padding: .55rem .7rem; border-radius: 10px; border: 1px solid rgba(255,255,255,.14); background: rgba(0,0,0,.35); color: #e6ecee; font: inherit; font-size: .86rem; }
+.sx-write { display: grid; gap: 4px; }
+.sx-write label { font-size: .66rem; letter-spacing: .12em; text-transform: uppercase; color: #6fc7bb; margin-top: .3rem; }
+.sx-write textarea { resize: vertical; min-height: 110px; }
+.sx-mrow { width: 100%; text-align: left; color: inherit; font: inherit; }
+.sx-mrow.fresh { border-color: rgba(240,197,106,.5); background: rgba(240,197,106,.07); }
+.sx-mrow.fresh .rt-who b::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; background: #f0c56a; vertical-align: middle; }
+.sx-micon { width: 34px; height: 34px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-size: 1.05rem; color: #f0d48a; background: rgba(240,197,106,.1); border: 1px solid rgba(240,197,106,.3); }
+.sx-micon.loot { color: #6fe0d0; background: rgba(79,179,168,.12); border-color: rgba(79,179,168,.45); }
+.sx-letter h4 { margin: .4rem 0; font-size: 1rem; color: #f3e3b4; }
+.sx-lhead { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; font-size: .72rem; color: #8b9799; }
+.sx-lhead b, .sx-link { font-size: .86rem; color: #f0d48a; }
+.sx-link { padding: 0; border: 0; background: none; text-decoration: underline; font: inherit; }
+.sx-lbody { margin: 0 0 .6rem; white-space: pre-wrap; font-size: .84rem; line-height: 1.45; color: #d4dcde; }
+.sx-loot { margin-bottom: .5rem; }
+.sx-letter .pn-btn:not(.sm) { display: block; margin: 0 auto; }
+.cs-who { padding: 0; border: 0; background: none; flex-shrink: 0; }
+.cs-name { cursor: pointer; }
+.pn-row[data-hero], .pn-grow[data-pview] { cursor: pointer; }
+.pn-view { padding: 0; border: 0; background: none; }
 .rk-overlay { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: center; justify-content: center; padding: 14px; background: rgba(0,0,0,.72); backdrop-filter: blur(3px); }
 .rk-overlay[hidden] { display: none; }
 .rk-card { position: relative; width: 100%; max-width: 420px; max-height: 88vh; overflow-y: auto; padding: 1rem; border-radius: 20px; border: 1px solid rgba(201,164,100,.4); background: radial-gradient(120% 45% at 50% 0%, rgba(240,197,106,.16), transparent 70%), linear-gradient(180deg, #14191b, #0c1012); box-shadow: 0 18px 50px rgba(0,0,0,.6); }
@@ -13970,7 +14035,12 @@ const Hunt = {
     if (typeof Jeweler !== "undefined") Jeweler.dropFromKill(mini, elite, session, got);
     if (typeof Alchemy !== "undefined") Alchemy.dropFromKill(zone, mini, elite, session, got);
     if (rarity) {
-      if (this.inventoryFull()) {
+      if (this.inventoryFull() && typeof Social !== "undefined" && Social.canMail()) {
+        // рюкзак полон: вещь не разбираем, а отправляем на почту
+        const id = this.rollGear(zone, rarity, session.waves);
+        Social.queueLoot(id, "hunt");
+        session.mailed = (session.mailed || 0) + 1;
+      } else if (this.inventoryFull()) {
         const salvage = this.salvageYield(rarity, 0, zone);
         Object.entries(salvage).forEach(([id, n]) => this.addResource(id, n, session, got));
         session.salvaged = (session.salvaged || 0) + 1;
@@ -15824,6 +15894,7 @@ const BattleFX = {
       if (s.endedBy === "death" && s.penaltyGold) bits.push("После гибели удержано " + s.penaltyGold + " золота. Остальная добыча сохранена.");
       else if (s.endedBy === "death") bits.push("Добыча этой охоты сохранена.");
       if (s.endedBy === "stamina") bits.push("Выносливость закончилась — охота завершена, добыча сохранена.");
+      if (s.mailed) bits.push("Рюкзак был полон: " + s.mailed + " предмет(а) отправлены на почту — заберите их в «Общение → Почта» за 7 дней.");
       if (s.salvaged) bits.push("Рюкзак был полон: " + s.salvaged + " предмет(а) сразу разобраны на ресурсы.");
       note.hidden = !bits.length;
       note.textContent = bits.join(" ");
@@ -15832,6 +15903,7 @@ const BattleFX = {
     if (title) {
       title.textContent = s.endedBy === "death" ? "Охота окончена — гибель" : "Охота окончена";
     }
+    if (s.mailed && typeof Social !== "undefined") Social.flushLoot();
     UI.openModal("hunt");
     await this.fillLootItems(document.getElementById("hunt-items"), s.items || [], false, true);
     await this.waitModal("hunt", "btn-hunt-continue");
@@ -16442,7 +16514,10 @@ const Dungeon = {
         const rarity = Hunt.rollRarity(isBoss, !isBoss && Math.random() < 0.35);
         if (rarity) {
           const id = Hunt.rollGear(zone, rarity, floor);
-          if (id) {
+          if (id && Hunt.inventoryFull() && typeof Social !== "undefined" && Social.canMail()) {
+            Social.queueLoot(id, "dungeon");
+            got.mailed = (got.mailed || 0) + 1;
+          } else if (id) {
             Game.addItem(id, 1);
             got.items.push(id);
           }
@@ -17857,12 +17932,18 @@ const Rumors = {
     Hunt.addResource("summon_shard", 1, session, got);
     if (typeof Jeweler !== "undefined" && Math.random() < 0.35) Hunt.addResource(gemId(Jeweler.randomType(), 2), 1, session, got);
     const zone = Hunt.get(c.zoneId);
-    if (zone && !Hunt.inventoryFull()) {
+    const canMail = typeof Social !== "undefined" && Social.canMail();
+    if (zone && (!Hunt.inventoryFull() || canMail)) {
       const roll = Math.random();
       const rarity = roll < 0.1 ? "legendary" : (roll < 0.45 ? "epic" : "rare");
       const id = Hunt.rollGear(zone, rarity, session ? session.waves : 1);
-      Game.addItem(id, 1);
-      got.items.push(id);
+      if (Hunt.inventoryFull()) {
+        Social.queueLoot(id, "hunt");
+        if (session) session.mailed = (session.mailed || 0) + 1;
+      } else {
+        Game.addItem(id, 1);
+        got.items.push(id);
+      }
     }
     Game.checkLevelUp();
     if (typeof UI !== "undefined") UI.addLog("Контракт закрыт: «" + c.name + "». +" + rw.gold + " золота, +" + rw.xp + " опыта.");
@@ -21797,7 +21878,11 @@ const Ratings = {
       el.addEventListener("click", (e) => {
         if (e.target === el || e.target.closest("[data-rt-close]")) { el.hidden = true; return; }
         const t = e.target.closest("[data-rt-tab]");
-        if (t) { this.tab = t.dataset.rtTab; this.paint(); this.load(); }
+        if (t) { this.tab = t.dataset.rtTab; this.paint(); this.load(); return; }
+        const h = e.target.closest("[data-hero]");
+        if (h) { HeroCard.open(h.dataset.hero); return; }
+        const pn = e.target.closest("[data-pan]");
+        if (pn) PantheonView.open(pn.dataset.pan);
       });
     }
     return el;
@@ -21824,13 +21909,13 @@ const Ratings = {
     if (!d) body = '<p class="rt-empty">Загрузка…</p>';
     else if (d.error) body = '<p class="rt-empty">Не удалось загрузить рейтинг. Проверьте связь и попробуйте ещё раз.</p>';
     else if (this.tab === "pantheons") {
-      body = d.list.length ? d.list.map((r) => `<div class="rt-row${r.mine ? " mine" : ""}"><span class="rt-place p${r.place}">${r.place}</span>${Pantheon.emblemHtml(r.emblem)}
+      body = d.list.length ? d.list.map((r) => `<div class="rt-row${r.mine ? " mine" : ""}" data-pan="${r.id}"><span class="rt-place p${r.place}">${r.place}</span>${Pantheon.emblemHtml(r.emblem)}
         <div class="rt-who"><b>${this.esc(r.name)}</b><span>Ур. ${r.level} · ${r.members} уч. · глава ${this.esc(r.leader)}</span></div><span class="rt-val">${this.fmt(r.xp)}<i>опыт</i></span></div>`).join("") : '<p class="rt-empty">Пантеонов пока нет.</p>';
       if (d.mine && !d.list.some((r) => r.mine)) body += `<div class="rt-sep">Ваш Пантеон</div><div class="rt-row mine"><span class="rt-place">${d.mine.place}</span><div class="rt-who"><b>${this.esc(d.mine.name)}</b><span>Ур. ${d.mine.level}</span></div><span class="rt-val">${this.fmt(d.mine.xp)}<i>опыт</i></span></div>`;
     } else {
       const unit = { might: "мощь", level: "", power: "сила", vitality: "защита", health: "здоровье" }[this.tab];
       const val = (r) => this.tab === "level" ? `${r.level}<i>ур.</i>` : `${this.fmt(r.value)}<i>${unit}</i>`;
-      body = d.list.length ? d.list.map((r) => `<div class="rt-row${r.mine ? " mine" : ""}"><span class="rt-place p${r.place}">${r.place}</span>${Avatars.html(r.avatar, "ava-rt", r.frame)}
+      body = d.list.length ? d.list.map((r) => `<div class="rt-row${r.mine ? " mine" : ""}"${r.hid ? ` data-hero="${r.hid}"` : ""}><span class="rt-place p${r.place}">${r.place}</span>${Avatars.html(r.avatar, "ava-rt", r.frame)}
         <div class="rt-who"><b>${this.esc(r.name)}</b><span>${this.esc((CLASSES[r.classId] && CLASSES[r.classId].name) || "")} · ур. ${r.level} · ${this.esc(r.rank)}</span></div><span class="rt-val">${val(r)}</span></div>`).join("") : '<p class="rt-empty">Героев пока нет.</p>';
       if (d.me && !d.list.some((r) => r.mine)) body += `<div class="rt-sep">Ваше место</div><div class="rt-row mine"><span class="rt-place">${this.fmt(d.me.place)}</span><div class="rt-who"><b>${this.esc(GameState.player ? GameState.player.name : "")}</b></div><span class="rt-val">${this.tab === "level" ? (GameState.player ? GameState.player.level : "") + "<i>ур.</i>" : this.fmt(d.me.value) + "<i>" + unit + "</i>"}</span></div>`;
     }
@@ -21843,6 +21928,501 @@ const Ratings = {
       <div class="rt-list">${body}</div>
       <p class="st-hint">Обновляется раз в минуту · нажмите мимо окна, чтобы закрыть</p>
     </div>`;
+  }
+};
+
+// ---- Общение: профиль героя, чужой Пантеон, друзья, почта ----
+const Social = {
+  badges: { mail: 0, friends: 0 },
+  errors: {
+    need_player: "Сначала сохраните героя в облаке.", unknown_player: "Героя ещё нет на сервере. Дождитесь сохранения.",
+    no_hero: "Такого героя нет.", self: "Это вы сами.", friends_full: "Друзей уже 100 — больше нельзя.",
+    their_friends_full: "У этого героя уже 100 друзей.", no_request: "Заявки уже нет.", empty: "Напишите текст письма.",
+    bad_words: "В письме есть запрещённые слова.", day_limit: "За сутки можно отправить не больше 30 писем.",
+    box_full: "Почта получателя переполнена.", already_claimed: "Это письмо уже пусто или сгорело.",
+    has_items: "Сначала заберите вещи из письма.", banned: "Доступ закрыт.", bag_full: "В рюкзаке нет места.",
+    no_pantheon: "Такого Пантеона нет.", network: "Нет связи с сервером."
+  },
+  err(code) { return this.errors[code] || "Не получилось: " + code; },
+  esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); },
+  pid() { return (typeof WorldBoss !== "undefined" && WorldBoss.playerId()) || null; },
+  canMail() { return !!this.pid(); },
+  async api(path, body) {
+    try {
+      const headers = typeof cloudHeaders === "function" ? cloudHeaders(!!body) : { Accept: "application/json" };
+      let url = "/api/social" + path;
+      if (!body && this.pid()) url += (url.includes("?") ? "&" : "?") + "playerId=" + encodeURIComponent(this.pid());
+      const res = await fetch(url, body ? { method: "POST", headers, body: JSON.stringify({ playerId: this.pid(), ...body }) } : { cache: "no-store", headers });
+      return (await res.json().catch(() => null)) || { ok: false, error: "network" };
+    } catch (e) { return { ok: false, error: "network" }; }
+  },
+  overlay(id) {
+    let el = document.getElementById(id);
+    if (!el) {
+      el = document.createElement("div");
+      el.id = id;
+      el.className = "rk-overlay sx-overlay";
+      el.hidden = true;
+      document.body.append(el);
+    }
+    // последнее открытое окно всегда сверху
+    this._z = (this._z || 9100) + 1;
+    el.style.zIndex = String(this._z);
+    return el;
+  },
+  ago(at) {
+    const t = new Date(at).getTime();
+    if (!t) return "";
+    const m = Math.max(0, Math.round((Date.now() - t) / 60000));
+    if (m < 5) return "в сети";
+    if (m < 60) return "был(а) " + m + " мин назад";
+    const h = Math.round(m / 60);
+    if (h < 24) return "был(а) " + h + " ч назад";
+    return "был(а) " + Math.round(h / 24) + " дн назад";
+  },
+  heroRow(h, extra) {
+    return `<button type="button" class="rt-row sx-hrow"${h.hid ? ` data-hero="${h.hid}"` : ""}>${Avatars.html(h.avatar, "ava-rt", h.frame)}
+      <span class="rt-who"><b>${h.online ? '<i class="sx-on"></i>' : ""}${this.esc(h.name)}</b><span>${this.esc((CLASSES[h.classId] && CLASSES[h.classId].name) || "")} · ур. ${h.level} · ${this.esc(h.rank || "")}</span></span>${extra || ""}</button>`;
+  },
+  // значки: почта и заявки в друзья
+  async pollBadges() {
+    if (!this.pid()) return;
+    const r = await this.api("/badges");
+    if (r && r.ok) { this.badges = { mail: r.mail || 0, friends: r.friends || 0 }; }
+    if (typeof SceneMenus !== "undefined") SceneMenus.syncBadge();
+    this.flushLoot();
+  },
+  startPolling() {
+    if (this._poll) return;
+    this._poll = setInterval(() => { if (document.visibilityState !== "hidden") this.pollBadges(); }, 60000);
+    setTimeout(() => this.pollBadges(), 4000);
+  },
+
+  // ---- вещи, не поместившиеся в рюкзак: копим и шлём себе письмом ----
+  queueLoot(id, src) {
+    const rec = GameState.itemCatalog && GameState.itemCatalog[id];
+    if (!rec) return false;
+    GameState.flags = GameState.flags || {};
+    const q = Array.isArray(GameState.flags.mailOut) ? GameState.flags.mailOut : [];
+    q.push({ id, rec, src: src || "hunt" });
+    GameState.flags.mailOut = q.slice(-200);
+    delete GameState.itemCatalog[id];
+    return true;
+  },
+  async flushLoot() {
+    const q = GameState.flags && GameState.flags.mailOut;
+    if (!Array.isArray(q) || !q.length || this._flushingLoot || !this.pid()) return;
+    this._flushingLoot = true;
+    try {
+      const src = q[0].src || "hunt";
+      const batch = q.filter((x) => (x.src || "hunt") === src).slice(0, 40);
+      const r = await this.api("/mail/loot", { source: src, items: batch.map((x) => ({ id: x.id, rec: x.rec })) });
+      if (r && (r.ok || r.error === "bad_items")) {
+        const sent = new Set(batch.map((x) => x.id));
+        GameState.flags.mailOut = (GameState.flags.mailOut || []).filter((x) => !sent.has(x.id));
+        if (typeof Game !== "undefined") Game.save();
+        if (r.ok) { this.badges.mail = (this.badges.mail || 0) + 1; if (typeof SceneMenus !== "undefined") SceneMenus.syncBadge(); }
+        if (GameState.flags.mailOut.length) setTimeout(() => this.flushLoot(), 1500);
+      }
+    } finally { this._flushingLoot = false; }
+  },
+  pendingLoot() { const q = GameState.flags && GameState.flags.mailOut; return Array.isArray(q) ? q.length : 0; }
+};
+
+// ---- Профиль героя (свой и чужой, гостю тоже) ----
+const HeroCard = {
+  data: null,
+  open(hid) {
+    if (!hid) return;
+    this.hid = Number(hid);
+    this.data = null;
+    this.sel = null;
+    this.msg = "";
+    const el = Social.overlay("hero-card-overlay");
+    if (!el._bound) {
+      el._bound = true;
+      el.addEventListener("click", (e) => this.click(e));
+    }
+    el.hidden = false;
+    this.paint();
+    this.load();
+  },
+  close() { const el = document.getElementById("hero-card-overlay"); if (el) el.hidden = true; },
+  async load() {
+    const r = await Social.api("/hero?hid=" + this.hid);
+    this.data = r;
+    this.paint();
+  },
+  defOf(slot) {
+    const e = this.data && this.data.hero && this.data.hero.equipment[slot];
+    if (!e) return null;
+    let def = null;
+    try {
+      if (e.rec && typeof Hunt !== "undefined") def = Hunt.expand(e.id, e.rec);
+      else if (ITEMS[e.id]) def = { ...ITEMS[e.id], rarity: itemRarity(e.id) };
+    } catch { def = null; }
+    return def ? { def, id: e.id, rarity: (e.rec && e.rec.r) || def.rarity || "common" } : null;
+  },
+  paint() {
+    const el = document.getElementById("hero-card-overlay");
+    if (!el) return;
+    const d = this.data;
+    let body;
+    if (!d) body = '<p class="rt-empty">Загрузка…</p>';
+    else if (!d.ok) body = `<p class="rt-empty">${Social.esc(Social.err(d.error))}</p>`;
+    else {
+      const h = d.hero;
+      const cls = (CLASSES[h.classId] && CLASSES[h.classId].name) || "";
+      const st = h.stats || {};
+      const stat = (label, v) => `<div class="sx-stat"><span>${label}</span><b>${v}</b></div>`;
+      const slots = EQUIP_SLOTS.map((slot) => {
+        const x = this.defOf(slot);
+        if (!x) return `<div class="sx-cell empty"><span>${Social.esc(SLOT_NAMES[slot] || slot)}</span></div>`;
+        const art = Hunt.itemArt(x.def, x.id);
+        return `<button type="button" class="sx-cell r-${x.rarity}${this.sel === slot ? " on" : ""}" data-slot="${slot}"><img alt="" src="${Art.file("item", art)}" onerror="this.src='${Art.named("item_minor_shard.webp")}'">${x.def.plus ? `<i>+${x.def.plus}</i>` : ""}</button>`;
+      }).join("");
+      let detail = "";
+      if (this.sel) {
+        const x = this.defOf(this.sel);
+        if (x) detail = `<div class="sx-item r-${x.rarity}"><b>${Social.esc(x.def.name)}</b><span>${Social.esc(HUNT_RARITY_NAME[x.rarity] || "")} · ур. ${x.def.level || 1}</span>${UI.statRowsHtml(x.def.bonus || {}, null, x.def.plusBonus)}</div>`;
+      }
+      const rel = d.relation;
+      let acts = "";
+      if (rel !== "self" && Social.pid()) {
+        const fb = rel === "friend" ? '<button type="button" class="pn-btn alt sm" data-fr="remove">Удалить из друзей</button>'
+          : rel === "out" ? '<button type="button" class="pn-btn alt sm" data-fr="cancel">Отменить заявку</button>'
+          : rel === "in" ? '<button type="button" class="pn-btn sm" data-fr="accept">Принять в друзья</button>'
+          : '<button type="button" class="pn-btn sm" data-fr="add">Добавить в друзья</button>';
+        acts = `<div class="sx-acts">${fb}<button type="button" class="pn-btn alt sm" data-write>Написать письмо</button></div>`;
+      } else if (rel !== "self") {
+        acts = '<p class="rt-note">Войдите в аккаунт, чтобы дружить и писать письма.</p>';
+      }
+      const pan = h.pantheon ? `<button type="button" class="sx-pan" data-pan="${h.pantheon.id}">${Pantheon.emblemHtml(h.pantheon.emblem)}<span><b>${Social.esc(h.pantheon.name)}</b><i>${Social.esc(Pantheon.roles[h.pantheon.role] || "Участник")}</i></span></button>` : '<p class="sx-nopan">Не состоит в Пантеоне</p>';
+      body = `<div class="sx-top">${Avatars.html(h.avatar, "ava-hp", h.frame)}
+          <div class="sx-id"><b>${Social.esc(h.name)}</b><span>${Social.esc(cls)} · ${h.level} уровень</span><span class="sx-rank">Ранг «${Social.esc(h.rank)}»</span><span class="sx-seen${h.online ? " on" : ""}">${h.online ? "в сети" : Social.esc(Social.ago(h.lastSeen))} · #${h.hid}</span></div></div>
+        ${pan}
+        <div class="sx-might"><span>Мощь</span><b>${Number(h.might || 0).toLocaleString("ru-RU")}</b></div>
+        <div class="sx-stats">${stat("Сила", Math.round(st.power || 0))}${stat("Защита", Math.round(st.vitality || 0))}${stat("Здоровье", Math.round(st.maxHealth || 0))}${stat("Точность", Math.round(st.accuracy || 0))}${stat("Скорость", Math.round(st.speed || 0))}${stat("Воля", Math.round(st.will || 0))}${stat("Крит", Math.round((st.crit || 0) * 100) + "%")}${stat("Энергия", Math.round(st.maxEnergy || 0))}</div>
+        <div class="rt-sep">Снаряжение</div>
+        <div class="sx-gear">${slots}</div>${detail}
+        ${acts}<p class="sx-msg">${Social.esc(this.msg || "")}</p>`;
+    }
+    el.innerHTML = `<div class="rk-card sx-card"><button type="button" class="st-x" data-x aria-label="Закрыть">×</button><div class="rk-head"><span>Герой</span><h3>Профиль</h3></div>${body}</div>`;
+  },
+  async click(e) {
+    const el = document.getElementById("hero-card-overlay");
+    if (e.target === el || e.target.closest("[data-x]")) { this.close(); return; }
+    const s = e.target.closest("[data-slot]");
+    if (s) { this.sel = this.sel === s.dataset.slot ? null : s.dataset.slot; this.paint(); return; }
+    const p = e.target.closest("[data-pan]");
+    if (p) { PantheonView.open(Number(p.dataset.pan)); return; }
+    if (e.target.closest("[data-write]") && this.data && this.data.hero) { Mail.compose("#" + this.data.hero.hid, this.data.hero.name); return; }
+    const f = e.target.closest("[data-fr]");
+    if (f && !this._busy) {
+      this._busy = true;
+      const r = await Social.api("/friend", { hid: this.hid, action: f.dataset.fr });
+      this._busy = false;
+      if (r && r.ok) {
+        this.data.relation = r.relation;
+        this.msg = { friend: "Вы друзья!", out: "Заявка отправлена.", null: "" }[String(r.relation)] || "";
+        Social.pollBadges();
+      } else this.msg = Social.err(r && r.error);
+      this.paint();
+    }
+  }
+};
+
+// ---- Чужой Пантеон глазами гостя ----
+const PantheonView = {
+  open(id) {
+    this.id = Number(id);
+    this.data = null;
+    const el = Social.overlay("pantheon-view-overlay");
+    if (!el._bound) {
+      el._bound = true;
+      el.addEventListener("click", (e) => {
+        if (e.target === el || e.target.closest("[data-x]")) { el.hidden = true; return; }
+        const h = e.target.closest("[data-hero]");
+        if (h) { HeroCard.open(h.dataset.hero); return; }
+        if (e.target.closest("[data-join]")) this.join();
+      });
+    }
+    el.hidden = false;
+    this.paint();
+    this.load();
+  },
+  async load() {
+    try {
+      const q = Social.pid() ? "&playerId=" + encodeURIComponent(Social.pid()) : "";
+      const res = await fetch("/api/pantheon/view?id=" + this.id + q, { cache: "no-store", headers: typeof cloudHeaders === "function" ? cloudHeaders(false) : {} });
+      this.data = (await res.json().catch(() => null)) || { ok: false, error: "network" };
+    } catch { this.data = { ok: false, error: "network" }; }
+    this.paint();
+  },
+  async join() {
+    const p = this.data && this.data.pantheon;
+    if (!p || this._busy) return;
+    this._busy = true;
+    const r = await Pantheon.api("/join", { pantheonId: p.id });
+    this._busy = false;
+    this.msg = r && r.ok ? (p.open ? "Вы вступили в Пантеон!" : "Заявка отправлена.") : Pantheon.err(r && r.error);
+    if (r && r.ok) { await Pantheon.refresh(true); await this.load(); } else this.paint();
+  },
+  paint() {
+    const el = document.getElementById("pantheon-view-overlay");
+    if (!el) return;
+    const d = this.data;
+    let body;
+    if (!d) body = '<p class="rt-empty">Загрузка…</p>';
+    else if (!d.ok) body = `<p class="rt-empty">${Social.esc(Social.err(d.error))}</p>`;
+    else {
+      const p = d.pantheon;
+      const b = p.bonuses || {};
+      const full = p.count >= p.seats;
+      let join = "";
+      if (p.mine) join = '<p class="rt-note">Это ваш Пантеон.</p>';
+      else if (Social.pid() && !p.inOther) join = `<div class="sx-acts"><button type="button" class="pn-btn" data-join ${full || p.pending ? "disabled" : ""}>${full ? "Нет мест" : p.pending ? "Заявка отправлена" : p.open ? "Вступить" : "Подать заявку"}</button></div>`;
+      const builds = Object.values(p.buildings || {}).map((x) => `<span>${Social.esc(x.name)}: ${x.level}</span>`).join("");
+      body = `<div class="sx-top">${Pantheon.emblemHtml(p.emblem)}<div class="sx-id"><b>${Social.esc(p.name)}</b><span>Ур. ${p.level} · место #${p.rank} · ${p.count}/${p.seats} участников</span><span>${p.open ? "Свободное вступление" : "Вступление по заявкам"}</span></div></div>
+        ${p.description ? `<p class="sx-desc">${Social.esc(p.description)}</p>` : ""}
+        <div class="pn-bonus"><span>Опыт и золото: +${b.xpGoldPct || 0}%</span><span>Урон по боссу: +${b.bossDamagePct || 0}%</span>${builds}</div>
+        ${join}<p class="sx-msg">${Social.esc(this.msg || "")}</p>
+        <div class="rt-sep">Состав</div>
+        <div class="rt-list">${p.members.map((m) => Social.heroRow({ ...m, rank: Pantheon.roles[m.role] || "участник" })).join("")}</div>`;
+    }
+    el.innerHTML = `<div class="rk-card sx-card"><button type="button" class="st-x" data-x aria-label="Закрыть">×</button><div class="rk-head"><span>Пантеон</span><h3>Гильдия</h3></div>${body}</div>`;
+  }
+};
+
+// ---- Друзья ----
+const Friends = {
+  tab: "list",
+  open(tab) {
+    this.tab = tab || (Social.badges.friends ? "requests" : "list");
+    this.found = null;
+    this.msg = "";
+    const el = Social.overlay("friends-overlay");
+    if (!el._bound) {
+      el._bound = true;
+      el.addEventListener("click", (e) => this.click(e));
+      el.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.id === "fr-q") this.search(); });
+    }
+    el.hidden = false;
+    this.paint();
+    this.load();
+  },
+  async load() {
+    this.data = await Social.api("/friends");
+    if (this.data && this.data.ok) { Social.badges.friends = this.data.incoming.length; if (typeof SceneMenus !== "undefined") SceneMenus.syncBadge(); }
+    this.paint();
+  },
+  async search() {
+    const q = (document.getElementById("fr-q") || {}).value || "";
+    this.query = q;
+    const r = await Social.api("/find?q=" + encodeURIComponent(q.trim()));
+    this.found = r && r.ok ? r.heroes : [];
+    this.paint();
+  },
+  async click(e) {
+    const el = document.getElementById("friends-overlay");
+    if (e.target === el || e.target.closest("[data-x]")) { el.hidden = true; return; }
+    const t = e.target.closest("[data-ftab]");
+    if (t) { this.tab = t.dataset.ftab; this.paint(); return; }
+    if (e.target.closest("[data-fsearch]")) { this.search(); return; }
+    const a = e.target.closest("[data-fact]");
+    if (a) {
+      e.stopPropagation();
+      const r = await Social.api("/friend", { hid: Number(a.dataset.hid), action: a.dataset.fact });
+      this.msg = r && r.ok ? "" : Social.err(r && r.error);
+      await this.load();
+      return;
+    }
+    const h = e.target.closest("[data-hero]");
+    if (h) HeroCard.open(h.dataset.hero);
+  },
+  paint() {
+    const el = document.getElementById("friends-overlay");
+    if (!el) return;
+    const d = this.data;
+    let body;
+    if (!Social.pid()) body = '<p class="rt-empty">Войдите в аккаунт, чтобы заводить друзей.</p>';
+    else if (!d) body = '<p class="rt-empty">Загрузка…</p>';
+    else if (!d.ok) body = `<p class="rt-empty">${Social.esc(Social.err(d.error))}</p>`;
+    else {
+      const inc = d.incoming.length;
+      const tabs = [["list", "Друзья " + d.friends.length], ["requests", "Заявки" + (inc ? " · " + inc : "")], ["find", "Найти"]]
+        .map(([id, n]) => `<button type="button" class="${this.tab === id ? "active" : ""}" data-ftab="${id}">${n}</button>`).join("");
+      let list = "";
+      if (this.tab === "requests") {
+        list = (inc ? d.incoming.map((h) => Social.heroRow(h, `<span class="sx-mini"><i data-fact="accept" data-hid="${h.hid}">✓</i><i class="no" data-fact="decline" data-hid="${h.hid}">✕</i></span>`)).join("") : '<p class="rt-empty">Новых заявок нет.</p>')
+          + (d.outgoing.length ? '<div class="rt-sep">Вы отправили</div>' + d.outgoing.map((h) => Social.heroRow(h, `<span class="sx-mini"><i class="no" data-fact="cancel" data-hid="${h.hid}">✕</i></span>`)).join("") : "");
+      } else if (this.tab === "find") {
+        list = `<div class="sx-find"><input type="text" id="fr-q" maxlength="20" placeholder="Имя героя или номер #10001" value="${Social.esc(this.query || "")}"><button type="button" class="pn-btn sm" data-fsearch>Найти</button></div>`
+          + (this.found == null ? '<p class="rt-note">Найдите героя и откройте его профиль, чтобы добавить в друзья.</p>' : (this.found.length ? this.found.map((h) => Social.heroRow(h)).join("") : '<p class="rt-empty">Никого не нашли.</p>'));
+      } else {
+        list = d.friends.length ? d.friends.map((h) => Social.heroRow(h)).join("") : '<p class="rt-empty">Друзей пока нет. Откройте профиль героя в чате, рейтинге или Пантеоне и добавьте его.</p>';
+      }
+      body = `<div class="rt-tabs">${tabs}</div><p class="sx-msg">${Social.esc(this.msg || "")}</p><div class="rt-list">${list}</div>`;
+    }
+    el.innerHTML = `<div class="rk-card rt-card sx-card"><button type="button" class="st-x" data-x aria-label="Закрыть">×</button><div class="rk-head"><span>Общение</span><h3>Друзья</h3></div>${body}</div>`;
+    if (this.tab === "find") { const q = document.getElementById("fr-q"); if (q && !this.found) q.focus(); }
+  }
+};
+
+// ---- Почта ----
+const Mail = {
+  view: "list",
+  open() {
+    this.view = "list";
+    this.cur = null;
+    this.msg = "";
+    this.bind();
+    document.getElementById("mail-overlay").hidden = false;
+    this.paint();
+    this.load();
+  },
+  bind() {
+    const el = Social.overlay("mail-overlay");
+    if (!el._bound) {
+      el._bound = true;
+      el.addEventListener("click", (e) => this.click(e));
+    }
+    return el;
+  },
+  compose(to, name) {
+    this.bind();
+    this.view = "write";
+    this.draft = { to: to || "", name: name || "", subject: "", body: "" };
+    this.msg = "";
+    document.getElementById("mail-overlay").hidden = false;
+    this.paint();
+  },
+  async load() {
+    Social.flushLoot();
+    this.data = await Social.api("/mail");
+    if (this.data && this.data.ok) { Social.badges.mail = this.data.unread; if (typeof SceneMenus !== "undefined") SceneMenus.syncBadge(); }
+    if (this.cur && this.data && this.data.ok) this.cur = this.data.letters.find((m) => m.id === this.cur.id) || null;
+    this.paint();
+  },
+  left(m) {
+    const ms = new Date(m.expires).getTime() - Date.now();
+    const d = Math.floor(ms / 86400000);
+    if (d >= 1) return "сгорит через " + d + " дн";
+    const h = Math.max(1, Math.ceil(ms / 3600000));
+    return "сгорит через " + h + " ч";
+  },
+  when(at) {
+    const t = new Date(at);
+    return t.toLocaleDateString("ru-RU", { day: "numeric", month: "short" }) + " " + t.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+  },
+  itemsHtml(items) {
+    return `<div class="sx-gear sx-loot">${items.map((it) => {
+      let def = null;
+      try { def = Hunt.expand(it.id, it.rec); } catch { def = null; }
+      if (!def) return "";
+      return `<div class="sx-cell r-${it.rec.r || "common"}" title="${Social.esc(def.name)}"><img alt="" src="${Art.file("item", Hunt.itemArt(def, it.id))}" onerror="this.src='${Art.named("item_minor_shard.webp")}'"></div>`;
+    }).join("")}</div>`;
+  },
+  async claim(m) {
+    const need = m.items.length;
+    const free = Hunt.bagCap() - Hunt.bagCount();
+    if (free < need) { this.msg = "Нужно свободных ячеек: " + need + ", а в рюкзаке " + Math.max(0, free) + "."; this.paint(); return; }
+    const r = await Social.api("/mail/claim", { id: m.id });
+    if (!r || !r.ok) { this.msg = Social.err(r && r.error); this.paint(); return; }
+    let n = 0;
+    (r.items || []).forEach((it) => {
+      if (!it || !it.rec) return;
+      let id = it.id;
+      if (GameState.itemCatalog[id] || ITEMS[id]) id = Hunt.newItemId();
+      GameState.itemCatalog[id] = it.rec;
+      Game.addItem(id, 1);
+      n += 1;
+    });
+    Game.save();
+    if (typeof UI !== "undefined" && UI.renderAll) UI.renderAll();
+    this.msg = "Забрано вещей: " + n + ". Они в рюкзаке.";
+    await this.load();
+  },
+  async send() {
+    const to = (document.getElementById("ml-to") || {}).value || "";
+    const subject = (document.getElementById("ml-subj") || {}).value || "";
+    const body = (document.getElementById("ml-body") || {}).value || "";
+    this.draft = { ...this.draft, to, subject, body };
+    if (this._busy) return;
+    this._busy = true;
+    const r = await Social.api("/mail/send", { to, subject, body });
+    this._busy = false;
+    if (r && r.ok) { this.msg = "Письмо отправлено: " + r.to + "."; this.view = "list"; this.draft = null; await this.load(); return; }
+    this.msg = Social.err(r && r.error);
+    this.paint();
+  },
+  async click(e) {
+    const el = document.getElementById("mail-overlay");
+    if (e.target === el || e.target.closest("[data-x]")) { el.hidden = true; return; }
+    if (e.target.closest("[data-mback]")) { this.view = "list"; this.cur = null; this.msg = ""; this.paint(); return; }
+    if (e.target.closest("[data-mnew]")) { this.compose(); return; }
+    if (e.target.closest("[data-msend]")) { this.send(); return; }
+    const h = e.target.closest("[data-hero]");
+    if (h) { HeroCard.open(h.dataset.hero); return; }
+    const o = e.target.closest("[data-mopen]");
+    if (o && this.data && this.data.ok) {
+      const m = this.data.letters.find((x) => x.id === Number(o.dataset.mopen));
+      if (!m) return;
+      this.cur = m;
+      this.view = "read";
+      this.msg = "";
+      this.paint();
+      if (!m.read) { m.read = true; await Social.api("/mail/read", { id: m.id }); this.load(); }
+      return;
+    }
+    if (!this.cur) return;
+    if (e.target.closest("[data-mclaim]")) { this.claim(this.cur); return; }
+    if (e.target.closest("[data-mreply]")) { this.compose(this.cur.fromHid ? "#" + this.cur.fromHid : this.cur.from, this.cur.from); this.draft.subject = "Re: " + this.cur.subject.replace(/^Re: /, ""); this.paint(); return; }
+    if (e.target.closest("[data-mdel]")) {
+      const r = await Social.api("/mail/delete", { id: this.cur.id });
+      if (r && r.ok) { this.view = "list"; this.cur = null; this.msg = "Письмо удалено."; await this.load(); }
+      else { this.msg = Social.err(r && r.error); this.paint(); }
+    }
+  },
+  paint() {
+    const el = document.getElementById("mail-overlay");
+    if (!el) return;
+    const d = this.data;
+    let body;
+    if (!Social.pid()) body = '<p class="rt-empty">Войдите в аккаунт, чтобы получать и отправлять письма.</p>';
+    else if (this.view === "write") {
+      const dr = this.draft || {};
+      body = `<div class="sx-write"><label>Кому</label><input type="text" id="ml-to" maxlength="24" placeholder="Имя героя или номер #10001" value="${Social.esc(dr.to)}">
+        ${dr.name ? `<p class="rt-note">Получатель: ${Social.esc(dr.name)}</p>` : ""}
+        <label>Тема</label><input type="text" id="ml-subj" maxlength="60" value="${Social.esc(dr.subject)}">
+        <label>Письмо</label><textarea id="ml-body" maxlength="600" rows="6">${Social.esc(dr.body)}</textarea>
+        <p class="sx-msg">${Social.esc(this.msg || "")}</p>
+        <div class="sx-acts"><button type="button" class="pn-btn alt sm" data-mback>Назад</button><button type="button" class="pn-btn" data-msend>Отправить</button></div></div>`;
+    } else if (this.view === "read" && this.cur) {
+      const m = this.cur;
+      const from = m.fromHid ? `<button type="button" class="sx-link" data-hero="${m.fromHid}">${Social.esc(m.from)}</button>` : `<b>${Social.esc(m.from)}</b>`;
+      const loot = m.items.length ? `${this.itemsHtml(m.items)}${m.claimed ? '<p class="rt-note">Вещи уже забраны.</p>' : `<button type="button" class="pn-btn" data-mclaim>Забрать ${m.items.length} в рюкзак</button>`}` : "";
+      body = `<div class="sx-letter"><div class="sx-lhead">${from}<span>${Social.esc(this.when(m.at))} · ${this.left(m)}</span></div>
+        <h4>${Social.esc(m.subject)}</h4><p class="sx-lbody">${Social.esc(typeof maskMat === "function" ? maskMat(m.body) : m.body)}</p>${loot}
+        <p class="sx-msg">${Social.esc(this.msg || "")}</p>
+        <div class="sx-acts"><button type="button" class="pn-btn alt sm" data-mback>Назад</button>${m.kind === "player" ? '<button type="button" class="pn-btn sm" data-mreply>Ответить</button>' : ""}<button type="button" class="pn-btn danger sm" data-mdel>Удалить</button></div></div>`;
+    } else if (!d) body = '<p class="rt-empty">Загрузка…</p>';
+    else if (!d.ok) body = `<p class="rt-empty">${Social.esc(Social.err(d.error))}</p>`;
+    else {
+      const pend = Social.pendingLoot();
+      const rows = d.letters.map((m) => {
+        const fresh = !m.read || (m.items.length && !m.claimed);
+        return `<button type="button" class="rt-row sx-mrow${fresh ? " fresh" : ""}" data-mopen="${m.id}"><span class="sx-micon ${m.kind}">${m.kind === "loot" ? "⬢" : "✉"}</span>
+          <span class="rt-who"><b>${Social.esc(m.subject)}</b><span>${Social.esc(m.from)} · ${Social.esc(this.when(m.at))}</span></span>
+          <span class="rt-val">${m.items.length && !m.claimed ? m.items.length + "<i>вещей</i>" : ""}<i>${this.left(m)}</i></span></button>`;
+      }).join("");
+      body = `<p class="rt-note">Письма хранятся ${d.days} дней. Вещи, которые не поместились в рюкзак, приходят сюда.</p>
+        ${pend ? `<p class="rt-note">Ещё в пути: ${pend} вещ. — дойдут, как только будет связь.</p>` : ""}
+        <p class="sx-msg">${Social.esc(this.msg || "")}</p>
+        <div class="sx-acts"><button type="button" class="pn-btn sm" data-mnew>Написать письмо</button></div>
+        <div class="rt-list">${rows || '<p class="rt-empty">Писем нет.</p>'}</div>`;
+    }
+    el.innerHTML = `<div class="rk-card rt-card sx-card"><button type="button" class="st-x" data-x aria-label="Закрыть">×</button><div class="rk-head"><span>Общение</span><h3>Почта</h3></div>${body}</div>`;
   }
 };
 
@@ -21973,7 +22553,7 @@ const Pantheon = {
   lobbyRow(p) {
     const full = p.count >= p.seats;
     const pending = this.state && this.state.pendingRequest && this.state.pendingRequest.pantheonId === p.id;
-    return '<div class="pn-card"><div class="pn-row">' + this.emblemHtml(p.emblem) + '<div class="pn-grow"><div class="pn-name">' + (p.rank ? "#" + p.rank + " " : "") + this.esc(p.name) + '</div><div class="pn-meta">Ур. ' + p.level + " · " + p.count + "/" + p.seats + (p.open ? "" : " · по заявкам") + "</div>" +
+    return '<div class="pn-card"><div class="pn-row"><button type="button" class="pn-view" data-pview="' + p.id + '">' + this.emblemHtml(p.emblem) + '</button><div class="pn-grow" data-pview="' + p.id + '"><div class="pn-name">' + (p.rank ? "#" + p.rank + " " : "") + this.esc(p.name) + '</div><div class="pn-meta">Ур. ' + p.level + " · " + p.count + "/" + p.seats + (p.open ? "" : " · по заявкам") + "</div>" +
       (p.description ? '<div class="pn-meta">' + this.esc(p.description) + "</div>" : "") + '</div><button class="pn-btn sm" data-join="' + p.id + '"' + (full || pending ? " disabled" : "") + ">" + (full ? "Нет мест" : pending ? "Заявка" : p.open ? "Вступить" : "Подать заявку") + "</button></div></div>";
   },
 
@@ -22004,7 +22584,7 @@ const Pantheon = {
           act += ' <button class="pn-btn alt sm" data-manage="transfer" data-mid="' + x.mid + '">Передать</button>';
         }
       }
-      return '<div class="pn-card"><div class="pn-row">' + Avatars.html(x.avatar, "ava-md", x.frame) + '<div class="pn-grow"><div class="pn-name">' + this.esc(x.name) + (x.me ? " (вы)" : "") + ' <span class="pn-role ' + x.role + '">' + this.roles[x.role] + '</span></div><div class="pn-meta">Ур. ' + x.level + " · опыта: " + this.fmt(x.xpGiven) + " · золота: " + this.fmt(x.contributed) + "</div></div></div>" + (act ? '<div style="margin-top:6px">' + act + "</div>" : "") + "</div>";
+      return '<div class="pn-card"><div class="pn-row"' + (x.hid && !x.me ? ' data-hero="' + x.hid + '"' : "") + '>' + Avatars.html(x.avatar, "ava-md", x.frame) + '<div class="pn-grow"><div class="pn-name">' + this.esc(x.name) + (x.me ? " (вы)" : "") + ' <span class="pn-role ' + x.role + '">' + this.roles[x.role] + '</span></div><div class="pn-meta">Ур. ' + x.level + " · опыта: " + this.fmt(x.xpGiven) + " · золота: " + this.fmt(x.contributed) + "</div></div></div>" + (act ? '<div style="margin-top:6px">' + act + "</div>" : "") + "</div>";
     }).join("");
     if (canManage) {
       h += '<div class="pn-card"><label>Описание</label><textarea id="pn-desc" maxlength="' + this.cfg().descMax + '">' + this.esc(m.description) + '</textarea><label><input type="checkbox" id="pn-open"' + (m.open ? " checked" : "") + '> Свободное вступление</label><div style="margin-top:8px"><button class="pn-btn sm" data-act="settings">Сохранить</button></div></div>';
@@ -22058,6 +22638,8 @@ const Pantheon = {
   },
 
   bind(root) {
+    root.querySelectorAll("[data-hero]").forEach((b) => b.addEventListener("click", (e) => { if (e.target.closest("button")) return; HeroCard.open(b.dataset.hero); }));
+    root.querySelectorAll("[data-pview]").forEach((b) => b.addEventListener("click", () => PantheonView.open(b.dataset.pview)));
     root.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => { this.mode = b.dataset.mode; this.msg = ""; this.render(); }));
     root.querySelectorAll("[data-emblem]").forEach((b) => b.addEventListener("click", () => { this.emblem = b.dataset.emblem; root.querySelectorAll("[data-emblem]").forEach((x) => x.classList.toggle("on", x === b)); }));
     root.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", async () => {
@@ -22181,6 +22763,8 @@ const ChatSheet = {
     el.innerHTML = '<div class="cs-back" data-cs="close"></div><div class="cs-panel" role="dialog" aria-label="Чат"><div class="cs-head"><div class="cs-tabs"><button type="button" data-tab="world">Общий</button><button type="button" data-tab="pantheon">Пантеон</button></div><div class="cs-online" id="cs-online" hidden></div><button type="button" class="cs-close" data-cs="close" aria-label="Закрыть">✕</button></div><div class="cs-list" id="cs-list"></div><div class="cs-msg" id="cs-msg"></div><div class="cs-form"><input type="text" id="cs-text" maxlength="200" placeholder="Сообщение" autocomplete="off"><button type="button" data-cs="send">Отправить</button></div></div>';
     document.body.appendChild(el);
     el.addEventListener("click", (e) => {
+      const hero = e.target.closest("[data-hero]");
+      if (hero) { HeroCard.open(hero.dataset.hero); return; }
       const t = e.target.closest("[data-cs],[data-tab],[data-report]");
       if (!t) return;
       if (t.dataset.cs === "close") this.close();
@@ -22246,7 +22830,7 @@ const ChatSheet = {
     form.style.display = "";
     const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 50 || !box.childElementCount;
     box.innerHTML = d.msgs.length
-      ? d.msgs.map((c) => '<div class="m' + (c.mine ? " mine" : "") + '">' + Avatars.html(c.avatar, "", c.frame) + '<div class="mb"><b>' + this.esc(c.name) + ":</b> " + this.esc(maskMat(c.text)) + (c.mine ? "" : '<button type="button" data-report="' + c.id + '" title="Пожаловаться">⚑</button>') + "</div></div>").join("")
+      ? d.msgs.map((c) => '<div class="m' + (c.mine ? " mine" : "") + '">' + (c.hid ? '<button type="button" class="cs-who" data-hero="' + c.hid + '">' + Avatars.html(c.avatar, "", c.frame) + "</button>" : Avatars.html(c.avatar, "", c.frame)) + '<div class="mb">' + (c.hid ? '<b class="cs-name" data-hero="' + c.hid + '">' : "<b>") + this.esc(c.name) + ":</b> " + this.esc(maskMat(c.text)) + (c.mine ? "" : '<button type="button" data-report="' + c.id + '" title="Пожаловаться">⚑</button>') + "</div></div>").join("")
       : '<div class="cs-empty">Пока тихо. Напишите первым.</div>';
     if (atEnd) box.scrollTop = box.scrollHeight;
   },
@@ -22633,6 +23217,8 @@ const SceneMenus = {
       title: "Общение",
       items: [
         { id: "chat", icon: "ui_chat", name: "Чат", desc: "Общий чат мира и чат Пантеона." },
+        { id: "mail", icon: "ui_chat", name: "Почта", desc: "Письма от игроков и добыча, не поместившаяся в рюкзак." },
+        { id: "friends", icon: "ui_pantheon", name: "Друзья", desc: "Друзья, заявки и поиск героев." },
         { id: "pantheon", icon: "ui_pantheon", name: "Пантеон", desc: "Гильдия бессмертных: казна, постройки, бонусы." },
         { id: "forum", icon: "ui_chat", name: "Форум", desc: "Темы, гайды и поиск Пантеона. Откроется в новой вкладке." }
       ]
@@ -22738,6 +23324,8 @@ const SceneMenus = {
         if (Rumors.unreadNews()) bits.push("новые вести");
         if (bits.length) return bits.join(", ").replace(/^./, (c) => c.toUpperCase());
       }
+      if (id === "mail" && typeof Social !== "undefined" && Social.badges.mail > 0) return "Новых писем: " + Social.badges.mail;
+      if (id === "friends" && typeof Social !== "undefined" && Social.badges.friends > 0) return "Заявки в друзья: " + Social.badges.friends;
       if (id === "pantheon" && typeof Pantheon !== "undefined" && Pantheon.state && Pantheon.state.me && Pantheon.state.me.requests && Pantheon.state.me.requests.length) return "Заявки в Пантеон: " + Pantheon.state.me.requests.length;
     } catch { /* ignore */ }
     return null;
@@ -22746,7 +23334,8 @@ const SceneMenus = {
     const btn = document.getElementById("btn-scene-social");
     if (!btn) return;
     const me = typeof Pantheon !== "undefined" && Pantheon.state && Pantheon.state.me;
-    const n = me && me.requests ? me.requests.length : 0;
+    let n = me && me.requests ? me.requests.length : 0;
+    if (typeof Social !== "undefined") n += (Social.badges.mail || 0) + (Social.badges.friends || 0);
     let badge = btn.querySelector(".scene-badge");
     if (!n) { if (badge) badge.remove(); return; }
     if (!badge) { badge = document.createElement("span"); badge.className = "scene-badge"; btn.style.position = "relative"; btn.append(badge); }
@@ -22848,6 +23437,8 @@ const SceneMenus = {
       Ratings.open();
       return;
     }
+    if (item.id === "mail") { Mail.open(); return; }
+    if (item.id === "friends") { Friends.open(); return; }
     if (item.id === "rest") {
       if (typeof UI !== "undefined") UI.switchView("rest");
       return;
@@ -25042,6 +25633,7 @@ const UI = {
     };
     setInterval(giftWatch, 30000);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) giftWatch(); });
+    if (typeof Social !== "undefined") Social.startPolling();
     const sceneClick = (id, fn) => {
       document.getElementById(id)?.addEventListener("click", (e) => {
         flashPress(e.currentTarget);

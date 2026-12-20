@@ -361,11 +361,11 @@ export function createSqlStore(sql) {
     },
     async members(pantheonId) {
       const r = await sql`
-        SELECT m.*, p.avatar AS av, p.class_id AS av_class, p.data->'player'->>'gender' AS av_gender, p.data->'player'->>'frame' AS av_frame
+        SELECT m.*, p.hero_no AS hno, p.avatar AS av, p.class_id AS av_class, p.data->'player'->>'gender' AS av_gender, p.data->'player'->>'frame' AS av_frame
         FROM pantheon_members m LEFT JOIN players p ON p.id = m.player_id
         WHERE m.pantheon_id = ${Number(pantheonId)}
         ORDER BY CASE m.role WHEN 'leader' THEN 3 WHEN 'elder' THEN 2 ELSE 1 END DESC, m.contributed DESC, m.mid ASC`;
-      return r.map((x) => ({ ...mem2(x), avatar: rowAvatar(x), frame: rowFrame(x) }));
+      return r.map((x) => ({ ...mem2(x), hid: x.hno != null ? Number(x.hno) : null, avatar: rowAvatar(x), frame: rowFrame(x) }));
     },
     async memberCount(pantheonId) { const r = await sql`SELECT COUNT(*)::int AS n FROM pantheon_members WHERE pantheon_id = ${Number(pantheonId)}`; return r[0]?.n || 0; },
     async memberByMid(pantheonId, mid) { const r = await sql`SELECT * FROM pantheon_members WHERE pantheon_id = ${Number(pantheonId)} AND mid = ${Number(mid)}`; return mem2(r[0]) || null; },
@@ -424,11 +424,11 @@ export function createSqlStore(sql) {
     },
     async chat(pantheonId, sinceId) {
       const r = await sql`
-        SELECT c.id, c.player_id, c.player_name, c.body, c.created_at, p.avatar AS av, p.class_id AS av_class, p.data->'player'->>'gender' AS av_gender, p.data->'player'->>'frame' AS av_frame
+        SELECT c.id, c.player_id, c.player_name, c.body, c.created_at, p.hero_no AS hno, p.avatar AS av, p.class_id AS av_class, p.data->'player'->>'gender' AS av_gender, p.data->'player'->>'frame' AS av_frame
         FROM pantheon_chat c LEFT JOIN players p ON p.id = c.player_id
         WHERE c.pantheon_id = ${Number(pantheonId)} AND c.id > ${Number(sinceId) || 0} AND c.hidden = FALSE
         ORDER BY c.id DESC LIMIT ${PANTHEON.chatKeep}`;
-      return r.reverse().map((c) => ({ id: Number(c.id), playerId: c.player_id, name: c.player_name, text: c.body, createdAt: c.created_at, avatar: rowAvatar(c), frame: rowFrame(c) }));
+      return r.reverse().map((c) => ({ id: Number(c.id), playerId: c.player_id, hid: c.hno != null ? Number(c.hno) : null, name: c.player_name, text: c.body, createdAt: c.created_at, avatar: rowAvatar(c), frame: rowFrame(c) }));
     },
     async chatMessage(id) {
       const r = await sql`SELECT id, pantheon_id, player_id FROM pantheon_chat WHERE id = ${Number(id)}`;
@@ -499,11 +499,35 @@ async function viewPantheon(store, p, meMember) {
     level, xp: p.xp, nextXp: xpForNextLevel(level), treasury: p.treasury, rank,
     seats, count, bonuses: bonusesFor(levels), buildings, bossDamage: boss,
     members: members.map((m) => ({
-      mid: m.mid, name: m.name, classId: m.classId, avatar: m.avatar || null, frame: m.frame || null, level: m.level, role: m.role, contributed: m.contributed, xpGiven: m.xpGiven || 0,
+      mid: m.mid, hid: m.hid || null, name: m.name, classId: m.classId, avatar: m.avatar || null, frame: m.frame || null, level: m.level, role: m.role, contributed: m.contributed, xpGiven: m.xpGiven || 0,
       me: !!mine && m.playerId === mine.playerId,
     })),
     requests,
     myRole: mine ? mine.role : null,
+  };
+}
+
+// Пантеон глазами гостя: без казны, заявок и управления
+export async function publicPantheon(store, { id, playerId }) {
+  const pid = Number(id);
+  if (!Number.isInteger(pid) || pid < 1) return fail(400, "bad_pantheon");
+  const p = await store.getPantheon(pid);
+  if (!p) return fail(404, "no_pantheon");
+  const [members, levels, count, rank] = await Promise.all([store.members(p.id), store.buildingLevels(p.id), store.memberCount(p.id), store.rankOf(p)]);
+  const level = levelFromXp(p.xp);
+  const mine = playerId ? await store.memberOf(playerId) : null;
+  const pending = playerId ? await store.requestOf(playerId) : null;
+  return {
+    ok: true,
+    pantheon: {
+      id: p.id, name: p.name, emblem: p.emblem, description: p.description, open: p.open,
+      level, xp: p.xp, rank, count, seats: seatsFor(level, levels.council), bonuses: bonusesFor(levels),
+      buildings: Object.fromEntries(Object.entries(BUILDINGS).map(([bid, info]) => [bid, { name: info.name, level: levels[bid] || 0 }])),
+      members: members.map((m) => ({ hid: m.hid || null, name: m.name, classId: m.classId, avatar: m.avatar || null, frame: m.frame || null, level: m.level, role: m.role })),
+      mine: !!mine && Number(mine.pantheonId) === p.id,
+      inOther: !!mine && Number(mine.pantheonId) !== p.id,
+      pending: !!pending && Number(pending.pantheonId) === p.id,
+    },
   };
 }
 
@@ -785,7 +809,7 @@ export async function getChat(store, { playerId, since }) {
   const { me, err } = await actingMember(store, playerId, "member");
   if (err) return err;
   const rows = await store.chat(me.pantheonId, Number(since) || 0);
-  return { ok: true, messages: rows.map((c) => ({ id: c.id, name: c.name, avatar: c.avatar || null, frame: c.frame || null, text: c.text, mine: c.playerId === playerId, at: c.createdAt })) };
+  return { ok: true, messages: rows.map((c) => ({ id: c.id, hid: c.hid || null, name: c.name, avatar: c.avatar || null, frame: c.frame || null, text: c.text, mine: c.playerId === playerId, at: c.createdAt })) };
 }
 
 export async function postChat(store, { playerId, text, now }) {
@@ -860,6 +884,7 @@ export async function handlePantheon(req, res, ctx) {
   if (method === "GET") {
     const qid = url.searchParams.get("playerId");
     if (route === "/api/pantheon") return reply(await getState(store, { playerId: await resolveId(qid), now }));
+    if (route === "/api/pantheon/view") return reply(await publicPantheon(store, { id: url.searchParams.get("id"), playerId: await resolveId(qid) }));
     if (route === "/api/pantheon/list") return reply(await listPantheons(store, { q: url.searchParams.get("q"), limit: Number(url.searchParams.get("limit")) || 20 }));
     if (route === "/api/pantheon/chat") return reply(await getChat(store, { playerId: await resolveId(qid), since: url.searchParams.get("since") }));
     return send(req, res, 404, { error: "Not found" });
