@@ -69,6 +69,20 @@ function computeArtVersion() {
 }
 const ART_VERSION = computeArtVersion();
 
+// Своя версия у каждой картинки (хеш содержимого): новая картинка в обновлении не сбрасывает кэш остальных.
+function computeArtHashes() {
+  const out = {};
+  try {
+    for (const n of fs.readdirSync(artDir)) {
+      if (!/^[a-z0-9_]+\.(webp|json)$/.test(n)) continue;
+      out[n] = crypto.createHash("sha1").update(fs.readFileSync(path.join(artDir, n))).digest("hex").slice(0, 8);
+    }
+  } catch { /* нет папки — останется общая версия */ }
+  return out;
+}
+const ART_HASH = computeArtHashes();
+const ART_HASH_JSON = JSON.stringify(ART_HASH);
+
 function computeCacheVersion() {
   const h = crypto.createHash("sha1");
   h.update(ART_VERSION);
@@ -167,6 +181,9 @@ function scheduleVersionRefresh() {
 
 function injectVersions(text) {
   return String(text)
+    // ссылки на картинки в разметке и стилях — сразу с версией конкретного файла
+    .replace(/\/art\/([a-z0-9_]+\.(?:webp|json))\?v=__ART_VERSION__/g, (m, n) => "/art/" + n + "?v=" + (ART_HASH[n] || ART_VERSION))
+    .replaceAll("__ART_HASH_JSON__", ART_HASH_JSON)
     .replaceAll("__ART_VERSION__", ART_VERSION)
     .replaceAll("__CACHE_VERSION__", CACHE_VERSION)
     .replaceAll("__GAME_VERSION__", APP_VERSION.app)

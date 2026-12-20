@@ -4,7 +4,12 @@
 const ART_VERSION = "__ART_VERSION__";
 const GAME_VERSION = "__GAME_VERSION__";
 const CACHE_VERSION = "__CACHE_VERSION__";
-const ART_CACHE = "aeonira-art-" + ART_VERSION;
+// Кэш арта один на все версии: у каждой картинки своя метка ?v=<хеш файла>,
+// поэтому обновление игры докачивает только изменённые картинки.
+const ART_CACHE = "skyumbra-art";
+let ART_HASH = {};
+try { ART_HASH = JSON.parse('__ART_HASH_JSON__'); } catch (e) { ART_HASH = {}; }
+const artUrl = (n) => "/art/" + n + "?v=" + (ART_HASH[n] || ART_VERSION);
 const SHELL_CACHE = "aeonira-shell-" + GAME_VERSION + "-" + CACHE_VERSION;
 
 // Иконки с ?v=N: при смене картинки увеличь N здесь, в manifest.webmanifest, shell.html и index.html,
@@ -16,20 +21,20 @@ const SHELL = [
   "/icons/apple-touch-icon.png?v=3"
 ];
 const PRECACHE_ART = [
-  "/art/title.webp?v=" + ART_VERSION,
-  "/art/emblem.webp?v=" + ART_VERSION,
-  "/art/logo.webp?v=" + ART_VERSION,
-  "/art/item_premium_currency.webp?v=" + ART_VERSION,
-  "/art/ui_etherit_frame.webp?v=" + ART_VERSION,
-  "/art/ui_etherit_plus.webp?v=" + ART_VERSION,
-  "/art/home_plaza.webp?v=" + ART_VERSION,
-  "/art/create_sanctum.webp?v=" + ART_VERSION,
-  "/art/create_pedestal.webp?v=" + ART_VERSION,
-  "/art/hero_wardrobe.webp?v=" + ART_VERSION,
-  "/art/nav_home.webp?v=" + ART_VERSION,
-  "/art/nav_pantheon.webp?v=" + ART_VERSION,
-  "/art/nav_backpack.webp?v=" + ART_VERSION,
-  "/art/nav_chat.webp?v=" + ART_VERSION
+  artUrl("title.webp"),
+  artUrl("emblem.webp"),
+  artUrl("logo.webp"),
+  artUrl("item_premium_currency.webp"),
+  artUrl("ui_etherit_frame.webp"),
+  artUrl("ui_etherit_plus.webp"),
+  artUrl("home_plaza.webp"),
+  artUrl("create_sanctum.webp"),
+  artUrl("create_pedestal.webp"),
+  artUrl("hero_wardrobe.webp"),
+  artUrl("nav_home.webp"),
+  artUrl("nav_pantheon.webp"),
+  artUrl("nav_backpack.webp"),
+  artUrl("nav_chat.webp")
 ];
 
 self.addEventListener("install", (event) => {
@@ -53,6 +58,17 @@ self.addEventListener("activate", (event) => {
       }
       return Promise.resolve();
     }));
+    // убрать устаревшие версии картинок, у которых теперь другой хеш
+    try {
+      const art = await caches.open(ART_CACHE);
+      const reqs = await art.keys();
+      await Promise.all(reqs.map((r) => {
+        const u = new URL(r.url);
+        const n = u.pathname.replace("/art/", "");
+        const v = u.searchParams.get("v");
+        return ART_HASH[n] && v !== ART_HASH[n] ? art.delete(r) : Promise.resolve();
+      }));
+    } catch (e) { /* */ }
     await self.clients.claim();
   })());
 });
