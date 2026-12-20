@@ -776,6 +776,29 @@ html.reduce-motion img.art { transition: none; opacity: 1; }
   box-shadow: 0 0 0 1px rgba(212,162,74,.55), 0 0 14px rgba(212,162,74,.4);
 }
 .btn-attack.is-ready .charge-fill { width: 100%; }
+#combat-actions { position: relative; }
+.combat-nudge {
+  position: absolute;
+  left: 50%; bottom: calc(100% + 6px);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #f6e3ad;
+  background: rgba(10,18,20,.92);
+  border: 1px solid rgba(212,162,74,.7);
+  box-shadow: 0 0 14px rgba(212,162,74,.35);
+  pointer-events: none;
+  z-index: 5;
+}
+.combat-nudge[hidden] { display: none; }
+.btn-attack.is-nudge, .auto-btn.is-nudge { animation: nudge-pulse 1.1s ease-in-out infinite; }
+@keyframes nudge-pulse {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(212,162,74,.55), 0 0 8px rgba(212,162,74,.3); }
+  50% { box-shadow: 0 0 0 2px #f0c56a, 0 0 22px rgba(240,197,106,.75); }
+}
 .ability-btn { position: relative; overflow: hidden; }
 .ability-btn .cd-num {
   position: absolute;
@@ -2967,6 +2990,17 @@ html.reduce-motion .bag-alert { animation: none; }
   border: 0;
   background: #070c0e;
   box-shadow: 0 0 0 1px #0b1214, 0 2px 10px rgba(0,0,0,.45);
+}
+.scene-btn-square .scene-btn-cap {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  padding: 10px 2px 3px;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #f1dfaa;
+  background: linear-gradient(to bottom, rgba(7,12,14,0), rgba(7,12,14,.88) 55%);
+  pointer-events: none;
 }
 .scene-btn-square.is-press {
   transform: scale(0.95);
@@ -6345,26 +6379,31 @@ html.reduce-motion .cs-on-dot::after { animation: none; opacity: 0; }
             <div class="scene-float scene-float-4">
               <button type="button" class="scene-btn scene-btn-square" id="btn-scene-battles" aria-label="Сражения" title="Сражения">
                 <img class="scene-btn-icon art" src="/art/ui_battles.webp?v=__ART_VERSION__" alt="" />
+                <span class="scene-btn-cap">Сражения</span>
               </button>
             </div>
             <div class="scene-float scene-float-5">
               <button type="button" class="scene-btn scene-btn-square" id="btn-scene-social" aria-label="Общение" title="Общение">
                 <img class="scene-btn-icon art" src="/art/ui_social.webp?v=__ART_VERSION__" alt="" />
+                <span class="scene-btn-cap">Общение</span>
               </button>
             </div>
             <div class="scene-float scene-float-6">
               <button type="button" class="scene-btn scene-btn-square" id="btn-scene-tavern" aria-label="Таверна" title="Таверна">
                 <img class="scene-btn-icon art" src="/art/ui_tavern.webp?v=__ART_VERSION__" alt="" />
+                <span class="scene-btn-cap">Таверна</span>
               </button>
             </div>
             <div class="scene-float scene-float-7">
               <button type="button" class="scene-btn scene-btn-square" id="btn-scene-market" aria-label="Рынок" title="Рынок">
                 <img class="scene-btn-icon art" src="/art/ui_market.webp?v=__ART_VERSION__" alt="" />
+                <span class="scene-btn-cap">Рынок</span>
               </button>
             </div>
             <div class="scene-float scene-float-8">
               <button type="button" class="scene-btn scene-btn-square" id="btn-scene-professions" aria-label="Профессии" title="Профессии">
                 <img class="scene-btn-icon art" src="/art/ui_professions.webp?v=__ART_VERSION__" alt="" />
+                <span class="scene-btn-cap">Профессии</span>
               </button>
             </div>
           </div>
@@ -9469,10 +9508,8 @@ const Talents = {
     const list = [];
     const cls = CLASSES[player.classId];
     (cls && cls.abilities || []).forEach(a => list.push({ ...a, source: "class" }));
-    const rankIndex = RANKS.findIndex(row => row.name === player.rank);
     (CLASS_GROWTH[player.classId] || []).forEach(a => {
-      const need = RANKS.findIndex(row => row.name === a.rank);
-      if (need >= 0 && rankIndex >= need) list.push({ ...a, source: "class", rank: a.rank });
+      if (growthUnlocked(a, player)) list.push({ ...a, source: "class", rank: a.rank });
     });
     return list;
   },
@@ -9495,11 +9532,9 @@ const Talents = {
     const have = new Set(available.map(s => s.id));
     const list = available.map(s => ({ ...s, locked: false }));
     const player = GameState.player;
-    const rankIndex = player ? RANKS.findIndex(row => row.name === player.rank) : -1;
     (CLASS_GROWTH[player && player.classId] || []).forEach(a => {
       if (have.has(a.id)) return;
-      const need = RANKS.findIndex(row => row.name === a.rank);
-      if (need >= 0 && rankIndex >= need) return;
+      if (growthUnlocked(a, player)) return;
       list.push({
         ...a,
         source: "class",
@@ -9969,10 +10004,8 @@ const Talents = {
     };
     const cls = CLASSES[player.classId];
     (cls && cls.abilities || []).forEach(a => push(a, "class"));
-    const rankIndex = RANKS.findIndex(row => row.name === player.rank);
     (CLASS_GROWTH[player.classId] || []).forEach(a => {
-      const need = RANKS.findIndex(row => row.name === a.rank);
-      const locked = !(need >= 0 && rankIndex >= need);
+      const locked = !growthUnlocked(a, player);
       push(a, "class", {
         locked,
         lockText: locked ? ("Откроется на ранге «" + a.rank + "»") : "",
@@ -10876,6 +10909,17 @@ const RANKS = [
 const RANK_RAID_TIER = ["", "обычной", "сложной", "героической", "мифической", "адской"];
 const RANK_WB_TIER = ["", "малый", "средний", "большой"];
 
+// Классовый приём открыт: по рангу или первый приём, подаренный Эларой в прологе
+function growthUnlocked(ab, player) {
+  const pl = player || GameState.player;
+  if (!pl || !ab) return false;
+  const need = RANKS.findIndex((row) => row.name === ab.rank);
+  const have = RANKS.findIndex((row) => row.name === pl.rank);
+  if (need >= 0 && have >= need) return true;
+  const first = (CLASS_GROWTH[pl.classId] || [])[0];
+  return !!(first && first.id === ab.id && GameState.flags && GameState.flags.prologueSkillGranted);
+}
+
 const Ranks = {
   index(p) { const i = RANKS.findIndex((r) => r.name === (p || GameState.player || {}).rank); return i < 0 ? 0 : i; },
   stats(p) {
@@ -11642,6 +11686,23 @@ const Story = {
     return next;
   },
 
+  // урок «надень вещь» не должен зависеть от удачи: если с охоты ничего не выпало, даём вещь
+  grantStarterGear() {
+    GameState.flags = GameState.flags || {};
+    if (GameState.flags.starterGear) return null;
+    const cat = GameState.itemCatalog || {};
+    const inv = GameState.inventory || {};
+    if (Object.keys(inv).some((id) => cat[id] && (inv[id] || 0) > 0)) return null;
+    if (typeof Hunt === "undefined" || typeof Game === "undefined") return null;
+    const zone = HUNT_ZONES.find((z) => z.id === "lower_streets") || HUNT_ZONES[0];
+    if (!zone) return null;
+    const id = Hunt.rollGear(zone, "uncommon", 1);
+    Game.addItem(id, 1);
+    GameState.flags.starterGear = true;
+    if (typeof UI !== "undefined" && UI.addLog) UI.addLog("Элара вручает вам вещь: «" + Game.itemDef(id).name + "». Наденьте её в рюкзаке.");
+    return id;
+  },
+
   equippedAny() {
     const eq = GameState.player && GameState.player.equipment;
     if (!eq) return false;
@@ -11693,6 +11754,7 @@ const Story = {
         this.advance("equip");
         return this.sync();
       }
+      if (step.kind === "equip") this.grantStarterGear();
       return;
     }
     const step = q.stages[q.currentStage];
@@ -12504,12 +12566,14 @@ function slotGlyph(slot, classId) {
 const HUNT_STAMINA_MAX = 100;
 const HUNT_STAMINA_MS = 3 * 60 * 1000;
 // ---- Опыт: даётся за нанесённый урон, порог уровня = здоровье врага своей зоны × число убийств ----
+// первые уровни быстрее: новичок видит рост уже в первые минуты
+const XP_EARLY = { 1: 0.2, 2: 0.3, 3: 0.45, 4: 0.6, 5: 0.75, 6: 0.85, 7: 0.95 };
 function xpHpUnit(level) {
   return Math.max(115, 55 * Math.max(1, level || 1));
 }
 function xpNeed(level) {
   const L = Math.max(1, Math.trunc(level || 1));
-  return Math.round(xpHpUnit(L) * (10 + 3 * L));
+  return Math.round(xpHpUnit(L) * (10 + 3 * L) * (XP_EARLY[L] || 1));
 }
 // опыт квестов и сюжета вырос вместе с новым порогом уровня
 const QUEST_XP_MUL = 5;
@@ -20267,8 +20331,8 @@ const Game = {
     const player = GameState.player;
     if (!player) return;
     // переход на новую кривую опыта: уровень сохраняется, пересчитывается порог
-    if (player.xpCurve !== 2) {
-      player.xpCurve = 2;
+    if (player.xpCurve !== 3) {
+      player.xpCurve = 3;
       player.experienceToNext = xpNeed(player.level || 1);
       player.experience = Math.max(0, Math.min(Number(player.experience) || 0, player.experienceToNext - 1));
     }
@@ -22542,6 +22606,14 @@ const Spirits = {
   }
 };
 
+// с какого уровня героя открываются разделы (новичка не бросаем сразу к сильным игрокам)
+const UNLOCK_LVL = { arena: 8, world_boss: 10 };
+function unlockNeed(id) {
+  const need = UNLOCK_LVL[id] || 0;
+  const lvl = (GameState.player && GameState.player.level) || 1;
+  return lvl < need ? need : 0;
+}
+
 const SceneMenus = {
   current: null,
   menus: {
@@ -22693,7 +22765,8 @@ const SceneMenus = {
     menu.items.forEach((item) => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "scene-menu-row" + (item.soon ? " is-soon" : "");
+      const lockLvl = unlockNeed(item.id);
+      btn.className = "scene-menu-row" + (item.soon ? " is-soon" : "") + (lockLvl ? " is-soon is-locked" : "");
       btn.innerHTML = '<img alt=""><span class="copy"><span class="name"></span><span class="desc"></span></span>';
       btn.querySelector("img").src = Art.named(item.icon + ".webp");
       btn.querySelector(".name").textContent = item.name;
@@ -22715,12 +22788,13 @@ const SceneMenus = {
         dot.className = "rum-dot row-dot";
         btn.append(dot);
       }
-      if (item.soon) {
+      if (item.soon || lockLvl) {
         const tag = document.createElement("span");
         tag.className = "tag-soon";
-        tag.textContent = "скоро";
+        tag.textContent = lockLvl ? ("с " + lockLvl + " ур.") : "скоро";
         btn.append(tag);
       }
+      if (lockLvl) btn.querySelector(".desc").textContent = "Откроется на " + lockLvl + " уровне героя.";
       btn.addEventListener("click", () => this.pick(item));
       list.append(btn);
     });
@@ -22746,6 +22820,12 @@ const SceneMenus = {
   },
   pick(item) {
     if (!item) return;
+    const lockLvl = unlockNeed(item.id);
+    if (lockLvl) {
+      this.close();
+      if (typeof UI !== "undefined") UI.showSoon(item.name, item.desc + " Откроется на " + lockLvl + " уровне героя. А пока растите в Охоте и Походе.");
+      return;
+    }
     if (item.soon && item.id !== "world_boss" && item.id !== "merchant" && item.id !== "skill_shop") {
       this.close();
       if (typeof UI !== "undefined") UI.showSoon(item.name, item.desc + " Этот раздел ещё готовится.");
@@ -26137,7 +26217,7 @@ const UI = {
     if (actionsEl && (opts && opts.forceActions || sig !== this._combatActSig)) {
       this._combatActSig = sig;
       const locked = !Combat.isActive || Combat.showingResult;
-      let html = `<div class="combat-act-main">`;
+      let html = `<div class="combat-nudge" id="combat-nudge" hidden>Нажмите «Атака» или включите «Авто»</div><div class="combat-act-main">`;
       html += `<button type="button" class="btn-primary btn-attack" id="btn-combat-attack" data-action="attack" ${locked ? "disabled" : ""}><span class="charge-fill"></span><span class="btn-attack-label">Атака</span></button>`;
       html += `<button type="button" class="btn-flee" data-action="flee" ${locked ? "disabled" : ""}>Сбежать</button>`;
       html += `</div><div class="combat-act-tools">`;
@@ -26215,6 +26295,15 @@ const UI = {
         const fill = atk.querySelector(".charge-fill");
         if (fill) fill.style.width = ((charge / period) * 100).toFixed(1) + "%";
       }
+      // ручной режим: герой ждёт нажатия — через пару секунд подсвечиваем кнопки
+      const waiting = ready && !Combat.autoAttack;
+      if (!waiting) Combat._idleAt = 0;
+      else if (!Combat._idleAt) Combat._idleAt = Date.now();
+      const nudge = !!Combat._idleAt && Date.now() - Combat._idleAt > 3000;
+      if (atk) atk.classList.toggle("is-nudge", nudge);
+      if (autoBattle) autoBattle.classList.toggle("is-nudge", nudge);
+      const nudgeEl = document.getElementById("combat-nudge");
+      if (nudgeEl) nudgeEl.hidden = !nudge;
     }
 
     const flee = document.querySelector('#combat-actions [data-action="flee"]');
@@ -28156,6 +28245,8 @@ const UI = {
   },
 
   openWorldBoss() {
+    // до 10 уровня большая кнопка «В бой» ведёт на охоту
+    if (unlockNeed("world_boss")) { this.switchView("hunt"); return; }
     this.switchView("worldboss");
   },
 

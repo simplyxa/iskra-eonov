@@ -154,10 +154,11 @@ export function unlockedClassSkillIds(player) {
   const ids = [...(CLASS_SKILL_IDS[classId] || [])];
   let rankIndex = RANK_NAMES.indexOf(player.rank || "Искра");
   if (rankIndex < 0) rankIndex = 0;
-  for (const row of (CLASS_GROWTH_IDS[classId] || [])) {
+  (CLASS_GROWTH_IDS[classId] || []).forEach((row, i) => {
     const need = RANK_NAMES.indexOf(row.rank);
-    if (need >= 0 && rankIndex >= need) ids.push(row.id);
-  }
+    // первый приём Элара дарит в прологе, ещё до ранга
+    if (i === 0 || (need >= 0 && rankIndex >= need)) ids.push(row.id);
+  });
   return ids;
 }
 

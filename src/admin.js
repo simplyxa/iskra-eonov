@@ -855,8 +855,9 @@ export async function handleAdmin(req, res, ctx) {
       if (level == null) return send(req, res, 400, { error: "Некорректный уровень" });
       data.player.level = level;
       // порог уровня по той же формуле, что в игре (xpNeed в public/index.html)
-      data.player.experienceToNext = Math.round(Math.max(115, 55 * level) * (10 + 3 * level));
-      data.player.xpCurve = 2;
+      const early = { 1: 0.2, 2: 0.3, 3: 0.45, 4: 0.6, 5: 0.75, 6: 0.85, 7: 0.95 }[level] || 1;
+      data.player.experienceToNext = Math.round(Math.max(115, 55 * level) * (10 + 3 * level) * early);
+      data.player.xpCurve = 3;
       changes.level = level;
     }
     if (body.experience !== undefined || body.xp !== undefined) {
