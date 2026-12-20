@@ -4562,6 +4562,50 @@ html.reduce-motion .pf-frame { animation: none !important; }
 .cs-name { cursor: pointer; }
 .pn-row[data-hero], .pn-grow[data-pview] { cursor: pointer; }
 .pn-view { padding: 0; border: 0; background: none; }
+/* ---- сообщения как в мессенджере ---- */
+.mc-card { display: flex; flex-direction: column; max-height: min(86vh, 760px); }
+.mc-card.mc-chat { height: min(86vh, 760px); padding-bottom: .6rem; }
+.mc-head { display: flex; align-items: center; gap: .5rem; margin: -.2rem 0 .6rem; }
+.mc-head h3 { flex: 1; margin: 0; text-align: center; font-size: 1.15rem; color: #f0d48a; }
+.mc-head .mc-x { position: static; flex-shrink: 0; }
+.mc-back { width: 34px; height: 34px; flex-shrink: 0; border-radius: 50%; border: 1px solid rgba(240,197,106,.35); background: rgba(240,197,106,.08); color: #f0d48a; font-size: 1.5rem; line-height: 1; padding: 0 0 3px; }
+.mc-back.ghost { border: 0; background: none; }
+.mc-who { flex: 1; min-width: 0; display: flex; align-items: center; gap: .55rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+.mc-who span { display: grid; min-width: 0; }
+.mc-who b { font-size: .98rem; color: #f3e3b4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mc-who i { font-style: normal; font-size: .7rem; color: #8b9799; }
+.mc-who i.on { color: #6fe0a4; }
+.mc-new { width: 100%; margin-bottom: .5rem; padding: .55rem; border-radius: 12px; border: 1px dashed rgba(240,197,106,.45); background: rgba(240,197,106,.05); color: #f0d48a; font: inherit; font-size: .84rem; font-weight: 600; }
+.mc-list { display: grid; gap: 2px; overflow-y: auto; }
+.mc-row { display: flex; align-items: center; gap: .65rem; width: 100%; padding: .55rem .4rem; border: 0; border-bottom: 1px solid rgba(255,255,255,.06); background: none; color: inherit; font: inherit; text-align: left; }
+.mc-row:active { background: rgba(255,255,255,.04); }
+.mc-ava { position: relative; flex-shrink: 0; }
+.mc-ava .ava { --ava: 46px; }
+.mc-parcel { width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 1.3rem; color: #6fe0d0; background: rgba(79,179,168,.14); border: 1px solid rgba(79,179,168,.5); }
+.mc-on { position: absolute; right: 1px; bottom: 1px; width: 11px; height: 11px; border-radius: 50%; background: #4fdc8f; border: 2px solid #12191b; }
+.mc-mid { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.mc-mid b { font-size: .92rem; color: #eef2f3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mc-mid span { font-size: .78rem; color: #8b9799; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mc-mid u { text-decoration: none; color: #c9a464; }
+.mc-row.fresh .mc-mid span { color: #d6dfe1; }
+.mc-side { display: grid; justify-items: end; gap: 4px; flex-shrink: 0; }
+.mc-side i { font-style: normal; font-size: .66rem; color: #7d898b; }
+.mc-side em { min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-style: normal; font-size: .7rem; font-weight: 800; color: #1a1205; background: #f0c56a; }
+.mc-side s, .mc-t s { text-decoration: none; font-size: .68rem; color: #7d898b; letter-spacing: -2px; }
+.mc-side s.rd, .mc-t s.rd { color: #5fd0c4; }
+.mc-msgs { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding: .3rem .15rem .5rem; margin: 0 -.3rem; border-top: 1px solid rgba(255,255,255,.06); }
+.mc-day { display: flex; justify-content: center; margin: .5rem 0 .25rem; }
+.mc-day span { padding: 3px 10px; border-radius: 999px; font-size: .66rem; color: #a7b3b5; background: rgba(255,255,255,.06); }
+.mc-msg { display: flex; }
+.mc-msg.mine { justify-content: flex-end; }
+.mc-bub { position: relative; max-width: 80%; padding: .45rem .65rem .3rem; border-radius: 16px 16px 16px 5px; background: #1e292b; border: 1px solid rgba(255,255,255,.07); font-size: .88rem; line-height: 1.4; color: #e3e9ea; white-space: pre-wrap; overflow-wrap: anywhere; }
+.mc-msg.mine .mc-bub { border-radius: 16px 16px 5px 16px; background: linear-gradient(160deg, #2c4a45, #1f3633); border-color: rgba(95,208,196,.35); color: #eef7f5; }
+.mc-t { float: right; margin: .35rem 0 0 .6rem; font-size: .62rem; color: #7d898b; line-height: 1; }
+.mc-msg.mine .mc-t { color: #8fb9b3; }
+.mc-hello { margin: auto; padding: 1rem; text-align: center; font-size: .8rem; color: #7d898b; }
+.mc-bar { display: flex; align-items: flex-end; gap: 6px; padding-top: .5rem; border-top: 1px solid rgba(255,255,255,.06); }
+.mc-bar textarea { flex: 1; min-height: 40px; max-height: 120px; box-sizing: border-box; resize: none; padding: .6rem .8rem; border-radius: 20px; border: 1px solid rgba(255,255,255,.14); background: rgba(0,0,0,.35); color: #e6ecee; font: inherit; font-size: .9rem; line-height: 1.3; }
+.mc-send { width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%; border: 0; background: linear-gradient(160deg, #f0c56a, #b98a3a); color: #1a1205; font-size: 1.05rem; padding-left: 3px; box-shadow: 0 0 12px rgba(240,197,106,.35); }
 .rk-overlay { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: center; justify-content: center; padding: 14px; background: rgba(0,0,0,.72); backdrop-filter: blur(3px); }
 .rk-overlay[hidden] { display: none; }
 .rk-card { position: relative; width: 100%; max-width: 420px; max-height: 88vh; overflow-y: auto; padding: 1rem; border-radius: 20px; border: 1px solid rgba(201,164,100,.4); background: radial-gradient(120% 45% at 50% 0%, rgba(240,197,106,.16), transparent 70%), linear-gradient(180deg, #14191b, #0c1012); box-shadow: 0 18px 50px rgba(0,0,0,.6); }
@@ -15894,7 +15938,7 @@ const BattleFX = {
       if (s.endedBy === "death" && s.penaltyGold) bits.push("После гибели удержано " + s.penaltyGold + " золота. Остальная добыча сохранена.");
       else if (s.endedBy === "death") bits.push("Добыча этой охоты сохранена.");
       if (s.endedBy === "stamina") bits.push("Выносливость закончилась — охота завершена, добыча сохранена.");
-      if (s.mailed) bits.push("Рюкзак был полон: " + s.mailed + " предмет(а) отправлены на почту — заберите их в «Общение → Почта» за 7 дней.");
+      if (s.mailed) bits.push("Рюкзак был полон: " + s.mailed + " предмет(а) отправлены на почту — заберите их в «Общение → Сообщения → Посылки» за 7 дней.");
       if (s.salvaged) bits.push("Рюкзак был полон: " + s.salvaged + " предмет(а) сразу разобраны на ресурсы.");
       note.hidden = !bits.length;
       note.textContent = bits.join(" ");
@@ -22093,7 +22137,7 @@ const HeroCard = {
           : rel === "out" ? '<button type="button" class="pn-btn alt sm" data-fr="cancel">Отменить заявку</button>'
           : rel === "in" ? '<button type="button" class="pn-btn sm" data-fr="accept">Принять в друзья</button>'
           : '<button type="button" class="pn-btn sm" data-fr="add">Добавить в друзья</button>';
-        acts = `<div class="sx-acts">${fb}<button type="button" class="pn-btn alt sm" data-write>Написать письмо</button></div>`;
+        acts = `<div class="sx-acts">${fb}<button type="button" class="pn-btn alt sm" data-write>Написать</button></div>`;
       } else if (rel !== "self") {
         acts = '<p class="rt-note">Войдите в аккаунт, чтобы дружить и писать письма.</p>';
       }
@@ -22116,7 +22160,7 @@ const HeroCard = {
     if (s) { this.sel = this.sel === s.dataset.slot ? null : s.dataset.slot; this.paint(); return; }
     const p = e.target.closest("[data-pan]");
     if (p) { PantheonView.open(Number(p.dataset.pan)); return; }
-    if (e.target.closest("[data-write]") && this.data && this.data.hero) { Mail.compose("#" + this.data.hero.hid, this.data.hero.name); return; }
+    if (e.target.closest("[data-write]") && this.data && this.data.hero) { Mail.chat(this.data.hero.hid); return; }
     const f = e.target.closest("[data-fr]");
     if (f && !this._busy) {
       this._busy = true;
@@ -22275,45 +22319,146 @@ const Mail = {
   open() {
     this.view = "list";
     this.cur = null;
+    this.chatHid = null;
     this.msg = "";
-    this.bind();
-    document.getElementById("mail-overlay").hidden = false;
+    this.bind().hidden = false;
     this.paint();
     this.load();
+  },
+  close() {
+    const el = document.getElementById("mail-overlay");
+    if (el) el.hidden = true;
+    this.stopPoll();
   },
   bind() {
     const el = Social.overlay("mail-overlay");
     if (!el._bound) {
       el._bound = true;
       el.addEventListener("click", (e) => this.click(e));
+      el.addEventListener("keydown", (e) => {
+        if (e.target.id === "mc-input" && e.key === "Enter" && !e.shiftKey) { e.preventDefault(); this.sendChat(); }
+        if (e.target.id === "mc-to" && e.key === "Enter") { e.preventDefault(); this.findTo(); }
+      });
+      el.addEventListener("input", (e) => {
+        if (e.target.id !== "mc-input") return;
+        this.draftText = e.target.value;
+        e.target.style.height = "auto";
+        e.target.style.height = Math.min(120, e.target.scrollHeight) + "px";
+      });
     }
     return el;
   },
-  compose(to, name) {
-    this.bind();
-    this.view = "write";
-    this.draft = { to: to || "", name: name || "", subject: "", body: "" };
-    this.msg = "";
-    document.getElementById("mail-overlay").hidden = false;
+  // из профиля героя: сразу открываем переписку с ним
+  compose(to) {
+    const hid = Number(String(to || "").replace("#", ""));
+    if (hid) { this.chat(hid); return; }
+    this.bind().hidden = false;
+    this.view = "new";
     this.paint();
   },
+  chat(hid) {
+    this.bind().hidden = false;
+    this.view = "chat";
+    this.chatHid = Number(hid);
+    this.thread = null;
+    this.msg = "";
+    this.draftText = "";
+    this.paint();
+    this.loadChat(true);
+    this.stopPoll();
+    this._chatPoll = setInterval(() => {
+      const el = document.getElementById("mail-overlay");
+      if (!el || el.hidden || this.view !== "chat") { this.stopPoll(); return; }
+      if (document.visibilityState !== "hidden") this.loadChat(false);
+    }, 4000);
+  },
+  stopPoll() { if (this._chatPoll) { clearInterval(this._chatPoll); this._chatPoll = null; } },
   async load() {
     Social.flushLoot();
-    this.data = await Social.api("/mail");
-    if (this.data && this.data.ok) { Social.badges.mail = this.data.unread; if (typeof SceneMenus !== "undefined") SceneMenus.syncBadge(); }
+    const [d, p] = await Promise.all([Social.api("/dialogs"), this.view === "parcels" ? Social.api("/mail") : Promise.resolve(null)]);
+    this.dlg = d;
+    if (p) this.data = p;
+    this.syncBadge();
     if (this.cur && this.data && this.data.ok) this.cur = this.data.letters.find((m) => m.id === this.cur.id) || null;
+    if (this.view === "list" || this.view === "parcels" || this.view === "read") this.paint();
+  },
+  async loadParcels() {
+    this.data = await Social.api("/mail");
+    if (this.cur && this.data && this.data.ok) this.cur = this.data.letters.find((m) => m.id === this.cur.id) || null;
+    this.paint();
+  },
+  syncBadge() {
+    const d = this.dlg;
+    if (!d || !d.ok) return;
+    Social.badges.mail = d.dialogs.reduce((n, x) => n + x.unread, 0) + ((d.parcels && d.parcels.fresh) || 0);
+    if (typeof SceneMenus !== "undefined") SceneMenus.syncBadge();
+  },
+  async loadChat(scroll) {
+    const hid = this.chatHid;
+    const r = await Social.api("/dialog?hid=" + hid);
+    if (this.view !== "chat" || this.chatHid !== hid) return;
+    const before = this.thread && this.thread.ok ? this.thread.messages.length + ":" + this.thread.messages.filter((m) => m.read).length : "";
+    this.thread = r;
+    const after = r && r.ok ? r.messages.length + ":" + r.messages.filter((m) => m.read).length : "x";
+    if (before !== after || scroll) {
+      const box = document.querySelector("#mail-overlay .mc-msgs");
+      const atBottom = !box || box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+      this.paintChat(scroll || atBottom);
+    }
+    if (scroll) Social.api("/dialogs").then((d) => { this.dlg = d; this.syncBadge(); });
+  },
+  async sendChat() {
+    const inp = document.getElementById("mc-input");
+    const text = (inp ? inp.value : this.draftText || "").trim();
+    if (!text || this._busy || !this.thread || !this.thread.ok) return;
+    this._busy = true;
+    const r = await Social.api("/mail/send", { to: "#" + this.chatHid, body: text });
+    this._busy = false;
+    if (r && r.ok) {
+      this.draftText = "";
+      this.msg = "";
+      this.thread.messages.push(r.message);
+      this.paintChat(true);
+      const i = document.getElementById("mc-input");
+      if (i) { i.value = ""; i.style.height = "auto"; i.focus(); }
+    } else {
+      this.msg = Social.err(r && r.error);
+      this.paintChat(false);
+    }
+  },
+  async findTo() {
+    const q = ((document.getElementById("mc-to") || {}).value || "").trim();
+    this.toQuery = q;
+    const r = await Social.api("/find?q=" + encodeURIComponent(q));
+    this.found = r && r.ok ? r.heroes : [];
     this.paint();
   },
   left(m) {
     const ms = new Date(m.expires).getTime() - Date.now();
     const d = Math.floor(ms / 86400000);
     if (d >= 1) return "сгорит через " + d + " дн";
-    const h = Math.max(1, Math.ceil(ms / 3600000));
-    return "сгорит через " + h + " ч";
+    return "сгорит через " + Math.max(1, Math.ceil(ms / 3600000)) + " ч";
   },
   when(at) {
     const t = new Date(at);
-    return t.toLocaleDateString("ru-RU", { day: "numeric", month: "short" }) + " " + t.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+    return t.toLocaleDateString("ru-RU", { day: "numeric", month: "short" }) + " " + this.hm(at);
+  },
+  hm(at) { return new Date(at).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }); },
+  // время в списке диалогов: сегодня — часы, иначе дата
+  short(at) {
+    const t = new Date(at);
+    const now = new Date();
+    if (t.toDateString() === now.toDateString()) return this.hm(at);
+    const y = new Date(now.getTime() - 86400000);
+    if (t.toDateString() === y.toDateString()) return "вчера";
+    return t.toLocaleDateString("ru-RU", { day: "numeric", month: "short" });
+  },
+  dayLabel(at) {
+    const t = new Date(at);
+    const now = new Date();
+    if (t.toDateString() === now.toDateString()) return "Сегодня";
+    if (t.toDateString() === new Date(now.getTime() - 86400000).toDateString()) return "Вчера";
+    return t.toLocaleDateString("ru-RU", { day: "numeric", month: "long" });
   },
   itemsHtml(items) {
     return `<div class="sx-gear sx-loot">${items.map((it) => {
@@ -22341,27 +22486,26 @@ const Mail = {
     Game.save();
     if (typeof UI !== "undefined" && UI.renderAll) UI.renderAll();
     this.msg = "Забрано вещей: " + n + ". Они в рюкзаке.";
-    await this.load();
-  },
-  async send() {
-    const to = (document.getElementById("ml-to") || {}).value || "";
-    const subject = (document.getElementById("ml-subj") || {}).value || "";
-    const body = (document.getElementById("ml-body") || {}).value || "";
-    this.draft = { ...this.draft, to, subject, body };
-    if (this._busy) return;
-    this._busy = true;
-    const r = await Social.api("/mail/send", { to, subject, body });
-    this._busy = false;
-    if (r && r.ok) { this.msg = "Письмо отправлено: " + r.to + "."; this.view = "list"; this.draft = null; await this.load(); return; }
-    this.msg = Social.err(r && r.error);
-    this.paint();
+    await this.loadParcels();
+    this.load();
   },
   async click(e) {
     const el = document.getElementById("mail-overlay");
-    if (e.target === el || e.target.closest("[data-x]")) { el.hidden = true; return; }
-    if (e.target.closest("[data-mback]")) { this.view = "list"; this.cur = null; this.msg = ""; this.paint(); return; }
-    if (e.target.closest("[data-mnew]")) { this.compose(); return; }
-    if (e.target.closest("[data-msend]")) { this.send(); return; }
+    if (e.target === el || e.target.closest("[data-x]")) { this.close(); return; }
+    if (e.target.closest("[data-mback]")) {
+      this.stopPoll();
+      this.view = this.view === "read" ? "parcels" : "list";
+      this.cur = null; this.msg = ""; this.found = null;
+      this.paint();
+      this.load();
+      return;
+    }
+    if (e.target.closest("[data-mnew]")) { this.view = "new"; this.found = null; this.toQuery = ""; this.paint(); return; }
+    if (e.target.closest("[data-mfind]")) { this.findTo(); return; }
+    if (e.target.closest("[data-msend]")) { this.sendChat(); return; }
+    if (e.target.closest("[data-mparcels]")) { this.view = "parcels"; this.msg = ""; this.paint(); this.loadParcels(); return; }
+    const c = e.target.closest("[data-mchat]");
+    if (c) { this.chat(c.dataset.mchat); return; }
     const h = e.target.closest("[data-hero]");
     if (h) { HeroCard.open(h.dataset.hero); return; }
     const o = e.target.closest("[data-mopen]");
@@ -22377,52 +22521,105 @@ const Mail = {
     }
     if (!this.cur) return;
     if (e.target.closest("[data-mclaim]")) { this.claim(this.cur); return; }
-    if (e.target.closest("[data-mreply]")) { this.compose(this.cur.fromHid ? "#" + this.cur.fromHid : this.cur.from, this.cur.from); this.draft.subject = "Re: " + this.cur.subject.replace(/^Re: /, ""); this.paint(); return; }
     if (e.target.closest("[data-mdel]")) {
       const r = await Social.api("/mail/delete", { id: this.cur.id });
-      if (r && r.ok) { this.view = "list"; this.cur = null; this.msg = "Письмо удалено."; await this.load(); }
+      if (r && r.ok) { this.view = "parcels"; this.cur = null; this.msg = "Письмо удалено."; await this.loadParcels(); this.load(); }
       else { this.msg = Social.err(r && r.error); this.paint(); }
     }
+  },
+  frame(title, body, cls) {
+    return `<div class="rk-card rt-card sx-card mc-card${cls ? " " + cls : ""}">${body}</div>`;
+  },
+  head(title, back) {
+    return `<div class="mc-head">${back ? '<button type="button" class="mc-back" data-mback aria-label="Назад">‹</button>' : '<span class="mc-back ghost"></span>'}<h3>${title}</h3><button type="button" class="st-x mc-x" data-x aria-label="Закрыть">×</button></div>`;
   },
   paint() {
     const el = document.getElementById("mail-overlay");
     if (!el) return;
-    const d = this.data;
-    let body;
-    if (!Social.pid()) body = '<p class="rt-empty">Войдите в аккаунт, чтобы получать и отправлять письма.</p>';
-    else if (this.view === "write") {
-      const dr = this.draft || {};
-      body = `<div class="sx-write"><label>Кому</label><input type="text" id="ml-to" maxlength="24" placeholder="Имя героя или номер #10001" value="${Social.esc(dr.to)}">
-        ${dr.name ? `<p class="rt-note">Получатель: ${Social.esc(dr.name)}</p>` : ""}
-        <label>Тема</label><input type="text" id="ml-subj" maxlength="60" value="${Social.esc(dr.subject)}">
-        <label>Письмо</label><textarea id="ml-body" maxlength="600" rows="6">${Social.esc(dr.body)}</textarea>
-        <p class="sx-msg">${Social.esc(this.msg || "")}</p>
-        <div class="sx-acts"><button type="button" class="pn-btn alt sm" data-mback>Назад</button><button type="button" class="pn-btn" data-msend>Отправить</button></div></div>`;
+    if (this.view === "chat") { this.paintChat(true); return; }
+    let html;
+    if (!Social.pid()) html = this.head("Почта") + '<p class="rt-empty">Войдите в аккаунт, чтобы переписываться с игроками.</p>';
+    else if (this.view === "new") {
+      const rows = this.found == null ? '<p class="rt-note">Найдите героя по имени или номеру — или выберите из друзей в «Общение → Друзья».</p>'
+        : (this.found.length ? this.found.map((h) => Social.heroRow(h).replace('data-hero="', 'data-mchat="')).join("") : '<p class="rt-empty">Никого не нашли.</p>');
+      html = this.head("Новый диалог", true) + `<div class="sx-find"><input type="text" id="mc-to" maxlength="20" placeholder="Имя героя или #10001" value="${Social.esc(this.toQuery || "")}"><button type="button" class="pn-btn sm" data-mfind>Найти</button></div><div class="rt-list">${rows}</div>`;
     } else if (this.view === "read" && this.cur) {
       const m = this.cur;
-      const from = m.fromHid ? `<button type="button" class="sx-link" data-hero="${m.fromHid}">${Social.esc(m.from)}</button>` : `<b>${Social.esc(m.from)}</b>`;
       const loot = m.items.length ? `${this.itemsHtml(m.items)}${m.claimed ? '<p class="rt-note">Вещи уже забраны.</p>' : `<button type="button" class="pn-btn" data-mclaim>Забрать ${m.items.length} в рюкзак</button>`}` : "";
-      body = `<div class="sx-letter"><div class="sx-lhead">${from}<span>${Social.esc(this.when(m.at))} · ${this.left(m)}</span></div>
-        <h4>${Social.esc(m.subject)}</h4><p class="sx-lbody">${Social.esc(typeof maskMat === "function" ? maskMat(m.body) : m.body)}</p>${loot}
+      html = this.head("Посылка", true) + `<div class="sx-letter"><div class="sx-lhead"><b>${Social.esc(m.from)}</b><span>${Social.esc(this.when(m.at))} · ${this.left(m)}</span></div>
+        <h4>${Social.esc(m.subject)}</h4><p class="sx-lbody">${Social.esc(m.body)}</p>${loot}
         <p class="sx-msg">${Social.esc(this.msg || "")}</p>
-        <div class="sx-acts"><button type="button" class="pn-btn alt sm" data-mback>Назад</button>${m.kind === "player" ? '<button type="button" class="pn-btn sm" data-mreply>Ответить</button>' : ""}<button type="button" class="pn-btn danger sm" data-mdel>Удалить</button></div></div>`;
-    } else if (!d) body = '<p class="rt-empty">Загрузка…</p>';
-    else if (!d.ok) body = `<p class="rt-empty">${Social.esc(Social.err(d.error))}</p>`;
-    else {
+        <div class="sx-acts"><button type="button" class="pn-btn danger sm" data-mdel>Удалить</button></div></div>`;
+    } else if (this.view === "parcels") {
+      const d = this.data;
       const pend = Social.pendingLoot();
-      const rows = d.letters.map((m) => {
-        const fresh = !m.read || (m.items.length && !m.claimed);
-        return `<button type="button" class="rt-row sx-mrow${fresh ? " fresh" : ""}" data-mopen="${m.id}"><span class="sx-micon ${m.kind}">${m.kind === "loot" ? "⬢" : "✉"}</span>
-          <span class="rt-who"><b>${Social.esc(m.subject)}</b><span>${Social.esc(m.from)} · ${Social.esc(this.when(m.at))}</span></span>
-          <span class="rt-val">${m.items.length && !m.claimed ? m.items.length + "<i>вещей</i>" : ""}<i>${this.left(m)}</i></span></button>`;
-      }).join("");
-      body = `<p class="rt-note">Письма хранятся ${d.days} дней. Вещи, которые не поместились в рюкзак, приходят сюда.</p>
-        ${pend ? `<p class="rt-note">Ещё в пути: ${pend} вещ. — дойдут, как только будет связь.</p>` : ""}
-        <p class="sx-msg">${Social.esc(this.msg || "")}</p>
-        <div class="sx-acts"><button type="button" class="pn-btn sm" data-mnew>Написать письмо</button></div>
-        <div class="rt-list">${rows || '<p class="rt-empty">Писем нет.</p>'}</div>`;
+      let body;
+      if (!d) body = '<p class="rt-empty">Загрузка…</p>';
+      else if (!d.ok) body = `<p class="rt-empty">${Social.esc(Social.err(d.error))}</p>`;
+      else body = (pend ? `<p class="rt-note">Ещё в пути: ${pend} вещ. — дойдут, как только будет связь.</p>` : "")
+        + `<p class="sx-msg">${Social.esc(this.msg || "")}</p><div class="rt-list">${d.letters.map((m) => {
+          const fresh = !m.read || (m.items.length && !m.claimed);
+          return `<button type="button" class="rt-row sx-mrow${fresh ? " fresh" : ""}" data-mopen="${m.id}"><span class="sx-micon loot">⬢</span>
+            <span class="rt-who"><b>${Social.esc(m.subject)}</b><span>${Social.esc(m.from)} · ${Social.esc(this.when(m.at))}</span></span>
+            <span class="rt-val"><i>${this.left(m)}</i></span></button>`;
+        }).join("") || '<p class="rt-empty">Посылок нет.</p>'}</div>`;
+      html = this.head("Посылки", true) + '<p class="rt-note">Вещи, которые не поместились в рюкзак. Хранятся 7 дней.</p>' + body;
+    } else {
+      const d = this.dlg;
+      let body;
+      if (!d) body = '<p class="rt-empty">Загрузка…</p>';
+      else if (!d.ok) body = `<p class="rt-empty">${Social.esc(Social.err(d.error))}</p>`;
+      else {
+        const pc = d.parcels || {};
+        const parcels = pc.count || Social.pendingLoot() ? `<button type="button" class="mc-row" data-mparcels><span class="mc-ava mc-parcel">⬢</span><span class="mc-mid"><b>Посылки</b><span>${Social.esc(pc.last ? pc.last.text : "Вещи в пути")}</span></span><span class="mc-side"><i>${pc.last ? this.short(pc.last.at) : ""}</i>${pc.fresh ? `<em>${pc.fresh}</em>` : ""}</span></button>` : "";
+        const rows = d.dialogs.map((x) => {
+          const h = x.hero;
+          return `<button type="button" class="mc-row${x.unread ? " fresh" : ""}" data-mchat="${h.hid}"><span class="mc-ava">${Avatars.html(h.avatar, "ava-rt", h.frame)}${h.online ? '<i class="mc-on"></i>' : ""}</span>
+            <span class="mc-mid"><b>${Social.esc(h.name)}</b><span>${x.last.mine ? '<u>Вы:</u> ' : ""}${Social.esc(typeof maskMat === "function" ? maskMat(x.last.text) : x.last.text)}</span></span>
+            <span class="mc-side"><i>${this.short(x.last.at)}</i>${x.unread ? `<em>${x.unread}</em>` : (x.last.mine ? `<s class="${x.last.read ? "rd" : ""}">${x.last.read ? "✓✓" : "✓"}</s>` : "")}</span></button>`;
+        }).join("");
+        body = `<div class="mc-list">${parcels}${rows || (parcels ? "" : '<p class="rt-empty">Переписок пока нет. Откройте профиль героя и нажмите «Написать», или начните новый диалог.</p>')}</div>
+          <p class="rt-note">Сообщения хранятся ${d.days} дней.</p>`;
+      }
+      html = this.head("Сообщения") + `<button type="button" class="mc-new" data-mnew>＋ Новый диалог</button>` + body;
     }
-    el.innerHTML = `<div class="rk-card rt-card sx-card"><button type="button" class="st-x" data-x aria-label="Закрыть">×</button><div class="rk-head"><span>Общение</span><h3>Почта</h3></div>${body}</div>`;
+    el.innerHTML = this.frame("", html);
+  },
+  paintChat(scroll) {
+    const el = document.getElementById("mail-overlay");
+    if (!el) return;
+    const t = this.thread;
+    const keep = document.getElementById("mc-input");
+    const draft = keep ? keep.value : (this.draftText || "");
+    const hadFocus = keep && document.activeElement === keep;
+    let top = `<div class="mc-head"><button type="button" class="mc-back" data-mback aria-label="Назад">‹</button>`;
+    let msgs = "";
+    if (!t) { top += '<h3>…</h3>'; msgs = '<p class="rt-empty">Загрузка…</p>'; }
+    else if (!t.ok) { top += '<h3>Диалог</h3>'; msgs = `<p class="rt-empty">${Social.esc(Social.err(t.error))}</p>`; }
+    else {
+      const h = t.hero;
+      top += h ? `<button type="button" class="mc-who" data-hero="${h.hid}">${Avatars.html(h.avatar, "ava-rt", h.frame)}<span><b>${Social.esc(h.name)}</b><i class="${h.online ? "on" : ""}">${h.online ? "в сети" : "ур. " + h.level}</i></span></button>` : '<h3>Герой недоступен</h3>';
+      let lastDay = "";
+      msgs = t.messages.map((m) => {
+        const day = this.dayLabel(m.at);
+        const sep = day !== lastDay ? `<div class="mc-day"><span>${day}</span></div>` : "";
+        lastDay = day;
+        const text = Social.esc(typeof maskMat === "function" ? maskMat(m.text) : m.text);
+        return `${sep}<div class="mc-msg${m.mine ? " mine" : ""}"><div class="mc-bub">${text}<span class="mc-t">${this.hm(m.at)}${m.mine ? `<s class="${m.read ? "rd" : ""}">${m.read ? "✓✓" : "✓"}</s>` : ""}</span></div></div>`;
+      }).join("") || '<p class="mc-hello">Напишите первое сообщение. Оно сохранится на 7 дней.</p>';
+    }
+    top += '<button type="button" class="st-x mc-x" data-x aria-label="Закрыть">×</button></div>';
+    const canSend = t && t.ok && t.hero && t.relation !== "self";
+    const bar = canSend ? `<div class="mc-bar"><textarea id="mc-input" rows="1" maxlength="600" placeholder="Сообщение…">${Social.esc(draft)}</textarea><button type="button" class="mc-send" data-msend aria-label="Отправить">➤</button></div>` : "";
+    el.innerHTML = this.frame("", `${top}<div class="mc-msgs">${msgs}</div>${this.msg ? `<p class="sx-msg">${Social.esc(this.msg)}</p>` : ""}${bar}`, "mc-chat");
+    const box = el.querySelector(".mc-msgs");
+    if (box && scroll) box.scrollTop = box.scrollHeight;
+    const inp = document.getElementById("mc-input");
+    if (inp) {
+      inp.style.height = "auto";
+      inp.style.height = Math.min(120, inp.scrollHeight) + "px";
+      if (hadFocus) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+    }
   }
 };
 
@@ -23217,7 +23414,7 @@ const SceneMenus = {
       title: "Общение",
       items: [
         { id: "chat", icon: "ui_chat", name: "Чат", desc: "Общий чат мира и чат Пантеона." },
-        { id: "mail", icon: "ui_mail", name: "Почта", desc: "Письма от игроков и добыча, не поместившаяся в рюкзак." },
+        { id: "mail", icon: "ui_mail", name: "Сообщения", desc: "Переписка с игроками и посылки с добычей, не поместившейся в рюкзак." },
         { id: "friends", icon: "ui_friends", name: "Друзья", desc: "Друзья, заявки и поиск героев." },
         { id: "pantheon", icon: "ui_pantheon", name: "Пантеон", desc: "Гильдия бессмертных: казна, постройки, бонусы." },
         { id: "forum", icon: "ui_chat", name: "Форум", desc: "Темы, гайды и поиск Пантеона. Откроется в новой вкладке." }
@@ -23324,7 +23521,7 @@ const SceneMenus = {
         if (Rumors.unreadNews()) bits.push("новые вести");
         if (bits.length) return bits.join(", ").replace(/^./, (c) => c.toUpperCase());
       }
-      if (id === "mail" && typeof Social !== "undefined" && Social.badges.mail > 0) return "Новых писем: " + Social.badges.mail;
+      if (id === "mail" && typeof Social !== "undefined" && Social.badges.mail > 0) return "Новых сообщений: " + Social.badges.mail;
       if (id === "friends" && typeof Social !== "undefined" && Social.badges.friends > 0) return "Заявки в друзья: " + Social.badges.friends;
       if (id === "pantheon" && typeof Pantheon !== "undefined" && Pantheon.state && Pantheon.state.me && Pantheon.state.me.requests && Pantheon.state.me.requests.length) return "Заявки в Пантеон: " + Pantheon.state.me.requests.length;
     } catch { /* ignore */ }

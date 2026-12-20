@@ -9,7 +9,9 @@ export const SOCIAL = {
   findLimit: 12,
   mailDays: 7,
   mailBoxMax: 100,
-  mailSendDay: 30,
+  mailSendDay: 300,
+  mailBurst: 8,
+  dialogMax: 200,
   subjectMax: 60,
   bodyMax: 600,
   lootItemsMax: 40,
@@ -212,8 +214,61 @@ export async function mailList(store, { playerId, now }) {
   const { me, err } = await needMe(store, playerId);
   if (err) return err;
   const rows = await store.mailList(me.id, now || new Date());
-  const letters = rows.map(mailView);
+  // переписка с игроками живёт в диалогах, здесь только посылки и системные письма
+  const letters = rows.filter((m) => m.kind !== "player").map(mailView);
   return { ok: true, letters, unread: letters.filter((m) => !m.read || (m.items.length && !m.claimed)).length, days: SOCIAL.mailDays };
+}
+
+// ---------------- переписка как в мессенджере ----------------
+
+export async function dialogs(store, { playerId, now }) {
+  const t = now || new Date();
+  const { me, err } = await needMe(store, playerId);
+  if (err) return err;
+  const rows = await store.dialogRows(me.id, t);
+  const byOther = new Map();
+  for (const m of rows) {
+    const mine = m.fromId === me.id;
+    const other = mine ? m.toId : m.fromId;
+    if (!other) continue;
+    let d = byOther.get(other);
+    if (!d) {
+      d = { other, last: { text: m.body, at: m.createdAt, mine, read: !!m.readAt }, unread: 0 };
+      byOther.set(other, d);
+    }
+    if (!mine && !m.readAt) d.unread += 1;
+  }
+  const list = [];
+  for (const d of byOther.values()) {
+    const h = await store.heroById(d.other);
+    if (!h || !h.hid) continue;
+    list.push({ hero: heroCard(h), last: d.last, unread: d.unread });
+  }
+  const parcels = (await store.mailList(me.id, t)).filter((m) => m.kind !== "player");
+  return {
+    ok: true,
+    dialogs: list,
+    parcels: { count: parcels.length, fresh: parcels.filter((m) => !m.readAt || (m.items.length && !m.claimedAt)).length, last: parcels[0] ? { text: parcels[0].subject, at: parcels[0].createdAt } : null },
+    days: SOCIAL.mailDays,
+  };
+}
+
+export async function dialog(store, { playerId, hid, now }) {
+  const t = now || new Date();
+  const { me, err } = await needMe(store, playerId);
+  if (err) return err;
+  const other = await store.heroByHid(Number(hid));
+  if (!other) return fail(404, "no_hero");
+  const rows = await store.dialogWith(me.id, other.id, t, SOCIAL.dialogMax);
+  if (rows.some((m) => m.toId === me.id && !m.readAt)) await store.dialogMarkRead(me.id, other.id);
+  const relation = other.id === me.id ? "self" : await relationOf(store, me.id, other.id);
+  return {
+    ok: true,
+    hero: other.bannedAt ? null : heroCard(other),
+    relation,
+    messages: rows.map((m) => ({ id: m.id, mine: m.fromId === me.id, text: m.body, at: m.createdAt, read: !!m.readAt || m.toId === me.id })),
+    days: SOCIAL.mailDays,
+  };
 }
 
 export async function badges(store, { playerId, now }) {
@@ -237,12 +292,13 @@ export async function sendMail(store, { playerId, to, subject, body, now }) {
   if (!target || target.bannedAt) return fail(404, "no_hero");
   if (target.id === me.id) return fail(400, "self");
   if ((await store.mailSentSince(me.id, new Date(t.getTime() - DAY_MS))) >= SOCIAL.mailSendDay) return fail(429, "day_limit");
-  if ((await store.mailCount(target.id, t)) >= SOCIAL.mailBoxMax) return fail(409, "box_full");
-  await store.mailAdd({
+  if ((await store.mailSentSince(me.id, new Date(t.getTime() - 30 * 1000))) >= SOCIAL.mailBurst) return fail(429, "too_fast");
+  const msg = {
     toId: target.id, fromId: me.id, fromName: me.name, kind: "player",
     subject: subj, body: chatText(text), items: [], createdAt: t, expiresAt: new Date(t.getTime() + SOCIAL.mailDays * DAY_MS),
-  });
-  return { ok: true, to: target.name };
+  };
+  const id = await store.mailAdd(msg);
+  return { ok: true, to: target.name, hid: target.hid, message: { id: id || null, mine: true, text: msg.body, at: t, read: false } };
 }
 
 // вещи, которые не влезли в рюкзак, герой отправляет сам себе
@@ -425,8 +481,26 @@ export function createSqlSocialStore(sql) {
       return r[0]?.n || 0;
     },
     async mailAdd(m) {
-      await sql`INSERT INTO mail (to_id, from_id, from_name, kind, subject, body, items, created_at, expires_at)
-        VALUES (${m.toId}, ${m.fromId}, ${m.fromName}, ${m.kind}, ${m.subject}, ${m.body}, ${JSON.stringify(m.items || [])}::jsonb, ${m.createdAt}, ${m.expiresAt})`;
+      const r = await sql`INSERT INTO mail (to_id, from_id, from_name, kind, subject, body, items, created_at, expires_at)
+        VALUES (${m.toId}, ${m.fromId}, ${m.fromName}, ${m.kind}, ${m.subject}, ${m.body}, ${JSON.stringify(m.items || [])}::jsonb, ${m.createdAt}, ${m.expiresAt})
+        RETURNING id`;
+      return r[0] ? Number(r[0].id) : null;
+    },
+    async dialogRows(id, now) {
+      const r = await sql`SELECT id, to_id, from_id, from_name, kind, subject, body, items, created_at, expires_at, read_at, claimed_at
+        FROM mail WHERE kind = 'player' AND (to_id = ${id} OR from_id = ${id}) AND expires_at > ${now}
+        ORDER BY id DESC LIMIT 1000`;
+      return r.map(letter);
+    },
+    async dialogWith(me, other, now, limit) {
+      const r = await sql`SELECT id, to_id, from_id, from_name, kind, subject, body, items, created_at, expires_at, read_at, claimed_at
+        FROM mail WHERE kind = 'player' AND expires_at > ${now}
+          AND ((to_id = ${me} AND from_id = ${other}) OR (to_id = ${other} AND from_id = ${me}))
+        ORDER BY id DESC LIMIT ${limit}`;
+      return r.reverse().map(letter);
+    },
+    async dialogMarkRead(me, other) {
+      await sql`UPDATE mail SET read_at = NOW() WHERE kind = 'player' AND to_id = ${me} AND from_id = ${other} AND read_at IS NULL`;
     },
     async mailGet(to, id) {
       const r = await sql`SELECT * FROM mail WHERE id = ${id} AND to_id = ${to}`;
@@ -477,7 +551,13 @@ export function createMemorySocialStore(players, pantheons) {
     async mailCount(id, now) { return mail.filter((m) => m.toId === id && alive(m, now)).length; },
     async mailSentSince(fromId, since) { return mail.filter((m) => m.fromId === fromId && m.kind === "player" && m.createdAt > since).length; },
     async lootSince(id, since) { return mail.filter((m) => m.toId === id && m.kind === "loot" && m.createdAt > since).length; },
-    async mailAdd(m) { seq += 1; mail.push({ ...m, id: seq, readAt: null, claimedAt: null }); },
+    async mailAdd(m) { seq += 1; mail.push({ ...m, id: seq, readAt: null, claimedAt: null }); return seq; },
+    async dialogRows(id, now) { return mail.filter((m) => m.kind === "player" && (m.toId === id || m.fromId === id) && alive(m, now)).sort((x, y) => y.id - x.id); },
+    async dialogWith(me, other, now, limit) {
+      return mail.filter((m) => m.kind === "player" && alive(m, now) && ((m.toId === me && m.fromId === other) || (m.toId === other && m.fromId === me)))
+        .sort((x, y) => x.id - y.id).slice(-limit);
+    },
+    async dialogMarkRead(me, other) { mail.forEach((m) => { if (m.kind === "player" && m.toId === me && m.fromId === other && !m.readAt) m.readAt = new Date(); }); },
     async mailGet(to, id) { return mail.find((m) => m.id === id && m.toId === to) || null; },
     async mailMarkRead(to, id) { const m = mail.find((x) => x.id === id && x.toId === to); if (m && !m.readAt) m.readAt = new Date(); },
     async mailClaim(to, id, now) {
@@ -511,6 +591,8 @@ export async function handleSocial(req, res, ctx) {
       if (route === "/api/social/find") return reply(await findHeroes(store, { q: q.get("q") }));
       if (route === "/api/social/friends") return reply(await friendsList(store, { playerId: await resolveId(q.get("playerId")) }));
       if (route === "/api/social/mail") return reply(await mailList(store, { playerId: await resolveId(q.get("playerId")), now }));
+      if (route === "/api/social/dialogs") return reply(await dialogs(store, { playerId: await resolveId(q.get("playerId")), now }));
+      if (route === "/api/social/dialog") return reply(await dialog(store, { playerId: await resolveId(q.get("playerId")), hid: q.get("hid"), now }));
       if (route === "/api/social/badges") return reply(await badges(store, { playerId: await resolveId(q.get("playerId")), now }));
       return send(req, res, 404, { error: "Not found" });
     }
