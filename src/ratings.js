@@ -27,7 +27,7 @@ async function cached(key, fn) {
 
 function heroRow(r, i) {
   return {
-    place: i + 1, id: r.id, name: r.name, classId: r.class_id,
+    place: i + 1, id: r.id, hid: r.hero_no != null ? Number(r.hero_no) : null, name: r.name, classId: r.class_id,
     level: Number(r.level) || 1, rank: r.rank || "Искра",
     value: Math.round(Number(r.v) || 0),
     avatar: rowAvatar(r), frame: rowFrame(r),
@@ -39,7 +39,7 @@ export async function heroRatings(sql, kind, playerId) {
   const expr = HERO_KINDS[k].expr;
   const list = await cached("h:" + k, async () => {
     const rows = await sql(`
-      SELECT p.id, p.name, p.class_id, ${expr} AS v,
+      SELECT p.id, p.hero_no, p.name, p.class_id, ${expr} AS v,
         p.data->'player'->>'level' AS level, p.data->'player'->>'rank' AS rank,
         p.avatar AS av, p.class_id AS av_class, p.data->'player'->>'gender' AS av_gender, p.data->'player'->>'frame' AS av_frame
       FROM players p

@@ -38,6 +38,7 @@ import {
 import { sanitizeTalents } from "./talents.js";
 import { startChangelogJob } from "./changelog.js";
 import { heroRatings, pantheonRatings } from "./ratings.js";
+import { initSocialTables, handleSocial, purgeMail } from "./social.js";
 import { checkSave, initCheatTables, recordFlags } from "./anticheat.js";
 import { allowErrorReport, cleanReport, initErrorTable, saveReport } from "./client-errors.js";
 import { initWorldBossTables, handleWorldBoss, handleClock, createSqlStore } from "./world-boss.js";
@@ -250,6 +251,7 @@ async function initDb() {
   await initRaidTables(sql);
   await initCheatTables(sql);
   await initErrorTable(sql);
+  await initSocialTables(sql);
   // Разовая замена старого имени по умолчанию «Бессмертный» на «Игрок_номер».
   await sql`CREATE TABLE IF NOT EXISTS app_migrations (id TEXT PRIMARY KEY, done_at TIMESTAMPTZ DEFAULT NOW())`;
   const nickDone = await sql`SELECT 1 FROM app_migrations WHERE id = 'default_nick_v1'`;
@@ -678,6 +680,13 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
+    if (reqPath.startsWith("/api/social/")) {
+      return handleSocial(req, res, {
+        method, reqPath, url, sql, send, readBody, bearerToken, clientIp, isUuid,
+        getSessionUser, playerIdForUser, allowWrite,
+      });
+    }
+
     if (reqPath === "/api/online") {
       return handleOnline(req, res, { method, send, url, isUuid, store: onlineStore });
     }
@@ -1003,6 +1012,8 @@ initDb()
     });
     scheduleVersionRefresh();
     if (sql) startChangelogJob(sql);
+    // письма живут 7 дней: сгоревшие удаляем раз в час
+    if (sql) setInterval(() => { purgeMail(sql).catch((e) => console.error("mail purge", e)); }, 60 * 60 * 1000).unref();
   })
   .catch((err) => {
     console.error("Failed to init DB", err);

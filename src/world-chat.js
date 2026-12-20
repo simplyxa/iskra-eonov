@@ -64,10 +64,10 @@ export function createSqlStore(sql) {
     },
     async list(sinceId) {
       const r = await sql`
-        SELECT w.id, w.player_id, w.player_name, w.body, w.created_at, p.avatar AS av, p.class_id AS av_class, p.data->'player'->>'gender' AS av_gender, p.data->'player'->>'frame' AS av_frame
+        SELECT w.id, w.player_id, w.player_name, w.body, w.created_at, p.hero_no AS hno, p.avatar AS av, p.class_id AS av_class, p.data->'player'->>'gender' AS av_gender, p.data->'player'->>'frame' AS av_frame
         FROM world_chat w LEFT JOIN players p ON p.id = w.player_id
         WHERE w.id > ${Number(sinceId) || 0} AND w.hidden = FALSE ORDER BY w.id DESC LIMIT ${WORLD_CHAT.show}`;
-      return r.reverse().map((x) => ({ id: Number(x.id), playerId: x.player_id, name: x.player_name, text: x.body, createdAt: x.created_at, avatar: rowAvatar(x), frame: rowFrame(x) }));
+      return r.reverse().map((x) => ({ id: Number(x.id), playerId: x.player_id, hid: x.hno != null ? Number(x.hno) : null, name: x.player_name, text: x.body, createdAt: x.created_at, avatar: rowAvatar(x), frame: rowFrame(x) }));
     },
     async get(id) { const r = await sql`SELECT id, player_id FROM world_chat WHERE id = ${Number(id)}`; return r[0] ? { id: Number(r[0].id), playerId: r[0].player_id } : null; },
     async hide(id) { await sql`UPDATE world_chat SET hidden = TRUE WHERE id = ${Number(id)}`; },
@@ -83,7 +83,7 @@ const fail = (status, error) => ({ ok: false, status, error });
 
 export async function getWorldChat(store, { playerId, since }) {
   const rows = await store.list(Number(since) || 0);
-  return { ok: true, messages: rows.map((r) => ({ id: r.id, name: r.name, avatar: r.avatar || null, frame: r.frame || null, text: r.text, mine: !!playerId && r.playerId === playerId, at: r.createdAt })) };
+  return { ok: true, messages: rows.map((r) => ({ id: r.id, hid: r.hid || null, name: r.name, avatar: r.avatar || null, frame: r.frame || null, text: r.text, mine: !!playerId && r.playerId === playerId, at: r.createdAt })) };
 }
 
 export async function postWorldChat(store, { playerId, text, now }) {
