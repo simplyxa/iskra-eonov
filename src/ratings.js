@@ -44,6 +44,7 @@ export async function heroRatings(sql, kind, playerId) {
         p.avatar AS av, p.class_id AS av_class, p.data->'player'->>'gender' AS av_gender, p.data->'player'->>'frame' AS av_frame
       FROM players p
       WHERE p.banned_at IS NULL AND p.data ? 'player'
+        AND NOT EXISTS (SELECT 1 FROM save_flags f WHERE f.player_id = p.id AND f.cleared = FALSE)
       ORDER BY v DESC, p.updated_at ASC
       LIMIT ${RATINGS.top}`, []);
     return rows.map(heroRow);

@@ -141,6 +141,8 @@
     <button type="button" data-tab="news">Объявления</button>
     <button type="button" data-tab="events">События</button>
     <button type="button" data-tab="log">Журнал</button>
+    <button type="button" data-tab="errors">Ошибки</button>
+    <button type="button" data-tab="flags">Подозрения</button>
   </nav>
   <main>
     <section id="gate" class="gate">Проверяю доступ…</section>
@@ -213,6 +215,15 @@
     </section>
     <section id="tab-log" hidden>
       <div class="list" id="log-list"></div>
+    </section>
+    <section id="tab-errors" hidden>
+      <p class="sub" style="margin:0 0 8px">Ошибки JavaScript с устройств игроков. Одинаковые склеиваются: видно, сколько раз и у скольких игроков.</p>
+      <button type="button" class="quiet" id="errors-clear-all">Очистить все</button>
+      <div class="list" id="errors-list" style="margin-top:8px"></div>
+    </section>
+    <section id="tab-flags" hidden>
+      <p class="sub" style="margin:0 0 8px">Герои, у которых что-то выросло слишком быстро между сохранениями. Сохранение не блокируется, но такие герои не попадают в рейтинги, пока вы не снимете отметку. Откройте героя, чтобы проверить, исправить или забанить.</p>
+      <div class="list" id="flags-list"></div>
     </section>
   </main>
 
@@ -305,7 +316,7 @@
     function showTab(id) {
       state.tab = id;
       document.querySelectorAll("nav.tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === id));
-      ["dash", "players", "news", "events", "log"].forEach((name) => {
+      ["dash", "players", "news", "events", "log", "errors", "flags"].forEach((name) => {
         document.getElementById("tab-" + name).hidden = name !== id;
       });
     }
@@ -403,6 +414,7 @@
 
     const ACTION_LABELS = {
       "player.edit": "правка героя",
+      clear_flags: "снята отметка подозрения",
       "player.grant_item": "выдача предмета",
       "player.reset_quests": "сброс квестов",
       "player.ban": "блокировка",
@@ -415,6 +427,44 @@
       "event.delete": "удаление события",
     };
 
+    function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+    async function loadErrors() {
+      const data = await api("/api/admin/errors");
+      const list = document.getElementById("errors-list");
+      list.innerHTML = "";
+      if (!(data.errors || []).length) { list.append(el("p", "sub", "Ошибок нет.")); return; }
+      data.errors.forEach((x) => {
+        const row = el("div", "row log-item"); row.style.cursor = "default"; row.style.display = "block";
+        row.append(el("div", "name", x.message));
+        row.append(el("div", "sub", `${x.count} раз · игроков: ${x.players} · ${x.src || "—"}:${x.line} · версия ${x.version || "—"} · экран ${x.view || "—"}`));
+        row.append(el("div", "sub", "Последняя: " + fmtTime(x.lastAt) + " · первая: " + fmtTime(x.firstAt)));
+        if (x.stack) { const pre = el("pre", "", x.stack); pre.style.cssText = "white-space:pre-wrap;font-size:11px;opacity:.75;max-height:140px;overflow:auto;margin:6px 0"; row.append(pre); }
+        row.append(el("div", "sub", x.ua));
+        const b = el("button", "quiet", "Убрать"); b.type = "button";
+        b.addEventListener("click", async () => { await api("/api/admin/errors/clear", { method: "POST", body: JSON.stringify({ sig: x.sig }) }).catch(fail); loadErrors().catch(fail); });
+        row.append(b);
+        list.append(row);
+      });
+    }
+    async function loadFlags() {
+      const data = await api("/api/admin/flags");
+      const list = document.getElementById("flags-list");
+      list.innerHTML = "";
+      if (!(data.flags || []).length) { list.append(el("p", "sub", "Подозрений нет.")); return; }
+      data.flags.forEach((f) => {
+        const row = el("div", "row log-item"); row.style.cursor = "default"; row.style.display = "block";
+        row.append(el("div", "name", `${f.name} · ур. ${f.level || "?"} — ${f.reasonText}`));
+        const d = f.details || {};
+        row.append(el("div", "sub", `было ${d.from} → стало ${d.to} (допустимо примерно +${d.allow}) · ${fmtTime(f.createdAt)}`));
+        const open = el("button", "quiet", "Открыть героя"); open.type = "button";
+        open.addEventListener("click", () => openCard(f.playerId));
+        const ok = el("button", "quiet", "Всё честно, снять отметку"); ok.type = "button";
+        ok.addEventListener("click", async () => { await api("/api/admin/flags/clear", { method: "POST", body: JSON.stringify({ playerId: f.playerId }) }).catch(fail); loadFlags().catch(fail); });
+        const bar = el("div"); bar.style.cssText = "display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"; bar.append(open, ok);
+        row.append(bar);
+        list.append(row);
+      });
+    }
     async function loadLog() {
       const data = await api("/api/admin/log");
       const list = document.getElementById("log-list");
@@ -628,6 +678,13 @@
       if (btn.dataset.tab === "news") loadNews().catch(fail);
       if (btn.dataset.tab === "events") loadEvents().catch(fail);
       if (btn.dataset.tab === "log") loadLog().catch(fail);
+      if (btn.dataset.tab === "errors") loadErrors().catch(fail);
+      if (btn.dataset.tab === "flags") loadFlags().catch(fail);
+    });
+    document.getElementById("errors-clear-all").addEventListener("click", async () => {
+      if (!confirm("Удалить все записи об ошибках?")) return;
+      await api("/api/admin/errors/clear", { method: "POST", body: "{}" }).catch(fail);
+      loadErrors().catch(fail);
     });
     document.getElementById("search-form").addEventListener("submit", (e) => {
       e.preventDefault();

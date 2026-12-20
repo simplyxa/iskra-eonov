@@ -6988,6 +6988,38 @@ html.reduce-motion .cs-on-dot::after { animation: none; opacity: 0; }
 
 
   <script>
+// Отчёты об ошибках: необработанные ошибки и отказы промисов уходят на сервер (одинаковые — один раз за сессию)
+(function () {
+  var sent = {}, total = 0;
+  function report(message, src, line, col, stack) {
+    try {
+      if (location.protocol !== "https:" && location.hostname !== "localhost") return;
+      message = String(message || "").slice(0, 400);
+      if (!message || /^Script error\.?$/.test(message) || /ResizeObserver loop/.test(message)) return;
+      var key = message + "|" + src + "|" + line;
+      if (sent[key] || total >= 10) return;
+      sent[key] = 1; total += 1;
+      var view = "";
+      try { var a = document.querySelector(".game-view.active, section.active"); view = a ? a.id : ""; } catch (e) {}
+      var pid = null;
+      try { pid = (typeof GameState !== "undefined" && GameState.playerId) || null; } catch (e) {}
+      var body = JSON.stringify({ message: message, src: String(src || "").replace(location.origin, "").slice(0, 200), line: line || 0, col: col || 0,
+        stack: String(stack || "").slice(0, 2000), version: "__GAME_VERSION__", view: view, ua: navigator.userAgent, playerId: pid });
+      fetch("/api/client-error", { method: "POST", headers: { "Content-Type": "application/json" }, body: body, keepalive: true }).catch(function () {});
+    } catch (e) {}
+  }
+  window.addEventListener("error", function (e) {
+    if (!e || !e.message) return; // ошибки загрузки картинок и скриптов сюда не относятся
+    report(e.message, e.filename, e.lineno, e.colno, e.error && e.error.stack);
+  });
+  window.addEventListener("unhandledrejection", function (e) {
+    var r = e && e.reason;
+    if (r && (r.name === "AbortError" || /Failed to fetch|NetworkError|Load failed|network connection/i.test(String(r.message || r)))) return;
+    report("Promise: " + (r && r.message ? r.message : String(r)), "", 0, 0, r && r.stack);
+  });
+  window.reportClientError = report;
+})();
+
 // Классы в стиле Skyforge
 
 // Тот же origin, что и страница: Fly и локальный node пишут в свой API.
