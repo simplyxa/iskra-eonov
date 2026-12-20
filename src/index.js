@@ -38,6 +38,8 @@ import {
 import { sanitizeTalents } from "./talents.js";
 import { startChangelogJob } from "./changelog.js";
 import { heroRatings, pantheonRatings } from "./ratings.js";
+import { checkSave, initCheatTables, recordFlags } from "./anticheat.js";
+import { allowErrorReport, cleanReport, initErrorTable, saveReport } from "./client-errors.js";
 import { initWorldBossTables, handleWorldBoss, handleClock, createSqlStore } from "./world-boss.js";
 
 dotenv.config();
@@ -66,6 +68,20 @@ function computeArtVersion() {
   }
 }
 const ART_VERSION = computeArtVersion();
+
+// Своя версия у каждой картинки (хеш содержимого): новая картинка в обновлении не сбрасывает кэш остальных.
+function computeArtHashes() {
+  const out = {};
+  try {
+    for (const n of fs.readdirSync(artDir)) {
+      if (!/^[a-z0-9_]+\.(webp|json)$/.test(n)) continue;
+      out[n] = crypto.createHash("sha1").update(fs.readFileSync(path.join(artDir, n))).digest("hex").slice(0, 8);
+    }
+  } catch { /* нет папки — останется общая версия */ }
+  return out;
+}
+const ART_HASH = computeArtHashes();
+const ART_HASH_JSON = JSON.stringify(ART_HASH);
 
 function computeCacheVersion() {
   const h = crypto.createHash("sha1");
@@ -165,6 +181,9 @@ function scheduleVersionRefresh() {
 
 function injectVersions(text) {
   return String(text)
+    // ссылки на картинки в разметке и стилях — сразу с версией конкретного файла
+    .replace(/\/art\/([a-z0-9_]+\.(?:webp|json))\?v=__ART_VERSION__/g, (m, n) => "/art/" + n + "?v=" + (ART_HASH[n] || ART_VERSION))
+    .replaceAll("__ART_HASH_JSON__", ART_HASH_JSON)
     .replaceAll("__ART_VERSION__", ART_VERSION)
     .replaceAll("__CACHE_VERSION__", CACHE_VERSION)
     .replaceAll("__GAME_VERSION__", APP_VERSION.app)
@@ -229,6 +248,8 @@ async function initDb() {
   await initArenaTables(sql);
   await initNewsTables(sql);
   await initRaidTables(sql);
+  await initCheatTables(sql);
+  await initErrorTable(sql);
   // Разовая замена старого имени по умолчанию «Бессмертный» на «Игрок_номер».
   await sql`CREATE TABLE IF NOT EXISTS app_migrations (id TEXT PRIMARY KEY, done_at TIMESTAMPTZ DEFAULT NOW())`;
   const nickDone = await sql`SELECT 1 FROM app_migrations WHERE id = 'default_nick_v1'`;
@@ -635,6 +656,16 @@ const server = http.createServer(async (req, res) => {
       });
     }
 
+    if (method === "POST" && reqPath === "/api/client-error") {
+      if (!allowErrorReport(clientIp(req))) return send(req, res, 429, { ok: false });
+      let body;
+      try { body = await readBody(req); } catch { return send(req, res, 400, { ok: false }); }
+      const r = cleanReport(body);
+      if (!r) return send(req, res, 400, { ok: false });
+      try { await saveReport(sql, r); } catch (e) { console.error("client-error", e); }
+      return send(req, res, 200, { ok: true });
+    }
+
     if (method === "GET" && (reqPath === "/api/ratings" || reqPath === "/api/ratings/pantheons")) {
       const pid = url.searchParams.get("playerId");
       const playerId = pid && isUuid(pid) ? pid : null;
@@ -759,7 +790,7 @@ const server = http.createServer(async (req, res) => {
         return send(req, res, 403, { error: "banned", message: BAN_MESSAGE });
       }
       let existing = await sql`
-        SELECT updated_at, name, class_id, data, token_hash, user_id, banned_at
+        SELECT updated_at, name, class_id, data, token_hash, user_id, banned_at, saved_at
         FROM players WHERE id = ${id}
       `;
       if (!existing.length && session) {
@@ -776,7 +807,7 @@ const server = http.createServer(async (req, res) => {
           id = twin[0].id;
           data.playerId = id;
           existing = await sql`
-            SELECT updated_at, name, class_id, data, token_hash, user_id, banned_at
+            SELECT updated_at, name, class_id, data, token_hash, user_id, banned_at, saved_at
             FROM players WHERE id = ${id}
           `;
         }
@@ -788,8 +819,8 @@ const server = http.createServer(async (req, res) => {
         }
         const userId = session ? session.userId : null;
         await sql`
-          INSERT INTO players (id, name, class_id, data, updated_at, token_hash, user_id, avatar)
-          VALUES (${id}, ${name}, ${classId}, ${data}, ${updatedAt}, ${hashToken(token)}, ${userId}, ${avatar})
+          INSERT INTO players (id, name, class_id, data, updated_at, token_hash, user_id, avatar, saved_at)
+          VALUES (${id}, ${name}, ${classId}, ${data}, ${updatedAt}, ${hashToken(token)}, ${userId}, ${avatar}, NOW())
           ON CONFLICT (id) DO NOTHING
         `;
         return send(req, res, 200, { success: true, playerId: id, updatedAt, token, avatar });
@@ -824,7 +855,7 @@ const server = http.createServer(async (req, res) => {
         }
         await sql`
           UPDATE players
-          SET name = ${name}, class_id = ${classId}, data = ${data}, updated_at = ${updatedAt}, avatar = ${avatar}
+          SET name = ${name}, class_id = ${classId}, data = ${data}, updated_at = ${updatedAt}, avatar = ${avatar}, saved_at = NOW()
           WHERE id = ${id}
         `;
         return send(req, res, 200, { success: true, playerId: id, updatedAt, token, avatar });
@@ -847,9 +878,16 @@ const server = http.createServer(async (req, res) => {
           updatedAt: stored.updatedAt || row.updated_at,
         });
       }
+      // мягкая проверка правдоподобия: сохранение проходит, подозрительный рост помечается
+      if (row.saved_at) {
+        try {
+          const flags = checkSave(row.data, data, (Date.now() - new Date(row.saved_at).getTime()) / 1000);
+          if (flags.length) await recordFlags(sql, id, flags);
+        } catch (e) { console.error("anticheat", e); }
+      }
       await sql`
         UPDATE players
-        SET name = ${name}, class_id = ${classId}, data = ${data}, updated_at = ${updatedAt}, avatar = ${avatar}
+        SET name = ${name}, class_id = ${classId}, data = ${data}, updated_at = ${updatedAt}, avatar = ${avatar}, saved_at = NOW()
         WHERE id = ${id}
       `;
       return send(req, res, 200, { success: true, playerId: id, updatedAt, avatar });

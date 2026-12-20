@@ -1,3 +1,5 @@
+import { listFlags, clearFlags } from "./anticheat.js";
+import { listReports, clearReports } from "./client-errors.js";
 import { randomUUID } from "crypto";
 import { getSessionUser, BAN_MESSAGE } from "./auth.js";
 import { sanitizeTalents, resetTalents, talentPointsEarned } from "./talents.js";
@@ -668,6 +670,27 @@ export async function handleAdmin(req, res, ctx) {
 
   if (method === "GET" && rest === "/dashboard") {
     return send(req, res, 200, await dashboard(sql));
+  }
+
+  if (method === "GET" && rest === "/errors") {
+    return send(req, res, 200, { ok: true, errors: await listReports(sql) });
+  }
+  if (method === "POST" && rest === "/errors/clear") {
+    const body = await readBody(req).catch(() => ({}));
+    const sig = body && typeof body.sig === "string" ? body.sig.slice(0, 40) : null;
+    await clearReports(sql, sig);
+    return send(req, res, 200, { ok: true });
+  }
+  if (method === "GET" && rest === "/flags") {
+    return send(req, res, 200, { ok: true, flags: await listFlags(sql) });
+  }
+  if (method === "POST" && rest === "/flags/clear") {
+    const body = await readBody(req).catch(() => ({}));
+    const pid = body && typeof body.playerId === "string" && /^[0-9a-f-]{36}$/i.test(body.playerId) ? body.playerId : null;
+    if (!pid) return send(req, res, 400, { error: "Invalid request" });
+    await clearFlags(sql, pid);
+    await insertAudit(sql, ctx, admin, "clear_flags", pid, {});
+    return send(req, res, 200, { ok: true });
   }
 
   if (method === "GET" && rest === "/catalog") {

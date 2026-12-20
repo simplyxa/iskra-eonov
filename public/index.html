@@ -6675,7 +6675,7 @@ html.reduce-motion .cs-on-dot::after { animation: none; opacity: 0; }
     <div class="modal-card defeat-card" role="dialog" aria-labelledby="defeat-title">
       <div class="defeat-sigil" aria-hidden="true">
         <span class="defeat-ring"></span>
-        <img src="/art/emblem.webp?v=3" alt="" />
+        <img src="/art/emblem.webp?v=__ART_VERSION__" alt="" />
       </div>
       <h2 id="defeat-title">Поражение</h2>
       <p class="defeat-lead">Вы падаете, но искра не гаснет. Вы встанете с третью здоровья.</p>
@@ -6988,6 +6988,38 @@ html.reduce-motion .cs-on-dot::after { animation: none; opacity: 0; }
 
 
   <script>
+// Отчёты об ошибках: необработанные ошибки и отказы промисов уходят на сервер (одинаковые — один раз за сессию)
+(function () {
+  var sent = {}, total = 0;
+  function report(message, src, line, col, stack) {
+    try {
+      if (location.protocol !== "https:" && location.hostname !== "localhost") return;
+      message = String(message || "").slice(0, 400);
+      if (!message || /^Script error\.?$/.test(message) || /ResizeObserver loop/.test(message)) return;
+      var key = message + "|" + src + "|" + line;
+      if (sent[key] || total >= 10) return;
+      sent[key] = 1; total += 1;
+      var view = "";
+      try { var a = document.querySelector(".game-view.active, section.active"); view = a ? a.id : ""; } catch (e) {}
+      var pid = null;
+      try { pid = (typeof GameState !== "undefined" && GameState.playerId) || null; } catch (e) {}
+      var body = JSON.stringify({ message: message, src: String(src || "").replace(location.origin, "").slice(0, 200), line: line || 0, col: col || 0,
+        stack: String(stack || "").slice(0, 2000), version: "__GAME_VERSION__", view: view, ua: navigator.userAgent, playerId: pid });
+      fetch("/api/client-error", { method: "POST", headers: { "Content-Type": "application/json" }, body: body, keepalive: true }).catch(function () {});
+    } catch (e) {}
+  }
+  window.addEventListener("error", function (e) {
+    if (!e || !e.message) return; // ошибки загрузки картинок и скриптов сюда не относятся
+    report(e.message, e.filename, e.lineno, e.colno, e.error && e.error.stack);
+  });
+  window.addEventListener("unhandledrejection", function (e) {
+    var r = e && e.reason;
+    if (r && (r.name === "AbortError" || /Failed to fetch|NetworkError|Load failed|network connection/i.test(String(r.message || r)))) return;
+    report("Promise: " + (r && r.message ? r.message : String(r)), "", 0, 0, r && r.stack);
+  });
+  window.reportClientError = report;
+})();
+
 // Классы в стиле Skyforge
 
 // Тот же origin, что и страница: Fly и локальный node пишут в свой API.
@@ -7593,6 +7625,9 @@ function clientSha() {
   return "";
 }
 
+let ART_HASH = {};
+try { ART_HASH = JSON.parse('__ART_HASH_JSON__'); } catch { ART_HASH = {}; }
+
 const Art = {
   seen: new Set(),
   version() {
@@ -7604,13 +7639,15 @@ const Art = {
     if (/[?&]v=/.test(url)) return url;
     return url + (url.includes("?") ? "&" : "?") + "v=" + this.version();
   },
+  // версия файла: хеш его содержимого, иначе общая версия арта
+  url(file) { return "/art/" + file + "?v=" + (ART_HASH[file] || this.version()); },
   named(file) {
     if (!/^[a-z0-9_]+\.(webp|json)$/.test(file || "")) return "";
-    return this.bust("/art/" + file);
+    return this.url(file);
   },
   file(kind, id) {
     if (!/^[a-z0-9_]+$/.test(id || "")) return "";
-    return this.bust(`/art/${kind}_${id}.webp`);
+    return this.url(`${kind}_${id}.webp`);
   },
   classFile(classId, gender) {
     const g = gender || (typeof GameState !== "undefined" && GameState.player && GameState.player.gender) || "male";
@@ -23198,6 +23235,8 @@ const HomeScene = {
     if (this.layerEls.length && this._layerSeason === season) return;
     const token = ++this._layerToken;
     const tryLoad = (file) => new Promise((resolve) => {
+      // список файлов арта известен: несуществующие варианты не запрашиваем
+      if (Object.keys(ART_HASH).length && !ART_HASH[file]) { resolve(null); return; }
       const img = new Image();
       img.onload = () => resolve(img.naturalWidth > 0 ? file : null);
       img.onerror = () => resolve(null);
@@ -25570,7 +25609,7 @@ const UI = {
       if (typeof Art !== "undefined") {
         Art.setImg(img, Art.file("npc", npcId), Art.named("npc_mentor_elara.webp"));
       } else {
-        img.src = "/art/npc_mentor_elara.webp";
+        img.src = Art.named("npc_mentor_elara.webp");
       }
     }
     if (actions) {
