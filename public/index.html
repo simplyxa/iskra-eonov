@@ -1378,7 +1378,12 @@ html.reduce-motion .fighter-enemy.is-telegraph .fighter-art-wrap { animation: no
 .hunt-zone-lv { font-size: 0.72rem; color: #e8d5a3; white-space: nowrap; }
 .hunt-zone-body p { margin: 6px 0; font-size: 0.8rem; color: #c5d0d2; overflow-wrap: break-word; }
 .hunt-zone-drops { font-size: 0.75rem; color: #9ec9c4; margin-bottom: 8px; overflow-wrap: break-word; }
-.hunt-zone-lock { font-size: 0.78rem; color: #b9a27a; line-height: 1.35; overflow-wrap: break-word; }
+.hunt-zone-lock { display: flex; align-items: center; gap: 6px; width: 100%; padding: 6px 8px; border-radius: 10px; border: 1px solid rgba(185,162,122,.35); background: rgba(0,0,0,.25); font: inherit; font-size: 0.78rem; color: #c9b083; line-height: 1.35; text-align: left; overflow-wrap: break-word; }
+.hunt-zone-lock .lock-ico { width: 15px; height: 15px; flex-shrink: 0; color: #d4a24a; }
+.hunt-zone-card.is-locked { cursor: pointer; }
+.hunt-zone-art { position: relative; }
+.hunt-zone-padlock { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(6,10,12,.45); }
+.hunt-zone-padlock .lock-ico { width: 34px; height: 34px; color: #e6c07a; filter: drop-shadow(0 2px 6px #000); }
 #hunt-wave.is-elite, #hunt-bar.is-elite #hunt-wave { color: #d4c28a; }
 #hunt-bar.is-elite { box-shadow: inset 0 0 0 1px rgba(212, 194, 122, 0.35); }
 .inv-tabs { display: flex; gap: 6px; margin: 0 0 12px; }
@@ -4614,6 +4619,28 @@ html.reduce-motion .pf-frame { animation: none !important; }
 .scene-panel-row.has-fx { border-color: rgba(95,208,196,.5); box-shadow: inset 0 0 14px rgba(95,208,196,.12); }
 #panel-events.has-fx .scene-panel-title::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 6px; border-radius: 50%; background: #5fd0c4; box-shadow: 0 0 8px #5fd0c4; vertical-align: middle; animation: ev-dot 1.6s ease-in-out infinite; }
 @keyframes ev-dot { 50% { opacity: .35; } }
+/* замочек и Странник */
+.lock-ico { display: inline-block; width: 13px; height: 13px; vertical-align: -2px; }
+.tag-soon.tag-lock { display: inline-flex; align-items: center; gap: 4px; color: #e6c07a; border-color: rgba(212,162,74,.5); }
+.scene-menu-row.is-locked .ico, .scene-menu-row.is-locked img { filter: grayscale(.7) brightness(.6); }
+.wd-overlay { position: fixed; inset: 0; z-index: 9800; display: flex; align-items: flex-end; justify-content: center; padding: 0 10px max(14px, env(safe-area-inset-bottom)); background: rgba(3,6,8,0); transition: background .2s ease; }
+.wd-overlay.open { background: rgba(3,6,8,.62); }
+.wd-card { position: relative; width: 100%; max-width: 460px; display: flex; gap: 0; border-radius: 18px; overflow: hidden; border: 1px solid rgba(212,162,74,.45); background: linear-gradient(160deg, #1a2224, #0c1113); box-shadow: 0 18px 50px rgba(0,0,0,.7), inset 0 0 30px rgba(95,208,196,.06); transform: translateY(30px); opacity: 0; transition: transform .25s ease, opacity .25s ease; }
+.wd-overlay.open .wd-card { transform: none; opacity: 1; }
+.wd-por { width: 38%; flex-shrink: 0; background: #0a0f11; }
+.wd-por img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; display: block; -webkit-mask-image: linear-gradient(to right, #000 70%, transparent); mask-image: linear-gradient(to right, #000 70%, transparent); }
+.wd-body { flex: 1; min-width: 0; padding: 14px 14px 12px 6px; display: flex; flex-direction: column; gap: 6px; }
+.wd-head { display: flex; align-items: center; gap: 6px; font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: #d4a24a; }
+.wd-head .lock-ico { width: 14px; height: 14px; }
+.wd-name { font-size: 1.05rem; font-weight: 700; color: #6fe0d0; }
+.wd-text { margin: 0; font-size: .86rem; line-height: 1.45; color: #e3e9ea; font-style: italic; }
+.wd-prog { display: grid; gap: 4px; margin-top: 2px; }
+.wd-bar { height: 7px; border-radius: 4px; background: rgba(255,255,255,.08); overflow: hidden; }
+.wd-bar i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #5fd0c4, #f0c56a); }
+.wd-prog span { font-size: .72rem; color: #9fb0b2; }
+.wd-prog b { color: #f0d48a; }
+.wd-tip { margin: 0; font-size: .7rem; color: #7d898b; }
+.wd-ok { align-self: flex-end; margin-top: 4px; padding: 8px 18px; border-radius: 999px; border: 1px solid rgba(240,197,106,.6); background: linear-gradient(160deg, rgba(240,197,106,.25), rgba(240,197,106,.08)); color: #f6e3ad; font: inherit; font-size: .84rem; font-weight: 700; }
 .rk-overlay { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: center; justify-content: center; padding: 14px; background: rgba(0,0,0,.72); backdrop-filter: blur(3px); }
 .rk-overlay[hidden] { display: none; }
 .rk-card { position: relative; width: 100%; max-width: 420px; max-height: 88vh; overflow-y: auto; padding: 1rem; border-radius: 20px; border: 1px solid rgba(201,164,100,.4); background: radial-gradient(120% 45% at 50% 0%, rgba(240,197,106,.16), transparent 70%), linear-gradient(180deg, #14191b, #0c1012); box-shadow: 0 18px 50px rgba(0,0,0,.6); }
@@ -14333,8 +14360,8 @@ const Hunt = {
       const open = this.unlocked(zone);
       const res = ITEMS[zone.resource] || HUNT_RESOURCES[zone.resource];
       const story = storyZone === zone.id;
-      html += `<article class="hunt-zone-card${open ? "" : " is-locked"}${story ? " is-story" : ""}" data-zone="${zone.id}">
-        <div class="hunt-zone-art" style="background-image:url('${Art.file("loc", zone.locArt)}')"></div>
+      html += `<article class="hunt-zone-card${open ? "" : " is-locked"}${story ? " is-story" : ""}" data-zone="${zone.id}"${open ? "" : ` data-zone-lock="${zone.id}"`}>
+        <div class="hunt-zone-art" style="background-image:url('${Art.file("loc", zone.locArt)}')">${open ? "" : `<span class="hunt-zone-padlock">${LOCK_SVG}</span>`}</div>
         <div class="hunt-zone-body">
           <div class="hunt-zone-top">
             <h3>${this.esc(zone.name)}${story ? '<span class="hunt-story-tag">Сюжет</span>' : ""}</h3>
@@ -14347,7 +14374,7 @@ const Hunt = {
             ? (stam < 1
               ? `<button type="button" disabled>Нет выносливости</button>`
               : `<button type="button" class="btn-primary" data-action="start-hunt" data-zone="${zone.id}">В зону</button>`)
-            : `<div class="hunt-zone-lock">${this.esc(this.lockReason(zone))}</div>`}
+            : `<button type="button" class="hunt-zone-lock" data-zone-lock="${zone.id}">${LOCK_SVG}<span>${this.esc(this.lockReason(zone))}</span></button>`}
         </div>
       </article>`;
     });
@@ -23464,7 +23491,82 @@ const Spirits = {
 };
 
 // с какого уровня героя открываются разделы (новичка не бросаем сразу к сильным игрокам)
-const UNLOCK_LVL = { arena: 8, world_boss: 10 };
+const UNLOCK_LVL = { arena: 8, world_boss: 10, altar: SPIRIT_LEVEL };
+
+const LOCK_SVG = '<svg class="lock-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="4.5" y="10" width="15" height="11" rx="2.5" fill="currentColor"/><circle cx="12" cy="15.2" r="1.7" fill="#14100a"/><path d="M12 16.4v2" stroke="#14100a" stroke-width="1.6" stroke-linecap="round"/></svg>';
+
+// Странник: появляется, когда игрок нажимает на то, что ему ещё рано
+const Wanderer = {
+  lines: {
+    arena: [
+      "Арена любит кровь, но не любит лёгкую добычу. Твоя Искра ещё слишком тиха — вернись, когда достигнешь {n} уровня.",
+      "На песке Арены бьются отражения сильнейших. Сейчас они разорвут тебя, путник. Приходи на {n} уровне."
+    ],
+    world_boss: [
+      "Титаны пробуждаются раз в эпоху, и их шаги ломают горы. Тебе нужен хотя бы {n} уровень, чтобы устоять рядом с ними.",
+      "Я видел, как Титан смахнул целый отряд одним вздохом. Наберись силы до {n} уровня — тогда и встанешь в строй."
+    ],
+    altar: [
+      "Духи-спутники не откликаются на слабый зов. Когда Искра в тебе окрепнет до {n} уровня, Алтарь услышит тебя.",
+      "Алтарь Духов спит. Он проснётся для того, кто дойдёт до {n} уровня, — не раньше."
+    ],
+    zone: [
+      "{place} — не место для новичков, путник. Там и бывалые пропадают без следа. Возвращайся на {n} уровне.",
+      "Я ходил тропами „{place}“. Вернулся один из пятерых. Набери {n} уровень — тогда покажу тебе дорогу."
+    ],
+    boss: [
+      "Дорога в „{place}“ закрыта, пока не пал {boss}. Одолей его, и путь откроется.",
+      "Сначала {boss}, потом „{place}“. Таков закон этих земель."
+    ],
+    any: [
+      "Не всё сразу, путник. Это откроется тебе на {n} уровне.",
+      "Терпение — тоже оружие. Вернись сюда на {n} уровне."
+    ]
+  },
+  pick(list) { return list[Math.floor(Math.random() * list.length)]; },
+  esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); },
+  // key: arena | world_boss | altar | zone | boss; opts: { title, need, place, boss }
+  say(key, opts) {
+    const o = opts || {};
+    const lvl = (GameState.player && GameState.player.level) || 1;
+    const line = this.pick(this.lines[key] || this.lines.any)
+      .replace(/\{n\}/g, o.need || "")
+      .replace(/\{place\}/g, o.place || o.title || "")
+      .replace(/\{boss\}/g, o.boss || "страж");
+    let el = document.getElementById("wanderer-overlay");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "wanderer-overlay";
+      el.className = "wd-overlay";
+      el.hidden = true;
+      el.addEventListener("click", (e) => {
+        if (e.target === el || e.target.closest("[data-wd-close]")) this.close();
+      });
+      document.body.append(el);
+    }
+    const bar = o.need ? `<div class="wd-prog"><div class="wd-bar"><i style="width:${Math.min(100, Math.round((lvl / o.need) * 100))}%"></i></div><span>Ваш уровень <b>${lvl}</b> из <b>${o.need}</b></span></div>` : "";
+    el.innerHTML = `<div class="wd-card">
+      <div class="wd-por"><img alt="" src="${Art.named("npc_wanderer.webp")}" onerror="this.src='${Art.named("npc_warden.webp")}'"></div>
+      <div class="wd-body">
+        <div class="wd-head">${LOCK_SVG}<span>${this.esc(o.title || "Закрыто")}</span></div>
+        <div class="wd-name">Странник</div>
+        <p class="wd-text">«${this.esc(line)}»</p>
+        ${bar}
+        <p class="wd-tip">Опыт быстрее всего даёт Охота, Поход и Сюжет.</p>
+        <button type="button" class="wd-ok" data-wd-close>Понятно</button>
+      </div>
+    </div>`;
+    el.hidden = false;
+    requestAnimationFrame(() => el.classList.add("open"));
+    if (typeof Sound !== "undefined" && Sound.play) { try { Sound.play("click"); } catch {} }
+  },
+  close() {
+    const el = document.getElementById("wanderer-overlay");
+    if (!el) return;
+    el.classList.remove("open");
+    setTimeout(() => { if (!el.classList.contains("open")) el.hidden = true; }, 200);
+  }
+};
 function unlockNeed(id) {
   const need = UNLOCK_LVL[id] || 0;
   const lvl = (GameState.player && GameState.player.level) || 1;
@@ -23628,7 +23730,7 @@ const SceneMenus = {
       const btn = document.createElement("button");
       btn.type = "button";
       const lockLvl = unlockNeed(item.id);
-      btn.className = "scene-menu-row" + (item.soon ? " is-soon" : "") + (lockLvl ? " is-soon is-locked" : "");
+      btn.className = "scene-menu-row" + (item.soon ? " is-soon" : "") + (lockLvl ? " is-locked" : "");
       btn.innerHTML = '<img alt=""><span class="copy"><span class="name"></span><span class="desc"></span></span>';
       btn.querySelector("img").src = Art.named(item.icon + ".webp");
       btn.querySelector(".name").textContent = item.name;
@@ -23650,10 +23752,16 @@ const SceneMenus = {
         dot.className = "rum-dot row-dot";
         btn.append(dot);
       }
-      if (item.soon || lockLvl) {
+      if (lockLvl) {
+        // замочек и уровень вместо «скоро»
+        const tag = document.createElement("span");
+        tag.className = "tag-soon tag-lock";
+        tag.innerHTML = LOCK_SVG + "<span>" + lockLvl + " ур.</span>";
+        btn.append(tag);
+      } else if (item.soon) {
         const tag = document.createElement("span");
         tag.className = "tag-soon";
-        tag.textContent = lockLvl ? ("с " + lockLvl + " ур.") : "скоро";
+        tag.textContent = "скоро";
         btn.append(tag);
       }
       if (lockLvl) btn.querySelector(".desc").textContent = "Откроется на " + lockLvl + " уровне героя.";
@@ -23685,7 +23793,7 @@ const SceneMenus = {
     const lockLvl = unlockNeed(item.id);
     if (lockLvl) {
       this.close();
-      if (typeof UI !== "undefined") UI.showSoon(item.name, item.desc + " Откроется на " + lockLvl + " уровне героя. А пока растите в Охоте и Походе.");
+      Wanderer.say(item.id, { title: item.name, need: lockLvl });
       return;
     }
     if (item.soon && item.id !== "world_boss" && item.id !== "merchant" && item.id !== "skill_shop") {
@@ -26078,6 +26186,19 @@ const UI = {
     document.getElementById("hunt-root")?.addEventListener("click", (e) => {
       if (e.target.closest("#btn-hunt-back")) {
         this.switchView("home");
+        return;
+      }
+      const lockEl = e.target.closest("[data-zone-lock]");
+      if (lockEl) {
+        // закрытая зона: Странник объясняет, когда туда можно
+        const zone = Hunt.get(lockEl.dataset.zoneLock);
+        if (!zone) return;
+        if (Hunt.playerLevel() < (zone.levelMin || 1)) Wanderer.say("zone", { title: zone.name, place: zone.name, need: zone.levelMin });
+        else {
+          const prev = zone.needZone && Hunt.get(zone.needZone);
+          const boss = prev && prev.miniboss && ENEMIES[prev.miniboss.id];
+          Wanderer.say("boss", { title: zone.name, place: zone.name, boss: (boss && boss.name) || "страж прошлой зоны" });
+        }
         return;
       }
       const btn = e.target.closest("[data-action='start-hunt']");
