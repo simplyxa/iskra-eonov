@@ -132,7 +132,7 @@
 <body>
   <header class="top">
     <a class="back" href="/">К игре</a>
-    <a class="back" href="/beta" style="border-color:#d23a36;color:#ff9c98;">Бета</a>
+    <a class="back" href="/beta" id="open-beta" style="border-color:#d23a36;color:#ff9c98;">Бета</a>
     <h1>Админка</h1>
     <div class="who" id="who"></div>
   </header>
@@ -916,6 +916,11 @@
       }
     });
     document.getElementById("ev-reset").addEventListener("click", resetEventForm);
+    // пропуск в бету: тот же вход, что и в админке (сервер проверит, что это админ)
+    document.getElementById("open-beta").addEventListener("click", () => {
+      const tok = session();
+      if (tok) document.cookie = "sk_beta=" + tok + "; Path=/beta; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : "") + "; Max-Age=2592000";
+    });
     document.getElementById("pass-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const st = document.getElementById("pass-start").value;

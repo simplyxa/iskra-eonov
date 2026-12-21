@@ -7134,6 +7134,10 @@ html.reduce-motion .cs-on-dot::after { animation: none; opacity: 0; }
 
       <div class="admin-preview-box st-sec" id="admin-boss-preview" hidden>
         <div class="st-sec-t">Админ · предпросмотр</div>
+        <div class="setting-row">
+          <label for="btn-open-beta" id="beta-hint">Бета-версия: новые обновления до выпуска</label>
+          <button type="button" class="btn-primary" id="btn-open-beta">Открыть бету</button>
+        </div>
         <p class="account-note">Предпросмотр кнопки «В бой» (только для админа, на этом устройстве)</p>
         <div class="setting-row">
           <label for="set-boss-preview">Состояние кнопки</label>
@@ -7600,6 +7604,11 @@ const Account = {
     if (adminBtn) adminBtn.hidden = !isAdmin;
     const previewBox = document.getElementById("admin-boss-preview");
     if (previewBox) previewBox.hidden = !isAdmin;
+    const betaBtn = document.getElementById("btn-open-beta");
+    const inBeta = location.pathname.indexOf("/beta") === 0;
+    if (betaBtn) betaBtn.textContent = inBeta ? "Вернуться в обычную" : "Открыть бету";
+    const betaHint = document.getElementById("beta-hint");
+    if (betaHint) betaHint.textContent = inBeta ? "Сейчас открыта БЕТА-версия" : "Бета-версия: новые обновления до выпуска";
     const previewSel = document.getElementById("set-boss-preview");
     if (previewSel && typeof Game !== "undefined") previewSel.value = Game.bossPreview();
     const hourSel = document.getElementById("set-home-hour");
@@ -7852,6 +7861,13 @@ const Account = {
     this.heroes = [];
     this.syncUI();
     if (typeof UI !== "undefined") UI.addLog("Вы вышли из аккаунта. Прогресс на этом устройстве сохранён.");
+  },
+
+  // Переход между бетой и обычной версией (кнопка в настройках админа)
+  toggleBeta() {
+    const inBeta = location.pathname.indexOf("/beta") === 0;
+    this.betaCookie(true);
+    location.href = inBeta ? "/game" : "/beta";
   },
 
   // Пропуск в бету (/beta): сервер проверит по нему, что заходит админ. Только для пути /beta.
@@ -26963,6 +26979,12 @@ const UI = {
     document.getElementById("scene-menu")?.addEventListener("click", (e) => {
       if (e.target.id === "scene-menu") SceneMenus.close();
     });
+    document.getElementById("btn-open-beta")?.addEventListener("click", () => Account.toggleBeta());
+    // нас вернули из /beta: объясняем почему
+    if (/[?&]nobeta=1/.test(location.search)) {
+      history.replaceState(null, "", location.pathname);
+      setTimeout(() => showNotice("Бета-версия открывается только админу. Войдите в аккаунт админа и нажмите «Открыть бету» в Настройках."), 800);
+    }
     document.getElementById("set-boss-preview")?.addEventListener("change", (e) => {
       Game.setBossPreview(e.target.value);
     });
