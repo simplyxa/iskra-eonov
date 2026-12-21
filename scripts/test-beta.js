@@ -1,0 +1,11 @@
+import { addToChangelog } from "./channel.mjs";
+let fails = 0;
+const ok = (c, n) => { console.log((c ? "ok   " : "FAIL ") + n); if (!c) fails++; };
+process.env.DATABASE_URL = "";
+const log = "# Обновления\n\n## 2026-12-21\n\n- старое\n";
+const a = addToChangelog(log, "2026-12-21", ["- новое"]);
+ok(a.includes("## 2026-12-21\n\n- новое\n- старое"), "adds to existing day");
+const b = addToChangelog(log, "2026-12-22", ["- завтра"]);
+ok(b.indexOf("## 2026-12-22") < b.indexOf("## 2026-12-21") && b.includes("## 2026-12-22\n\n- завтра\n\n## 2026-12-21"), "new day goes on top");
+ok(addToChangelog(log, "2026-12-22", []) === log, "nothing to add");
+if (fails) process.exit(1);
