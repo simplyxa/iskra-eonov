@@ -133,6 +133,29 @@ export async function activeEffectPct(sql, effect) {
   return effectPctFrom(activeEffectsCache.rows, effect);
 }
 
+// ---- боевой пропуск: сезоны ----
+export const PASS_DAYS = 30;
+export function validateSeasonPayload(body, now = Date.now()) {
+  const name = String((body && body.name) || "").trim().slice(0, 60);
+  if (!name) return { error: "Нужно название сезона" };
+  const start = body && body.startsAt ? Date.parse(body.startsAt) : now;
+  if (!Number.isFinite(start)) return { error: "Неверная дата начала" };
+  const days = Math.round(Number((body && body.days) || PASS_DAYS));
+  if (!Number.isFinite(days) || days < 1 || days > 90) return { error: "Длительность: от 1 до 90 дней" };
+  return { season: { name, startsAt: new Date(start).toISOString(), endsAt: new Date(start + days * 86400000).toISOString() } };
+}
+export function publicSeason(row) {
+  if (!row) return null;
+  const iso = (v) => (v ? new Date(v).toISOString() : null);
+  return { id: row.id, name: row.name, startsAt: iso(row.starts_at || row.startsAt), endsAt: iso(row.ends_at || row.endsAt), createdLogin: row.created_login || null };
+}
+// текущий сезон: начался и не закончился; если таких несколько — последний начатый
+export function currentSeason(rows, now = Date.now()) {
+  const live = (rows || []).map(publicSeason).filter((x) => x && Date.parse(x.startsAt) <= now && Date.parse(x.endsAt) > now);
+  live.sort((a, b) => Date.parse(b.startsAt) - Date.parse(a.startsAt));
+  return live[0] || null;
+}
+
 export function eventIsLive(row, now = Date.now()) {
   if (!row || row.active === false) return false;
   const start = row.startsAt ?? row.starts_at;
@@ -302,6 +325,16 @@ export async function initAdminTables(sql) {
   await sql`ALTER TABLE game_events ADD COLUMN IF NOT EXISTS effect TEXT NOT NULL DEFAULT 'none'`;
   await sql`ALTER TABLE game_events ADD COLUMN IF NOT EXISTS power INT NOT NULL DEFAULT 0`;
   await sql`CREATE INDEX IF NOT EXISTS game_events_kind_sort ON game_events (kind, active, sort_order, created_at DESC)`;
+  // сезоны боевого пропуска: прогресс игроков хранится в их сохранении и привязан к id сезона
+  await sql`
+    CREATE TABLE IF NOT EXISTS pass_seasons (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      starts_at TIMESTAMPTZ NOT NULL,
+      ends_at TIMESTAMPTZ NOT NULL,
+      created_login TEXT,
+      created_at TIMESTAMPTZ DEFAULT NOW()
+    )`;
   const eventCount = await sql`SELECT COUNT(*)::int AS n FROM game_events`;
   if (!eventCount[0]?.n) {
     await sql`
@@ -698,8 +731,14 @@ export async function handlePublicAnnouncements(req, res, ctx) {
     `;
     const now = Date.now();
     const items = rows.map(publicEvent).filter((row) => eventIsLive(row, now));
+    let season = null;
+    try {
+      const srows = await sql`SELECT id, name, starts_at, ends_at FROM pass_seasons WHERE ends_at > NOW() - INTERVAL '1 day' ORDER BY starts_at DESC LIMIT 5`;
+      season = currentSeason(srows, now);
+    } catch (e) { season = null; }
     return send(req, res, 200, {
       now: new Date(now).toISOString(),
+      season,
       events: items.filter((item) => item.kind === "event"),
       promotions: items.filter((item) => item.kind === "promo"),
     });
@@ -815,6 +854,33 @@ export async function handleAdmin(req, res, ctx) {
     const deleted = await sql`DELETE FROM announcements WHERE id = ${id} RETURNING id`;
     if (!deleted.length) return send(req, res, 404, { error: "Not found" });
     await insertAudit(sql, ctx, admin, "announcement.delete", id, {});
+    return send(req, res, 200, { success: true });
+  }
+
+  if (method === "GET" && rest === "/pass") {
+    const rows = await sql`SELECT id, name, starts_at, ends_at, created_login FROM pass_seasons ORDER BY starts_at DESC LIMIT 30`;
+    return send(req, res, 200, { seasons: rows.map(publicSeason), current: currentSeason(rows), days: PASS_DAYS });
+  }
+
+  if (method === "POST" && rest === "/pass") {
+    const body = await readBody(req);
+    const parsed = validateSeasonPayload(body);
+    if (parsed.error) return send(req, res, 400, { error: parsed.error });
+    const ss = parsed.season;
+    const clash = await sql`SELECT id FROM pass_seasons WHERE starts_at < ${ss.endsAt} AND ends_at > ${ss.startsAt} LIMIT 1`;
+    if (clash.length) return send(req, res, 409, { error: "В эти даты уже идёт другой сезон. Сначала завершите его." });
+    const id = randomUUID();
+    await sql`INSERT INTO pass_seasons (id, name, starts_at, ends_at, created_login) VALUES (${id}, ${ss.name}, ${ss.startsAt}, ${ss.endsAt}, ${admin.login})`;
+    await insertAudit(sql, ctx, admin, "pass.create", id, ss);
+    return send(req, res, 200, { success: true, id });
+  }
+
+  const passEnd = /^\/pass\/([A-Za-z0-9-]{8,64})\/end$/.exec(rest);
+  if (method === "POST" && passEnd) {
+    const id = passEnd[1];
+    const r = await sql`UPDATE pass_seasons SET ends_at = LEAST(ends_at, NOW()) WHERE id = ${id} RETURNING id`;
+    if (!r.length) return send(req, res, 404, { error: "Not found" });
+    await insertAudit(sql, ctx, admin, "pass.end", id, {});
     return send(req, res, 200, { success: true });
   }
 
