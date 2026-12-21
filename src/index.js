@@ -308,10 +308,10 @@ async function initDb() {
 // HTML игры весит ~740 КБ. Без сжатия на мобильной сети он качается секундами,
 // а заставка всё это время стоит с пустой полоской. Сжатое тело кэшируем в памяти.
 const compressedPages = new Map();
-function sendHtml(req, res, html) {
+function sendHtml(req, res, html, cacheControl) {
   const headers = {
     "Content-Type": "text/html; charset=utf-8",
-    "Cache-Control": "no-cache",
+    "Cache-Control": cacheControl || "no-cache",
     "X-Content-Type-Options": "nosniff",
     Vary: "Accept-Encoding",
   };
@@ -988,10 +988,18 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (method === "GET" && (reqPath === "/beta" || reqPath === "/beta/")) {
+      // пускаем только админа: пропуск sk_beta ставит игра после входа админа
+      const ck = /(?:^|;\s*)sk_beta=([A-Za-z0-9_-]{20,200})/.exec(req.headers.cookie || "");
+      let admin = null;
+      try { admin = ck && sql ? await getSessionUser(sql, ck[1]) : null; } catch { admin = null; }
+      if (!admin || admin.role !== "admin" || admin.bannedAt) {
+        res.writeHead(302, { Location: "/game", "Cache-Control": "no-store" });
+        return res.end();
+      }
       try {
         const file = fs.existsSync(betaFile) ? betaFile : gameFile;
         const html = betaHtml(injectVersions(fs.readFileSync(file, "utf8")));
-        return sendHtml(req, res, html);
+        return sendHtml(req, res, html, "no-store, private");
       } catch (e) {
         console.error(e);
         return send(req, res, 404, { error: "Not found" });
