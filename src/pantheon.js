@@ -1,3 +1,4 @@
+import { markRemoved, removedList, isAdminRequest } from "./chat-moderation.js";
 import { rowAvatar, playerAvatar, rowFrame, playerFrame } from "./avatars.js";
 // Пантеоны — гильдии бессмертных.
 // Логика не зависит от хранилища: store реализует createMemoryStore() и createSqlStore().
@@ -809,7 +810,17 @@ export async function getChat(store, { playerId, since }) {
   const { me, err } = await actingMember(store, playerId, "member");
   if (err) return err;
   const rows = await store.chat(me.pantheonId, Number(since) || 0);
-  return { ok: true, messages: rows.map((c) => ({ id: c.id, hid: c.hid || null, name: c.name, avatar: c.avatar || null, frame: c.frame || null, text: c.text, mine: c.playerId === playerId, at: c.createdAt })) };
+  return { ok: true, removed: removedList("p" + me.pantheonId), messages: rows.map((c) => ({ id: c.id, hid: c.hid || null, name: c.name, avatar: c.avatar || null, frame: c.frame || null, text: c.text, mine: c.playerId === playerId, at: c.createdAt })) };
+}
+
+// админ убирает сообщение из чата любого Пантеона
+export async function deleteChat(store, { admin, target }) {
+  if (!admin) return fail(403, "forbidden");
+  const msg = await store.chatMessage(target);
+  if (!msg) return fail(404, "no_message");
+  await store.hideChat(msg.id);
+  markRemoved("p" + msg.pantheonId, msg.id);
+  return { ok: true };
 }
 
 export async function postChat(store, { playerId, text, now }) {
@@ -834,7 +845,7 @@ export async function report(store, { playerId, kind, target }) {
     const me = await store.memberOf(playerId);
     if (!me || me.pantheonId !== msg.pantheonId) return fail(403, "forbidden");
     const r = await store.addReport({ kind, target: String(msg.id), reporterId: playerId });
-    if (r.count >= PANTHEON.reportHideAt) await store.hideChat(msg.id);
+    if (r.count >= PANTHEON.reportHideAt) { await store.hideChat(msg.id); markRemoved("p" + msg.pantheonId, msg.id); }
     return { ok: true, duplicate: r.duplicate };
   }
   if (kind === "name") {
@@ -906,6 +917,7 @@ export async function handlePantheon(req, res, ctx) {
     case "/api/pantheon/upgrade": return reply(await upgradeBuilding(store, { playerId, building: body.building, now }));
     case "/api/pantheon/gift": return reply(await claimGift(store, { playerId, now }));
     case "/api/pantheon/chat": return reply(await postChat(store, { playerId, text: body.text, now }));
+    case "/api/pantheon/chat/delete": return reply(await deleteChat(store, { admin: await isAdminRequest(ctx, req), target: body.target }));
     case "/api/pantheon/report": return reply(await report(store, { playerId, kind: body.kind, target: body.target }));
     default: return send(req, res, 404, { error: "Not found" });
   }
