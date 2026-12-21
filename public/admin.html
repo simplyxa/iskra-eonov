@@ -184,6 +184,18 @@
           <option value="dimmed">Уже ударили</option>
         </select>
       </div>
+      <h2 class="section-title">Боевой пропуск</h2>
+      <div id="pass-current" class="summary"></div>
+      <form id="pass-form" class="stack" style="margin-bottom:18px;">
+        <div class="grid">
+          <label class="wide">Название сезона<input id="pass-name" maxlength="60" placeholder="Сезон Затмения" required /></label>
+          <label>Начало<input id="pass-start" type="datetime-local" /></label>
+          <label>Дней<input id="pass-days" type="number" min="1" max="90" value="30" /></label>
+        </div>
+        <p class="summary" style="margin:0;">Пустое начало — сезон стартует сразу. У игроков он появится в течение 5 минут.</p>
+        <div class="actions"><button type="submit" id="pass-submit">Начать сезон</button></div>
+      </form>
+      <div id="pass-list" class="stack" style="margin-bottom:18px;"></div>
       <h2 class="section-title">Быстрый запуск события</h2>
       <p class="summary">Нажмите на готовое событие — форма заполнится. Выберите длительность и нажмите «Создать». Эффект начинает действовать у игроков в течение 5 минут.</p>
       <div id="ev-presets" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;"></div>
@@ -691,7 +703,44 @@
       });
     }
 
+    async function loadPass() {
+      const data = await api("/api/admin/pass");
+      const cur = data.current;
+      const box = document.getElementById("pass-current");
+      if (cur) {
+        const left = Math.max(0, Math.ceil((Date.parse(cur.endsAt) - Date.now()) / 86400000));
+        box.textContent = "Идёт сезон «" + cur.name + "»: до " + fmtTime(cur.endsAt) + " (ещё " + left + " дн.)";
+      } else box.textContent = "Сейчас сезона нет — игроки не видят боевой пропуск.";
+      const list = document.getElementById("pass-list");
+      list.innerHTML = "";
+      (data.seasons || []).forEach((ss) => {
+        const now = Date.now();
+        const st = Date.parse(ss.startsAt), en = Date.parse(ss.endsAt);
+        const row = document.createElement("div");
+        row.className = "row";
+        row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;";
+        const t = document.createElement("div");
+        t.innerHTML = "<b></b><div class='sub'></div>";
+        t.querySelector("b").textContent = ss.name;
+        t.querySelector(".sub").textContent = (st > now ? "ждёт начала" : en > now ? "идёт сейчас" : "закончился") + " · " + fmtTime(ss.startsAt) + " → " + fmtTime(ss.endsAt);
+        row.append(t);
+        if (en > now) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "quiet";
+          b.textContent = st > now ? "Отменить" : "Завершить";
+          b.addEventListener("click", async () => {
+            if (!confirm("Завершить сезон «" + ss.name + "» сейчас? Игроки потеряют незабранные награды.")) return;
+            try { await api("/api/admin/pass/" + ss.id + "/end", { method: "POST", body: "{}" }); toast("Сезон завершён"); loadPass().catch(fail); } catch (err) { fail(err); }
+          });
+          row.append(b);
+        }
+        list.append(row);
+      });
+    }
+
     async function loadEvents() {
+      loadPass().catch(fail);
       const data = await api("/api/admin/events");
       state.eventIcons = data.icons || state.eventIcons;
       if (data.effects) { state.effects = data.effects; fillEffects(data.effects); if (!document.getElementById("ev-id").value) syncEffect(); }
@@ -867,6 +916,18 @@
       }
     });
     document.getElementById("ev-reset").addEventListener("click", resetEventForm);
+    document.getElementById("pass-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const st = document.getElementById("pass-start").value;
+      const payload = { name: document.getElementById("pass-name").value.trim(), days: Number(document.getElementById("pass-days").value || 30), startsAt: st ? new Date(st).toISOString() : null };
+      try {
+        await api("/api/admin/pass", { method: "POST", body: JSON.stringify(payload) });
+        toast("Сезон создан");
+        document.getElementById("pass-name").value = "";
+        document.getElementById("pass-start").value = "";
+        loadPass().catch(fail);
+      } catch (err) { fail(err); }
+    });
     document.getElementById("ev-effect").addEventListener("change", () => syncEffect());
     document.getElementById("ev-durations").addEventListener("click", (e) => {
       const b = e.target.closest("[data-hours]");

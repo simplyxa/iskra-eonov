@@ -295,3 +295,20 @@ console.log("\nall admin tests passed");
   check("active boss pct sums only live events", effectPctFrom(rows, "boss", now) === 25);
   check("effects list has names", Object.values(EVENT_EFFECTS).every((x) => x.name));
 }
+
+// сезоны пропуска
+{
+  const { validateSeasonPayload, currentSeason } = await import("../src/admin.js");
+  const now = Date.parse("2026-12-21T12:00:00Z");
+  const v = validateSeasonPayload({ name: "Сезон Затмения", startsAt: "2026-12-22T00:00:00Z" }, now);
+  check("season 30 days by default", v.season && Date.parse(v.season.endsAt) - Date.parse(v.season.startsAt) === 30 * 86400000);
+  check("season needs name", Boolean(validateSeasonPayload({}, now).error));
+  check("season days limit", Boolean(validateSeasonPayload({ name: "x", days: 400 }, now).error));
+  const rows = [
+    { id: "old", name: "Старый", starts_at: "2026-11-01T00:00:00Z", ends_at: "2026-12-01T00:00:00Z" },
+    { id: "cur", name: "Текущий", starts_at: "2026-12-10T00:00:00Z", ends_at: "2027-01-09T00:00:00Z" },
+    { id: "fut", name: "Будущий", starts_at: "2027-01-10T00:00:00Z", ends_at: "2027-02-09T00:00:00Z" },
+  ];
+  check("current season picked", currentSeason(rows, now).id === "cur");
+  check("no season between", currentSeason(rows, Date.parse("2027-01-09T12:00:00Z")) === null);
+}
