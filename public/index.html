@@ -4609,6 +4609,11 @@ html.reduce-motion .pf-frame { animation: none !important; }
 .mc-bar { display: flex; align-items: flex-end; gap: 6px; padding-top: .5rem; border-top: 1px solid rgba(255,255,255,.06); }
 .mc-bar textarea { flex: 1; min-height: 40px; max-height: 120px; box-sizing: border-box; resize: none; padding: .6rem .8rem; border-radius: 20px; border: 1px solid rgba(255,255,255,.14); background: rgba(0,0,0,.35); color: #e6ecee; font: inherit; font-size: .9rem; line-height: 1.3; }
 .mc-send { width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%; border: 0; background: linear-gradient(160deg, #f0c56a, #b98a3a); color: #1a1205; font-size: 1.05rem; padding-left: 3px; box-shadow: 0 0 12px rgba(240,197,106,.35); }
+/* события с эффектом на главной */
+.scene-panel-row .ev-fx { display: block; font-size: 10.5px; font-weight: 700; color: #6fe0d0; letter-spacing: .01em; }
+.scene-panel-row.has-fx { border-color: rgba(95,208,196,.5); box-shadow: inset 0 0 14px rgba(95,208,196,.12); }
+#panel-events.has-fx .scene-panel-title::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 6px; border-radius: 50%; background: #5fd0c4; box-shadow: 0 0 8px #5fd0c4; vertical-align: middle; animation: ev-dot 1.6s ease-in-out infinite; }
+@keyframes ev-dot { 50% { opacity: .35; } }
 .rk-overlay { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: center; justify-content: center; padding: 14px; background: rgba(0,0,0,.72); backdrop-filter: blur(3px); }
 .rk-overlay[hidden] { display: none; }
 .rk-card { position: relative; width: 100%; max-width: 420px; max-height: 88vh; overflow-y: auto; padding: 1rem; border-radius: 20px; border: 1px solid rgba(201,164,100,.4); background: radial-gradient(120% 45% at 50% 0%, rgba(240,197,106,.16), transparent 70%), linear-gradient(180deg, #14191b, #0c1012); box-shadow: 0 18px 50px rgba(0,0,0,.6); }
@@ -13872,7 +13877,8 @@ const Hunt = {
   },
 
   rollRarity(mini, elite) {
-    const roll = Math.random() * 100;
+    // событие «Звездопад»: все пороги редкости шире
+    const roll = (Math.random() * 100) / (typeof Board !== "undefined" ? Board.mult("loot") : 1);
     if (mini) {
       if (roll < 2) return "legendary";
       if (roll < 10) return "epic";
@@ -14107,6 +14113,9 @@ const Hunt = {
 
   addResource(id, n, session, got) {
     if (!HUNT_RESOURCES[id] && !ITEMS[id]) return;
+    // событие «Щедрые недра»: больше ресурсов с охоты (дробная часть — шансом)
+    const evMats = session && typeof Board !== "undefined" ? Board.mult("mats") : 1;
+    if (evMats > 1) { const x = n * evMats; n = Math.floor(x) + (Math.random() < x - Math.floor(x) ? 1 : 0); }
     Game.addItem(id, n);
     if (session) {
       session.resources = session.resources || {};
@@ -15422,12 +15431,13 @@ const Combat = {
     const pnMult = (typeof Pantheon !== "undefined" && Pantheon.xpMult) ? Pantheon.xpMult() : 1;
     // опыт равен нанесённому урону (не больше здоровья врага), даётся и при поражении
     const restMul = (typeof Rest !== "undefined" ? Rest.xpMult() : 1) * (typeof Spirits !== "undefined" ? Spirits.xpMult() : 1);
-    const exp = Math.round((this.dmgXp || 0) * pnMult * restMul);
+    const evXp = typeof Board !== "undefined" ? Board.mult("xp") : 1;
+    const exp = Math.round((this.dmgXp || 0) * pnMult * restMul * evXp);
     this.dmgXp = 0;
     if (typeof Rest !== "undefined") Rest.onFightEnd();
     // опыт за урон примерно в 6 раз больше прежнего опыта за убийство: Пантеону идёт прежняя доля
     if (exp && typeof Pantheon !== "undefined" && Pantheon.queueXp) Pantheon.queueXp(Math.max(1, Math.round(exp / 6)));
-    const gold = playerWon ? Math.round(goldFor(enemy) * pnMult) : 0;
+    const gold = playerWon ? Math.round(goldFor(enemy) * pnMult * (typeof Board !== "undefined" ? Board.mult("gold") : 1)) : 0;
     const items = [];
     this.displayEnemy = { ...enemy, health: Math.max(0, enemy.health) };
     this.showingResult = true;
@@ -15437,7 +15447,7 @@ const Combat = {
       this.addLog(`Вы победили ${enemyName}!`, { ui: true });
       GameState.player.experience += exp;
       GameState.gold = (GameState.gold || 0) + gold;
-      this.addLog(`Получено опыта: ${exp}`, { ui: true });
+      this.addLog(`Получено опыта: ${exp}` + (evXp > 1 ? ` (событие +${Math.round((evXp - 1) * 100)}%)` : ""), { ui: true });
       if (gold) this.addLog(`Получено золота: ${gold}`, { ui: true });
 
       Game.checkLevelUp();
@@ -15477,7 +15487,7 @@ const Combat = {
       this.addLog(`Вы потерпели поражение...`, { ui: true });
       if (exp) {
         GameState.player.experience += exp;
-        this.addLog(`Получено опыта: ${exp}`, { ui: true });
+        this.addLog(`Получено опыта: ${exp}` + (evXp > 1 ? ` (событие +${Math.round((evXp - 1) * 100)}%)` : ""), { ui: true });
         Game.checkLevelUp();
       }
       GameState.player.health = Math.floor(GameState.player.maxHealth * 0.3);
@@ -15528,7 +15538,7 @@ const Combat = {
     const chance = 0.55 + (GameState.player.speed - this.enemy.speed) * 0.03;
     if (guaranteed || Math.random() < chance) {
       this.addLog("Вы успешно сбежали!", { ui: true });
-      const fleeXp = Math.round((this.dmgXp || 0) * ((typeof Pantheon !== "undefined" && Pantheon.xpMult) ? Pantheon.xpMult() : 1) * (typeof Rest !== "undefined" ? Rest.xpMult() : 1));
+      const fleeXp = Math.round((this.dmgXp || 0) * ((typeof Pantheon !== "undefined" && Pantheon.xpMult) ? Pantheon.xpMult() : 1) * (typeof Rest !== "undefined" ? Rest.xpMult() : 1) * (typeof Board !== "undefined" ? Board.mult("xp") : 1));
       this.dmgXp = 0;
       if (typeof Rest !== "undefined") Rest.onFightEnd();
       if (fleeXp) {
@@ -17493,16 +17503,23 @@ const Gift = {
     if (!pv) return null;
     f.dailyRewardOn = localDayKey();
     const out = [];
-    if (pv.kind === "gold") { GameState.gold = (GameState.gold || 0) + pv.amount; out.push({ kind: "gold", amount: pv.amount }); }
-    else if (pv.kind === "etherit") { GameState.etherit = (GameState.etherit || 0) + pv.amount; out.push({ kind: "etherit", amount: pv.amount }); }
-    else if (pv.kind === "item") { Game.addItem(pv.id, pv.amount); out.push({ kind: "item", id: pv.id, amount: pv.amount }); }
+    // событие «Двойной Дар»: всё вдвое, снаряжения — две вещи
+    const times = typeof Board !== "undefined" && Board.pct("gift") > 0 ? 2 : 1;
+    const amount = pv.amount * times;
+    if (pv.kind === "gold") { GameState.gold = (GameState.gold || 0) + amount; out.push({ kind: "gold", amount }); }
+    else if (pv.kind === "etherit") { GameState.etherit = (GameState.etherit || 0) + amount; out.push({ kind: "etherit", amount }); }
+    else if (pv.kind === "item") { Game.addItem(pv.id, amount); out.push({ kind: "item", id: pv.id, amount }); }
     else if (pv.kind === "gear") {
       const slots = EQUIP_SLOTS.filter(s => !isHuntWeaponSlot(s));
-      const id = this.makeGear(slots[Math.floor(Math.random() * slots.length)], pv.rarity);
-      out.push({ kind: "item", id, amount: 1 });
+      for (let k = 0; k < times; k++) {
+        const id = this.makeGear(slots[Math.floor(Math.random() * slots.length)], pv.rarity);
+        out.push({ kind: "item", id, amount: 1 });
+      }
     } else if (pv.kind === "weapon") {
-      const id = this.makeGear("mainhand", pv.rarity);
-      out.push({ kind: "item", id, amount: 1 });
+      for (let k = 0; k < times; k++) {
+        const id = this.makeGear("mainhand", pv.rarity);
+        out.push({ kind: "item", id, amount: 1 });
+      }
     }
     if (i >= 29) { f.giftDay = 0; f.giftCycle = (f.giftCycle || 0) + 1; }
     else f.giftDay = i + 1;
@@ -21816,15 +21833,54 @@ const ScrollLock = {
   }
 };
 
+const EVENT_FX_TEXT = {
+  xp: (p) => "+" + p + "% опыта", gold: (p) => "+" + p + "% золота", loot: (p) => "+" + p + "% к редкой добыче",
+  mats: (p) => "+" + p + "% ресурсов", boss: (p) => "+" + p + "% урона по боссу", gift: () => "Дар Искры ×2"
+};
 const Board = {
   events: [],
   promotions: [],
+  skew: 0,
+  // события с эффектом: идёт ли сейчас (по часам сервера)
+  live(ev) {
+    const now = Date.now() + this.skew;
+    const st = ev.startsAt ? Date.parse(ev.startsAt) : 0;
+    const en = ev.endsAt ? Date.parse(ev.endsAt) : 0;
+    return !(st && st > now) && !(en && en < now);
+  },
+  pct(effect) {
+    let p = 0;
+    (this.events || []).forEach((ev) => { if (ev.effect === effect && this.live(ev)) p += Number(ev.power) || 0; });
+    return p;
+  },
+  mult(effect) { return 1 + this.pct(effect) / 100; },
+  left(ev) {
+    if (!ev.endsAt) return "";
+    const ms = Date.parse(ev.endsAt) - (Date.now() + this.skew);
+    if (ms <= 0) return "";
+    const m = Math.ceil(ms / 60000);
+    if (m < 60) return "ещё " + m + " мин";
+    const h = Math.floor(m / 60);
+    if (h < 48) return "ещё " + h + " ч" + (m % 60 ? " " + (m % 60) + " мин" : "");
+    return "ещё " + Math.floor(h / 24) + " дн";
+  },
+  startTimers() {
+    if (this._timers) return;
+    // список событий — раз в 5 минут, таймеры на карточках — раз в 30 секунд
+    this._timers = [
+      setInterval(() => { if (document.visibilityState !== "hidden") this.load(); }, 5 * 60 * 1000),
+      setInterval(() => { if (document.visibilityState !== "hidden") this.render(); }, 30 * 1000)
+    ];
+  },
   async load() {
+    this.startTimers();
     try {
       const res = await fetch("/api/events", { cache: "no-store", headers: { Accept: "application/json" } });
       const body = await res.json().catch(() => ({}));
       this.events = Array.isArray(body.events) ? body.events : [];
       this.promotions = Array.isArray(body.promotions) ? body.promotions : [];
+      const srv = body.now ? Date.parse(body.now) : 0;
+      this.skew = srv ? srv - Date.now() : 0;
     } catch {
       if (!this.events.length) {
         this.events = [{
@@ -21843,7 +21899,12 @@ const Board = {
     return Art.named(name + ".webp");
   },
   render() {
-    this.fill("events-list", this.events, "Скоро появятся события");
+    const live = (this.events || []).filter((ev) => this.live(ev)).map((ev) => {
+      const fx = ev.effect && ev.effect !== "none" && EVENT_FX_TEXT[ev.effect] ? EVENT_FX_TEXT[ev.effect](ev.power) : "";
+      return { ...ev, fx, left: this.left(ev) };
+    });
+    this.fill("events-list", live, "Скоро появятся события");
+    document.getElementById("panel-events")?.classList.toggle("has-fx", live.some((ev) => ev.fx));
     const promos = [{
       id: "daily",
       kind: "promo",
@@ -21881,6 +21942,17 @@ const Board = {
       ttl.className = "ttl";
       ttl.textContent = item.title || "";
       btn.append(img, ttl);
+      if (item.fx || item.left) {
+        // событие с эффектом: что даёт и сколько ещё идёт
+        const col = document.createElement("span");
+        col.className = "ttl-col";
+        const fx = document.createElement("span");
+        fx.className = "ev-fx";
+        fx.textContent = [item.fx, item.left].filter(Boolean).join(" · ");
+        ttl.replaceWith(col);
+        col.append(ttl, fx);
+        btn.classList.add("has-fx");
+      }
       if (item.ready) {
         const col = document.createElement("span");
         col.className = "ttl-col";
@@ -21904,7 +21976,8 @@ const Board = {
       if (typeof UI !== "undefined") UI.switchView("dailies");
       return;
     }
-    if (typeof UI !== "undefined") UI.showSoon(item.title, item.body || "");
+    const extra = [item.fx, item.left ? item.left.replace(/^ещё/, "Осталось") : ""].filter(Boolean).join(". ");
+    if (typeof UI !== "undefined") UI.showSoon(item.title, (item.body || "") + (extra ? " " + extra + "." : ""));
   }
 };
 
@@ -29456,7 +29529,8 @@ const UI = {
     const grid = document.getElementById("gift-grid");
     const pick = document.getElementById("gift-pick");
     if (p) p.textContent = (ready ? "Сегодня день " + (cur + 1) + " из 30 — нажмите на светящуюся ячейку." : "Сегодняшний дар получен. Завтра день " + (cur + 1) + ".")
-      + " Пропуск не сбрасывает прогресс." + (f.giftCycle ? " Круг " + (f.giftCycle + 1) + "." : "");
+      + " Пропуск не сбрасывает прогресс." + (f.giftCycle ? " Круг " + (f.giftCycle + 1) + "." : "")
+      + (ready && typeof Board !== "undefined" && Board.pct("gift") > 0 ? " Сегодня событие «Двойной Дар»: награда удвоится!" : "");
     if (grid) {
       grid.innerHTML = GIFT_DAYS.map((_, i) => {
         const pv = Gift.preview(i);

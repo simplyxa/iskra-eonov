@@ -34,6 +34,7 @@ import {
   handlePublicAnnouncements,
   initAdminTables,
   accessIsBanned,
+  activeEffectPct,
 } from "./admin.js";
 import { sanitizeTalents } from "./talents.js";
 import { startChangelogJob } from "./changelog.js";
@@ -653,7 +654,7 @@ const server = http.createServer(async (req, res) => {
       return handleWorldBoss(req, res, {
         method, reqPath, url, sql, send, readBody, bearerToken, clientIp, isUuid,
         getSessionUser, playerIdForUser, allowWrite, store: createSqlStore(sql),
-        damageBonus: (pid) => damageBonusPct(createPantheonStore(sql), pid),
+        damageBonus: async (pid) => (await damageBonusPct(createPantheonStore(sql), pid)) + (await activeEffectPct(sql, "boss").catch(() => 0)),
         onEvent: onNewsEvent,
       });
     }

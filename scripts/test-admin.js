@@ -274,3 +274,24 @@ console.log("\nall admin tests passed");
   const spentAll = 3 + 2 + 1 + 3 + 1 + 4;
   check("sanitize points include all branches", t.points === talentPointsEarned(40) - spentAll);
 }
+
+// эффекты событий
+{
+  const { EVENT_EFFECTS, effectPctFrom } = await import("../src/admin.js");
+  const ok1 = validateEventPayload({ kind: "event", title: "Час", effect: "xp", power: 100 });
+  check("event effect accepted", ok1.event && ok1.event.effect === "xp" && ok1.event.power === 100);
+  check("event effect power range", Boolean(validateEventPayload({ kind: "event", title: "Час", effect: "xp", power: 999 }).error));
+  check("unknown effect rejected", Boolean(validateEventPayload({ kind: "event", title: "Час", effect: "god" }).error));
+  check("promo cannot have effect", Boolean(validateEventPayload({ kind: "promo", title: "А", effect: "gold" }).error));
+  check("gift power fixed", validateEventPayload({ kind: "event", title: "Дар", effect: "gift", power: 5 }).event.power === 100);
+  check("no effect by default", validateEventPayload({ kind: "event", title: "А" }).event.effect === "none");
+  const now = Date.parse("2026-12-21T12:00:00Z");
+  const rows = [
+    { kind: "event", effect: "boss", power: 25, active: true, starts_at: "2026-12-21T10:00:00Z", ends_at: "2026-12-21T14:00:00Z" },
+    { kind: "event", effect: "boss", power: 30, active: true, starts_at: "2026-12-22T10:00:00Z" },
+    { kind: "event", effect: "boss", power: 10, active: false },
+    { kind: "event", effect: "xp", power: 100, active: true },
+  ];
+  check("active boss pct sums only live events", effectPctFrom(rows, "boss", now) === 25);
+  check("effects list has names", Object.values(EVENT_EFFECTS).every((x) => x.name));
+}

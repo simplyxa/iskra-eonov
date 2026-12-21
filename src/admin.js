@@ -45,6 +45,29 @@ export const EVENT_ICON_KEYS = [
   "ui_social", "ui_chat", "ui_pantheon", "ui_guild",
 ];
 
+// Игровые эффекты событий: что меняется, пока событие идёт.
+// power — проценты прибавки; у «Двойного дара» сила фиксирована.
+export const EVENT_EFFECTS = {
+  none: { name: "Без эффекта (только объявление)", min: 0, max: 0, def: 0 },
+  xp: { name: "Опыт в боях", min: 10, max: 300, def: 100 },
+  gold: { name: "Золото в боях", min: 10, max: 300, def: 100 },
+  loot: { name: "Шанс редкой добычи", min: 10, max: 200, def: 50 },
+  mats: { name: "Ресурсы с охоты", min: 10, max: 300, def: 100 },
+  boss: { name: "Урон по мировому боссу", min: 10, max: 100, def: 25 },
+  gift: { name: "Двойной Дар Искры", min: 100, max: 100, def: 100 },
+};
+
+// Готовые события для админки: одно нажатие заполняет форму
+export const EVENT_PRESETS = [
+  { id: "eclipse_hour", title: "Час Затмения", body: "Чёрное солнце питает героев: двойной опыт во всех боях.", icon: "ui_event", effect: "xp", power: 100, hours: 2 },
+  { id: "gold_rush", title: "Золотая лихорадка", body: "Казна Цитадели щедра: в полтора раза больше золота за победы.", icon: "ui_market", effect: "gold", power: 50, hours: 24 },
+  { id: "starfall", title: "Звездопад", body: "С неба падают осколки звёзд: редкая добыча выпадает в полтора раза чаще.", icon: "ui_hunt", effect: "loot", power: 50, hours: 24 },
+  { id: "rich_veins", title: "Щедрые недра", body: "Охотничьи угодья полны ресурсов: вдвое больше материалов с охоты.", icon: "ui_hunt", effect: "mats", power: 100, hours: 24 },
+  { id: "titan_fury", title: "Ярость Титанов", body: "Объединимся против Титана: +25% урона по мировому боссу.", icon: "ui_world_boss", effect: "boss", power: 25, hours: 24 },
+  { id: "double_gift", title: "Двойной Дар", body: "Искра щедра вдвойне: сегодня Дар Искры удваивается.", icon: "ui_daily", effect: "gift", power: 100, hours: 24 },
+  { id: "eclipse_weekend", title: "Выходные Затмения", body: "Все выходные: +50% опыта и золота.", icon: "ui_event", effect: "xp", power: 50, hours: 48 },
+];
+
 export function parseEventDate(value) {
   if (value == null || value === "") return null;
   if (value instanceof Date) {
@@ -79,7 +102,35 @@ export function validateEventPayload(body = {}) {
   const sortOrder = Number.isInteger(sortRaw) ? sortRaw : (Number.isInteger(Number(sortRaw)) ? Number(sortRaw) : null);
   if (sortOrder == null || sortOrder < -9999 || sortOrder > 9999) return { error: "Некорректный порядок" };
   const active = body.active === undefined ? true : Boolean(body.active);
-  return { event: { kind, title, body: text, icon, startsAt, endsAt, sortOrder, active } };
+  const effect = body.effect == null || body.effect === "" ? "none" : String(body.effect);
+  const fx = EVENT_EFFECTS[effect];
+  if (!fx) return { error: "Неизвестный эффект" };
+  if (effect !== "none" && kind !== "event") return { error: "Эффект бывает только у события, не у акции" };
+  let power = fx.def;
+  if (effect !== "none" && effect !== "gift" && body.power != null && body.power !== "") {
+    power = Math.round(Number(body.power));
+    if (!Number.isFinite(power) || power < fx.min || power > fx.max) return { error: "Сила эффекта: от " + fx.min + " до " + fx.max + "%" };
+  }
+  return { event: { kind, title, body: text, icon, startsAt, endsAt, sortOrder, active, effect, power } };
+}
+
+// Сумма активных эффектов одного вида (например, урон по боссу) — для сервера, с кэшем на 30 с
+const activeEffectsCache = { at: 0, rows: [] };
+export function effectPctFrom(rows, effect, now = Date.now()) {
+  let pct = 0;
+  for (const r of rows || []) {
+    const ev = publicEvent(r);
+    if (ev && ev.kind === "event" && ev.effect === effect && eventIsLive(ev, now)) pct += ev.power;
+  }
+  return pct;
+}
+export async function activeEffectPct(sql, effect) {
+  if (!sql) return 0;
+  if (Date.now() - activeEffectsCache.at > 30000) {
+    activeEffectsCache.rows = await sql`SELECT id, kind, title, body, icon, starts_at, ends_at, active, sort_order, effect, power FROM game_events WHERE active = TRUE AND effect <> 'none'`;
+    activeEffectsCache.at = Date.now();
+  }
+  return effectPctFrom(activeEffectsCache.rows, effect);
 }
 
 export function eventIsLive(row, now = Date.now()) {
@@ -109,6 +160,8 @@ export function publicEvent(row) {
     endsAt: row.ends_at || row.endsAt || null,
     active: row.active !== false,
     sortOrder: Number(row.sort_order ?? row.sortOrder ?? 0) || 0,
+    effect: EVENT_EFFECTS[row.effect] ? row.effect : "none",
+    power: Number(row.power) || 0,
     createdLogin: row.created_login || row.createdLogin || null,
     createdAt: row.created_at || row.createdAt || null,
   };
@@ -246,6 +299,8 @@ export async function initAdminTables(sql) {
       updated_at TIMESTAMPTZ DEFAULT NOW()
     )
   `;
+  await sql`ALTER TABLE game_events ADD COLUMN IF NOT EXISTS effect TEXT NOT NULL DEFAULT 'none'`;
+  await sql`ALTER TABLE game_events ADD COLUMN IF NOT EXISTS power INT NOT NULL DEFAULT 0`;
   await sql`CREATE INDEX IF NOT EXISTS game_events_kind_sort ON game_events (kind, active, sort_order, created_at DESC)`;
   const eventCount = await sql`SELECT COUNT(*)::int AS n FROM game_events`;
   if (!eventCount[0]?.n) {
@@ -636,7 +691,7 @@ export async function handlePublicAnnouncements(req, res, ctx) {
   }
   if (method === "GET" && reqPath === "/api/events") {
     const rows = await sql`
-      SELECT id, kind, title, body, icon, starts_at, ends_at, active, sort_order
+      SELECT id, kind, title, body, icon, starts_at, ends_at, active, sort_order, effect, power
       FROM game_events
       WHERE active = TRUE
       ORDER BY sort_order ASC, created_at DESC
@@ -644,6 +699,7 @@ export async function handlePublicAnnouncements(req, res, ctx) {
     const now = Date.now();
     const items = rows.map(publicEvent).filter((row) => eventIsLive(row, now));
     return send(req, res, 200, {
+      now: new Date(now).toISOString(),
       events: items.filter((item) => item.kind === "event"),
       promotions: items.filter((item) => item.kind === "promo"),
     });
@@ -764,11 +820,11 @@ export async function handleAdmin(req, res, ctx) {
 
   if (method === "GET" && rest === "/events") {
     const rows = await sql`
-      SELECT id, kind, title, body, icon, starts_at, ends_at, active, sort_order, created_login, created_at
+      SELECT id, kind, title, body, icon, starts_at, ends_at, active, sort_order, effect, power, created_login, created_at
       FROM game_events
       ORDER BY sort_order ASC, created_at DESC
     `;
-    return send(req, res, 200, { events: rows.map(publicEvent), icons: EVENT_ICON_KEYS });
+    return send(req, res, 200, { events: rows.map(publicEvent), icons: EVENT_ICON_KEYS, effects: EVENT_EFFECTS, presets: EVENT_PRESETS });
   }
 
   if (method === "POST" && rest === "/events") {
@@ -778,14 +834,15 @@ export async function handleAdmin(req, res, ctx) {
     const ev = parsed.event;
     const id = randomUUID();
     await sql`
-      INSERT INTO game_events (id, kind, title, body, icon, starts_at, ends_at, active, sort_order, created_by, created_login)
+      INSERT INTO game_events (id, kind, title, body, icon, starts_at, ends_at, active, sort_order, effect, power, created_by, created_login)
       VALUES (
         ${id}, ${ev.kind}, ${ev.title}, ${ev.body}, ${ev.icon},
-        ${ev.startsAt}, ${ev.endsAt}, ${ev.active}, ${ev.sortOrder},
+        ${ev.startsAt}, ${ev.endsAt}, ${ev.active}, ${ev.sortOrder}, ${ev.effect}, ${ev.power},
         ${admin.userId}, ${admin.login}
       )
     `;
-    await insertAudit(sql, ctx, admin, "event.create", id, { kind: ev.kind, title: ev.title });
+    activeEffectsCache.at = 0;
+    await insertAudit(sql, ctx, admin, "event.create", id, { kind: ev.kind, title: ev.title, effect: ev.effect, power: ev.power });
     return send(req, res, 200, { success: true, id });
   }
 
@@ -807,16 +864,20 @@ export async function handleAdmin(req, res, ctx) {
             ends_at = ${ev.endsAt},
             active = ${ev.active},
             sort_order = ${ev.sortOrder},
+            effect = ${ev.effect},
+            power = ${ev.power},
             updated_at = NOW()
         WHERE id = ${id}
         RETURNING id
       `;
       if (!updated.length) return send(req, res, 404, { error: "Not found" });
-      await insertAudit(sql, ctx, admin, "event.update", id, { kind: ev.kind, title: ev.title, active: ev.active });
+      activeEffectsCache.at = 0;
+      await insertAudit(sql, ctx, admin, "event.update", id, { kind: ev.kind, title: ev.title, active: ev.active, effect: ev.effect, power: ev.power });
       return send(req, res, 200, { success: true, id });
     }
     if (method === "DELETE") {
       const deleted = await sql`DELETE FROM game_events WHERE id = ${id} RETURNING id`;
+      activeEffectsCache.at = 0;
       if (!deleted.length) return send(req, res, 404, { error: "Not found" });
       await insertAudit(sql, ctx, admin, "event.delete", id, {});
       return send(req, res, 200, { success: true });
