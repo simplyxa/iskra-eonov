@@ -4697,6 +4697,13 @@ html.reduce-motion .pf-frame { animation: none !important; }
 .hc-bar.is-rank i { background: linear-gradient(90deg, #2bb6ac, #e0b050); }
 .hero-card + .avatar-pick { margin-top: -0.2rem; }
 .char-id h2 { font-size: 1.15rem; margin: 0; }
+/* чат: приветствия, удаление админом, кнопка онлайна */
+#chat-sheet .m.sys { justify-content: center; flex-wrap: wrap; gap: 6px; padding: 6px 8px; margin: 4px 0; border-radius: 12px; background: linear-gradient(90deg, rgba(95,208,196,.06), rgba(240,197,106,.1), rgba(95,208,196,.06)); border: 1px solid rgba(240,197,106,.25); text-align: center; }
+#chat-sheet .cs-sys { font-size: .8rem; color: #e6d8b0; }
+#chat-sheet .cs-sys b { color: #f0d48a; cursor: pointer; }
+#chat-sheet .cs-wave { padding: 2px 10px; border-radius: 999px; border: 1px solid rgba(95,208,196,.55); background: rgba(95,208,196,.12); color: #8fe8dc; font: inherit; font-size: .74rem; font-weight: 700; }
+#chat-sheet .cs-del { margin-left: 4px; padding: 0 4px; border: 0; background: none; font-size: .78rem; opacity: .75; }
+#cs-online { cursor: pointer; }
 .char-id .char-class { color: var(--accent); font-size: 0.85rem; }
 .char-id .char-level {
   margin-top: 0.08rem;
@@ -23098,6 +23105,45 @@ const Online = {
   }
 };
 
+// ---- Игроки онлайн: список всех, кто в сети ----
+const OnlineList = {
+  async open() {
+    let el = document.getElementById("online-overlay");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "online-overlay";
+      el.className = "rk-overlay sx-overlay";
+      el.hidden = true;
+      el.addEventListener("click", (e) => {
+        if (e.target === el || e.target.closest("[data-x]")) { el.hidden = true; return; }
+        const h = e.target.closest("[data-hero]");
+        if (h) HeroCard.open(h.dataset.hero);
+      });
+      document.body.append(el);
+    }
+    el.style.zIndex = "9600";
+    el.hidden = false;
+    this.paint(null);
+    try {
+      const res = await fetch("/api/online/list", { cache: "no-store" });
+      const body = await res.json().catch(() => null);
+      this.paint(body && body.ok ? body.players : []);
+    } catch { this.paint([]); }
+  },
+  paint(list) {
+    const el = document.getElementById("online-overlay");
+    if (!el) return;
+    const esc = (t) => String(t == null ? "" : t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const rows = list == null ? '<p class="rt-empty">Загрузка…</p>'
+      : list.length ? list.map((h) => Social.heroRow({ ...h, rank: h.pantheon ? h.rank + " · " + h.pantheon : h.rank })).join("")
+      : '<p class="rt-empty">Сейчас никого нет в сети.</p>';
+    el.innerHTML = `<div class="rk-card rt-card sx-card"><button type="button" class="st-x" data-x aria-label="Закрыть">×</button>
+      <div class="rk-head"><span>Сейчас в игре</span><h3>Игроки онлайн${list && list.length ? " · " + list.length : ""}</h3></div>
+      <p class="rt-note">Нажмите на героя, чтобы открыть профиль, добавить в друзья или написать.</p>
+      <div class="rt-list">${rows}</div></div>`;
+  }
+};
+
 const ChatSheet = {
   tab: "world",
   open_: false,
@@ -23118,6 +23164,11 @@ const ChatSheet = {
     el.innerHTML = '<div class="cs-back" data-cs="close"></div><div class="cs-panel" role="dialog" aria-label="Чат"><div class="cs-head"><div class="cs-tabs"><button type="button" data-tab="world">Общий</button><button type="button" data-tab="pantheon">Пантеон</button></div><div class="cs-online" id="cs-online" hidden></div><button type="button" class="cs-close" data-cs="close" aria-label="Закрыть">✕</button></div><div class="cs-list" id="cs-list"></div><div class="cs-msg" id="cs-msg"></div><div class="cs-form"><input type="text" id="cs-text" maxlength="200" placeholder="Сообщение" autocomplete="off"><button type="button" data-cs="send">Отправить</button></div></div>';
     document.body.appendChild(el);
     el.addEventListener("click", (e) => {
+      const del = e.target.closest("[data-del]");
+      if (del) { this.remove(Number(del.dataset.del)); return; }
+      const wave = e.target.closest("[data-wave]");
+      if (wave) { this.greet(wave.dataset.wave); return; }
+      if (e.target.closest("#cs-online")) { OnlineList.open(); return; }
       const hero = e.target.closest("[data-hero]");
       if (hero) { HeroCard.open(hero.dataset.hero); return; }
       const t = e.target.closest("[data-cs],[data-tab],[data-report]");
@@ -23184,8 +23235,13 @@ const ChatSheet = {
     }
     form.style.display = "";
     const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 50 || !box.childElementCount;
+    const admin = !!(typeof Account !== "undefined" && Account.user && Account.user.role === "admin");
+    const delBtn = (c) => admin ? '<button type="button" class="cs-del" data-del="' + c.id + '" title="Удалить сообщение">🗑</button>' : "";
     box.innerHTML = d.msgs.length
-      ? d.msgs.map((c) => '<div class="m' + (c.mine ? " mine" : "") + '">' + (c.hid ? '<button type="button" class="cs-who" data-hero="' + c.hid + '">' + Avatars.html(c.avatar, "", c.frame) + "</button>" : Avatars.html(c.avatar, "", c.frame)) + '<div class="mb">' + (c.hid ? '<b class="cs-name" data-hero="' + c.hid + '">' : "<b>") + this.esc(c.name) + ":</b> " + this.esc(maskMat(c.text)) + (c.mine ? "" : '<button type="button" data-report="' + c.id + '" title="Пожаловаться">⚑</button>') + "</div></div>").join("")
+      ? d.msgs.map((c) => c.kind === "welcome"
+        // приветствие нового героя: системная строка с кнопкой «поприветствовать»
+        ? '<div class="m sys"><span class="cs-sys">✦ В Skyumbra новый герой — ' + (c.hid ? '<b class="cs-name" data-hero="' + c.hid + '">' : "<b>") + this.esc(c.name) + '</b>! Поприветствуем!</span>' + (c.mine ? "" : '<button type="button" class="cs-wave" data-wave="' + this.esc(c.name) + '">👋 Привет</button>') + delBtn(c) + "</div>"
+        : '<div class="m' + (c.mine ? " mine" : "") + '">' + (c.hid ? '<button type="button" class="cs-who" data-hero="' + c.hid + '">' + Avatars.html(c.avatar, "", c.frame) + "</button>" : Avatars.html(c.avatar, "", c.frame)) + '<div class="mb">' + (c.hid ? '<b class="cs-name" data-hero="' + c.hid + '">' : "<b>") + this.esc(c.name) + ":</b> " + this.esc(maskMat(c.text)) + (c.mine ? "" : '<button type="button" data-report="' + c.id + '" title="Пожаловаться">⚑</button>') + delBtn(c) + "</div></div>").join("")
       : '<div class="cs-empty">Пока тихо. Напишите первым.</div>';
     if (atEnd) box.scrollTop = box.scrollHeight;
   },
@@ -23206,10 +23262,13 @@ const ChatSheet = {
     const d = this.data[tab];
     if (reset) { d.msgs = []; d.since = 0; }
     const id = this.pid();
-    const data = await this.api(this.base() + "?playerId=" + encodeURIComponent(id || "") + "&since=" + d.since);
+    const data = await this.api(this.base() + "?playerId=" + encodeURIComponent(id || "") + "&since=" + d.since + "&kinds=1");
     if (tab !== this.tab) return;
     if (data && data.ok && data.messages) {
-      if (reset || !d.msgs.length) d.msgs = data.messages;
+      // сообщения, которые удалил админ или скрыли жалобы
+      const gone = new Set(Array.isArray(data.removed) ? data.removed : []);
+      if (gone.size) d.msgs = d.msgs.filter((c) => !gone.has(c.id));
+      if (reset || !d.msgs.length) d.msgs = data.messages.filter((c) => !gone.has(c.id));
       else {
         const known = new Set(d.msgs.map((c) => c.id));
         data.messages.forEach((c) => { if (!known.has(c.id)) d.msgs.push(c); });
@@ -23232,6 +23291,24 @@ const ChatSheet = {
       if (res.ok) { input.value = ""; this.setMsg(""); await this.pull(false); const box = document.getElementById("cs-list"); if (box) box.scrollTop = box.scrollHeight; }
       else this.setMsg(this.errors[res.error] || "Не получилось отправить.");
     } finally { this._busy = false; }
+  },
+
+  async remove(id) {
+    if (!confirm("Удалить это сообщение у всех?")) return;
+    const res = await this.api(this.tab === "pantheon" ? "/api/pantheon/chat/delete" : "/api/chat/delete", { target: id });
+    if (res.ok) {
+      const d = this.data[this.tab];
+      d.msgs = d.msgs.filter((c) => c.id !== id);
+      this.paint();
+      this.setMsg("Сообщение удалено.");
+    } else this.setMsg(res.error === "forbidden" ? "Удалять может только админ." : "Не получилось удалить.");
+  },
+
+  greet(name) {
+    const input = document.getElementById("cs-text");
+    if (!input) return;
+    input.value = "Добро пожаловать, " + name + "! 👋";
+    this.send();
   },
 
   async report(id) {
