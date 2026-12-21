@@ -8266,6 +8266,13 @@ const Sound = {
     this.save();
     this.syncUI();
   },
+  // звук включён = не «без звука» и музыка играет; при включении возвращаем и музыку
+  toggleSound() {
+    const on = !this.muted && this.musicOn;
+    if (on) { this.setMuted(true); return; }
+    this.musicOn = true;
+    this.setMuted(false);
+  },
   setMusic(on) {
     this.musicOn = !!on;
     this.save();
@@ -8873,7 +8880,8 @@ const Sound = {
       musicBtn.setAttribute("aria-pressed", this.musicOn && !this.muted ? "true" : "false");
     }
     const muteBtn = document.getElementById("btn-mute");
-    if (muteBtn) { muteBtn.textContent = this.muted ? "Вкл." : "Выкл."; muteBtn.setAttribute("aria-pressed", this.muted ? "true" : "false"); }
+    const silent = this.muted || !this.musicOn;
+    if (muteBtn) { muteBtn.textContent = silent ? "Вкл." : "Выкл."; muteBtn.setAttribute("aria-pressed", silent ? "true" : "false"); }
     const sfx = document.getElementById("set-sfx");
     const mus = document.getElementById("set-music");
     const speed = document.getElementById("set-text-speed");
@@ -26772,16 +26780,15 @@ const UI = {
       if (ChatSheet.isOpen()) ChatSheet.close();
       this.switchView(btn.dataset.view);
     });
-    document.getElementById("btn-music")?.addEventListener("click", () => {
-      Sound.setMusic(!Sound.musicOn);
-    });
+    // кнопка в шапке и «Без звука» в настройках — один переключатель звука
+    document.getElementById("btn-music")?.addEventListener("click", () => Sound.toggleSound());
     document.getElementById("btn-settings")?.addEventListener("click", () => {
       Sound.syncUI();
       this.syncGenderSettings();
       this.openModal("settings");
     });
     document.getElementById("btn-etherit-plus")?.addEventListener("click", () => this.openModal("shop"));
-    document.getElementById("btn-mute")?.addEventListener("click", () => Sound.setMuted(!Sound.muted));
+    document.getElementById("btn-mute")?.addEventListener("click", () => Sound.toggleSound());
     document.getElementById("btn-test-sound")?.addEventListener("click", () => Sound.test());
     document.getElementById("set-sfx")?.addEventListener("input", (e) => Sound.setSfxVolume(Number(e.target.value) / 100));
     document.getElementById("set-music")?.addEventListener("input", (e) => Sound.setMusicVolume(Number(e.target.value) / 100));
