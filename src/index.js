@@ -993,7 +993,7 @@ const server = http.createServer(async (req, res) => {
       let admin = null;
       try { admin = ck && sql ? await getSessionUser(sql, ck[1]) : null; } catch { admin = null; }
       if (!admin || admin.role !== "admin" || admin.bannedAt) {
-        res.writeHead(302, { Location: "/game", "Cache-Control": "no-store" });
+        res.writeHead(302, { Location: "/game?nobeta=1", "Cache-Control": "no-store" });
         return res.end();
       }
       try {
