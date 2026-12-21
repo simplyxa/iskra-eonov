@@ -6823,7 +6823,7 @@ html.reduce-motion .cs-on-dot::after { animation: none; opacity: 0; }
 
   <div id="modal-soon" class="modal-overlay" hidden>
     <div class="modal-card" role="dialog" aria-labelledby="soon-title">
-      <span class="soon-badge">Скоро</span>
+      <span class="soon-badge" id="soon-badge">Скоро</span>
       <h2 id="soon-title">Скоро</h2>
       <p id="soon-text"></p>
       <div class="modal-actions">
@@ -22007,7 +22007,8 @@ const Board = {
       return;
     }
     const extra = [item.fx, item.left ? item.left.replace(/^ещё/, "Осталось") : ""].filter(Boolean).join(". ");
-    if (typeof UI !== "undefined") UI.showSoon(item.title, (item.body || "") + (extra ? " " + extra + "." : ""));
+    const badge = item.kind === "promo" ? "Акция" : "Идёт сейчас";
+    if (typeof UI !== "undefined") UI.showSoon(item.title, (item.body || "") + (extra ? " " + extra + "." : ""), badge);
   }
 };
 
@@ -29603,9 +29604,12 @@ const UI = {
     setTimeout(() => { if (!sheet.classList.contains("open")) sheet.hidden = true; }, 260);
   },
 
-  showSoon(title, text) {
+  showSoon(title, text, badge) {
     const t = document.getElementById("soon-title");
     const p = document.getElementById("soon-text");
+    // метка над заголовком: «Скоро» по умолчанию, для событий и акций — своя
+    const b = document.getElementById("soon-badge");
+    if (b) { b.textContent = badge || "Скоро"; b.hidden = badge === ""; }
     if (t) t.textContent = title || "Скоро";
     if (p) p.textContent = text || "";
     this.openModal("soon");
