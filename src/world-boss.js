@@ -421,7 +421,8 @@ export async function recordHit(store, { playerId, name, damage, level, now, bon
   if (usedToday >= WORLD_BOSS.attemptsPerDay) {
     return { ok: false, status: 409, error: "no_attempts", view: await getWorldBoss(store, { playerId, now: t }) };
   }
-  const bonus = Math.max(0, Math.min(50, Number(bonusPct) || 0));
+  // Пантеон (до 50%) + событие «Ярость Титанов» (до 100%)
+  const bonus = Math.max(0, Math.min(150, Number(bonusPct) || 0));
   const boosted = Math.round(capped.damage * (1 + bonus / 100));
   const dealt = Math.min(boosted, state.hp);
   if (dealt < 1) return { ok: false, status: 409, error: "boss_unavailable" };

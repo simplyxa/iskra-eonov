@@ -183,6 +183,9 @@
           <option value="dimmed">Уже ударили</option>
         </select>
       </div>
+      <h2 class="section-title">Быстрый запуск события</h2>
+      <p class="summary">Нажмите на готовое событие — форма заполнится. Выберите длительность и нажмите «Создать». Эффект начинает действовать у игроков в течение 5 минут.</p>
+      <div id="ev-presets" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;"></div>
       <h2 class="section-title">Событие или акция на главной</h2>
       <form id="event-form" class="stack">
         <input type="hidden" id="ev-id" />
@@ -196,10 +199,23 @@
           <label>Иконка
             <select id="ev-icon"></select>
           </label>
+          <label>Эффект в игре
+            <select id="ev-effect"></select>
+          </label>
+          <label>Сила, %<input id="ev-power" type="number" min="10" max="300" step="5" value="100" /></label>
           <label class="wide">Название<input id="ev-title" maxlength="80" required /></label>
           <label class="wide">Текст<textarea id="ev-body" maxlength="400" placeholder="Короткое описание"></textarea></label>
           <label>Начало<input id="ev-start" type="datetime-local" /></label>
           <label>Конец<input id="ev-end" type="datetime-local" /></label>
+          <div class="wide" id="ev-durations" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+            <span class="summary" style="margin:0;">С этой минуты на:</span>
+            <button type="button" class="quiet" data-hours="1">1 ч</button>
+            <button type="button" class="quiet" data-hours="2">2 ч</button>
+            <button type="button" class="quiet" data-hours="6">6 ч</button>
+            <button type="button" class="quiet" data-hours="24">24 ч</button>
+            <button type="button" class="quiet" data-hours="48">48 ч</button>
+            <button type="button" class="quiet" data-hours="168">Неделю</button>
+          </div>
           <label>Порядок<input id="ev-sort" type="number" min="-999" max="999" value="0" /></label>
           <label style="display:flex;align-items:center;gap:8px;margin-top:22px;">
             <input id="ev-active" type="checkbox" checked /> Активно
@@ -602,6 +618,8 @@
       document.getElementById("ev-end").value = "";
       document.getElementById("ev-sort").value = "0";
       document.getElementById("ev-active").checked = true;
+      document.getElementById("ev-effect").value = "none";
+      syncEffect();
       document.getElementById("ev-submit").textContent = "Создать";
       fillIcons(document.getElementById("ev-kind").value === "promo" ? "ui_promo" : "ui_event");
     }
@@ -615,13 +633,68 @@
       document.getElementById("ev-end").value = toLocalInput(item.endsAt);
       document.getElementById("ev-sort").value = String(item.sortOrder || 0);
       document.getElementById("ev-active").checked = item.active !== false;
+      document.getElementById("ev-effect").value = item.effect || "none";
+      syncEffect(item.power);
       document.getElementById("ev-submit").textContent = "Сохранить";
       fillIcons(item.icon);
+    }
+
+    // эффекты и готовые события приходят с сервера
+    function fillEffects(effects) {
+      const sel = document.getElementById("ev-effect");
+      const cur = sel.value || "none";
+      sel.innerHTML = "";
+      Object.entries(effects || { none: { name: "Без эффекта" } }).forEach(([id, fx]) => {
+        const o = document.createElement("option");
+        o.value = id;
+        o.textContent = fx.name;
+        sel.append(o);
+      });
+      sel.value = effects && effects[cur] ? cur : "none";
+    }
+    function syncEffect(power) {
+      const fx = (state.effects || {})[document.getElementById("ev-effect").value];
+      const inp = document.getElementById("ev-power");
+      const fixed = !fx || fx.max === fx.min;
+      inp.disabled = fixed;
+      if (fx) { inp.min = fx.min; inp.max = fx.max; }
+      inp.value = power != null && power !== 0 ? power : (fx ? fx.def : 0);
+      if (document.getElementById("ev-effect").value !== "none") document.getElementById("ev-kind").value = "event";
+    }
+    function setDuration(hours) {
+      const now = new Date();
+      document.getElementById("ev-start").value = toLocalInput(now.toISOString());
+      document.getElementById("ev-end").value = toLocalInput(new Date(now.getTime() + hours * 3600000).toISOString());
+    }
+    function fillPresets(presets) {
+      const box = document.getElementById("ev-presets");
+      box.innerHTML = "";
+      (presets || []).forEach((p) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "quiet";
+        b.textContent = p.title + " · " + ((state.effects || {})[p.effect] ? (p.effect === "gift" ? "×2" : "+" + p.power + "%") : "");
+        b.addEventListener("click", () => {
+          resetEventForm();
+          document.getElementById("ev-kind").value = "event";
+          document.getElementById("ev-title").value = p.title;
+          document.getElementById("ev-body").value = p.body;
+          fillIcons(p.icon);
+          document.getElementById("ev-effect").value = p.effect;
+          syncEffect(p.power);
+          setDuration(p.hours);
+          document.getElementById("ev-title").scrollIntoView({ behavior: "smooth", block: "center" });
+          toast("Заполнено: проверьте время и нажмите «Создать»");
+        });
+        box.append(b);
+      });
     }
 
     async function loadEvents() {
       const data = await api("/api/admin/events");
       state.eventIcons = data.icons || state.eventIcons;
+      if (data.effects) { state.effects = data.effects; fillEffects(data.effects); if (!document.getElementById("ev-id").value) syncEffect(); }
+      if (data.presets) fillPresets(data.presets);
       if (!document.getElementById("ev-id").value) fillIcons(document.getElementById("ev-icon").value);
       const list = document.getElementById("events-list");
       list.innerHTML = "";
@@ -637,8 +710,13 @@
         const sub = document.createElement("div");
         sub.className = "sub";
         const kind = item.kind === "promo" ? "акция" : "событие";
-        const vis = item.active ? "активно" : "скрыто";
-        sub.textContent = kind + " · " + vis + " · " + (item.icon || "") + " · " + fmtTime(item.createdAt);
+        const now = Date.now();
+        const st = item.startsAt ? Date.parse(item.startsAt) : 0;
+        const en = item.endsAt ? Date.parse(item.endsAt) : 0;
+        const vis = !item.active ? "скрыто" : (st && st > now ? "ждёт начала" : (en && en < now ? "закончилось" : "идёт сейчас"));
+        const fx = item.effect && item.effect !== "none" ? " · " + (((state.effects || {})[item.effect] || {}).name || item.effect) + (item.effect === "gift" ? "" : " +" + item.power + "%") : "";
+        const when = (item.startsAt ? fmtTime(item.startsAt) : "сразу") + " → " + (item.endsAt ? fmtTime(item.endsAt) : "без конца");
+        sub.textContent = kind + " · " + vis + fx + " · " + when;
         const body = document.createElement("div");
         body.className = "sub";
         body.textContent = item.body || "";
@@ -788,6 +866,11 @@
       }
     });
     document.getElementById("ev-reset").addEventListener("click", resetEventForm);
+    document.getElementById("ev-effect").addEventListener("change", () => syncEffect());
+    document.getElementById("ev-durations").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-hours]");
+      if (b) setDuration(Number(b.dataset.hours));
+    });
     document.getElementById("event-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const id = document.getElementById("ev-id").value;
@@ -796,13 +879,18 @@
         title: document.getElementById("ev-title").value,
         body: document.getElementById("ev-body").value,
         icon: document.getElementById("ev-icon").value,
-        startsAt: document.getElementById("ev-start").value || null,
-        endsAt: document.getElementById("ev-end").value || null,
+        // время из поля — местное время админа; на сервер отправляем с часовым поясом
+        startsAt: document.getElementById("ev-start").value ? new Date(document.getElementById("ev-start").value).toISOString() : null,
+        endsAt: document.getElementById("ev-end").value ? new Date(document.getElementById("ev-end").value).toISOString() : null,
+        effect: document.getElementById("ev-effect").value || "none",
+        power: Number(document.getElementById("ev-power").value || 0),
         sortOrder: Number(document.getElementById("ev-sort").value || 0),
         active: document.getElementById("ev-active").checked,
       };
-      if (id) await api("/api/admin/events/" + id, { method: "POST", body: JSON.stringify(payload) });
-      else await api("/api/admin/events", { method: "POST", body: JSON.stringify(payload) });
+      try {
+        if (id) await api("/api/admin/events/" + id, { method: "POST", body: JSON.stringify(payload) });
+        else await api("/api/admin/events", { method: "POST", body: JSON.stringify(payload) });
+      } catch (err) { fail(err); return; }
       toast(id ? "Событие обновлено" : "Событие создано");
       resetEventForm();
       loadEvents().catch(fail);
