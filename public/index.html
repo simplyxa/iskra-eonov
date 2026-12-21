@@ -7689,6 +7689,7 @@ const Account = {
     if (body.session) localStorage.setItem(SESSION_KEY, body.session);
     this.user = { login: body.login, userId: body.userId, playerId: body.playerId || null, role: body.role === "admin" ? "admin" : "player" };
     this.heroes = Array.isArray(body.heroes) ? body.heroes : [];
+    this.betaCookie(this.user.role === "admin");
     if (Number.isFinite(body.maxHeroes)) this.maxHeroes = body.maxHeroes;
     this.syncUI();
     if (!opts || !opts.silent) {
@@ -7808,10 +7809,20 @@ const Account = {
       if (API_BASE) await fetch(API_BASE + "/api/auth/logout", { method: "POST", headers: cloudHeaders(false) });
     } catch { /* offline */ }
     localStorage.removeItem(SESSION_KEY);
+    this.betaCookie(false);
     this.user = null;
     this.heroes = [];
     this.syncUI();
     if (typeof UI !== "undefined") UI.addLog("Вы вышли из аккаунта. Прогресс на этом устройстве сохранён.");
+  },
+
+  // Пропуск в бету (/beta): сервер проверит по нему, что заходит админ. Только для пути /beta.
+  betaCookie(on) {
+    try {
+      const sec = location.protocol === "https:" ? "; Secure" : "";
+      const tok = on ? localStorage.getItem(SESSION_KEY) : "";
+      document.cookie = "sk_beta=" + (tok || "") + "; Path=/beta; SameSite=Lax" + sec + (tok ? "; Max-Age=2592000" : "; Max-Age=0");
+    } catch { /* */ }
   }
 };
 
