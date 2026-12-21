@@ -4659,44 +4659,6 @@ html.reduce-motion .pf-frame { animation: none !important; }
 @keyframes boss-cta-glow { 50% { box-shadow: 0 0 12px rgba(240,197,106,.55), inset 0 0 8px rgba(240,197,106,.2); } }
 .boss-panel.is-dim .boss-panel-ico, .boss-panel.is-locked .boss-panel-ico { filter: grayscale(.6) brightness(.7); }
 .boss-panel.is-locked .boss-panel-cta { opacity: .85; }
-/* боевой пропуск */
-.bp-card { max-width: 460px; display: flex; flex-direction: column; max-height: min(88vh, 780px); }
-.bp-head { margin: -.2rem 0 .5rem; text-align: center; }
-.bp-kick { font-size: .66rem; letter-spacing: .16em; text-transform: uppercase; color: #6fc7bb; }
-.bp-head h3 { margin: .15rem 0 .45rem; font-size: 1.2rem; color: #f0d48a; }
-.bp-lvl { display: flex; align-items: center; gap: 8px; }
-.bp-badge { width: 38px; height: 38px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-weight: 800; font-size: 1rem; color: #1a1205; background: radial-gradient(circle at 35% 30%, #ffe3a0, #c9932f); box-shadow: 0 0 0 2px #0b1214, 0 0 12px rgba(240,197,106,.45); }
-.bp-badge.end { width: 30px; height: 30px; font-size: .8rem; color: #9fb0b2; background: #172022; box-shadow: 0 0 0 1px rgba(255,255,255,.12); }
-.bp-xp { flex: 1; display: grid; gap: 3px; }
-.bp-xpbar { height: 10px; border-radius: 5px; background: rgba(255,255,255,.07); overflow: hidden; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
-.bp-xpbar i { display: block; height: 100%; border-radius: 5px; background: linear-gradient(90deg, #3fb3a6, #f0c56a); }
-.bp-xp span { font-size: .7rem; color: #9fb0b2; }
-.bp-body { flex: 1; min-height: 0; overflow-y: auto; margin: 0 -.3rem; padding: 0 .3rem .3rem; }
-.bp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.bp-cell { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 18px 4px 6px; border-radius: 12px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.025); color: inherit; font: inherit; opacity: .55; }
-.bp-cell img { width: 40px; height: 40px; object-fit: contain; }
-.bp-cell .bp-lv { position: absolute; top: 4px; left: 6px; font-size: .64rem; font-weight: 800; color: #8b9799; }
-.bp-cell .bp-nm { font-size: .62rem; line-height: 1.2; color: #c9d2d4; text-align: center; min-height: 2.4em; }
-.bp-cell.big { border-color: rgba(181,124,255,.45); background: radial-gradient(circle at 50% 30%, rgba(181,124,255,.14), rgba(255,255,255,.02)); }
-.bp-cell.next { opacity: .85; border-style: dashed; border-color: rgba(240,197,106,.5); }
-.bp-cell.ready { opacity: 1; border-color: #f0c56a; background: radial-gradient(circle at 50% 30%, rgba(240,197,106,.2), rgba(255,255,255,.02)); box-shadow: 0 0 12px rgba(240,197,106,.3); animation: bp-pulse 1.8s ease-in-out infinite; }
-.bp-cell.got { opacity: .75; }
-.bp-cell.got img { filter: grayscale(.5) brightness(.75); }
-@keyframes bp-pulse { 50% { box-shadow: 0 0 20px rgba(240,197,106,.55); } }
-.bp-mark { font-size: .6rem; font-weight: 800; color: #6fe0a4; }
-.bp-mark.take { padding: 1px 7px; border-radius: 999px; color: #1a1205; background: #f0c56a; }
-.bp-all { display: block; width: 100%; margin-bottom: 8px; padding: .55rem; border-radius: 12px; border: 1px solid #f0c56a; background: linear-gradient(160deg, rgba(240,197,106,.25), rgba(240,197,106,.07)); color: #ffe3a0; font: inherit; font-weight: 800; }
-.bp-q { display: flex; align-items: center; gap: 8px; padding: .55rem .6rem; margin-bottom: 5px; border-radius: 12px; border: 1px solid rgba(255,255,255,.07); background: rgba(255,255,255,.025); }
-.bp-q.ready { border-color: rgba(240,197,106,.6); background: rgba(240,197,106,.07); }
-.bp-q.got { opacity: .55; }
-.bp-qt { flex: 1; min-width: 0; display: grid; gap: 3px; }
-.bp-qt b { font-size: .8rem; color: #e3e9ea; font-weight: 600; }
-.bp-qbar { height: 5px; border-radius: 3px; background: rgba(255,255,255,.07); overflow: hidden; }
-.bp-qbar i { display: block; height: 100%; background: #5fd0c4; border-radius: 3px; }
-.bp-qn { font-size: .64rem; color: #7d898b; }
-.bp-pts { font-size: .74rem; font-weight: 800; color: #c9a464; }
-.bp-take { padding: .35rem .7rem; border-radius: 999px; border: 0; background: linear-gradient(160deg, #f0c56a, #b98a3a); color: #1a1205; font: inherit; font-size: .78rem; font-weight: 800; animation: bp-pulse 1.8s ease-in-out infinite; }
-.bp-got { font-size: .9rem; color: #6fe0a4; }
 .rk-overlay { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: center; justify-content: center; padding: 14px; background: rgba(0,0,0,.72); backdrop-filter: blur(3px); }
 .rk-overlay[hidden] { display: none; }
 .rk-card { position: relative; width: 100%; max-width: 420px; max-height: 88vh; overflow-y: auto; padding: 1rem; border-radius: 20px; border: 1px solid rgba(201,164,100,.4); background: radial-gradient(120% 45% at 50% 0%, rgba(240,197,106,.16), transparent 70%), linear-gradient(180deg, #14191b, #0c1012); box-shadow: 0 18px 50px rgba(0,0,0,.6); }
@@ -16426,7 +16388,6 @@ const Dailies = {
 
   note(type, payload) {
     if (!GameState.player) return;
-    if (typeof Pass !== "undefined") Pass.note(type, (payload && payload.n) || 1);
     this.ensure();
     const data = GameState.dailies;
     if (!data || !data.tasks) return;
@@ -16512,7 +16473,6 @@ const Dailies = {
     const task = (data.tasks || []).find((t) => t.id === id);
     if (!task || !task.done || task.claimed) return null;
     task.claimed = true;
-    if (typeof Pass !== "undefined") Pass.note("contract", 1);
     const rewards = (task.rewards || []).map((r) => ({ ...r }));
     applyRewardList(rewards);
     let streakRewards = null;
@@ -17563,11 +17523,7 @@ const Gift = {
 
   // что именно лежит в ячейке дня: для показа и выдачи
   preview(i) {
-    return this.previewOf(GIFT_DAYS[i], i);
-  },
-
-  // ячейка награды в формате GIFT_DAYS → что именно получит игрок (общая для Дара и боевого пропуска)
-  previewOf(d, i) {
+    const d = GIFT_DAYS[i];
     const z = this.zone();
     const cls = currentClassId();
     if (!d) return null;
@@ -17614,19 +17570,6 @@ const Gift = {
     const out = [];
     // событие «Двойной Дар»: всё вдвое, снаряжения — две вещи
     const times = typeof Board !== "undefined" && Board.pct("gift") > 0 ? 2 : 1;
-    out.push(...this.give(pv, times));
-    if (typeof Pass !== "undefined") Pass.note("gift", 1);
-    if (i >= 29) { f.giftDay = 0; f.giftCycle = (f.giftCycle || 0) + 1; }
-    else f.giftDay = i + 1;
-    Game.save();
-    if (typeof HomeScene !== "undefined") HomeScene.syncReward();
-    return { day: i + 1, rewards: out };
-  },
-
-  // выдать награду (pv из previewOf); times — сколько раз
-  give(pv, times) {
-    const out = [];
-    times = times || 1;
     const amount = pv.amount * times;
     if (pv.kind === "gold") { GameState.gold = (GameState.gold || 0) + amount; out.push({ kind: "gold", amount }); }
     else if (pv.kind === "etherit") { GameState.etherit = (GameState.etherit || 0) + amount; out.push({ kind: "etherit", amount }); }
@@ -17643,262 +17586,11 @@ const Gift = {
         out.push({ kind: "item", id, amount: 1 });
       }
     }
-    return out;
-  }
-};
-
-// ---- Боевой пропуск: сезон задаёт админ, очки — за задания пропуска, награды — 30 уровней ----
-const PASS_LEVELS = 30;
-const PASS_LEVEL_PTS = 150;
-// награды бесплатной дорожки (формат как у Дара Искры); каждые 5 уровней — особая
-const PASS_REWARDS = [
-  { kind: "gold", k: 2 }, { kind: "item", id: "health_potion", n: 3 }, { kind: "res", n: 8 }, { kind: "gem", grade: 1, n: 3 }, { kind: "etherit", n: 15 },
-  { kind: "gold", k: 3 }, { kind: "item", id: "res_scrap_ether", n: 10 }, { kind: "mat", n: 2 }, { kind: "item", id: "minor_divine_shard", n: 2 }, { kind: "gear", rarity: "rare" },
-  { kind: "gold", k: 4 }, { kind: "res", n: 15 }, { kind: "gem", grade: 2, n: 1 }, { kind: "item", id: "master_seal", n: 1 }, { kind: "etherit", n: 25 },
-  { kind: "gold", k: 5 }, { kind: "item", id: "summon_shard_radiant", n: 1 }, { kind: "mat", n: 4 }, { kind: "item", id: "res_scrap_ether", n: 20 }, { kind: "gear", rarity: "epic" },
-  { kind: "gold", k: 6 }, { kind: "res", n: 25 }, { kind: "gem", grade: 2, n: 2 }, { kind: "item", id: "summon_shard_divine", n: 1 }, { kind: "etherit", n: 40 },
-  { kind: "gold", k: 8 }, { kind: "mat", n: 6 }, { kind: "item", id: "summon_shard_divine", n: 2 }, { kind: "gear", rarity: "legendary" }, { kind: "weapon", rarity: "legendary", later: "legendary" }
-];
-// задания пропуска: type — то же событие, что у поручений (Dailies.note), плюс gift, contract, boss_hit
-const PASS_DAILY = [
-  { id: "d_waves", type: "hunt_waves", goal: 15, pts: 40, text: "Пройдите {n} волн охоты" },
-  { id: "d_kills", type: "hunt_kills", goal: 40, pts: 40, text: "Победите {n} врагов на охоте" },
-  { id: "d_elite", type: "hunt_elite", goal: 3, pts: 50, text: "Победите {n} элитных врагов или мини-боссов" },
-  { id: "d_enh", type: "enhance", goal: 3, pts: 40, text: "Улучшите снаряжение {n} раза" },
-  { id: "d_gift", type: "gift", goal: 1, pts: 30, text: "Заберите Дар Искры" },
-  { id: "d_contract", type: "contract", goal: 2, pts: 40, text: "Выполните {n} поручения" },
-  { id: "d_dungeon", type: "dungeon_floor", goal: 1, pts: 50, text: "Пройдите этаж подземелья", minLevel: 3 },
-  { id: "d_boss", type: "boss_hit", goal: 1, pts: 50, text: "Ударьте Мирового босса", minLevel: 10 },
-  { id: "d_craft", type: "craft", goal: 1, pts: 35, text: "Выкуйте вещь в кузнице" }
-];
-const PASS_WEEKLY = [
-  { id: "w_waves", type: "hunt_waves", goal: 120, pts: 150, text: "Пройдите {n} волн охоты" },
-  { id: "w_kills", type: "hunt_kills", goal: 300, pts: 150, text: "Победите {n} врагов на охоте" },
-  { id: "w_elite", type: "hunt_elite", goal: 20, pts: 150, text: "Победите {n} элитных врагов или мини-боссов" },
-  { id: "w_contract", type: "contract", goal: 12, pts: 150, text: "Выполните {n} поручений" },
-  { id: "w_gift", type: "gift", goal: 5, pts: 120, text: "Заберите Дар Искры {n} раз" },
-  { id: "w_enh", type: "enhance", goal: 15, pts: 120, text: "Улучшите снаряжение {n} раз" },
-  { id: "w_dungeon", type: "dungeon_floor", goal: 7, pts: 150, text: "Пройдите {n} этажей подземелий", minLevel: 3 },
-  { id: "w_boss", type: "boss_hit", goal: 5, pts: 200, text: "Ударьте Мирового босса {n} раз", minLevel: 10 }
-];
-
-const Pass = {
-  season() { return (typeof Board !== "undefined" && Board.season) || null; },
-  active() {
-    const s = this.season();
-    if (!s) return false;
-    const now = Date.now() + ((typeof Board !== "undefined" && Board.skew) || 0);
-    return Date.parse(s.startsAt) <= now && Date.parse(s.endsAt) > now;
-  },
-  // понедельник текущей недели — ключ недельных заданий
-  weekKey() {
-    const d = new Date();
-    const day = (d.getDay() + 6) % 7;
-    d.setDate(d.getDate() - day);
-    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-  },
-  // состояние в сохранении; новый сезон — всё с нуля
-  state() {
-    if (!GameState.flags) GameState.flags = {};
-    const s = this.season();
-    let st = GameState.flags.pass;
-    if (!st || typeof st !== "object" || (s && st.season !== s.id)) {
-      st = GameState.flags.pass = { season: s ? s.id : null, pts: 0, claimed: [], daily: null, weekly: null };
-    }
-    if (!Array.isArray(st.claimed)) st.claimed = [];
-    st.pts = Math.max(0, Math.trunc(Number(st.pts) || 0));
-    return st;
-  },
-  level() { return Math.min(PASS_LEVELS, Math.floor(this.state().pts / PASS_LEVEL_PTS)); },
-  // задания на день/неделю: выбор зависит от даты, чтобы не менялся при перезагрузке
-  roll(pool, count, key) {
-    const lvl = (GameState.player && GameState.player.level) || 1;
-    const ok = pool.filter((q) => !q.minLevel || lvl >= q.minLevel);
-    let h = 0;
-    for (const c of key + (GameState.playerId || "")) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-    const list = ok.slice();
-    for (let i = list.length - 1; i > 0; i--) { h = (h * 1103515245 + 12345) >>> 0; const j = h % (i + 1); [list[i], list[j]] = [list[j], list[i]]; }
-    return list.slice(0, count).map((q) => ({ id: q.id, prog: 0, done: false, claimed: false }));
-  },
-  quests() {
-    const st = this.state();
-    const day = localDayKey();
-    const week = this.weekKey();
-    if (!st.daily || st.daily.key !== day) st.daily = { key: day, list: this.roll(PASS_DAILY, 3, "d" + day) };
-    if (!st.weekly || st.weekly.key !== week) st.weekly = { key: week, list: this.roll(PASS_WEEKLY, 3, "w" + week) };
-    return st;
-  },
-  def(q) { return PASS_DAILY.find((x) => x.id === q.id) || PASS_WEEKLY.find((x) => x.id === q.id) || null; },
-  // общий вход для прогресса: вызывается из Dailies.note и отдельных мест (дар, поручение, босс)
-  note(type, n) {
-    if (!this.active() || !GameState.player) return;
-    const st = this.quests();
-    let changed = false;
-    [st.daily.list, st.weekly.list].forEach((list) => list.forEach((q) => {
-      const d = this.def(q);
-      if (!d || q.done || d.type !== type) return;
-      q.prog = Math.min(d.goal, (q.prog || 0) + Math.max(1, Number(n) || 1));
-      if (q.prog >= d.goal) q.done = true;
-      changed = true;
-    }));
-    if (changed) {
-      if (typeof Game !== "undefined") Game.save();
-      if (typeof Board !== "undefined" && Board.render) Board.render();
-      if (this.isOpen()) this.paint();
-    }
-  },
-  claimQuest(id) {
-    const st = this.quests();
-    const q = st.daily.list.concat(st.weekly.list).find((x) => x.id === id);
-    const d = q && this.def(q);
-    if (!q || !d || !q.done || q.claimed) return 0;
-    q.claimed = true;
-    const before = this.level();
-    st.pts += d.pts;
+    if (i >= 29) { f.giftDay = 0; f.giftCycle = (f.giftCycle || 0) + 1; }
+    else f.giftDay = i + 1;
     Game.save();
-    this.flash = "+" + d.pts + " очков" + (this.level() > before ? " · новый уровень пропуска!" : "");
-    return d.pts;
-  },
-  reward(i) { return Gift.previewOf(PASS_REWARDS[i], i); },
-  canClaim(i) { const st = this.state(); return i < this.level() && !st.claimed.includes(i); },
-  readyCount() {
-    if (!this.active()) return 0;
-    const st = this.quests();
-    let n = 0;
-    for (let i = 0; i < this.level(); i++) if (!st.claimed.includes(i)) n++;
-    st.daily.list.concat(st.weekly.list).forEach((q) => { if (q.done && !q.claimed) n++; });
-    return n;
-  },
-  claimLevel(i) {
-    if (!this.canClaim(i)) return null;
-    const pv = this.reward(i);
-    if (!pv) return null;
-    const out = Gift.give(pv, 1);
-    this.state().claimed.push(i);
-    Game.save();
-    if (typeof UI !== "undefined" && UI.renderAll) UI.renderAll();
-    this.flash = "Награда уровня " + (i + 1) + ": " + pv.name + (pv.amount > 1 ? " ×" + pv.amount : "");
-    return out;
-  },
-  daysLeft() {
-    const s = this.season();
-    if (!s) return 0;
-    const ms = Date.parse(s.endsAt) - (Date.now() + ((typeof Board !== "undefined" && Board.skew) || 0));
-    return Math.max(0, ms);
-  },
-  leftText() {
-    const ms = this.daysLeft();
-    const d = Math.floor(ms / 86400000);
-    if (d >= 1) return "ещё " + d + " дн.";
-    const h = Math.max(1, Math.ceil(ms / 3600000));
-    return "ещё " + h + " ч";
-  },
-  untilText(kind) {
-    const now = new Date();
-    const end = new Date(now);
-    if (kind === "day") end.setHours(24, 0, 0, 0);
-    else { end.setHours(24, 0, 0, 0); end.setDate(end.getDate() + ((7 - ((now.getDay() + 6) % 7)) - 1)); }
-    const m = Math.max(1, Math.round((end - now) / 60000));
-    if (m < 60) return m + " мин";
-    const h = Math.floor(m / 60);
-    if (h < 48) return h + " ч";
-    return Math.floor(h / 24) + " дн";
-  },
-
-  // ---- окно ----
-  tab: "rewards",
-  isOpen() { const el = document.getElementById("pass-overlay"); return !!(el && !el.hidden); },
-  open(tab) {
-    if (!this.active()) {
-      if (typeof UI !== "undefined") UI.showSoon("Боевой пропуск", "Сейчас сезона нет. Новый сезон откроется совсем скоро — следите за новостями.", "");
-      return;
-    }
-    this.tab = tab || (this.readyCount() && this.quests().daily.list.concat(this.quests().weekly.list).some((q) => q.done && !q.claimed) ? "quests" : "rewards");
-    this.flash = "";
-    let el = document.getElementById("pass-overlay");
-    if (!el) {
-      el = document.createElement("div");
-      el.id = "pass-overlay";
-      el.className = "rk-overlay";
-      el.hidden = true;
-      el.addEventListener("click", (e) => this.click(e));
-      document.body.append(el);
-    }
-    el.hidden = false;
-    this.paint(true);
-  },
-  close() { const el = document.getElementById("pass-overlay"); if (el) el.hidden = true; if (typeof Board !== "undefined") Board.render(); },
-  click(e) {
-    const el = document.getElementById("pass-overlay");
-    if (e.target === el || e.target.closest("[data-x]")) { this.close(); return; }
-    const t = e.target.closest("[data-ptab]");
-    if (t) { this.tab = t.dataset.ptab; this.flash = ""; this.paint(true); return; }
-    const c = e.target.closest("[data-pclaim]");
-    if (c) { this.claimLevel(Number(c.dataset.pclaim)); this.paint(false); return; }
-    const all = e.target.closest("[data-pall]");
-    if (all) {
-      const st = this.state();
-      let n = 0;
-      for (let i = 0; i < this.level(); i++) if (!st.claimed.includes(i)) { this.claimLevel(i); n++; }
-      this.flash = n ? "Забрано наград: " + n : "";
-      this.paint(false);
-      return;
-    }
-    const q = e.target.closest("[data-pquest]");
-    if (q) { this.claimQuest(q.dataset.pquest); this.paint(false); }
-  },
-  paint(scrollToCurrent) {
-    const el = document.getElementById("pass-overlay");
-    if (!el) return;
-    const s = this.season();
-    const st = this.quests();
-    const lvl = this.level();
-    const pts = st.pts;
-    const max = lvl >= PASS_LEVELS;
-    const inLvl = max ? PASS_LEVEL_PTS : pts - lvl * PASS_LEVEL_PTS;
-    const esc = (t) => String(t == null ? "" : t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    const qDone = st.daily.list.concat(st.weekly.list).filter((q) => q.done && !q.claimed).length;
-    let rCount = 0;
-    for (let i = 0; i < lvl; i++) if (!st.claimed.includes(i)) rCount++;
-    let body = "";
-    if (this.tab === "quests") {
-      const row = (q) => {
-        const d = this.def(q);
-        if (!d) return "";
-        const pct = Math.round(((q.prog || 0) / d.goal) * 100);
-        const act = q.claimed ? '<span class="bp-got">✓</span>'
-          : q.done ? `<button type="button" class="bp-take" data-pquest="${q.id}">+${d.pts}</button>`
-          : `<span class="bp-pts">+${d.pts}</span>`;
-        return `<div class="bp-q${q.done && !q.claimed ? " ready" : ""}${q.claimed ? " got" : ""}"><div class="bp-qt"><b>${esc(d.text.replace("{n}", d.goal))}</b>
-          <span class="bp-qbar"><i style="width:${pct}%"></i></span><span class="bp-qn">${Math.min(q.prog || 0, d.goal)} / ${d.goal}</span></div>${act}</div>`;
-      };
-      body = `<div class="rt-sep">Задания дня · обновятся через ${this.untilText("day")}</div>${st.daily.list.map(row).join("")}
-        <div class="rt-sep">Задания недели · обновятся через ${this.untilText("week")}</div>${st.weekly.list.map(row).join("")}`;
-    } else {
-      const cells = PASS_REWARDS.map((_, i) => {
-        const pv = this.reward(i);
-        if (!pv) return "";
-        const got = st.claimed.includes(i);
-        const open = i < lvl;
-        const big = (i + 1) % 5 === 0;
-        const cls = "bp-cell" + (got ? " got" : open ? " ready" : "") + (big ? " big" : "") + (i === lvl ? " next" : "");
-        return `<button type="button" class="${cls}" ${open && !got ? `data-pclaim="${i}"` : "disabled"}>
-          <span class="bp-lv">${i + 1}</span><img alt="" src="${pv.icon}"><span class="bp-nm">${esc(pv.name)}${pv.amount > 1 ? " ×" + pv.amount : ""}</span>
-          ${got ? '<span class="bp-mark">✓</span>' : open ? '<span class="bp-mark take">Забрать</span>' : ""}</button>`;
-      }).join("");
-      body = (rCount > 1 ? `<button type="button" class="bp-all" data-pall>Забрать всё (${rCount})</button>` : "") + `<div class="bp-grid">${cells}</div>`;
-    }
-    el.innerHTML = `<div class="rk-card rt-card bp-card"><button type="button" class="st-x" data-x aria-label="Закрыть">×</button>
-      <div class="bp-head"><span class="bp-kick">Боевой пропуск · ${esc(this.leftText())}</span><h3>${esc(s ? s.name : "")}</h3>
-        <div class="bp-lvl"><span class="bp-badge">${lvl}</span><div class="bp-xp"><div class="bp-xpbar"><i style="width:${Math.round((inLvl / PASS_LEVEL_PTS) * 100)}%"></i></div>
-        <span>${max ? "Пропуск пройден!" : inLvl + " / " + PASS_LEVEL_PTS + " до " + (lvl + 1) + " уровня"}</span></div><span class="bp-badge end">${PASS_LEVELS}</span></div></div>
-      <div class="rt-tabs"><button type="button" class="${this.tab === "rewards" ? "active" : ""}" data-ptab="rewards">Награды${rCount ? " · " + rCount : ""}</button><button type="button" class="${this.tab === "quests" ? "active" : ""}" data-ptab="quests">Задания${qDone ? " · " + qDone : ""}</button></div>
-      ${this.flash ? `<p class="sx-msg">${esc(this.flash)}</p>` : ""}
-      <div class="bp-body">${body}</div></div>`;
-    if (scrollToCurrent && this.tab === "rewards") {
-      const next = el.querySelector(".bp-cell.ready, .bp-cell.next");
-      if (next) next.scrollIntoView({ block: "center" });
-    }
+    if (typeof HomeScene !== "undefined") HomeScene.syncReward();
+    return { day: i + 1, rewards: out };
   }
 };
 
@@ -21458,7 +21150,6 @@ const Game = {
   },
 
   markWorldBossHit() {
-    if (typeof Pass !== "undefined") Pass.note("boss_hit", 1);
     if (!GameState.flags) GameState.flags = {};
     GameState.flags.worldBossHitOn = localDayKey();
     this.save();
@@ -22255,7 +21946,6 @@ const Board = {
       this.promotions = Array.isArray(body.promotions) ? body.promotions : [];
       const srv = body.now ? Date.parse(body.now) : 0;
       this.skew = srv ? srv - Date.now() : 0;
-      this.season = body.season || null;
     } catch {
       if (!this.events.length) {
         this.events = [{
@@ -22290,17 +21980,7 @@ const Board = {
       icon: "ui_daily",
       action: "daily",
       ready: !!(Game.dailyReady && Game.dailyReady())
-    }].concat(typeof Pass !== "undefined" && Pass.active() ? [{
-      id: "pass",
-      kind: "promo",
-      title: "Боевой пропуск",
-      body: "",
-      icon: "ui_pass",
-      action: "pass",
-      fx: "Уровень " + Pass.level() + " из " + PASS_LEVELS,
-      left: Pass.leftText(),
-      ready: Pass.readyCount() > 0
-    }] : []).concat(this.promotions || []);
+    }].concat(this.promotions || []);
     this.fill("promos-list", promos, "Акций пока нет");
     this._dailyReady = !!(Game.dailyReady && Game.dailyReady());
     document.getElementById("panel-promos")?.classList.toggle("has-ready", promos.some(x => x.ready));
@@ -22353,7 +22033,6 @@ const Board = {
   },
   open(item) {
     if (!item) return;
-    if (item.action === "pass") { Pass.open(); return; }
     if (item.action === "daily" || item.id === "daily") {
       if (typeof UI !== "undefined") UI.openDaily();
       return;
@@ -23965,8 +23644,7 @@ const SceneMenus = {
         { id: "rest", icon: "ui_rest", name: "Отдых", desc: "Очаг, комната, ночлег и кухня." },
         { id: "rumors", icon: "ui_rumors", name: "Слухи", desc: "Бармен, контракты, вести площади и торговец." },
         { id: "contracts", icon: "ui_contracts", name: "Ежедневные поручения", desc: "Контракты дня и серия наград." },
-        { id: "ratings", icon: "ui_ratings", name: "Рейтинги", desc: "Сильнейшие герои и Пантеоны." },
-        { id: "pass", icon: "ui_pass", name: "Боевой пропуск", desc: "Задания сезона и 30 уровней наград." }
+        { id: "ratings", icon: "ui_ratings", name: "Рейтинги", desc: "Сильнейшие герои и Пантеоны." }
       ]
     },
     market: {
@@ -24047,7 +23725,6 @@ const SceneMenus = {
   itemAlert(id) {
     if (!GameState.player) return null;
     try {
-      if (id === "pass" && typeof Pass !== "undefined" && Pass.readyCount() > 0) return "Можно забрать: " + Pass.readyCount();
       if (id === "forge" && typeof Forge !== "undefined" && Forge.jobReady()) return "Вещь выкована: заберите её";
       if (id === "jeweler" && typeof Jeweler !== "undefined" && Jeweler.jobReady()) return "Работа готова: заберите её";
       if (id === "alchemy" && typeof Alchemy !== "undefined" && Alchemy.jobReady()) return "Варка готова: заберите её";
@@ -24181,7 +23858,6 @@ const SceneMenus = {
       return;
     }
     if (item.id === "mail") { Mail.open(); return; }
-    if (item.id === "pass") { Pass.open(); return; }
     if (item.id === "friends") { Friends.open(); return; }
     if (item.id === "rest") {
       if (typeof UI !== "undefined") UI.switchView("rest");
