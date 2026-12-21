@@ -24120,9 +24120,10 @@ const HomeScene = {
       const file = seasonal || generic;
       return file ? Object.assign({}, spec, { file }) : null;
     });
-    // Необязательные варианты неба под время суток: home_layer_sky_<сезон>_<фаза>.webp
+    // Необязательные варианты неба под время суток: home_layer_sky_<сезон>_<фаза>.webp или home_layer_sky_<фаза>.webp
     const phases = ["dawn", "day", "sunset", "night"];
     const probeVar = (ph) => tryLoad("home_layer_sky_" + season + "_" + ph + ".webp")
+      .then((file) => file || tryLoad("home_layer_sky_" + ph + ".webp"))
       .then((file) => (file ? { phase: ph, file } : null));
     Promise.all([Promise.all(HOME_LAYERS.map(probe)), Promise.all(phases.map(probeVar))]).then(([found, vars]) => {
       if (token !== this._layerToken) return;
@@ -25066,7 +25067,7 @@ const HomeScene = {
   // ---- «Затмение»: живая сцена поверх цельного фона (координаты в пикселях картины 1080×1920) ----
   ECL: {
     W: 1080, H: 1920, posY: 0.55,
-    sun: { x: 670, y: 515, r: 118 },
+    sun: { x: 670, y: 525, r: 116 },
     falls: [
       { x: 205, y0: 965, y1: 1200, w: 54 }, { x: 268, y0: 990, y1: 1175, w: 14 },
       { x: 893, y0: 1012, y1: 1205, w: 46 }, { x: 822, y0: 1085, y1: 1200, w: 14 }, { x: 902, y0: 800, y1: 930, w: 12 }
@@ -25165,7 +25166,9 @@ const HomeScene = {
     }
 
     // корона затмения: дышит и медленно вращает лучи
-    const glow = this.eclMix(weights, "glow");
+    // на нарисованных картинах фаз корона уже есть — свечение поверх мягче
+    const painted = this.skyVarEls && this.skyVarEls.length ? 0.6 : 1;
+    const glow = this.eclMix(weights, "glow") * painted;
     const sx = X(E.sun.x), sy = Y(E.sun.y), sr = E.sun.r * s;
     const breathe = 0.82 + 0.18 * Math.sin(t * 0.9) + 0.05 * Math.sin(t * 3.1);
     let g = ctx.createRadialGradient(sx, sy, sr * 0.92, sx, sy, sr * 2.6);
@@ -25205,7 +25208,7 @@ const HomeScene = {
     }
 
     // лучи света вниз от затмения (сильнее на закате)
-    const rays = this.eclMix(weights, "rays");
+    const rays = this.eclMix(weights, "rays") * painted;
     if (rays > 0.02) {
       [[-0.55, 0.55], [-0.15, 0.8], [0.35, 0.6], [0.75, 0.45], [1.1, 0.35]].forEach(([ang, k], i) => {
         const a = Math.PI / 2 + ang * 0.75 + Math.sin(t * 0.18 + i) * 0.05;
