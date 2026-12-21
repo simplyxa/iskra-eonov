@@ -1,5 +1,5 @@
 import { resolveAvatar } from "./avatars.js";
-import { handleWorldChat, initWorldChatTables, createSqlStore as createChatStore } from "./world-chat.js";
+import { handleWorldChat, initWorldChatTables, createSqlStore as createChatStore, welcomeHero } from "./world-chat.js";
 import { handleOnline, initOnlineTables, createSqlStore as createOnlineStore } from "./online.js";
 import { handleNews, initNewsTables, pushNews, createSqlStore as createNewsStore } from "./news.js";
 import { handleRaid, initRaidTables, createSqlStore as createRaidStore } from "./raid.js";
@@ -693,8 +693,8 @@ const server = http.createServer(async (req, res) => {
       });
     }
 
-    if (reqPath === "/api/online") {
-      return handleOnline(req, res, { method, send, url, isUuid, store: onlineStore });
+    if (reqPath === "/api/online" || reqPath === "/api/online/list") {
+      return handleOnline(req, res, { method, reqPath, send, url, isUuid, store: onlineStore });
     }
 
     if (reqPath === "/api/chat" || reqPath.startsWith("/api/chat/")) {
@@ -838,6 +838,8 @@ const server = http.createServer(async (req, res) => {
           VALUES (${id}, ${name}, ${classId}, ${data}, ${updatedAt}, ${hashToken(token)}, ${userId}, ${avatar}, NOW())
           ON CONFLICT (id) DO NOTHING
         `;
+        // новый герой: приветствие в общем чате (не ждём, ошибки не мешают сохранению)
+        welcomeHero(createChatStore(sql), { playerId: id, name }).catch(() => {});
         return send(req, res, 200, { success: true, playerId: id, updatedAt, token, avatar });
       }
       const row = existing[0];

@@ -1,7 +1,7 @@
 // Кто сейчас в игре: клиент раз в минуту отмечается, онлайн = отметка за последние 3 минуты.
 import { rowAvatar, playerAvatar, rowFrame, playerFrame } from "./avatars.js";
 
-export const ONLINE = { windowMs: 3 * 60_000, faces: 5 };
+export const ONLINE = { windowMs: 3 * 60_000, faces: 5, listMax: 300 };
 
 export function createMemoryStore(seed) {
   const seen = new Map();
@@ -46,6 +46,18 @@ export function createSqlStore(sql) {
         WHERE o.seen_at >= ${since} AND p.banned_at IS NULL ORDER BY o.seen_at DESC LIMIT ${ONLINE.faces}`;
       return { count: Number(c[0] && c[0].n) || 0, faces: r.map((x) => ({ name: x.name, avatar: rowAvatar(x), frame: rowFrame(x) })) };
     },
+    // все, кто в сети: для страницы «Игроки онлайн»
+    async list(now) {
+      const since = new Date(now.getTime() - ONLINE.windowMs).toISOString();
+      const r = await sql`SELECT p.hero_no, p.name, p.class_id, p.data->'player'->>'level' AS level, p.data->'player'->>'rank' AS rank,
+          p.avatar AS av, p.class_id AS av_class, p.data->'player'->>'gender' AS av_gender, p.data->'player'->>'frame' AS av_frame,
+          g.name AS pantheon
+        FROM player_online o JOIN players p ON p.id = o.player_id
+        LEFT JOIN pantheon_members m ON m.player_id = p.id LEFT JOIN pantheons g ON g.id = m.pantheon_id
+        WHERE o.seen_at >= ${since} AND p.banned_at IS NULL
+        ORDER BY (p.data->'player'->>'level')::int DESC NULLS LAST, o.seen_at DESC LIMIT ${ONLINE.listMax}`;
+      return r.map((x) => ({ hid: x.hero_no != null ? Number(x.hero_no) : null, name: x.name, classId: x.class_id, level: Number(x.level) || 1, rank: x.rank || "Искра", pantheon: x.pantheon || null, online: true, avatar: rowAvatar(x), frame: rowFrame(x) }));
+    },
   };
 }
 
@@ -55,6 +67,14 @@ export async function handleOnline(req, res, ctx) {
   if (method !== "GET") return send(req, res, 405, { error: "Method not allowed" });
   const now = ctx.now || new Date();
   const q = url && url.searchParams ? url.searchParams.get("playerId") : null;
+  if (ctx.reqPath === "/api/online/list") {
+    try {
+      const players = store.list ? await store.list(now) : [];
+      return send(req, res, 200, { ok: true, players });
+    } catch (e) {
+      return send(req, res, 200, { ok: false, players: [] });
+    }
+  }
   try {
     if (isUuid && isUuid(q)) await store.touch(q, now);
     const s = await store.stats(now);
