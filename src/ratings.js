@@ -5,7 +5,7 @@ import { levelFromXp } from "./pantheon.js";
 export const RATINGS = { top: 50, cacheMs: 60_000 };
 
 // «Мощь» — те же веса, что у оценки предметов в игре (Hunt.score)
-const num = (k) => `COALESCE(NULLIF(p.data->'player'->>'${k}', '')::numeric, 0)`;
+const num = (k) => `(CASE WHEN jsonb_typeof(p.data->'player'->'${k}') = 'number' THEN (p.data->'player'->>'${k}')::numeric ELSE 0 END)`;
 const MIGHT = `(${num("power")} * 3 + ${num("vitality")} * 2 + ${num("maxHealth")} * 0.12 + ${num("accuracy")} * 2 + ${num("speed")} * 2.5 + ${num("will")} * 1.5 + ${num("crit")} * 40)`;
 export const HERO_KINDS = {
   might: { title: "Мощь", expr: MIGHT },

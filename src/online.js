@@ -55,7 +55,7 @@ export function createSqlStore(sql) {
         FROM player_online o JOIN players p ON p.id = o.player_id
         LEFT JOIN pantheon_members m ON m.player_id = p.id LEFT JOIN pantheons g ON g.id = m.pantheon_id
         WHERE o.seen_at >= ${since} AND p.banned_at IS NULL
-        ORDER BY (p.data->'player'->>'level')::int DESC NULLS LAST, o.seen_at DESC LIMIT ${ONLINE.listMax}`;
+        ORDER BY (CASE WHEN jsonb_typeof(p.data->'player'->'level') = 'number' THEN (p.data->'player'->>'level')::numeric ELSE 1 END) DESC, o.seen_at DESC LIMIT ${ONLINE.listMax}`;
       return r.map((x) => ({ hid: x.hero_no != null ? Number(x.hero_no) : null, name: x.name, classId: x.class_id, level: Number(x.level) || 1, rank: x.rank || "Искра", pantheon: x.pantheon || null, online: true, avatar: rowAvatar(x), frame: rowFrame(x) }));
     },
   };

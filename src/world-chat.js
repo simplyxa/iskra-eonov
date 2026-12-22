@@ -1,3 +1,4 @@
+import { resolveHero } from "./identity.js";
 import { rowAvatar, playerAvatar, rowFrame, playerFrame } from "./avatars.js";
 // Общий чат мира. Хранилище: createMemoryStore() для тестов, createSqlStore(sql) для сервера.
 import { cleanText, chatText } from "./pantheon.js";
@@ -141,14 +142,7 @@ export async function welcomeHero(store, { playerId, name }) {
 export async function handleWorldChat(req, res, ctx) {
   const { method, reqPath, url, send, readBody, bearerToken, sql, isUuid, getSessionUser, playerIdForUser, clientIp, allowWrite } = ctx;
   const store = ctx.store || (sql ? createSqlStore(sql) : createMemoryStore());
-  const resolveId = async (candidate) => {
-    let id = isUuid && isUuid(candidate) ? candidate : null;
-    if (!id && getSessionUser && sql) {
-      const session = await getSessionUser(sql, bearerToken(req));
-      if (session) id = await playerIdForUser(sql, session.userId);
-    }
-    return id;
-  };
+  const resolveId = async (candidate) => (await resolveHero(ctx, req, candidate)).id;
   const reply = (r) => send(req, res, r.ok ? 200 : (r.status || 400), r);
   const route = reqPath.replace(/\/+$/, "");
   if (method === "GET" && route === "/api/chat") {

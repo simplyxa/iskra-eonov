@@ -1,3 +1,5 @@
+import { resolveHero } from "./identity.js";
+import { withLock } from "./lock.js";
 import { markRemoved, removedList, isAdminRequest } from "./chat-moderation.js";
 import { rowAvatar, playerAvatar, rowFrame, playerFrame } from "./avatars.js";
 // Пантеоны — гильдии бессмертных.
@@ -880,15 +882,8 @@ export async function handlePantheon(req, res, ctx) {
   const route = reqPath.replace(/\/+$/, "");
   const now = new Date();
   const resolveId = async (candidate) => {
-    let id = isUuid && isUuid(candidate) ? candidate : null;
-    if (getSessionUser && sql) {
-      const session = await getSessionUser(sql, bearerToken(req));
-      if (session) {
-        if (!id) id = await playerIdForUser(sql, session.userId);
-        id = await settleAccount(store, id);
-      }
-    }
-    return id;
+    const hero = await resolveHero(ctx, req, candidate);
+    return hero.viaSession ? settleAccount(store, hero.id) : hero.id;
   };
   const reply = (result) => send(req, res, result.ok ? 200 : (result.status || 400), result);
 
@@ -904,6 +899,13 @@ export async function handlePantheon(req, res, ctx) {
   if (allowWrite && !allowWrite(clientIp(req))) return send(req, res, 429, { error: "Too many requests" });
   const body = (await readBody(req)) || {};
   const playerId = await resolveId(body.playerId);
+  // действия одного героя и одного Пантеона идут по очереди: казну и подарки нельзя взять дважды
+  const mine = playerId ? await store.memberOf(playerId) : null;
+  const house = mine ? mine.pantheonId : (Number(body.pantheonId) || 0);
+  return withLock("hero:" + playerId, () => withLock("pantheon:" + house, () => runPantheonAction(route, { req, ctx, store, body, playerId, now, reply, send, res })));
+}
+
+async function runPantheonAction(route, { req, ctx, store, body, playerId, now, reply, send, res }) {
   switch (route) {
     case "/api/pantheon/create": return reply(await createPantheon(store, { ...body, playerId, now }));
     case "/api/pantheon/join": return reply(await joinPantheon(store, { playerId, pantheonId: body.pantheonId, now }));

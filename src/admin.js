@@ -1,3 +1,4 @@
+import { forgetHero } from "./hero-cleanup.js";
 import { listFlags, clearFlags } from "./anticheat.js";
 import { listReports, clearReports } from "./client-errors.js";
 import { randomUUID } from "crypto";
@@ -668,10 +669,10 @@ async function dashboard(sql) {
     SELECT
       p.id, p.name, p.class_id, p.data, p.updated_at, p.user_id, p.banned_at,
       u.login, u.role, u.banned_at AS user_banned_at,
-      COALESCE((p.data->'player'->>'level')::int, 1) AS level
+      (CASE WHEN jsonb_typeof(p.data->'player'->'level') = 'number' THEN (p.data->'player'->>'level')::numeric ELSE 1 END)::float8 AS level
     FROM players p
     LEFT JOIN users u ON u.id = p.user_id
-    ORDER BY COALESCE((p.data->'player'->>'level')::int, 1) DESC, p.updated_at DESC
+    ORDER BY (CASE WHEN jsonb_typeof(p.data->'player'->'level') = 'number' THEN (p.data->'player'->>'level')::numeric ELSE 1 END) DESC, p.updated_at DESC
     LIMIT 10
   `;
   const row = stats[0] || {};
@@ -1094,6 +1095,7 @@ export async function handleAdmin(req, res, ctx) {
     if (!row) return send(req, res, 400, { error: "У этого аккаунта ещё нет героя" });
     const snapshot = publicPlayer(row);
     await sql`DELETE FROM players WHERE id = ${row.id}`;
+    await forgetHero(sql, row.id).catch((e) => console.error("forget hero", e));
     await insertAudit(sql, ctx, admin, "player.delete", row.id, {
       name: snapshot.name,
       login: snapshot.login,
