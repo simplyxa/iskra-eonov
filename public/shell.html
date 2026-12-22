@@ -32,7 +32,11 @@
         var p = new URLSearchParams(location.search);
         p.set("embed", "1");
         if (reload) p.set("_r", Date.now().toString(36));
-        return "/game?" + p.toString();
+        // бета (?beta=1) остаётся бетой и после обновления; куда игрок перешёл внутри, там и остаёмся
+        var beta = p.get("beta") === "1";
+        if (reload) { try { beta = frame.contentWindow.location.pathname.indexOf("/beta") === 0; } catch (e) {} }
+        p.delete("beta");
+        return (beta ? "/beta?" : "/game?") + p.toString();
       }
 
       function insets() {

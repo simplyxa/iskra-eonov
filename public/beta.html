@@ -21,6 +21,8 @@
         if (app && window.parent === window) {
           var q = new URLSearchParams(location.search);
           q.delete("embed"); q.delete("_r");
+          // оболочка должна открыть именно бету, а не обычную игру
+          if (location.pathname.indexOf("/beta") === 0) q.set("beta", "1");
           var s = q.toString();
           location.replace("/" + (s ? "?" + s : "") + location.hash);
         }
