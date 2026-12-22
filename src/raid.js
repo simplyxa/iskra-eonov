@@ -1,3 +1,4 @@
+import { etherMove } from "./ether.js";
 import { resolveHero } from "./identity.js";
 import { withLock } from "./lock.js";
 // Рейд Пантеона: один босс (Кронос) с пятью сложностями.
@@ -440,7 +441,9 @@ export async function handleRaid(req, res, ctx) {
       }
       return reply(r);
     }
-    return reply(await withLock("raidclaim:" + playerId, () => claimRewards(store, { playerId, member, level, now })));
+    const r = await withLock("raidclaim:" + playerId, () => claimRewards(store, { playerId, member, level, now }));
+    if (r.ok) await etherMove(sql, playerId, "raid:" + now.getTime(), "raid", r.reward.etherit);
+    return reply(r);
   }
   return send(req, res, 404, { error: "Not found" });
 }

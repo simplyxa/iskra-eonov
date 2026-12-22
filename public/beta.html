@@ -13263,7 +13263,7 @@ const Forge = {
     const a = FORGE_ALLOYS[alloyId];
     Object.entries(a.needs).forEach(([id, n]) => this.take(id, n));
     GameState.gold -= FORGE_ALLOY_COST.gold;
-    GameState.etherit = Math.max(0, (GameState.etherit || 0) - FORGE_ALLOY_COST.etherit);
+    Ether.spend(FORGE_ALLOY_COST.etherit, "alloy");
     Game.addItem(alloyId, 1);
     const note = this.gainXp(FORGE_XP.alloy);
     Game.save();
@@ -13375,7 +13375,7 @@ const Forge = {
     if (!chk.ok) return { success: false, message: chk.message };
     const { cost } = chk;
     GameState.gold -= cost.gold;
-    if (cost.etherit) GameState.etherit = Math.max(0, (GameState.etherit || 0) - cost.etherit);
+    if (cost.etherit) Ether.spend(cost.etherit, "craft");
     if (cost.resId) {
       GameState.inventory[cost.resId] -= cost.resN;
       if (GameState.inventory[cost.resId] <= 0) delete GameState.inventory[cost.resId];
@@ -13451,7 +13451,7 @@ const Forge = {
       return { ok: false, message: "Не хватает эфирита (" + cost.etherit + ")" };
     }
     GameState.gold -= cost.gold;
-    if (cost.etherit) GameState.etherit = Math.max(0, (GameState.etherit || 0) - cost.etherit);
+    if (cost.etherit) Ether.spend(cost.etherit, "enhance");
     return { ok: true };
   },
 
@@ -16224,6 +16224,38 @@ function formatRemain(ms) {
   return "меньше минуты";
 }
 
+// Эфирит хранит сервер. Игра сразу меняет число на экране и записывает операцию;
+// операции уходят вместе с сохранением, в ответ приходит настоящий остаток.
+// Награды мирового босса, рейда и арены сервер начисляет сам, для них операция не нужна.
+const Ether = {
+  ops() {
+    if (!Array.isArray(GameState.etherOps)) GameState.etherOps = [];
+    return GameState.etherOps;
+  },
+  // начисление: id одинаков при повторе, поэтому дважды не зачислится
+  note(id, n) {
+    const amount = Math.round(Number(n) || 0);
+    if (amount > 0 && !this.ops().some((o) => o.i === id)) this.ops().push({ i: id, n: amount });
+  },
+  spend(n, why) {
+    const amount = Math.round(Number(n) || 0);
+    if (!(amount > 0)) return;
+    GameState.etherit = Math.max(0, (GameState.etherit || 0) - amount);
+    const rnd = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    this.ops().push({ i: "s:" + why + ":" + rnd, n: -amount });
+  },
+  // ответ сервера на сохранение
+  settle(res) {
+    if (!res || !Number.isFinite(Number(res.balance))) return;
+    const ack = new Set(res.ack || []);
+    GameState.etherOps = this.ops().filter((o) => !ack.has(o.i));
+    const next = Math.max(0, Number(res.balance) + GameState.etherOps.reduce((s, o) => s + o.n, 0));
+    const changed = next !== GameState.etherit;
+    GameState.etherit = next;
+    if (changed && typeof UI !== "undefined" && UI.renderPlayerPanel && !(typeof Combat !== "undefined" && Combat.isActive)) UI.renderPlayerPanel();
+  }
+};
+
 function applyRewardList(list) {
   const items = Array.isArray(list) ? list : [];
   items.forEach((it) => {
@@ -16546,6 +16578,8 @@ const Dailies = {
     if (typeof Pass !== "undefined") Pass.note("contract", 1);
     const rewards = (task.rewards || []).map((r) => ({ ...r }));
     applyRewardList(rewards);
+    const etherOf = (list) => list.reduce((s, r) => s + (r.kind === "etherit" ? Number(r.amount) || 0 : 0), 0);
+    Ether.note("daily:" + data.day + ":" + task.id, etherOf(rewards));
     let streakRewards = null;
     if ((data.tasks || []).every((t) => t.claimed) && !data.streakClaimed) {
       data.allDone = true;
@@ -16553,6 +16587,7 @@ const Dailies = {
       data.streak = Math.min(14, (data.streak || 0) + 1);
       streakRewards = this.streakBonus(data.streak);
       applyRewardList(streakRewards);
+      Ether.note("streak:" + data.day, etherOf(streakRewards));
     }
     if (typeof Game !== "undefined") Game.save();
     if (typeof Board !== "undefined" && Board.render) Board.render();
@@ -17646,6 +17681,7 @@ const Gift = {
     // событие «Двойной Дар»: всё вдвое, снаряжения — две вещи
     const times = typeof Board !== "undefined" && Board.pct("gift") > 0 ? 2 : 1;
     out.push(...this.give(pv, times));
+    if (pv.kind === "etherit") Ether.note("gift:" + (f.giftCycle || 0) + ":" + i, pv.amount * times);
     if (typeof Pass !== "undefined") Pass.note("gift", 1);
     if (i >= 29) { f.giftDay = 0; f.giftCycle = (f.giftCycle || 0) + 1; }
     else f.giftDay = i + 1;
@@ -17806,6 +17842,7 @@ const Pass = {
     if (!pv) return null;
     const out = Gift.give(pv, 1);
     this.state().claimed.push(i);
+    if (pv.kind === "etherit") Ether.note("pass:" + this.season().id + ":" + i, pv.amount);
     Game.save();
     if (typeof UI !== "undefined" && UI.renderAll) UI.renderAll();
     this.flash = "Награда уровня " + (i + 1) + ": " + pv.name + (pv.amount > 1 ? " ×" + pv.amount : "");
@@ -18065,7 +18102,7 @@ const Rest = {
     if (!free && !paid) return { success: false, message: "Бесплатный ночлег уже был сегодня." };
     if (!free && (GameState.etherit || 0) < REST_LODGING_ETHERIT) return { success: false, message: "Не хватает эфирита: нужно " + REST_LODGING_ETHERIT + "." };
     if (free) this.st().lodgingDay = localDayKey();
-    else GameState.etherit -= REST_LODGING_ETHERIT;
+    else Ether.spend(REST_LODGING_ETHERIT, "lodging");
     GameState.stamina = Math.min(max, cur + REST_LODGING_STAMINA);
     Game.save();
     if (Hunt.syncHud) Hunt.syncHud();
@@ -18548,7 +18585,7 @@ const Rumors = {
       if (rarity === "legendary") this.postNews("legendary_drop", Game.itemDef(id).name);
     }
     if (price.gold) GameState.gold -= price.gold;
-    if (price.etherit) GameState.etherit -= price.etherit;
+    if (price.etherit) Ether.spend(price.etherit, "merchant");
     const m = this.st().merchant;
     if (m.key !== v.key) { m.key = v.key; m.bought = {}; }
     m.bought = m.bought || {};
@@ -18736,7 +18773,7 @@ const Jeweler = {
     if (!chk.ok) return { success: false, message: chk.message };
     this.take(gemId(type, grade), 3);
     GameState.gold -= chk.gold;
-    if (chk.ether) GameState.etherit -= chk.ether;
+    if (chk.ether) Ether.spend(chk.ether, "gemcut");
     const now = Date.now();
     this.state().job = { kind: "cut", type, grade: grade + 1, start: now, end: now + chk.sec * 1000 };
     Game.save();
@@ -18938,7 +18975,7 @@ const Jeweler = {
     if (!chk.ok) return { success: false, message: chk.message };
     const c = chk.cost;
     GameState.gold -= c.gold;
-    if (c.ether) GameState.etherit -= c.ether;
+    if (c.ether) Ether.spend(c.ether, "drill");
     if (c.matId) this.take(c.matId, c.matN);
     const now = Date.now();
     this.state().job = { kind: "drill", tier, start: now, end: now + c.sec * 1000 };
@@ -19081,7 +19118,7 @@ const PlusTransfer = {
     const chk = this.canExtract(itemId, seal);
     if (!chk.ok) return { success: false, message: chk.message };
     GameState.gold -= chk.cost.gold;
-    if (chk.cost.etherit) GameState.etherit -= chk.cost.etherit;
+    if (chk.cost.etherit) Ether.spend(chk.cost.etherit, "extract");
     if (seal) Forge.take("master_seal", 1);
     chk.rec.p = 0;
     Game.addItem(essId(chk.rarity, chk.n), 1);
@@ -20623,6 +20660,7 @@ const Game = {
     GameState.flags = { defeated: {}, sock5: 1 };
     GameState.gameStarted = true;
     GameState.etherit = 0;
+    GameState.etherOps = [];
     GameState.playTimeMs = 0;
     GameState.startedAt = new Date().toISOString();
     GameState.levelUpPending = null;
@@ -21109,7 +21147,7 @@ const Game = {
       player.experience += questXp(rw.experience);
       player.rankProgress = (player.rankProgress || 0) + (rw.rankProgress || 0);
       if (rw.gold) GameState.gold = (GameState.gold || 0) + rw.gold;
-      if (rw.etherit) GameState.etherit = (GameState.etherit || 0) + rw.etherit;
+      if (rw.etherit) { GameState.etherit = (GameState.etherit || 0) + rw.etherit; Ether.note("quest:" + id, rw.etherit); }
       if (rw.item) this.addItem(rw.item, 1);
       if (quest.flag) GameState.flags[quest.flag] = true;
       if (typeof UI !== "undefined") {
@@ -21574,6 +21612,8 @@ const Game = {
       gameStarted: GameState.gameStarted,
       playerId: GameState.playerId || null,
       etherit: GameState.etherit,
+      etherV: 1,
+      etherOps: Ether.ops(),
       gold: GameState.gold,
       playTimeMs: GameState.playTimeMs,
       startedAt: GameState.startedAt,
@@ -21607,6 +21647,9 @@ const Game = {
 
   applySaveData(data, playerId, updatedAt) {
     setTimeout(() => this.migrateDefaultNick(), 1500);
+    // номер героя — первым: новые поручения дня сохраняются уже во время загрузки,
+    // и без номера сервер завёл бы копию героя
+    GameState.playerId = playerId || data.playerId || localStorage.getItem(PLAYER_ID_KEY) || null;
     GameState.player = data.player;
     GameState.currentLocation = data.currentLocation;
     GameState.quests = data.quests || {};
@@ -21616,6 +21659,7 @@ const Game = {
     if (GameState.flags.foughtThug) GameState.flags.defeated.street_thug = true;
     GameState.gameStarted = data.gameStarted !== false;
     GameState.etherit = data.etherit;
+    GameState.etherOps = Array.isArray(data.etherOps) ? data.etherOps : [];
     GameState.gold = data.gold;
     GameState.playTimeMs = data.playTimeMs;
     GameState.startedAt = data.startedAt || null;
@@ -21635,7 +21679,6 @@ const Game = {
     GameState.dungeons = data.dungeons && typeof data.dungeons === "object" ? data.dungeons : {};
     this.ensureMeta();
     this.ensureStory();
-    GameState.playerId = playerId || data.playerId || localStorage.getItem(PLAYER_ID_KEY) || null;
     const stamp = data.updatedAt || updatedAt || null;
     this.stampSave(stamp || undefined);
     if (stamp) {
@@ -21698,6 +21741,7 @@ const Game = {
     const data = JSON.parse(raw);
     data.playerId = GameState.playerId || data.playerId || null;
     const sentAt = data.updatedAt;
+    const sentHero = GameState.player;
     const res = await fetch(API_BASE + "/api/save", {
       method: "POST",
       headers: cloudHeaders(true),
@@ -21718,7 +21762,7 @@ const Game = {
       showNotice(body.message || "Достигнут лимит героев на аккаунте");
       return;
     }
-    if (body && body.token) localStorage.setItem(TOKEN_KEY, body.token);
+    if (body && body.token && GameState.player === sentHero) localStorage.setItem(TOKEN_KEY, body.token);
     if (res.status === 409 && body && body.data) {
       const remoteTs = Date.parse(body.updatedAt || body.data.updatedAt || 0);
       const localTs = Date.parse((JSON.parse(localStorage.getItem(SAVE_KEY) || "{}")).updatedAt || 0);
@@ -21731,9 +21775,11 @@ const Game = {
       this._dirty = false;
       return;
     }
-    if (body && body.playerId) {
+    if (body && body.playerId && GameState.player === sentHero) {
       GameState.playerId = body.playerId;
+      Ether.settle(body.ether);
       const current = JSON.parse(localStorage.getItem(SAVE_KEY) || "{}");
+      if (body.ether) { current.etherit = GameState.etherit; current.etherOps = Ether.ops(); }
       current.playerId = body.playerId;
       if (!current.updatedAt || Date.parse(current.updatedAt) === Date.parse(sentAt)) {
         current.updatedAt = body.updatedAt || sentAt;
@@ -21843,6 +21889,7 @@ const Game = {
     GameState.playerId = null;
     GameState.gameStarted = false;
     GameState.etherit = 0;
+    GameState.etherOps = [];
     GameState.playTimeMs = 0;
     GameState.startedAt = null;
     GameState.levelUpPending = null;
@@ -23129,7 +23176,7 @@ const Pantheon = {
   roles: { leader: "Основатель", elder: "Старейшина", member: "" },
   errors: {
     need_player: "Сначала сохраните героя в облаке.", unknown_player: "Героя ещё нет на сервере. Дождитесь сохранения.",
-    already_member: "Вы уже состоите в Пантеоне.", name_taken: "Такое название уже занято.",
+    no_ether: "Не хватает эфирита.", already_member: "Вы уже состоите в Пантеоне.", name_taken: "Такое название уже занято.",
     bad_name_length: "Название: от 3 до 20 символов.", bad_name_chars: "В названии только буквы, цифры, пробел и дефис.",
     bad_name_words: "Такое название нельзя.", bad_description: "Такое описание нельзя.", cooldown: "После выхода нужно подождать 12 часов.",
     full: "В Пантеоне нет свободных мест.", leader_must_transfer: "Сначала передайте лидерство.", forbidden: "Недостаточно прав.",
@@ -23366,6 +23413,8 @@ const Pantheon = {
       if (name === "create") {
         const c = this.cfg();
         if ((GameState.etherit || 0) < c.createCostEtherit) { this.setMsg("Не хватает эфирита: нужно " + c.createCostEtherit + "."); return; }
+        // основание оплачивает сервер: сначала досылаем ему свежие операции с Эфиритом
+        await Game.flushNow();
         const res = await this.api("/create", { name: root.querySelector("#pn-name").value, description: root.querySelector("#pn-desc").value, open: root.querySelector("#pn-open").checked, emblem: this.emblem });
         if (res.ok) {
           GameState.etherit = Math.max(0, (GameState.etherit || 0) - c.createCostEtherit);
@@ -27102,7 +27151,7 @@ const UI = {
         show(`Не хватает эфирита: смена имени стоит ${HERO_RENAME_COST}.`);
         return;
       }
-      if (paid) GameState.etherit -= HERO_RENAME_COST;
+      if (paid) Ether.spend(HERO_RENAME_COST, "rename");
       if (p) p.renames = (Number(p.renames) || 0) + 1;
       const cleaned = Game.renameHero(next);
       show("");

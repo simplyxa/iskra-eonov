@@ -282,6 +282,7 @@
           <button class="primary" type="submit">Выдать</button>
         </div>
       </form>
+      <details id="ether-box" style="margin-top:12px;"><summary>Журнал Эфирита</summary><div class="list" id="ether-list"></div></details>
       <div class="actions">
         <button type="button" class="ghost" id="btn-reset">Сбросить квесты</button>
         <button type="button" class="ghost" id="btn-reset-talents">Сбросить дерево</button>
@@ -568,7 +569,31 @@
         talentLine.textContent = noHero ? "" : (stam + "Очки развития: " + (p.talentPoints ?? 0) + " свободно, вложено " + (p.talentSpent ?? 0) + " из " + (p.talentEarned ?? 0));
       }
       document.getElementById("btn-ban").textContent = p.banned ? "Разблокировать" : "Заблокировать";
+      const ebox = document.getElementById("ether-box");
+      ebox.hidden = noHero;
+      ebox.open = false;
+      ebox.ontoggle = () => { if (ebox.open) loadEther(p.playerId); };
       document.getElementById("sheet").hidden = false;
+    }
+
+    const ETHER_REASONS = {
+      open: "Кошелёк открыт", daily: "Поручение", streak: "Все поручения дня", gift: "Дар Искры", quest: "Сюжет", pass: "Боевой пропуск",
+      boss: "Мировой босс", raid: "Рейд Пантеона", arena: "Арена", pantheon: "Основание Пантеона", admin: "Изменил админ", rejected: "Отклонено сервером",
+      spend_alloy: "Сплав", spend_craft: "Ковка", spend_enhance: "Заточка", spend_lodging: "Ночлег", spend_merchant: "Торговец",
+      spend_gemcut: "Огранка", spend_drill: "Сверло", spend_extract: "Снятие заточки", spend_rename: "Смена имени"
+    };
+    async function loadEther(id) {
+      const list = document.getElementById("ether-list");
+      list.textContent = "Загрузка…";
+      const data = await api("/api/admin/players/" + id + "/ether");
+      list.textContent = "";
+      if (data.balance == null) { list.textContent = "Кошелька пока нет: герой ещё не заходил в новую версию игры."; return; }
+      data.items.forEach((it) => {
+        const row = document.createElement("div");
+        row.className = "sub";
+        row.textContent = fmtTime(it.at) + " · " + (it.amount > 0 ? "+" : "") + it.amount + " · " + (ETHER_REASONS[it.reason] || it.reason) + (it.reason === "rejected" ? " (" + it.op + ")" : "");
+        list.append(row);
+      });
     }
 
     function closeCard() {

@@ -1,5 +1,6 @@
 // Арена: бой с копией героя другого игрока. Копия дерётся под управлением ИИ.
 // Сервер хранит снимки, выдаёт соперников, считает рейтинг, лимит боёв и награды.
+import { etherMove } from "./ether.js";
 import { resolveHero } from "./identity.js";
 import { withLock } from "./lock.js";
 import { jerusalemDay } from "./world-boss.js";
@@ -350,6 +351,7 @@ export async function handleArena(req, res, ctx) {
   if (route === "/api/arena/start") return reply(await withLock("arena:" + playerId, () => startFight(store, { playerId, opponentId: String(body.opponentId || "") })));
   if (route === "/api/arena/finish") {
     const r = await withLock("arena:" + playerId, () => finishFight(store, { playerId, fightId: body.fightId, won: body.won === true }));
+    if (r.ok && r.rewards) await etherMove(sql, playerId, "arena:" + body.fightId, "arena", r.rewards.etherit);
     if (r.ok && r.enteredTop && ctx.onEvent) {
       try { await ctx.onEvent({ kind: "arena_top", playerId, name: r.name, detail: r.enteredTop + "-е" }); } catch { /* лента не должна ломать бой */ }
     }

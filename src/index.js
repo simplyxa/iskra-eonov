@@ -18,6 +18,7 @@ import { neon } from "@neondatabase/serverless";
 import dotenv from "dotenv";
 import { hashToken, newToken } from "./auth-crypto.js";
 import { clientIp } from "./client-ip.js";
+import { ETHER, initEtherTables, settleSave, walletBalance } from "./ether.js";
 import { cleanSaveNumbers, saveStamp, storedStamp } from "./save-clean.js";
 import {
   initAuthTables,
@@ -261,6 +262,7 @@ async function initDb() {
   await initCheatTables(sql);
   await initErrorTable(sql);
   await initSocialTables(sql);
+  await initEtherTables(sql);
   // Разовая замена старого имени по умолчанию «Бессмертный» на «Игрок_номер».
   await sql`CREATE TABLE IF NOT EXISTS app_migrations (id TEXT PRIMARY KEY, done_at TIMESTAMPTZ DEFAULT NOW())`;
   const nickDone = await sql`SELECT 1 FROM app_migrations WHERE id = 'default_nick_v1'`;
@@ -350,6 +352,22 @@ function allowWelcome(ip) {
   if (welcomeHits.size > 5000) welcomeHits.clear();
   welcomeHits.set(ip, recent);
   return true;
+}
+
+// Эфирит считает сервер (src/ether.js). ETHER_STRICT=1 включаем, когда новая версия игры выйдет для всех:
+// после этого старые версии не могут прислать свой остаток.
+async function settleEther(id, data, prev) {
+  const ops = Array.isArray(data.etherOps) ? data.etherOps : [];
+  const giftX2 = ops.some((o) => String((o && o.i) || "").startsWith("gift:")) && (await activeEffectPct(sql, "gift").catch(() => 0)) > 0;
+  const r = await settleSave(sql, id, data, prev, { giftX2, strict: process.env.ETHER_STRICT === "1" });
+  if (!r) return null;
+  if (r.rejected.length) console.warn("ether rejected", id, r.rejected.slice(0, 10).join(" "));
+  if (r.short > ETHER.overspendFlag) await recordFlags(sql, id, [{ reason: "ether_overspend", short: r.short }]).catch((e) => console.error("anticheat", e));
+  return { balance: r.balance, ack: r.ack };
+}
+async function withWallet(id, stored) {
+  const b = await walletBalance(sql, id);
+  return b === null || !stored ? stored : { ...stored, etherit: b };
 }
 
 function originAllowed(origin) {
@@ -844,6 +862,7 @@ async function handleRequest(req, res) {
           return send(req, res, 409, { error: "hero_limit", message: `На аккаунте уже ${MAX_HEROES} героев` });
         }
         const userId = session ? session.userId : null;
+        const ether = await settleEther(id, data, null);
         await sql`
           INSERT INTO players (id, name, class_id, data, updated_at, token_hash, user_id, avatar, saved_at)
           VALUES (${id}, ${name}, ${classId}, ${data}, ${updatedAt}, ${hashToken(token)}, ${userId}, ${avatar}, NOW())
@@ -851,7 +870,7 @@ async function handleRequest(req, res) {
         `;
         // новый герой: приветствие в общем чате (не ждём, ошибки не мешают сохранению)
         if (allowWelcome(clientIp(req))) welcomeHero(chatStore, { playerId: id, name }).catch(() => {});
-        return send(req, res, 200, { success: true, playerId: id, updatedAt, token, avatar });
+        return send(req, res, 200, { success: true, playerId: id, updatedAt, token, avatar, ether });
       }
       const row = existing[0];
       if (await accessIsBanned(sql, { session, playerRow: row })) {
@@ -873,7 +892,7 @@ async function handleRequest(req, res) {
         const serverTs = storedStamp(row.updated_at);
         const clientTs = new Date(updatedAt).getTime();
         if (serverTs > clientTs) {
-          const stored = row.data || {};
+          const stored = await withWallet(id, row.data || {});
           return send(req, res, 409, {
             error: "newer_exists",
             playerId: id,
@@ -884,12 +903,13 @@ async function handleRequest(req, res) {
             token,
           });
         }
+        const ether = await settleEther(id, data, row.data);
         await sql`
           UPDATE players
           SET name = ${name}, class_id = ${classId}, data = ${data}, updated_at = ${updatedAt}, avatar = ${avatar}, saved_at = NOW()
           WHERE id = ${id}
         `;
-        return send(req, res, 200, { success: true, playerId: id, updatedAt, token, avatar });
+        return send(req, res, 200, { success: true, playerId: id, updatedAt, token, avatar, ether });
       }
       const allowed = await authorizePlayerAccess(sql, presented, row);
       if (!allowed) {
@@ -899,7 +919,7 @@ async function handleRequest(req, res) {
       const serverTs = storedStamp(row.updated_at);
       const clientTs = new Date(updatedAt).getTime();
       if (serverTs > clientTs) {
-        const stored = row.data || {};
+        const stored = await withWallet(id, row.data || {});
         return send(req, res, 409, {
           error: "newer_exists",
           playerId: id,
@@ -909,6 +929,7 @@ async function handleRequest(req, res) {
           updatedAt: stored.updatedAt || row.updated_at,
         });
       }
+      const ether = await settleEther(id, data, row.data);
       // мягкая проверка правдоподобия: сохранение проходит, подозрительный рост помечается
       if (row.saved_at) {
         try {
@@ -921,7 +942,7 @@ async function handleRequest(req, res) {
         SET name = ${name}, class_id = ${classId}, data = ${data}, updated_at = ${updatedAt}, avatar = ${avatar}, saved_at = NOW()
         WHERE id = ${id}
       `;
-      return send(req, res, 200, { success: true, playerId: id, updatedAt, avatar });
+      return send(req, res, 200, { success: true, playerId: id, updatedAt, avatar, ether });
     }
 
     if (method === "GET" && reqPath.startsWith("/api/load/")) {
@@ -942,7 +963,7 @@ async function handleRequest(req, res) {
       if (await accessIsBanned(sql, { session: loadSession, playerRow: row })) {
         return send(req, res, 403, { error: "banned", message: BAN_MESSAGE });
       }
-      const stored = row.data || {};
+      const stored = await withWallet(row.id, row.data || {});
       const storedHero = stored.player && typeof stored.player === "object" ? stored.player : null;
       return send(req, res, 200, {
         playerId: row.id,

@@ -1,3 +1,4 @@
+import { etherLog, setEther, walletBalance } from "./ether.js";
 import { forgetHero } from "./hero-cleanup.js";
 import { listFlags, clearFlags } from "./anticheat.js";
 import { listReports, clearReports } from "./client-errors.js";
@@ -490,7 +491,12 @@ async function loadPlayerRow(sql, playerId) {
     LEFT JOIN users u ON u.id = p.user_id
     WHERE p.id = ${playerId}
   `;
-  return rows[0] || null;
+  const row = rows[0] || null;
+  if (row && row.data) {
+    const purse = await walletBalance(sql, row.id).catch(() => null);
+    if (purse !== null) row.data.etherit = purse;
+  }
+  return row;
 }
 
 async function loadUserOnly(sql, userId) {
@@ -952,6 +958,11 @@ export async function handleAdmin(req, res, ctx) {
     return send(req, res, 405, { error: "Method not allowed" });
   }
 
+  const etherGet = rest.match(/^\/players\/([0-9a-f-]+)\/ether$/i);
+  if (method === "GET" && etherGet && isUuid(etherGet[1])) {
+    return send(req, res, 200, { ok: true, ...(await etherLog(sql, etherGet[1])) });
+  }
+
   const playerGet = rest.match(/^\/players\/([0-9a-f-]+)$/i);
   if (method === "GET" && playerGet && isUuid(playerGet[1])) {
     const row = await loadPlayerRow(sql, playerGet[1]);
@@ -1016,6 +1027,7 @@ export async function handleAdmin(req, res, ctx) {
     }
     if (!Object.keys(changes).length) return send(req, res, 400, { error: "Нет изменений" });
     const saved = await writeSave(sql, row, data, heroName);
+    if (changes.etherit !== undefined) await setEther(sql, row.id, changes.etherit, "admin:" + randomUUID());
     await insertAudit(sql, ctx, admin, "player.edit", row.id, changes);
     const fresh = await loadPlayerRow(sql, row.id);
     return send(req, res, 200, { success: true, updatedAt: saved.updatedAt, player: publicPlayer(fresh, { includeSave: true }) });

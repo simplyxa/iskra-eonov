@@ -1,3 +1,4 @@
+import { etherMove, walletBalance } from "./ether.js";
 import { resolveHero } from "./identity.js";
 import { withLock } from "./lock.js";
 import { markRemoved, removedList, isAdminRequest } from "./chat-moderation.js";
@@ -907,7 +908,14 @@ export async function handlePantheon(req, res, ctx) {
 
 async function runPantheonAction(route, { req, ctx, store, body, playerId, now, reply, send, res }) {
   switch (route) {
-    case "/api/pantheon/create": return reply(await createPantheon(store, { ...body, playerId, now }));
+    case "/api/pantheon/create": {
+      // Эфирит за основание списывает сервер (у героев с кошельком)
+      const purse = ctx.sql && playerId ? await walletBalance(ctx.sql, playerId) : null;
+      if (purse !== null && purse < PANTHEON.createCostEtherit) return reply(fail(409, "no_ether"));
+      const r = await createPantheon(store, { ...body, playerId, now });
+      if (r.ok && purse !== null) await etherMove(ctx.sql, playerId, "pantheon:" + now.getTime(), "pantheon", -PANTHEON.createCostEtherit);
+      return reply(r);
+    }
     case "/api/pantheon/join": return reply(await joinPantheon(store, { playerId, pantheonId: body.pantheonId, now }));
     case "/api/pantheon/cancel": return reply(await cancelRequest(store, { playerId }));
     case "/api/pantheon/leave": return reply(await leavePantheon(store, { playerId, now }));
