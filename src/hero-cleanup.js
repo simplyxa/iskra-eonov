@@ -21,5 +21,7 @@ export async function forgetHero(sql, playerId) {
   await sql`DELETE FROM friends WHERE a = ${playerId} OR b = ${playerId}`;
   await sql`DELETE FROM mail WHERE to_id = ${playerId}`;
   await sql`DELETE FROM arena_fighters WHERE player_id = ${playerId}`;
+  await sql`DELETE FROM ether_ledger WHERE player_id = ${playerId}`;
+  await sql`DELETE FROM ether_wallet WHERE player_id = ${playerId}`;
   await sql`DELETE FROM player_online WHERE player_id = ${playerId}`;
 }

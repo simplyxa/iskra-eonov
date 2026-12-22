@@ -21298,6 +21298,9 @@ const Game = {
 
   applySaveData(data, playerId, updatedAt) {
     setTimeout(() => this.migrateDefaultNick(), 1500);
+    // номер героя — первым: новые поручения дня сохраняются уже во время загрузки,
+    // и без номера сервер завёл бы копию героя
+    GameState.playerId = playerId || data.playerId || localStorage.getItem(PLAYER_ID_KEY) || null;
     GameState.player = data.player;
     GameState.currentLocation = data.currentLocation;
     GameState.quests = data.quests || {};
@@ -21326,7 +21329,6 @@ const Game = {
     GameState.dungeons = data.dungeons && typeof data.dungeons === "object" ? data.dungeons : {};
     this.ensureMeta();
     this.ensureStory();
-    GameState.playerId = playerId || data.playerId || localStorage.getItem(PLAYER_ID_KEY) || null;
     const stamp = data.updatedAt || updatedAt || null;
     this.stampSave(stamp || undefined);
     if (stamp) {
@@ -21389,6 +21391,7 @@ const Game = {
     const data = JSON.parse(raw);
     data.playerId = GameState.playerId || data.playerId || null;
     const sentAt = data.updatedAt;
+    const sentHero = GameState.player;
     const res = await fetch(API_BASE + "/api/save", {
       method: "POST",
       headers: cloudHeaders(true),
@@ -21409,7 +21412,7 @@ const Game = {
       showNotice(body.message || "Достигнут лимит героев на аккаунте");
       return;
     }
-    if (body && body.token) localStorage.setItem(TOKEN_KEY, body.token);
+    if (body && body.token && GameState.player === sentHero) localStorage.setItem(TOKEN_KEY, body.token);
     if (res.status === 409 && body && body.data) {
       const remoteTs = Date.parse(body.updatedAt || body.data.updatedAt || 0);
       const localTs = Date.parse((JSON.parse(localStorage.getItem(SAVE_KEY) || "{}")).updatedAt || 0);
@@ -21422,7 +21425,7 @@ const Game = {
       this._dirty = false;
       return;
     }
-    if (body && body.playerId) {
+    if (body && body.playerId && GameState.player === sentHero) {
       GameState.playerId = body.playerId;
       const current = JSON.parse(localStorage.getItem(SAVE_KEY) || "{}");
       current.playerId = body.playerId;

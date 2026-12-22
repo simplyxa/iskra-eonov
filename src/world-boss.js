@@ -1,3 +1,4 @@
+import { etherMove } from "./ether.js";
 import { resolveHero } from "./identity.js";
 import { withLock } from "./lock.js";
 import { rowAvatar, rowFrame } from "./avatars.js";
@@ -507,6 +508,7 @@ export async function handleWorldBoss(req, res, ctx) {
       return send(req, res, result.ok ? 200 : (result.status || 400), result);
     }
     const result = await withLock("world-boss", () => claimKillReward(store, { playerId, now }));
+    if (result.ok) await etherMove(sql, playerId, "boss:" + result.cycle, "boss", result.rewards.etherit);
     return send(req, res, result.ok ? 200 : (result.status || 400), result);
   }
   return send(req, res, 404, { error: "Not found" });
