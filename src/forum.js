@@ -1,3 +1,4 @@
+import { resolveHero } from "./identity.js";
 import { rowAvatar, playerAvatar, rowFrame, playerFrame } from "./avatars.js";
 // Форум Skyumbra. Читать можно без входа (страницы рендерит сервер, их видят поисковики), писать — героем с облачным сохранением.
 import { hasBadWords } from "./pantheon.js";
@@ -256,12 +257,12 @@ export async function handleForum(req, res, ctx) {
   const store = ctx.store || (sql ? createSqlStore(sql) : createMemoryStore());
   const route = reqPath.replace(/\/+$/, "") || "/";
   const who = async (candidate) => {
-    let id = isUuid && isUuid(candidate) ? candidate : null, isAdmin = false;
+    let isAdmin = false;
     if (getSessionUser && sql) {
       const session = await getSessionUser(sql, bearerToken(req));
-      if (session) { if (session.bannedAt) return { id: null, isAdmin: false }; isAdmin = session.role === "admin"; if (!id) id = await playerIdForUser(sql, session.userId); }
+      if (session) { if (session.bannedAt) return { id: null, isAdmin: false }; isAdmin = session.role === "admin"; }
     }
-    return { id, isAdmin };
+    return { id: (await resolveHero(ctx, req, candidate)).id, isAdmin };
   };
   const reply = (r) => send(req, res, r.ok ? 200 : (r.status || 400), r);
 

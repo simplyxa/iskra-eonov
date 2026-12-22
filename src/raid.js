@@ -1,3 +1,5 @@
+import { resolveHero } from "./identity.js";
+import { withLock } from "./lock.js";
 // Рейд Пантеона: один босс (Кронос) с пятью сложностями.
 // Здоровье босса общее для Пантеона и сбрасывается каждый день в 00:00 UTC.
 // Следующая сложность открывается навсегда, когда Пантеон убил босса предыдущей.
@@ -419,26 +421,26 @@ export async function handleRaid(req, res, ctx) {
   const resolve = async (pid) => (pid && ctx.memberOf ? await ctx.memberOf(pid) : null);
   if (method === "GET" && route === "/api/raid") {
     const q = url && url.searchParams ? url.searchParams.get("playerId") : null;
-    const playerId = isUuid && isUuid(q) ? q : null;
+    const playerId = (await resolveHero(ctx, req, q)).id;
     return reply(await getRaid(store, { playerId, member: await resolve(playerId), now }));
   }
   if (method === "POST" && (route === "/api/raid/hit" || route === "/api/raid/claim")) {
     if (allowWrite && !allowWrite(clientIp(req))) return send(req, res, 429, { error: "Too many requests" });
     const body = (await readBody(req)) || {};
-    let playerId = isUuid && isUuid(body.playerId) ? body.playerId : null;
-    if (!playerId && getSessionUser && sql) {
-      const session = await getSessionUser(sql, bearerToken(req));
-      if (session && !session.bannedAt) playerId = await playerIdForUser(sql, session.userId);
-    }
+    // уровень и имя берём из сохранения героя, а не из запроса: от уровня зависят урон и награды
+    const who = await resolveHero(ctx, req, body.playerId);
+    const playerId = who.id;
+    const level = sql ? who.level : body.level;
+    const name = sql ? who.name : body.name;
     const member = await resolve(playerId);
     if (route === "/api/raid/hit") {
-      const r = await recordHit(store, { playerId, member, tier: body.tier, damage: body.damage, level: body.level, name: body.name, now });
+      const r = await withLock("raid:" + (member ? member.pantheonId : 0), () => recordHit(store, { playerId, member, tier: body.tier, damage: body.damage, level, name, now }));
       if (r.ok && r.killed && ctx.onEvent && Number(body.tier) >= 1) {
         try { await ctx.onEvent({ kind: "raid_kill", playerId, name: member.pantheonName, detail: r.tierName }); } catch { /* ignore */ }
       }
       return reply(r);
     }
-    return reply(await claimRewards(store, { playerId, member, level: body.level, now }));
+    return reply(await withLock("raidclaim:" + playerId, () => claimRewards(store, { playerId, member, level, now })));
   }
   return send(req, res, 404, { error: "Not found" });
 }

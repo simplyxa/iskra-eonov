@@ -1,5 +1,6 @@
 // Вести площади: общая лента заметных событий (мировой босс, арена, мифическая ковка, контракты).
 // Хранилище: createMemoryStore() для тестов, createSqlStore(sql) для сервера.
+import { resolveHero } from "./identity.js";
 import { cleanText, hasBadWords } from "./pantheon.js";
 
 export const NEWS = { keep: 120, show: 40, gapMs: 10000, detailMax: 60 };
@@ -111,11 +112,7 @@ export async function handleNews(req, res, ctx) {
   if (method === "POST" && route === "/api/news") {
     if (allowWrite && !allowWrite(clientIp(req))) return send(req, res, 429, { error: "Too many requests" });
     const body = (await readBody(req)) || {};
-    let playerId = isUuid && isUuid(body.playerId) ? body.playerId : null;
-    if (!playerId && getSessionUser && sql) {
-      const session = await getSessionUser(sql, bearerToken(req));
-      if (session && !session.bannedAt) playerId = await playerIdForUser(sql, session.userId);
-    }
+    const playerId = (await resolveHero(ctx, req, body.playerId)).id;
     return reply(await postNews(store, { playerId, kind: String(body.kind || ""), detail: body.detail }));
   }
   return send(req, res, 404, { error: "Not found" });

@@ -1,5 +1,6 @@
 // Общение между игроками: публичный профиль героя, друзья и почта.
 // Герой виден другим по публичному номеру hid (players.hero_no), а не по секретному playerId.
+import { resolveHero } from "./identity.js";
 import { rowAvatar, rowFrame, playerAvatar, playerFrame, resolveAvatar } from "./avatars.js";
 import { chatText, hasSlurs } from "./pantheon.js";
 import { heroMight } from "./anticheat.js";
@@ -46,6 +47,25 @@ export function cleanBody(raw) {
 }
 
 // одна вещь из рюкзака: только запись каталога предметов, без лишнего
+const WORD = /^[\w.:-]{1,40}$/;
+
+// Вещь для чужого профиля: запись пришла из чужого сохранения, наружу отдаём только проверенные поля.
+export function cleanShownItem(id, rec) {
+  if (typeof id !== "string" || !WORD.test(id)) return null;
+  if (!rec || typeof rec !== "object") return { id, rec: null };
+  if (rec.base === undefined) {
+    const c = cleanLootItem({ id: "h_shown", rec });
+    return c ? { id, rec: c.rec } : { id, rec: null };
+  }
+  if (typeof rec.base !== "string" || !WORD.test(rec.base)) return { id, rec: null };
+  const out = { base: rec.base, r: RARITIES.has(rec.r) ? rec.r : "common", l: Math.max(1, Math.min(300, Math.trunc(num(rec.l)) || 1)), p: Math.max(0, Math.min(30, Math.trunc(num(rec.p)))) };
+  if (rec.b && typeof rec.b === "object") {
+    out.b = {};
+    for (const [k, v] of Object.entries(rec.b)) if (/^[a-zA-Z]{1,20}$/.test(k) && Number.isFinite(Number(v))) out.b[k] = Number(v);
+  }
+  return { id, rec: out };
+}
+
 export function cleanLootItem(it) {
   if (!it || typeof it !== "object") return null;
   const id = String(it.id || "");
@@ -63,11 +83,11 @@ export function cleanLootItem(it) {
       out.b[k] = Number(v);
     }
   }
-  if (typeof rec.z === "string" && rec.z.length <= 40) out.z = rec.z;
-  if (typeof rec.k === "string" && rec.k.length <= 30) out.k = rec.k;
+  if (WORD.test(rec.z || "")) out.z = rec.z;
+  if (WORD.test(rec.k || "")) out.k = rec.k;
   if (rec.c === 1 || rec.c === 2) out.c = rec.c;
   if (Number.isInteger(rec.d) && rec.d >= 0 && rec.d <= 5) out.d = rec.d;
-  if (Array.isArray(rec.j)) out.j = rec.j.slice(0, 5).map((g) => (typeof g === "string" && g.length <= 40 ? g : null));
+  if (Array.isArray(rec.j)) out.j = rec.j.slice(0, 5).map((g) => (typeof g === "string" && WORD.test(g) ? g : null));
   if (rec.h) out.h = 1;
   return { id, rec: out };
 }
@@ -94,7 +114,9 @@ export async function heroProfile(store, { hid, playerId }) {
   const eq = p.equipment && typeof p.equipment === "object" ? p.equipment : {};
   for (const [slot, id] of Object.entries(eq)) {
     if (!id || typeof id !== "string") continue;
-    equipment[slot] = { id, rec: cat[id] && typeof cat[id] === "object" ? cat[id] : null };
+    if (!SLOTS.has(slot)) continue;
+    const shown = cleanShownItem(id, Object.prototype.hasOwnProperty.call(cat, id) ? cat[id] : null);
+    if (shown) equipment[slot] = shown;
   }
   const stats = {};
   for (const k of STAT_KEYS) stats[k] = num(p[k]);
@@ -575,14 +597,7 @@ export async function handleSocial(req, res, ctx) {
   const store = ctx.store || createSqlSocialStore(sql);
   const route = reqPath.replace(/\/+$/, "");
   const now = new Date();
-  const resolveId = async (candidate) => {
-    let id = isUuid && isUuid(candidate) ? candidate : null;
-    if (!id && getSessionUser && sql) {
-      const session = await getSessionUser(sql, bearerToken(req));
-      if (session) id = await playerIdForUser(sql, session.userId);
-    }
-    return id;
-  };
+  const resolveId = async (candidate) => (await resolveHero(ctx, req, candidate)).id;
   const reply = (result) => send(req, res, result.ok ? 200 : (result.status || 400), result);
   try {
     if (method === "GET") {

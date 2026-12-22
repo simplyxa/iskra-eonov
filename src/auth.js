@@ -1,3 +1,4 @@
+import { forgetHero } from "./hero-cleanup.js";
 import { resolveAvatar } from "./avatars.js";
 import { randomUUID } from "crypto";
 import {
@@ -444,6 +445,7 @@ export async function handleAuth(req, res, ctx) {
       DELETE FROM players WHERE id = ${body.playerId} AND user_id = ${session.userId} RETURNING id
     `;
     if (!removed.length) return send(req, res, 404, { error: "Герой не найден" });
+    await forgetHero(sql, body.playerId).catch((e) => console.error("forget hero", e));
     return send(req, res, 200, { success: true, heroes: await listHeroes(sql, session.userId), maxHeroes: MAX_HEROES });
   }
 

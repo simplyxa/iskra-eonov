@@ -1,3 +1,5 @@
+import { resolveHero } from "./identity.js";
+import { withLock } from "./lock.js";
 import { rowAvatar, rowFrame } from "./avatars.js";
 const TZ = "Asia/Jerusalem";
 export const WORLD_BOSS = {
@@ -476,7 +478,7 @@ export async function handleWorldBoss(req, res, ctx) {
   const now = new Date();
   if (method === "GET" && (reqPath === "/api/world-boss" || reqPath === "/api/world-boss/")) {
     const qid = ctx.url && ctx.url.searchParams ? ctx.url.searchParams.get("playerId") : null;
-    const playerId = isUuid && isUuid(qid) ? qid : null;
+    const playerId = (await resolveHero(ctx, req, qid)).id;
     const view = await getWorldBoss(store, { playerId, now });
     return send(req, res, 200, view);
   }
@@ -485,27 +487,26 @@ export async function handleWorldBoss(req, res, ctx) {
       return send(req, res, 429, { error: "Too many requests" });
     }
     const body = await readBody(req);
-    let playerId = body && isUuid && isUuid(body.playerId) ? body.playerId : null;
-    if (!playerId && getSessionUser && sql) {
-      const session = await getSessionUser(sql, bearerToken(req));
-      if (session) playerId = await playerIdForUser(sql, session.userId);
-    }
+    const who = await resolveHero(ctx, req, body && body.playerId);
+    const playerId = who.id;
+    const level = sql ? who.level : body && body.level;
+    const name = sql ? who.name : body && body.name;
     if (reqPath.endsWith("/hit")) {
       const bonusPct = ctx.damageBonus && playerId ? await ctx.damageBonus(playerId).catch(() => 0) : 0;
-      const result = await recordHit(store, {
+      const result = await withLock("world-boss", () => recordHit(store, {
         playerId,
         bonusPct,
-        name: body && body.name,
+        name,
         damage: body && body.damage,
-        level: body && body.level,
+        level,
         now,
-      });
+      }));
       if (result.ok && result.killed && ctx.onEvent) {
-        try { await ctx.onEvent({ kind: "boss_kill", playerId, name: body && body.name }); } catch { /* ignore */ }
+        try { await ctx.onEvent({ kind: "boss_kill", playerId, name }); } catch { /* ignore */ }
       }
       return send(req, res, result.ok ? 200 : (result.status || 400), result);
     }
-    const result = await claimKillReward(store, { playerId, now });
+    const result = await withLock("world-boss", () => claimKillReward(store, { playerId, now }));
     return send(req, res, result.ok ? 200 : (result.status || 400), result);
   }
   return send(req, res, 404, { error: "Not found" });

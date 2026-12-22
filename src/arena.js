@@ -1,7 +1,9 @@
 // Арена: бой с копией героя другого игрока. Копия дерётся под управлением ИИ.
 // Сервер хранит снимки, выдаёт соперников, считает рейтинг, лимит боёв и награды.
+import { resolveHero } from "./identity.js";
+import { withLock } from "./lock.js";
 import { jerusalemDay } from "./world-boss.js";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 
 export const ARENA = {
   fightsPerDay: 5,
@@ -208,7 +210,16 @@ export function createSqlStore(sql) {
 
 // ---------- логика ----------
 const fail = (status, error, extra) => ({ ok: false, status, error, ...(extra || {}) });
-const pub = (f) => ({ id: f.playerId, name: f.name, classId: f.classId, level: f.level, rating: f.rating, wins: f.wins || 0, losses: f.losses || 0, npc: !!f.npc });
+// Номер героя наружу не отдаём: соперника игра знает по короткому коду.
+const codes = new Map();
+export function opponentCode(playerId) {
+  if (isNpcId(playerId)) return playerId;
+  const code = "f" + createHash("sha256").update("arena:" + playerId).digest("hex").slice(0, 20);
+  if (codes.size > 20000) codes.clear();
+  codes.set(code, playerId);
+  return code;
+}
+const pub = (f) => ({ id: opponentCode(f.playerId), name: f.name, classId: f.classId, level: f.level, rating: f.rating, wins: f.wins || 0, losses: f.losses || 0, npc: !!f.npc });
 
 // Брошенные бои (закрыли игру) засчитываем поражением, иначе из проигрыша можно просто выйти.
 async function settleStale(store, playerId, now) {
@@ -276,7 +287,9 @@ export async function startFight(store, { playerId, opponentId, now }) {
   if (isNpcId(opponentId)) opp = npcFighter(Number(String(opponentId).slice(4)), me.level);
   else {
     if (opponentId === playerId) return fail(400, "self");
-    opp = await store.getFighter(opponentId);
+    const oppId = codes.get(opponentId) || opponentId;
+    if (oppId === playerId) return fail(400, "self");
+    opp = await store.getFighter(oppId);
   }
   if (!opp || !opp.snapshot) return fail(404, "no_opponent");
   if ((await store.vsCount(playerId, opp.playerId, day)) >= ARENA.maxPerOpponentPerDay) return fail(429, "same_opponent", { limit: ARENA.maxPerOpponentPerDay });
@@ -324,14 +337,7 @@ export async function handleArena(req, res, ctx) {
   const { method, reqPath, url, sql, send, readBody, bearerToken, isUuid, getSessionUser, playerIdForUser, clientIp, allowWrite } = ctx;
   const store = ctx.store || (sql ? createSqlStore(sql) : createMemoryStore());
   const route = reqPath.replace(/\/+$/, "");
-  const resolveId = async (candidate) => {
-    let id = isUuid && isUuid(candidate) ? candidate : null;
-    if (!id && getSessionUser && sql) {
-      const session = await getSessionUser(sql, bearerToken(req));
-      if (session && !session.bannedAt) id = await playerIdForUser(sql, session.userId);
-    }
-    return id;
-  };
+  const resolveId = async (candidate) => (await resolveHero(ctx, req, candidate)).id;
   const reply = (r) => send(req, res, r.ok ? 200 : (r.status || 400), r);
   if (route === "/api/arena" && method === "GET") {
     return reply(await getArena(store, { playerId: await resolveId(url.searchParams.get("playerId")) }));
@@ -340,10 +346,10 @@ export async function handleArena(req, res, ctx) {
   if (allowWrite && !allowWrite(clientIp(req))) return send(req, res, 429, { error: "Too many requests" });
   const body = (await readBody(req)) || {};
   const playerId = await resolveId(body.playerId);
-  if (route === "/api/arena/enter") return reply(await enterArena(store, { playerId, snapshot: body.snapshot }));
-  if (route === "/api/arena/start") return reply(await startFight(store, { playerId, opponentId: String(body.opponentId || "") }));
+  if (route === "/api/arena/enter") return reply(await withLock("arena:" + playerId, () => enterArena(store, { playerId, snapshot: body.snapshot })));
+  if (route === "/api/arena/start") return reply(await withLock("arena:" + playerId, () => startFight(store, { playerId, opponentId: String(body.opponentId || "") })));
   if (route === "/api/arena/finish") {
-    const r = await finishFight(store, { playerId, fightId: body.fightId, won: body.won === true });
+    const r = await withLock("arena:" + playerId, () => finishFight(store, { playerId, fightId: body.fightId, won: body.won === true }));
     if (r.ok && r.enteredTop && ctx.onEvent) {
       try { await ctx.onEvent({ kind: "arena_top", playerId, name: r.name, detail: r.enteredTop + "-е" }); } catch { /* лента не должна ломать бой */ }
     }

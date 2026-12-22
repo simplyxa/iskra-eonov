@@ -16,7 +16,9 @@ import zlib from "zlib";
 import crypto, { randomUUID } from "crypto";
 import { neon } from "@neondatabase/serverless";
 import dotenv from "dotenv";
-import { hashToken, newToken, tokenMatches } from "./auth-crypto.js";
+import { hashToken, newToken } from "./auth-crypto.js";
+import { clientIp } from "./client-ip.js";
+import { cleanSaveNumbers, saveStamp, storedStamp } from "./save-clean.js";
 import {
   initAuthTables,
   handleAuth,
@@ -202,7 +204,7 @@ function injectVersions(text) {
 const port = process.env.PORT || 3000;
 const databaseUrl = process.env.DATABASE_URL;
 const MAX_BODY = 128 * 1024;
-const WRITE_LIMIT = 30;
+const WRITE_LIMIT = 120;
 const WRITE_WINDOW_MS = 60_000;
 const writeHits = new Map();
 const CLASS_IDS = new Set(["guardian", "void_herald", "dawn_blade", "star_priest", "ether_shadow"]);
@@ -221,6 +223,7 @@ const forumStore = createForumStore(sql);
 const arenaStore = createArenaStore(sql);
 const newsStore = createNewsStore(sql);
 const raidStore = createRaidStore(sql);
+const bossStore = createSqlStore(sql);
 // участник Пантеона для рейда: id и имя Пантеона, число участников
 async function raidMemberOf(playerId) {
   const m = await pantheonStore.memberOf(playerId);
@@ -284,21 +287,6 @@ async function initDb() {
   } catch (e) {
     console.error("Миграция ников не выполнена, повторим при следующем запуске:", e);
   }
-  // Старые гонки сохранений плодили несколько UUID на одно имя и класс у гостей.
-  // Оставляем самую свежую строку. Героев аккаунтов не трогаем: у них могут
-  // быть одинаковые имя и класс.
-  await sql`
-    DELETE FROM players AS older
-    USING players AS newer
-    WHERE older.user_id IS NULL
-      AND newer.user_id IS NULL
-      AND older.name = newer.name
-      AND older.class_id = newer.class_id
-      AND (
-        older.updated_at < newer.updated_at
-        OR (older.updated_at = newer.updated_at AND older.id::text < newer.id::text)
-      )
-  `;
   await initAdminTables(sql);
   await applyAdminLogins(sql);
   await initWorldBossTables(sql);
@@ -335,12 +323,6 @@ function sendHtml(req, res, html, cacheControl) {
   return res.end(body);
 }
 
-function clientIp(req) {
-  const fly = req.headers["fly-client-ip"];
-  if (typeof fly === "string" && fly.trim()) return fly.trim();
-  return req.socket?.remoteAddress || "unknown";
-}
-
 function allowWrite(ip) {
   const now = Date.now();
   const recent = (writeHits.get(ip) || []).filter((t) => now - t < WRITE_WINDOW_MS);
@@ -355,6 +337,18 @@ function allowWrite(ip) {
       if (!times.some((t) => now - t < WRITE_WINDOW_MS)) writeHits.delete(key);
     }
   }
+  return true;
+}
+
+// Приветствия новых героев в чате: не больше трёх с одного адреса за час, чтобы ими не залили чат.
+const welcomeHits = new Map();
+function allowWelcome(ip) {
+  const now = Date.now();
+  const recent = (welcomeHits.get(ip) || []).filter((t) => now - t < 60 * 60_000);
+  if (recent.length >= 3) return false;
+  recent.push(now);
+  if (welcomeHits.size > 5000) welcomeHits.clear();
+  welcomeHits.set(ip, recent);
   return true;
 }
 
@@ -598,8 +592,25 @@ function send(req, res, status, data) {
   res.end(body);
 }
 
-const server = http.createServer(async (req, res) => {
-  const url = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
+// Любая ошибка запроса остаётся ошибкой этого запроса: сервер продолжает работать.
+const server = http.createServer((req, res) => {
+  handleRequest(req, res).catch((err) => {
+    const status = err && (err.status === 413 || err.status === 400) ? err.status : 500;
+    if (status === 500) console.error(err);
+    if (res.headersSent) return res.end();
+    try { send(req, res, status, { error: status === 413 ? "Payload too large" : status === 400 ? "Invalid request" : "Internal error" }); } catch (e) { console.error(e); res.destroy(); }
+  });
+});
+process.on("unhandledRejection", (err) => console.error("unhandledRejection", err));
+
+async function handleRequest(req, res) {
+  let url;
+  try {
+    // адрес берём только из пути: заголовок Host присылает клиент, он бывает любым
+    url = new URL("http://localhost" + (String(req.url || "/").startsWith("/") ? req.url : "/"));
+  } catch {
+    return send(req, res, 400, { error: "Invalid request" });
+  }
   const reqPath = url.pathname;
   const method = req.method || "GET";
 
@@ -658,8 +669,8 @@ const server = http.createServer(async (req, res) => {
         (method === "POST" && (reqPath === "/api/world-boss/hit" || reqPath === "/api/world-boss/claim"))) {
       return handleWorldBoss(req, res, {
         method, reqPath, url, sql, send, readBody, bearerToken, clientIp, isUuid,
-        getSessionUser, playerIdForUser, allowWrite, store: createSqlStore(sql),
-        damageBonus: async (pid) => (await damageBonusPct(createPantheonStore(sql), pid)) + (await activeEffectPct(sql, "boss").catch(() => 0)),
+        getSessionUser, playerIdForUser, allowWrite, store: bossStore,
+        damageBonus: async (pid) => (await damageBonusPct(pantheonStore, pid)) + (await activeEffectPct(sql, "boss").catch(() => 0)),
         onEvent: onNewsEvent,
       });
     }
@@ -792,8 +803,8 @@ const server = http.createServer(async (req, res) => {
       const session = await getSessionUser(sql, presented);
       let id = body.playerId || randomUUID();
       const clientStamp = body.updatedAt || data.updatedAt;
-      const parsed = clientStamp ? new Date(clientStamp) : new Date();
-      const updatedAt = (Number.isNaN(parsed.getTime()) ? new Date() : parsed).toISOString();
+      const updatedAt = saveStamp(clientStamp);
+      cleanSaveNumbers(data);
       data.updatedAt = updatedAt;
       data.playerId = id;
       sanitizeTalents(data);
@@ -815,7 +826,7 @@ const server = http.createServer(async (req, res) => {
         const twin = await sql`
           SELECT id FROM players
           WHERE user_id = ${session.userId} AND name = ${name} AND class_id = ${classId}
-            AND COALESCE((data->'player'->>'level')::int, 1) <= ${level}
+            AND (CASE WHEN jsonb_typeof(data->'player'->'level') = 'number' THEN (data->'player'->>'level')::numeric ELSE 1 END) <= ${level}
           ORDER BY updated_at DESC LIMIT 1
         `;
         if (twin.length) {
@@ -839,12 +850,15 @@ const server = http.createServer(async (req, res) => {
           ON CONFLICT (id) DO NOTHING
         `;
         // новый герой: приветствие в общем чате (не ждём, ошибки не мешают сохранению)
-        welcomeHero(createChatStore(sql), { playerId: id, name }).catch(() => {});
+        if (allowWelcome(clientIp(req))) welcomeHero(chatStore, { playerId: id, name }).catch(() => {});
         return send(req, res, 200, { success: true, playerId: id, updatedAt, token, avatar });
       }
       const row = existing[0];
       if (await accessIsBanned(sql, { session, playerRow: row })) {
         return send(req, res, 403, { error: "banned", message: BAN_MESSAGE });
+      }
+      if (!row.token_hash && row.user_id && !(await authorizePlayerAccess(sql, presented, row))) {
+        return send(req, res, 401, { error: "Unauthorized" });
       }
       if (!row.token_hash) {
         const token = newToken();
@@ -856,7 +870,7 @@ const server = http.createServer(async (req, res) => {
         `;
         if (!claimed.length) return send(req, res, 401, { error: "Unauthorized" });
         row.token_hash = hashToken(token);
-        const serverTs = new Date(row.updated_at).getTime();
+        const serverTs = storedStamp(row.updated_at);
         const clientTs = new Date(updatedAt).getTime();
         if (serverTs > clientTs) {
           const stored = row.data || {};
@@ -882,7 +896,7 @@ const server = http.createServer(async (req, res) => {
         return send(req, res, 401, { error: "Unauthorized" });
       }
       if (session && !row.user_id) await attachPlayer(sql, session.userId, id);
-      const serverTs = new Date(row.updated_at).getTime();
+      const serverTs = storedStamp(row.updated_at);
       const clientTs = new Date(updatedAt).getTime();
       if (serverTs > clientTs) {
         const stored = row.data || {};
@@ -1027,9 +1041,10 @@ const server = http.createServer(async (req, res) => {
     if (err && err.status === 413) return send(req, res, 413, { error: "Payload too large" });
     if (err && err.status === 400) return send(req, res, 400, { error: "Invalid request" });
     console.error(err);
+    if (res.headersSent) return res.end();
     send(req, res, 500, { error: "Internal error" });
   }
-});
+}
 
 initDb()
   .then(() => resolveAppVersion())
