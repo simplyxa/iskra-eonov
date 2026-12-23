@@ -1829,34 +1829,96 @@ html.reduce-motion .gift-cell.is-today { animation: none; }
 .al-tr-row span { flex: 1 1 100%; }
 .rest-buff.is-elixir { color: #c8a8ff; background: rgba(176,108,255,0.14); border-color: rgba(176,108,255,0.45); }
 .jw-body { padding-bottom: 6rem; display: grid; gap: 8px; }
-.jw-type { padding: 8px 9px; border-radius: 12px; background: rgba(8,12,14,0.6); border: 1px solid rgba(255,255,255,0.08); }
-.jw-type-head { display: flex; flex-direction: column; gap: 1px; margin-bottom: 6px; }
-.jw-type-head b { color: #f0d48a; font-size: 0.86rem; }
-.jw-type-head span { font-size: 0.68rem; color: #8b9799; }
-.jw-cells { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-.jw-cell { position: relative; aspect-ratio: 1; padding: 0; border-radius: 10px; overflow: hidden; background: radial-gradient(circle at 50% 40%, rgba(40,52,58,0.9), rgba(10,14,17,0.95)); border: 1px solid rgba(255,255,255,0.1); }
-.jw-cell.is-zero img { opacity: 0.28; filter: grayscale(0.7); }
-.jw-cell.can-cut { border-color: #7ee0a8; box-shadow: 0 0 8px rgba(126,224,168,0.35); }
-.jw-gem-img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.jw-n { position: absolute; right: 4px; bottom: 2px; font-size: 0.7rem; font-weight: 700; color: #fff; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
-.jw-up { position: absolute; left: 4px; top: 2px; font-size: 0.62rem; color: #7ee0a8; text-shadow: 0 1px 2px #000; }
-.jw-lock { position: absolute; left: 3px; top: 2px; font-size: 0.6rem; color: #ff9a8a; text-shadow: 0 1px 2px #000; }
-.jw-item { padding: 9px; border-radius: 12px; background: rgba(8,12,14,0.6); border: 1px solid rgba(255,255,255,0.08); }
-.jw-item-row { display: flex; gap: 9px; align-items: center; }
-.jw-item-row .item-icon { width: 46px; height: 46px; border-radius: 10px; object-fit: cover; flex: none; }
-.jw-item .meta { min-width: 0; }
-.jw-item .name { font-size: 0.82rem; color: #e8eef0; font-weight: 600; }
-.jw-item .sub { font-size: 0.7rem; color: #aab5b8; }
 .jw-res { display: inline-block; margin-top: 2px; font-size: 0.68rem; color: #9ee0b8; }
-.jw-sockets { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-top: 8px; }
-.jw-socket { width: 40px; height: 40px; padding: 0; border-radius: 50%; overflow: hidden; font-size: 1.2rem; color: #8b9799; background: radial-gradient(circle, rgba(20,26,30,0.95), rgba(6,8,10,0.98)); border: 1px dashed rgba(212,162,74,0.55); }
-.jw-socket.is-full { border: 1px solid rgba(212,162,74,0.8); box-shadow: 0 0 8px rgba(212,162,74,0.35); }
-.jw-socket.is-pick { border-color: #7ee0a8; box-shadow: 0 0 10px rgba(126,224,168,0.5); }
+.jw-stage { position: relative; width: 100%; max-width: 420px; aspect-ratio: 1; margin: 0 auto 10px; border-radius: 18px; overflow: hidden; background: #0b0d10 center / cover no-repeat; border: 1px solid rgba(212,162,74,0.4); box-shadow: inset 0 0 40px rgba(0,0,0,0.75), 0 6px 18px rgba(0,0,0,0.5); touch-action: manipulation; }
+.jw-stage.is-low { aspect-ratio: 16 / 9; } .jw-stage.is-low .jw-biggem { width: 40%; height: 71%; }
+.jw-stage svg.jw-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.jw-lines line { stroke: rgba(201,164,100,0.28); stroke-width: 0.5; stroke-dasharray: 1.6 1.6; }
+.jw-lines line.is-lit { stroke: #7ff0e2; stroke-width: 0.9; stroke-dasharray: none; filter: drop-shadow(0 0 1.4px #4fe0d6); animation: jwLine 2.4s ease-in-out infinite; }
+@keyframes jwLine { 50% { stroke: #ffe6a8; } }
+.jw-center { position: absolute; left: 50%; top: 50%; width: 38%; height: 38%; transform: translate(-50%, -50%); border-radius: 50%; overflow: hidden; border: 2px solid rgba(212,162,74,0.75); box-shadow: 0 0 22px rgba(0,0,0,0.9), 0 0 18px rgba(212,162,74,0.25); background: #0b0f11; }
+.jw-center img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.jw-center.r-uncommon { border-color: #5fbf7a; } .jw-center.r-rare { border-color: #5aa8ff; } .jw-center.r-epic { border-color: #b07cff; }
+.jw-center.r-legendary { border-color: #ffb84a; } .jw-center.r-mythic { border-color: #ff6a5a; }
+.jw-stage.is-star .jw-center { box-shadow: 0 0 26px rgba(79,224,214,0.6); }
+.jw-socket { position: absolute; width: 15.5%; height: 15.5%; padding: 0; transform: translate(-50%, -50%); border-radius: 50%; overflow: hidden; display: grid; place-items: center; font-size: 1.3rem; line-height: 1; color: #d9c08a; background: radial-gradient(circle, #10171b, #050709); border: 2px solid rgba(201,164,100,0.75); box-shadow: 0 2px 8px rgba(0,0,0,0.8), inset 0 0 10px rgba(0,0,0,0.9); }
+.jw-socket.is-full { border-color: #e8c06a; box-shadow: 0 0 12px rgba(232,192,106,0.45); }
+.jw-socket.is-lit { border-color: #7ff0e2; box-shadow: 0 0 16px rgba(79,224,214,0.75); }
+.jw-socket.is-pick { outline: 3px solid #7ee0a8; outline-offset: 2px; }
+.jw-socket.is-next { border-style: dashed; }
+.jw-socket.is-next img { opacity: 0.75; }
+.jw-socket.is-far { border-color: rgba(150,150,150,0.4); color: #c3ccce; font-size: 0.7rem; background: rgba(8,10,12,0.82); }
+.jw-socket.is-pop { animation: jwPop 0.45s ease-out; }
+@keyframes jwPop { 0% { transform: translate(-50%, -50%) scale(1.7); filter: brightness(2.2); } 100% { transform: translate(-50%, -50%) scale(1); } }
 .jw-sock-img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.jw-drill { margin-left: auto; padding: 0.4rem 0.6rem; border-radius: 9px; font-size: 0.7rem; color: #e8d5a3; background: rgba(212,162,74,0.1); border: 1px solid rgba(212,162,74,0.45); }
-.jw-drill:disabled { opacity: 0.5; }
-.jw-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; padding: 8px; border-radius: 10px; background: rgba(0,0,0,0.35); font-size: 0.74rem; color: #c5d0d2; }
-.jw-picker .forge-act, .jw-picker .bs-salvage { width: auto; padding: 0.4rem 0.6rem; font-size: 0.74rem; }
+.jw-strip { display: flex; gap: 7px; overflow-x: auto; padding: 3px 2px 8px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.jw-strip::-webkit-scrollbar { display: none; }
+.jw-strip button { position: relative; flex: none; width: 52px; height: 52px; padding: 0; border-radius: 11px; overflow: hidden; background: #0b0f11; border: 1px solid rgba(255,255,255,0.16); }
+.jw-strip button img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.jw-strip button.is-on { border: 2px solid #e8c06a; box-shadow: 0 0 10px rgba(232,192,106,0.45); }
+.jw-pips { position: absolute; left: 0; right: 0; bottom: 2px; display: flex; justify-content: center; gap: 2px; }
+.jw-pips i { width: 6px; height: 6px; border-radius: 50%; border: 1px solid #e8c06a; background: #0b0f11; }
+.jw-pips i.on { background: #ffd98a; }
+.jw-panel { scroll-margin-bottom: 110px; padding: 10px 11px; border-radius: 13px; background: linear-gradient(170deg, rgba(30,26,18,0.85), rgba(9,11,13,0.94)); border: 1px solid rgba(212,162,74,0.35); }
+.jw-panel h3 { margin: 0 0 3px; font-size: 0.95rem; color: #f0d48a; }
+.jw-panel p { margin: 0 0 5px; font-size: 0.78rem; line-height: 1.35; color: #b9c4c6; }
+.jw-panel p.jw-lit { color: #8ff0e4; }
+.jw-panel .forge-act, .jw-panel .bs-salvage { margin-top: 6px; min-height: 42px; }
+.jw-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.jw-gem-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.jw-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.jw-row.is-grades { grid-template-columns: repeat(4, 1fr); }
+.jw-pickbtn { position: relative; display: flex; flex-direction: column; height: auto; min-width: 0; line-height: 1.2; padding: 0 0 5px; border-radius: 11px; overflow: hidden; text-align: center; font-size: 0.66rem; color: #aab5b8; background: rgba(8,12,14,0.8); border: 1px solid rgba(255,255,255,0.12); }
+.jw-pickbtn img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; display: block; flex: none; margin-bottom: 3px; }
+.jw-pickbtn.is-zero img { opacity: 0.35; filter: grayscale(0.6); }
+.jw-pickbtn.is-on { border-color: #e8c06a; color: #f0d48a; box-shadow: 0 0 9px rgba(232,192,106,0.35); }
+.jw-pickbtn em { position: absolute; right: 4px; top: 3px; font-style: normal; font-weight: 700; font-size: 0.72rem; color: #fff; text-shadow: 0 1px 2px #000, 0 0 4px #000; }
+.jw-pickbtn.is-ready::after { content: ""; position: absolute; left: 5px; top: 5px; width: 8px; height: 8px; border-radius: 50%; background: #7ee0a8; box-shadow: 0 0 6px #7ee0a8; }
+.jw-step { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 6px 0; font-size: 0.9rem; color: #e8eef0; }
+.jw-step button { width: 42px; height: 42px; padding: 0; border-radius: 50%; font-size: 1.2rem; color: #f0d48a; background: rgba(8,12,14,0.8); border: 1px solid rgba(212,162,74,0.5); }
+.jw-step button:disabled { opacity: 0.35; }
+.jw-biggem { position: absolute; left: 50%; top: 50%; width: 52%; height: 52%; transform: translate(-50%, -50%); }
+.jw-biggem img { width: 100%; height: 100%; object-fit: cover; display: block; -webkit-mask-image: radial-gradient(circle, #000 52%, transparent 71%); mask-image: radial-gradient(circle, #000 52%, transparent 71%); }
+.jw-biggem.is-idle { opacity: 0.92; }
+.jw-biggem.is-raw img { filter: saturate(0.65) brightness(0.7); }
+.jw-biggem.is-ready { animation: jwGlow 1.8s ease-in-out infinite; }
+@keyframes jwGlow { 50% { filter: brightness(1.35); } }
+.jw-biggem.is-hit { animation: jwHit 0.3s ease-out; }
+@keyframes jwHit { 0% { transform: translate(-50%, -50%) scale(0.92) rotate(-3deg); filter: brightness(2.4); } 60% { transform: translate(-50%, -50%) scale(1.04) rotate(2deg); } 100% { transform: translate(-50%, -50%); } }
+.jw-ring { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.jw-ring .good { fill: none; stroke: rgba(232,192,106,0.5); stroke-width: 7; }
+.jw-ring .perfect { fill: none; stroke: #ffe9ad; stroke-width: 7; filter: drop-shadow(0 0 1.6px #ffcf6a); }
+.jw-ring .needle { stroke: #7ff0e2; stroke-width: 1.5; stroke-linecap: round; filter: drop-shadow(0 0 1.4px #4fe0d6); }
+.jw-hits { position: absolute; left: 0; right: 0; bottom: 23%; display: flex; justify-content: center; gap: 8px; }
+.jw-hits i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(232,192,106,0.8); background: rgba(5,7,9,0.85); }
+.jw-hits i.perfect { background: #ffe9ad; box-shadow: 0 0 9px #ffcf6a; } .jw-hits i.good { background: #b98a3a; } .jw-hits i.miss { background: #5a2f2c; border-color: #a45a52; }
+.jw-word { position: absolute; left: 0; right: 0; top: 7%; text-align: center; font-size: 1.15rem; font-weight: 800; color: #ffe9ad; text-shadow: 0 2px 8px #000, 0 0 14px rgba(255,200,90,0.6); }
+.jw-word.is-miss { color: #e79a90; text-shadow: 0 2px 8px #000; }
+.jw-spark { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; border-radius: 50%; background: #ffe2a0; box-shadow: 0 0 8px #ffb84a; animation: jwSpark 0.6s ease-out forwards; }
+@keyframes jwSpark { to { transform: translate(var(--x), var(--y)) scale(0.2); opacity: 0; } }
+.jw-stagetime { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); padding: 3px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; color: #f0d48a; background: rgba(5,7,9,0.8); }
+.jw-strike { width: 100%; min-height: 60px; border-radius: 14px; font-size: 1.1rem; font-weight: 800; color: #1a1206; background: linear-gradient(180deg, #ffdf94, #c98f36); border: 1px solid #ffe9b8; box-shadow: 0 4px 14px rgba(201,143,54,0.35); touch-action: none; -webkit-user-select: none; user-select: none; }
+.jw-strike:active { transform: translateY(2px); }
+.jw-sky { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.jw-card { padding: 8px; border-radius: 14px; text-align: center; background: linear-gradient(180deg, rgba(14,20,32,0.9), rgba(7,9,14,0.95)); border: 1px solid rgba(120,150,190,0.25); }
+.jw-card.is-found { border-color: rgba(212,162,74,0.5); }
+.jw-card.is-lit { border-color: #4fe0d6; box-shadow: 0 0 14px rgba(79,224,214,0.25); }
+.jw-dome { position: relative; aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: #05070d center / cover no-repeat; }
+.jw-dome svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.jw-dome line { stroke: rgba(170,190,220,0.25); stroke-width: 0.8; stroke-dasharray: 2 2; }
+.jw-card.is-found .jw-dome line { stroke: rgba(240,212,138,0.75); stroke-dasharray: none; }
+.jw-card.is-lit .jw-dome line { stroke: #7ff0e2; filter: drop-shadow(0 0 1.5px #4fe0d6); }
+.jw-dome .st { position: absolute; width: 24%; height: 24%; transform: translate(-50%, -50%); border-radius: 50%; overflow: hidden; }
+.jw-dome .st img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.jw-dome .st.un { width: 13%; height: 13%; border: 1px dashed rgba(170,190,220,0.6); background: rgba(5,7,13,0.8); }
+.jw-card b { display: block; margin-top: 6px; font-size: 0.84rem; color: #f0d48a; }
+.jw-card:not(.is-found) b { color: #93a2b8; }
+.jw-card span { display: block; margin-top: 2px; font-size: 0.72rem; line-height: 1.3; color: #b4bfcc; }
+.jw-card span.on { color: #8ff0e4; font-weight: 700; }
+.jw-card.is-new { animation: jwNew 1.2s ease-out 2; }
+@keyframes jwNew { 50% { box-shadow: 0 0 26px rgba(255,220,140,0.8); } }
+.jw-pick-gem.is-star { border-color: #4fe0d6 !important; }
+@media (prefers-reduced-motion: reduce) { .jw-lines line.is-lit, .jw-biggem.is-ready, .jw-card.is-new { animation: none; } }
 .jw-pick-list { display: grid; grid-template-columns: 1fr 1fr; }
 .jw-pick-gem { display: grid; grid-template-columns: 30px 1fr; grid-template-rows: auto auto; column-gap: 6px; align-items: center; padding: 5px; border-radius: 9px; text-align: left; background: rgba(8,12,14,0.8); border: 1px solid rgba(255,255,255,0.1); color: #e8eef0; }
 .jw-pick-gem img { grid-row: span 2; width: 30px; height: 30px; border-radius: 7px; object-fit: cover; }
@@ -4777,19 +4839,12 @@ html.reduce-motion .pf-frame { animation: none !important; }
 .st-k { font-size: 0.7rem; color: #8b9799; }
 .st-v { font-size: 1.05rem; font-weight: 700; color: #e8eef0; line-height: 1.2; }
 .st-v .bonus { color: var(--green); font-size: 0.74rem; font-weight: 600; }
-.jw-dcard { margin: .5rem 0; padding: .6rem .65rem; border-radius: 12px; border: 1px solid rgba(201,164,100,.3); background: linear-gradient(170deg, rgba(40,32,20,.6), rgba(10,10,12,.9)); }
-.jw-dcard.t2 { border-color: rgba(190,205,215,.35); }
-.jw-dcard.t3 { border-color: rgba(120,200,255,.4); }
-.jw-dcard.t4 { border-color: rgba(79,224,214,.5); box-shadow: 0 0 12px rgba(79,224,214,.15); }
-.jw-dcard.is-locked { opacity: .55; }
 .jw-dtop { display: flex; align-items: center; gap: .6rem; }
 .jw-dimg { width: 48px; height: 48px; border-radius: 10px; object-fit: cover; flex-shrink: 0; background: #0b0f11; }
 .jw-dmeta { display: grid; min-width: 0; }
 .jw-dmeta b { font-size: .88rem; color: #f0d48a; }
 .jw-dmeta span { font-size: .7rem; color: #9aa6a8; }
 .jw-dcost { margin: .45rem 0 .4rem; font-size: .74rem; color: #c9d2d4; }
-.jw-dcard .forge-act { width: 100%; }
-.jw-drill img { width: 18px; height: 18px; border-radius: 4px; vertical-align: -4px; margin-right: 4px; }
 .fc-cmp { margin: .55rem 0 .2rem; padding: .55rem .6rem; border-radius: 12px; background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.07); }
 .fc-cmp .bs-stats { margin: .2rem 0; }
 .fc-cmp .bs-verdict { margin: .35rem 0 0; }
@@ -18653,6 +18708,31 @@ JEWEL_DRILLS.forEach((d, i) => {
   ITEMS[d.id] = { id: d.id, name: d.name, tool: true, type: "resource", stackable: true,
     description: "Инструмент ювелира. Сверлит " + (i + 1) + "-е гнездо в вещи (нужен " + JEWEL_SOCKET_HERO_LVL[i] + " уровень героя). Удача: " + Math.round(d.chance * 100) + "%, при неудаче сверло ломается." };
 });
+// Созвездия: сочетание камней в одной вещи. Каждое созвездие действует на героя один раз,
+// сила зависит от самого слабого камня в узоре. pts — точки на небе в процентах.
+const JEWEL_STAR_SCALE = [0.4, 0.55, 0.7, 0.85, 1];
+const JEWEL_STARS = [
+  { id: "aether", name: "Звезда Эфира", need: { ruby: 1, sapphire: 1, emerald: 1, topaz: 1, amethyst: 1 }, mods: { damagePct: 0.06, critDmgPct: 0.1, dodge: 0.03 }, hint: "Пять разных огней, и ни одного чёрного.", pts: [[50, 20], [80, 42], [68, 77], [32, 77], [20, 42]] },
+  { id: "titan", name: "Корона титана", need: { ruby: 2, emerald: 1, topaz: 1 }, mods: { damagePct: 0.06, dmgTakenPct: 0.04 }, hint: "Две капли крови, лист и золото.", pts: [[22, 36], [38, 66], [64, 66], [80, 32]] },
+  { id: "blade", name: "Ночной клинок", need: { amethyst: 2, onyx: 1, topaz: 1 }, mods: { critDmgPct: 0.14, hitPct: 0.03 }, hint: "Две лиловые искры на чёрном лезвии с золотой гардой.", pts: [[72, 20], [58, 42], [44, 62], [26, 78]] },
+  { id: "eclipse", name: "Затмение", need: { ruby: 1, amethyst: 1, onyx: 1 }, mods: { damagePct: 0.04, critDmgPct: 0.08 }, hint: "Чёрное закрывает красное, по краю горит лиловое.", pts: [[28, 58], [50, 28], [74, 60]] },
+  { id: "shield", name: "Щит Эона", need: { emerald: 2, onyx: 1 }, mods: { dmgTakenPct: 0.05 }, hint: "Два зелёных стража у чёрных ворот.", pts: [[26, 32], [74, 32], [50, 76]] },
+  { id: "beacon", name: "Маяк", need: { topaz: 2, sapphire: 1 }, mods: { hitPct: 0.05, energyRegenPct: 0.08 }, hint: "Два золотых огня над синей водой.", pts: [[50, 22], [50, 50], [50, 78]] },
+  { id: "bloodmoon", name: "Кровавая луна", need: { ruby: 1, amethyst: 1 }, mods: { critDmgPct: 0.08 }, hint: "Красное рядом с лиловым.", pts: [[32, 34], [66, 66]] },
+  { id: "northwind", name: "Северный ветер", need: { sapphire: 1, onyx: 1 }, mods: { dodge: 0.03 }, hint: "Синее уходит в чёрное.", pts: [[24, 62], [76, 38]] },
+  { id: "hunter", name: "Око охотника", need: { ruby: 1, topaz: 1 }, mods: { hitPct: 0.03, damagePct: 0.02 }, hint: "Золотой зрачок в красном.", pts: [[36, 62], [64, 36]] },
+  { id: "roots", name: "Корни мира", need: { sapphire: 1, emerald: 1 }, mods: { energyRegenPct: 0.08 }, hint: "Зелёное пьёт синее.", pts: [[50, 26], [50, 74]] }
+];
+const JEWEL_STAR_XP = 25;
+const JEWEL_MOD_TEXT = {
+  damagePct: (v) => "+" + v + "% урона", critDmgPct: (v) => "+" + v + "% к урону крита", dodge: (v) => "+" + v + "% к уклонению",
+  dmgTakenPct: (v) => "−" + v + "% получаемого урона", hitPct: (v) => "+" + v + "% к попаданию", energyRegenPct: (v) => "+" + v + "% к восстановлению энергии"
+};
+function starText(star, scale) {
+  return Object.entries(star.mods).map(([k, v]) => JEWEL_MOD_TEXT[k](Math.round(v * (scale || 1) * 1000) / 10).replace(".", ",")).join(", ");
+}
+// огранка своими руками: три удара, каждый точный ускоряет работу
+const JEWEL_STRIKE = { perfect: 7, good: 22, cut: { perfect: 0.3, good: 0.15, miss: 0 }, luck: 0.25, speed: [120, 165, 215], maxBatch: 5 };
 const JEWEL_AMULET_PL = { rare: "Редкие", epic: "Эпические", legendary: "Легендарные" };
 const JEWEL_AMULET = {
   rare: { lvl: 3, gold: 22, mat: 2, sec: 600, xp: 20 },
@@ -18683,8 +18763,12 @@ Object.keys(GEM_TYPES).forEach((type) => {
 });
 
 const Jeweler = {
-  tab: "cut",
+  tab: null,
   pick: null,
+  focus: null,
+  cutType: "ruby",
+  cutGrade: 1,
+  cutN: 1,
   amuletRarity: "rare",
   amuletGem: "ruby",
   amuletGrade: 1,
@@ -18757,30 +18841,118 @@ const Jeweler = {
   },
   jobReady() { return !!this.job() && this.jobLeft() <= 0; },
 
-  canCut(type, grade) {
+  // камни в узоре: какое созвездие горит в вещи и насколько ярко
+  _starMemo: new Map(),
+  starOf(rec) {
+    const gems = this.slots(rec).filter(Boolean);
+    if (gems.length < 2) return null;
+    const key = gems.slice().sort().join();
+    if (this._starMemo.has(key)) return this._starMemo.get(key);
+    const by = {};
+    gems.forEach((gid) => { const g = gemParse(gid); (by[g.type] = by[g.type] || []).push(g.grade); });
+    Object.values(by).forEach((a) => a.sort((x, y) => y - x));
+    let out = null;
+    for (const star of JEWEL_STARS) {
+      let low = 5;
+      const fits = Object.entries(star.need).every(([t, n]) => {
+        const a = by[t] || [];
+        if (a.length < n) return false;
+        low = Math.min(low, a[n - 1]);
+        return true;
+      });
+      const size = star.pts.length;
+      if (fits && (!out || size > out.star.pts.length)) out = { star, grade: low, scale: JEWEL_STAR_SCALE[low - 1] };
+    }
+    if (this._starMemo.size > 500) this._starMemo.clear();
+    this._starMemo.set(key, out);
+    return out;
+  },
+  // гнёзда, которые образуют узор
+  starSlots(rec) {
+    const hit = this.starOf(rec);
+    if (!hit) return [];
+    const need = { ...hit.star.need };
+    const list = this.slots(rec).map((gid, i) => ({ i, g: gemParse(gid) })).filter((x) => x.g).sort((a, b) => b.g.grade - a.g.grade);
+    return list.filter((x) => (need[x.g.type] > 0 ? (need[x.g.type] -= 1, true) : false)).map((x) => x.i).sort((a, b) => a - b);
+  },
+  found() {
+    const st = this.state();
+    if (!Array.isArray(st.stars)) st.stars = [];
+    return st.stars;
+  },
+  // созвездия надетых вещей: каждое один раз, самое яркое
+  litStars() {
+    const eq = (GameState.player && GameState.player.equipment) || {};
+    const lit = {};
+    Object.values(eq).forEach((id) => {
+      const rec = id && this.rec(id);
+      const hit = rec && this.starOf(rec);
+      if (hit && (!lit[hit.star.id] || lit[hit.star.id].scale < hit.scale)) lit[hit.star.id] = hit;
+    });
+    return lit;
+  },
+  // созвездие открыто впервые
+  discover(rec) {
+    const hit = this.starOf(rec);
+    if (!hit || this.found().includes(hit.star.id)) return null;
+    this.found().push(hit.star.id);
+    return hit.star;
+  },
+  // какое открытое созвездие зажжёт этот камень
+  wouldLight(rec, idx, gid) {
+    const slots = this.slots(rec);
+    slots[idx] = gid;
+    const hit = this.starOf({ s: rec.s, d: rec.d, j: slots });
+    const now = this.starOf(rec);
+    return hit && this.found().includes(hit.star.id) && (!now || now.star !== hit.star) ? hit.star : null;
+  },
+
+  // удар по камню: diff — сколько градусов до середины золотой метки
+  strike(diff) {
+    const j = this.job();
+    if (!j || j.kind !== "cut" || this.jobReady()) return null;
+    if (!Array.isArray(j.hits)) j.hits = [];
+    if (j.hits.length >= 3) return null;
+    const d = Math.abs(diff);
+    const kind = d <= JEWEL_STRIKE.perfect ? "perfect" : d <= JEWEL_STRIKE.good ? "good" : "miss";
+    j.hits.push(kind);
+    if (!j.full) j.full = j.end - j.start;
+    j.end -= Math.round(j.full * JEWEL_STRIKE.cut[kind]);
+    if (j.hits.length === 3 && j.hits.every((h) => h === "perfect") && Math.random() < JEWEL_STRIKE.luck) j.lucky = true;
+    Game.save();
+    return kind;
+  },
+  strikesLeft() {
+    const j = this.job();
+    return j && j.kind === "cut" && !this.jobReady() ? Math.max(0, 3 - (Array.isArray(j.hits) ? j.hits.length : 0)) : 0;
+  },
+  batchMax(type, grade) { return Math.max(1, Math.min(JEWEL_STRIKE.maxBatch, Math.floor(this.have(gemId(type, grade)) / 3))); },
+
+  canCut(type, grade, count) {
+    const k = Math.max(1, Math.min(JEWEL_STRIKE.maxBatch, Math.trunc(Number(count) || 1)));
     if (!GEM_TYPES[type] || grade < 1 || grade >= 5) return { ok: false, message: "Этот камень не огранить." };
     const target = grade + 1;
     if (this.level() < GEM_GRADE_LEVEL[target - 1]) return { ok: false, message: GEM_GRADES_PL[target - 1] + " камни откроются на " + GEM_GRADE_LEVEL[target - 1] + " уровне ювелира." };
     if (this.job()) return { ok: false, message: "Верстак занят." };
-    if (this.have(gemId(type, grade)) < 3) return { ok: false, message: "Нужно 3 камня: " + gemName(type, grade).toLowerCase() + "." };
-    const gold = GEM_CUT_GOLD[grade];
-    const ether = GEM_CUT_ETHER[grade];
+    if (this.have(gemId(type, grade)) < 3 * k) return { ok: false, message: "Нужно камней: " + 3 * k + ", " + gemName(type, grade).toLowerCase() + "." };
+    const gold = GEM_CUT_GOLD[grade] * k;
+    const ether = GEM_CUT_ETHER[grade] * k;
     if ((GameState.gold || 0) < gold) return { ok: false, message: "Не хватает золота: нужно " + gold + "." };
     if (ether && (GameState.etherit || 0) < ether) return { ok: false, message: "Не хватает эфирита: нужно " + ether + "." };
-    return { ok: true, gold, ether, sec: GEM_CUT_SEC[grade] };
+    return { ok: true, gold, ether, n: k, sec: GEM_CUT_SEC[grade] * k };
   },
 
-  cut(type, grade) {
-    const chk = this.canCut(type, grade);
+  cut(type, grade, count) {
+    const chk = this.canCut(type, grade, count);
     if (!chk.ok) return { success: false, message: chk.message };
-    this.take(gemId(type, grade), 3);
+    this.take(gemId(type, grade), 3 * chk.n);
     GameState.gold -= chk.gold;
     if (chk.ether) Ether.spend(chk.ether, "gemcut");
     const now = Date.now();
-    this.state().job = { kind: "cut", type, grade: grade + 1, start: now, end: now + chk.sec * 1000 };
+    this.state().job = { kind: "cut", type, grade: grade + 1, n: chk.n, start: now, end: now + chk.sec * 1000 };
     Game.save();
     if (typeof SceneMenus !== "undefined") SceneMenus.syncBadge();
-    return { success: true, message: "Огранка началась: " + gemName(type, grade + 1).toLowerCase() + " будет готов через " + Forge.fmtTime(chk.sec) + "." };
+    return { success: true, message: "Камень на верстаке. Ударьте по золотой метке: точные удары ускорят работу." };
   },
 
   amuletCost(rarity) {
@@ -18838,10 +19010,15 @@ const Jeweler = {
       xp = JEWEL_AMULET[j.rarity].xp;
       msg = "Готов амулет «" + Game.itemDef(id).name + "».";
     } else {
-      Game.addItem(gemId(j.type, j.grade), 1);
-      xp = GEM_CUT_XP[j.grade - 1] || 5;
-      msg = "Огранён: " + gemName(j.type, j.grade).toLowerCase() + ".";
-      if (typeof Dailies !== "undefined") Dailies.note("jewel_cut", { n: 1 });
+      const cnt = Math.max(1, Math.min(JEWEL_STRIKE.maxBatch, Math.trunc(Number(j.n) || 1)));
+      Game.addItem(gemId(j.type, j.grade), cnt);
+      xp = (GEM_CUT_XP[j.grade - 1] || 5) * cnt;
+      msg = "Огранён: " + gemName(j.type, j.grade).toLowerCase() + (cnt > 1 ? " ×" + cnt : "") + ".";
+      if (j.lucky && j.grade > 1) {
+        Game.addItem(gemId(j.type, j.grade - 1), 1);
+        msg += " Работа безупречна: сохранён " + gemName(j.type, j.grade - 1).toLowerCase() + ".";
+      }
+      if (typeof Dailies !== "undefined") Dailies.note("jewel_cut", { n: cnt });
     }
     this.state().job = null;
     const note = this.gainXp(xp);
@@ -18907,9 +19084,11 @@ const Jeweler = {
     this.take(gid, 1);
     slots[idx] = gid;
     rec.j = slots;
-    const note = this.gainXp(2);
+    const star = this.discover(rec);
+    const note = this.gainXp(star ? 2 + JEWEL_STAR_XP : 2);
     this.refresh(itemId);
-    return { success: true, message: gemName(g.type, g.grade) + " вставлен." + note };
+    const hit = this.starOf(rec);
+    return { success: true, star, message: gemName(g.type, g.grade) + " вставлен." + (star ? " Открыто созвездие «" + star.name + "»! +" + JEWEL_STAR_XP + " опыта ювелира." : hit ? " Горит «" + hit.star.name + "»." : "") + note };
   },
 
   removeCost(gid) {
@@ -18947,7 +19126,7 @@ const Jeweler = {
     if (this.level() < JEWEL_DRILL_LEVEL) return { ok: false, message: "Сверление откроется на " + JEWEL_DRILL_LEVEL + " уровне ювелира." };
     const d = this.drillFor(rec);
     if (!d) return { ok: false, message: "В эту вещь больше не просверлить." };
-    if (this.have(d.id) < 1) return { ok: false, drill: d, message: "Нужно " + d.name.toLowerCase() + ". Сделайте его во вкладке «Свёрла»." };
+    if (this.have(d.id) < 1) return { ok: false, drill: d, message: "Нужно " + d.name.toLowerCase() + "." };
     return { ok: true, drill: d };
   },
 
@@ -19023,6 +19202,15 @@ const Jeweler = {
     });
   },
 
+  // вещи на верстаке: надетые все, из рюкзака — те, что с гнёздами (или все, когда открыто сверление)
+  benchList() {
+    const eq = (GameState.player && GameState.player.equipment) || {};
+    const out = [];
+    EQUIP_SLOTS.forEach((slot) => { const id = eq[slot]; if (id && this.rec(id) && !out.some((x) => x.id === id)) out.push({ id, worn: true }); });
+    this.gearList().forEach((x) => { if (!x.worn) out.push(x); });
+    return out;
+  },
+
   gemsOwned() {
     const out = [];
     Object.keys(GEM_TYPES).forEach((type) => {
@@ -19044,6 +19232,9 @@ const Jeweler = {
       const r = def && def.resonance && GEM_TYPES[def.resonance];
       if (!r) return;
       Object.entries(r.res).forEach(([k, v]) => { out[k] = (out[k] || 0) + v; });
+    });
+    Object.values(this.litStars()).forEach((hit) => {
+      Object.entries(hit.star.mods).forEach(([k, v]) => { out[k] = (out[k] || 0) + v * hit.scale; });
     });
     return out;
   },
@@ -27024,6 +27215,12 @@ const UI = {
       if (t.dataset.alTo) { A.trTo = t.dataset.alTo; A.flash = null; this.renderAlchemy(); return; }
       if (t.dataset.alTr) return this.alchemyAction(A.transmute(A.trFrom, A.trTo, Number(t.dataset.alTr)));
     });
+    document.getElementById("jeweler-root")?.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("[data-jw-strike]")) { e.preventDefault(); this.jewelerStrike(); }
+    });
+    document.getElementById("jeweler-root")?.addEventListener("keydown", (e) => {
+      if ((e.key === "Enter" || e.key === " ") && !e.repeat && e.target.closest("[data-jw-strike]")) { e.preventDefault(); this.jewelerStrike(); }
+    });
     document.getElementById("jeweler-root")?.addEventListener("click", (e) => {
       const t = e.target.closest("button");
       if (!t || t.disabled) return;
@@ -27031,12 +27228,12 @@ const UI = {
       if (t.hasAttribute("data-jw-back")) { this.switchView("home"); return; }
       if (t.dataset.jwTab) { J.tab = t.dataset.jwTab; J.flash = null; J.pick = null; this.renderJeweler(); return; }
       if (t.hasAttribute("data-jw-claim")) return this.jewelerAction(J.claimJob());
-      if (t.dataset.jwCut) {
-        const [type, g] = t.dataset.jwCut.split(":");
-        const grade = Number(g);
-        if (grade >= 5) { J.flash = { ok: false, text: "Сияющий камень уже высшей ступени." }; this.renderJeweler(); return; }
-        return this.jewelerAction(J.cut(type, grade));
-      }
+      if (t.dataset.jwType) { J.cutType = t.dataset.jwType; J.cutN = 1; J.flash = null; this.renderJeweler(); return; }
+      if (t.dataset.jwGrade) { J.cutGrade = Number(t.dataset.jwGrade); J.cutN = 1; J.flash = null; this.renderJeweler(); return; }
+      if (t.dataset.jwN) { J.cutN = Math.max(1, Math.min(J.batchMax(J.cutType, J.cutGrade), J.cutN + Number(t.dataset.jwN))); this.renderJeweler(); return; }
+      if (t.hasAttribute("data-jw-cut")) { this.jewelerAction(J.cut(J.cutType, J.cutGrade, J.cutN)); if (J.job()) { J.flash = null; this.renderJeweler(); document.getElementById("jw-cutstage")?.scrollIntoView({ block: "center" }); } return; }
+      if (t.hasAttribute("data-jw-strike")) return; // удар считает pointerdown
+      if (t.dataset.jwFocus) { J.focus = t.dataset.jwFocus; J.pick = null; J.flash = null; this.renderJeweler(); return; }
       if (t.dataset.jwSock) {
         const [id, i] = t.dataset.jwSock.split("|");
         const idx = Number(i);
@@ -27045,7 +27242,7 @@ const UI = {
         this.renderJeweler();
         return;
       }
-      if (t.dataset.jwInsert && J.pick) { const pk = J.pick; J.pick = null; return this.jewelerAction(J.insert(pk.id, pk.idx, t.dataset.jwInsert)); }
+      if (t.dataset.jwInsert && J.pick) { this._jwPop = J.pick.idx; const pk = J.pick; J.pick = null; return this.jewelerAction(J.insert(pk.id, pk.idx, t.dataset.jwInsert)); }
       if (t.dataset.jwRemove && J.pick) { const pk = J.pick; J.pick = null; return this.jewelerAction(J.remove(pk.id, pk.idx, t.dataset.jwRemove === "1")); }
       if (t.dataset.jwDrill) return this.jewelerAction(J.drill(t.dataset.jwDrill));
       if (t.dataset.jwMkdrill !== undefined) return this.jewelerAction(J.makeDrill(Number(t.dataset.jwMkdrill)));
@@ -28628,6 +28825,12 @@ const UI = {
     this.renderRumors();
   },
 
+  // круг из пяти гнёзд вокруг вещи: точки в процентах
+  jwSpot(i) {
+    const a = (-90 + i * 72) * Math.PI / 180;
+    return [50 + 38.6 * Math.cos(a), 50 + 38.6 * Math.sin(a)];
+  },
+
   renderJeweler() {
     const root = document.getElementById("jeweler-root");
     if (!root || typeof Jeweler === "undefined" || !GameState.player) return;
@@ -28637,130 +28840,311 @@ const UI = {
     const max = st.lvl >= JEWEL_MAX_LEVEL;
     const need = J.xpNeed(st.lvl);
     const next = J.nextUnlock();
-    const gemImg = (id, cls) => `<img class="${cls || "jw-gem-img"}" alt="" src="${Art.file("item", id)}" onerror="this.classList.add('art-failed')">`;
-    const jk = (J.job() || {}).kind;
-    const readyKind = J.jobReady() ? (jk === "amulet" ? "amulet" : jk === "drill" ? "drills" : "cut") : null;
-    const tabs = [["cut", "Огранка"], ["sockets", "Гнёзда"], ["drills", "Свёрла"], ["amulet", "Амулеты"]].map(([id, label]) =>
-      `<button type="button" class="inv-tab forge-tab${J.tab === id ? " is-on" : ""}" data-jw-tab="${id}" style="position:relative">${label}${readyKind === id ? '<i class="rum-dot ftab-dot" style="position:absolute;top:-4px;right:-3px"></i>' : ""}</button>`).join("");
-    const flash = J.flash ? `<div class="forge-flash ${J.flash.ok ? "is-ok" : "is-err"}">${esc(J.flash.text)}</div>` : "";
-    let job = "";
+    const gear = J.benchList();
+    // вещи с камнями, вставленными раньше: их созвездия тоже открыты
+    gear.forEach(({ id }) => J.discover(J.rec(id)));
+    if (!["bench", "cut", "stars", "amulet"].includes(J.tab)) J.tab = gear.some(({ id }) => J.sockets(J.rec(id)) > 0) || st.lvl >= JEWEL_DRILL_LEVEL ? "bench" : "cut";
     const j = J.job();
-    if (j) {
-      const left = J.jobLeft();
-      const total = Math.max(1, (j.end - j.start) / 1000);
-      const pct = Math.min(100, Math.round((1 - left / total) * 100));
-      const dj = j.kind === "drill" ? (JEWEL_DRILLS[j.tier] || JEWEL_DRILLS[0]) : null;
-      const title = dj ? dj.name : j.kind === "amulet" ? HUNT_RARITY_NAME[j.rarity] + " амулет · " + gemName(j.type, j.grade).toLowerCase() + " ×" + GEM_SOCKETS[j.rarity] : gemName(j.type, j.grade);
-      const art = dj ? Art.file("item", dj.id) : j.kind === "amulet" ? Art.file("item", huntIconId(j.zoneId, "amulet", currentClassId())) : Art.file("item", gemId(j.type, j.grade));
-      job = `<div class="forge-job${left ? "" : " is-ready"}">
+    const jk = (j || {}).kind;
+    const readyKind = J.jobReady() ? (jk === "amulet" ? "amulet" : jk === "drill" ? "bench" : "cut") : null;
+    const tabs = [["bench", "Верстак"], ["cut", "Огранка"], ["stars", "Созвездия"], ["amulet", "Амулеты"]].map(([id, label]) =>
+      `<button type="button" class="inv-tab forge-tab${J.tab === id ? " is-on" : ""}" data-jw-tab="${id}" style="position:relative">${label}${readyKind === id ? '<i class="rum-dot ftab-dot" style="position:absolute;top:-4px;right:-3px"></i>' : ""}</button>`).join("");
+    const flash = J.flash ? `<div class="forge-flash ${J.flash.ok ? "is-ok" : "is-err"}" role="status">${esc(J.flash.text)}</div>` : "";
+    const onStage = J.tab === "cut" && jk === "cut";
+    const body = J.tab === "bench" ? this.jwBench(gear, flash) : J.tab === "cut" ? this.jwCut() : J.tab === "stars" ? this.jwStars() : this.jwAmulet();
+    const strip = root.querySelector(".jw-strip");
+    const stripX = strip ? strip.scrollLeft : 0;
+    root.innerHTML = `
+      <div class="forge-head"><button type="button" class="forge-back" data-jw-back>Назад</button><h2>Мастерская ювелира</h2></div>
+      <div class="forge-lvl">
+        <div class="top"><span>Уровень ювелира</span><b>${st.lvl}${max ? " · макс." : ""}</b></div>
+        ${max ? "" : `<div class="bar"><i style="width:${Math.min(100, Math.round(st.xp / need * 100))}%"></i></div>`}
+        <div class="next">${max ? "Ювелир прокачан до предела." : `Опыт: ${st.xp} / ${need}.`}${next ? ` Дальше: ${esc(next.text.toLowerCase())} на ${next.lvl} ур.` : ""}</div>
+      </div>
+      <div class="inv-tabs">${tabs}</div>
+      ${J.tab === "bench" ? "" : flash}${j && !onStage ? this.jwJob(j) : ""}
+      <div class="jw-body">${body}</div>`;
+    const strip2 = root.querySelector(".jw-strip");
+    if (strip2) strip2.scrollLeft = stripX;
+    this._jwPop = null;
+    // выбранное гнездо: панель под верстаком должна быть видна
+    if (J.tab === "bench" && J.pick) root.querySelector(".jw-panel")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    if (J.tab === "stars") this._jwStar = null;
+    if (onStage && J.strikesLeft()) this.jwSpin();
+  },
+
+  jwGem(id, cls) { return `<img class="${cls || "jw-gem-img"}" alt="" src="${Art.file("item", id)}" onerror="this.classList.add('art-failed')">`; },
+
+  // работа на верстаке, когда открыта другая вкладка
+  jwJob(j) {
+    const esc = (s) => this.escapeHtml(s);
+    const left = Jeweler.jobLeft();
+    const total = Math.max(1, (j.end - j.start) / 1000);
+    const pct = Math.min(100, Math.round((1 - left / total) * 100));
+    const dj = j.kind === "drill" ? (JEWEL_DRILLS[j.tier] || JEWEL_DRILLS[0]) : null;
+    const title = dj ? dj.name : j.kind === "amulet" ? HUNT_RARITY_NAME[j.rarity] + " амулет · " + gemName(j.type, j.grade).toLowerCase() + " ×" + GEM_SOCKETS[j.rarity] : gemName(j.type, j.grade) + (j.n > 1 ? " ×" + j.n : "");
+    const art = dj ? Art.file("item", dj.id) : j.kind === "amulet" ? Art.file("item", huntIconId(j.zoneId, "amulet", currentClassId())) : Art.file("item", gemId(j.type, j.grade));
+    const act = left && Jeweler.strikesLeft() ? `<button type="button" class="forge-act" data-jw-tab="cut">Огранить</button>` : `<button type="button" class="forge-act" data-jw-claim ${left ? "disabled" : ""}>Забрать</button>`;
+    return `<div class="forge-job${left ? "" : " is-ready"}">
         <img class="art" alt="" src="${art}" onerror="this.classList.add('art-failed')">
         <div class="copy"><div class="name">${esc(title)}</div>
           <div class="bar"><i id="jw-job-bar" style="width:${pct}%"></i></div>
           <div class="left" id="jw-job-left">${left ? "Осталось " + Forge.fmtTime(left) : "Готово!"}</div></div>
-        <button type="button" class="forge-act" data-jw-claim ${left ? "disabled" : ""}>Забрать</button>
+        ${act}
       </div>`;
+  },
+
+  // Верстак: вещь в середине, гнёзда вокруг
+  jwBench(gear, flash) {
+    const esc = (s) => this.escapeHtml(s);
+    const J = Jeweler;
+    const bench = `background-image:url('${Art.named("ui_jw_bench.webp")}')`;
+    if (!gear.length) return `<div class="jw-stage" style="${bench}"></div><div class="jw-panel"><h3>Верстак пуст</h3><p>Наденьте вещь с охоты или из кузни, и она ляжет сюда.</p></div>`;
+    if (!gear.some((x) => x.id === J.focus)) { J.focus = (gear.find((x) => J.sockets(J.rec(x.id)) > 0) || gear[0]).id; J.pick = null; }
+    const id = J.focus;
+    const def = Game.itemDef(id);
+    const rec = J.rec(id);
+    const slots = J.slots(rec);
+    const open = slots.length;
+    const hit = J.starOf(rec);
+    const lit = J.starSlots(rec);
+    const heroLvl = GameState.player.level || 1;
+    const jewLocked = J.level() < JEWEL_DRILL_LEVEL;
+    const filled = slots.map((g, i) => (g ? i : -1)).filter((i) => i >= 0);
+    const link = (list, cls) => list.slice(1).map((b, k) => {
+      const [x1, y1] = this.jwSpot(list[k]);
+      const [x2, y2] = this.jwSpot(b);
+      return `<line class="${cls}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+    }).join("") + (list.length > 2 ? (() => { const [x1, y1] = this.jwSpot(list[list.length - 1]); const [x2, y2] = this.jwSpot(list[0]); return `<line class="${cls}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; })() : "");
+    let ring = "";
+    for (let i = 0; i < JEWEL_SOCKET_MAX; i += 1) {
+      const [x, y] = this.jwSpot(i);
+      const gid = slots[i];
+      const pick = J.pick && J.pick.id === id && J.pick.idx === i;
+      const isNext = i === open;
+      const lock = isNext && (heroLvl < JEWEL_SOCKET_HERO_LVL[i] || jewLocked);
+      const label = gid ? ITEMS[gid].name : i < open ? "Пустое гнездо" : isNext ? "Просверлить гнездо" : "Гнездо с " + JEWEL_SOCKET_HERO_LVL[i] + " уровня";
+      const inner = gid ? this.jwGem(gid, "jw-sock-img") : i < open ? "+" : isNext && !lock ? this.jwGem(JEWEL_DRILLS[i].id, "jw-sock-img") : (heroLvl < JEWEL_SOCKET_HERO_LVL[i] ? JEWEL_SOCKET_HERO_LVL[i] + " ур." : "позже");
+      const cls = gid ? " is-full" + (lit.includes(i) ? " is-lit" : "") : i < open ? "" : isNext && !lock ? " is-next" : " is-far";
+      ring += `<button type="button" class="jw-socket${cls}${pick ? " is-pick" : ""}${this._jwPop === i ? " is-pop" : ""}" style="left:${x}%;top:${y}%" data-jw-sock="${esc(id)}|${i}" aria-label="${esc(label)}">${inner}</button>`;
     }
-    let body = "";
-    if (J.tab === "cut") {
-      body = `<p class="rest-note">Три камня одной ступени огранятся в один камень следующей. Камни выпадают в охоте (чаще с элиты и мини-боссов), при разборе эпических и лучших вещей, бывают у бродячего торговца и в «Даре Искры». Нажмите на камень, которых 3 или больше.</p>`;
-      body += Object.entries(GEM_TYPES).map(([type, t]) => {
-        const cells = [1, 2, 3, 4, 5].map((g) => {
-          const id = gemId(type, g);
-          const n = J.have(id);
-          const can = g < 5 && n >= 3;
-          const locked = g < 5 && st.lvl < GEM_GRADE_LEVEL[g];
-          return `<button type="button" class="jw-cell${n ? "" : " is-zero"}${can && !locked ? " can-cut" : ""}" data-jw-cut="${type}:${g}" title="${esc(gemName(type, g))}">
-            ${gemImg(id)}<span class="jw-n">${n}</span>${can && !locked ? '<span class="jw-up">▲</span>' : ""}${locked && n >= 3 ? '<span class="jw-lock">' + GEM_GRADE_LEVEL[g] + '</span>' : ""}</button>`;
-        }).join("");
-        return `<div class="jw-type"><div class="jw-type-head"><b>${esc(t.name[0].toUpperCase() + t.name.slice(1))}</b><span>${esc(GEM_STAT_NAME[t.stat])} · резонанс: ${esc(t.resText)}</span></div><div class="jw-cells">${cells}</div></div>`;
-      }).join("");
-      body += `<p class="rest-note">Огранка: в тусклый ${GEM_CUT_GOLD[1]} зол., в чистый ${GEM_CUT_GOLD[2]}, в безупречный ${GEM_CUT_GOLD[3]} и ${GEM_CUT_ETHER[3]} эфирит, в сияющий ${GEM_CUT_GOLD[4]} и ${GEM_CUT_ETHER[4]} эфирита.</p>`;
-    } else if (J.tab === "sockets") {
-      const list = J.gearList();
-      body = `<p class="rest-note">Гнёзда сверлят свёрлами из вкладки «Свёрла»: 1-е с ${JEWEL_SOCKET_HERO_LVL[0]} ур. героя, дальше каждые 5 уровней, всего до ${JEWEL_SOCKET_MAX}. Вставить камень бесплатно. Вынуть с сохранением камня стоит золото (скидка ${Math.round(J.removeDiscount() * 100)}% за уровень ювелира), разбить камень бесплатно. Три камня одного вида в вещи дают резонанс.</p>`;
-      body += list.length ? list.map(({ id, worn }) => {
-        const def = Game.itemDef(id);
-        const rec = J.rec(id);
-        const slots = J.slots(rec);
-        const rare = itemRarity(id);
-        const sockets = slots.map((gid, i) => {
-          const on = J.pick && J.pick.id === id && J.pick.idx === i;
-          return `<button type="button" class="jw-socket${gid ? " is-full" : ""}${on ? " is-pick" : ""}" data-jw-sock="${esc(id)}|${i}">${gid ? gemImg(gid, "jw-sock-img") : "+"}</button>`;
-        }).join("");
-        const dNeed = J.drillFor(rec);
-        const dChk = J.canDrill(id);
-        const drill = dNeed ? `<button type="button" class="jw-drill" data-jw-drill="${esc(id)}" ${dChk.ok ? "" : "disabled"}>${st.lvl < JEWEL_DRILL_LEVEL ? "Сверление с " + JEWEL_DRILL_LEVEL + " ур. ювелира" : dChk.heroLock ? "Гнездо " + (J.sockets(rec) + 1) + " · с " + dChk.heroLock + " ур. героя"
-          : `<img alt="" src="${Art.file("item", dNeed.id)}" onerror="this.remove()">Сверлить · ${esc(dNeed.name.toLowerCase())} ${J.have(dNeed.id)}/1 · ${Math.round(dNeed.chance * 100)}%`}</button>` : "";
-        let picker = "";
-        if (J.pick && J.pick.id === id) {
-          const gid = slots[J.pick.idx];
-          if (gid) {
-            picker = `<div class="jw-picker"><span>${esc(ITEMS[gid].name)}: ${esc(gemStatText(gemParse(gid).type, gemParse(gid).grade))}</span>
-              <button type="button" class="forge-act" data-jw-remove="0">Вынуть · ${J.removeCost(gid)} зол.</button>
-              <button type="button" class="bs-salvage" data-jw-remove="1">Разбить</button></div>`;
-          } else {
-            const gems = J.gemsOwned();
-            picker = gems.length ? `<div class="jw-picker jw-pick-list">${gems.map((g) => `<button type="button" class="jw-pick-gem" data-jw-insert="${g.id}">${gemImg(g.id)}<b>${esc(ITEMS[g.id].name)}</b><span>${esc(gemStatText(g.type, g.grade))} · ×${g.n}</span></button>`).join("")}</div>`
-              : `<div class="jw-picker"><span>Камней нет. Они выпадают в охоте.</span></div>`;
-          }
-        }
-        const res = def.resonance ? `<span class="jw-res">Резонанс: ${esc(GEM_TYPES[def.resonance].resText)}</span>` : "";
-        return `<div class="jw-item r-${rare}">
-          <div class="jw-item-row"><img class="item-icon art${plusGlowClass(def.plus)}" alt="" src="${Art.file("item", Hunt.itemArt(def, id))}" onerror="this.classList.add('art-failed')">
-            <div class="meta"><div class="name">${esc(def.name)}${worn ? " · на вас" : ""}</div><div class="sub">${esc(Hunt.bonusBitsOf(def).join(", "))}</div>${res}</div></div>
-          <div class="jw-sockets">${sockets || '<span class="rest-note">Гнёзд нет</span>'}${drill}</div>
-          ${picker}
-        </div>`;
-      }).join("") : `<p class="empty">Нет снаряжения с гнёздами. Гнёзда сверлит ювелир с ${JEWEL_DRILL_LEVEL} уровня.</p>`;
-    } else if (J.tab === "drills") {
-      body = `<p class="rest-note">Гнёзда в вещах появляются только сверлом, по одному, до ${JEWEL_SOCKET_MAX}. Каждое следующее гнездо требует сверло крепче, удача ниже, а открывается оно с уровня героя: ${JEWEL_SOCKET_HERO_LVL.map((l, i) => (i + 1) + "-е с " + l).join(", ")}. Если не повезёт, сверло ломается, а вещь остаётся целой.</p>`;
-      body += JEWEL_DRILLS.map((d, i) => {
-        const c = J.drillCost(i);
-        const chk = J.canMakeDrill(i);
-        const locked = st.lvl < d.lvl;
-        return `<div class="jw-dcard t${i + 1}${locked ? " is-locked" : ""}">
-          <div class="jw-dtop"><img class="jw-dimg" alt="" src="${Art.file("item", d.id)}" onerror="this.classList.add('art-failed')">
-            <div class="jw-dmeta"><b>${esc(d.name)}</b><span>${i + 1}-е гнездо · с ${JEWEL_SOCKET_HERO_LVL[i]} ур. героя</span><span>удача ${Math.round(d.chance * 100)}% · у вас ${J.have(d.id)}</span></div></div>
-          <div class="jw-dcost">${c.gold} зол.${c.ether ? " · " + c.ether + " эф." : ""} · ${c.matId ? this.forgeNeedHtml(c.matId, c.matN) : ""} · ${Forge.fmtTime(c.sec)}</div>
-          ${locked ? `<p class="rest-note">Откроется на ${d.lvl} уровне ювелира.</p>` : `<button type="button" class="forge-act" data-jw-mkdrill="${i}" ${chk.ok ? "" : "disabled"}>Сделать</button>${chk.ok ? "" : `<p class="rest-note">${esc(chk.message)}</p>`}`}
-        </div>`;
-      }).join("");
-    } else {
-      const r = J.amuletRarity;
-      const a = JEWEL_AMULET[r];
-      const c = J.amuletCost(r);
-      const rar = Object.entries(JEWEL_AMULET).map(([id, x]) => `<button type="button" class="forge-rare r-${id}${r === id ? " is-on" : ""}" data-jw-arar="${id}" ${st.lvl < x.lvl ? "disabled" : ""}>${esc(HUNT_RARITY_NAME[id])}${st.lvl < x.lvl ? " · " + x.lvl + " ур." : ""}</button>`).join("");
-      const types = Object.entries(GEM_TYPES).map(([id, t]) => `<button type="button" class="jw-pick-type${J.amuletGem === id ? " is-on" : ""}" data-jw-agem="${id}">${gemImg(gemId(id, Math.max(1, J.amuletGrade)))}<span>${esc(t.name)}</span></button>`).join("");
-      const grades = [1, 2, 3, 4, 5].map((g) => `<button type="button" class="forge-tab${J.amuletGrade === g ? " is-on" : ""}" data-jw-agrade="${g}">${esc(GEM_GRADES[g - 1])} · ${J.have(gemId(J.amuletGem, g))}</button>`).join("");
-      const chk = J.canAmulet(r, J.amuletGem, J.amuletGrade);
-      const gid = gemId(J.amuletGem, J.amuletGrade);
-      body = `<p class="rest-note">Ювелир делает амулет на 10% сильнее обычного и сразу вставляет в него камни выбранного вида. Три камня одного вида дают резонанс.</p>
-        <div class="forge-rares">${rar}</div>
-        <div class="jw-types">${types}</div>
-        <div class="jw-grades">${grades}</div>
-        <div class="forge-cost">
-          <div>Гнёзд: ${c.sockets} · ${esc(ITEMS[gid].name)} ×${c.sockets} <span class="${J.have(gid) >= c.sockets ? "ok" : "lack"}">(есть ${J.have(gid)})</span></div>
-          <div>Золото: ${c.gold} · ${c.matId ? this.forgeNeedHtml(c.matId, c.matN) : ""}</div>
-          <div>Уровень вещи: ${c.level} (${esc(c.zone.name)}) · Время: ${Forge.fmtTime(a.sec)}</div>
-          <div>Камни дадут: ${esc(gemStatText(J.amuletGem, J.amuletGrade))} ×${c.sockets}${c.sockets >= 3 ? " и резонанс: " + esc(GEM_TYPES[J.amuletGem].resText) : ""}</div>
+    const stage = `<div class="jw-stage${hit ? " is-star" : ""}" style="${bench}">
+        <svg class="jw-lines" viewBox="0 0 100 100" aria-hidden="true">${link(filled, "")}${link(lit, "is-lit")}</svg>
+        <div class="jw-center r-${itemRarity(id)}"><img alt="${esc(def.name)}" src="${Art.file("item", Hunt.itemArt(def, id))}" onerror="this.classList.add('art-failed')"></div>
+        ${ring}
+      </div>`;
+    const strip = `<div class="jw-strip">${gear.map((x) => {
+      const d = Game.itemDef(x.id);
+      const sl = J.slots(J.rec(x.id));
+      return `<button type="button" class="${x.id === id ? "is-on" : ""}" data-jw-focus="${esc(x.id)}" aria-label="${esc(d.name)}"><img alt="" src="${Art.file("item", Hunt.itemArt(d, x.id))}" onerror="this.classList.add('art-failed')"><span class="jw-pips">${sl.map((g) => `<i class="${g ? "on" : ""}"></i>`).join("")}</span></button>`;
+    }).join("")}</div>`;
+    return stage + strip + (flash || "") + this.jwBenchPanel(id, def, rec, slots, hit, gear.find((x) => x.id === id).worn);
+  },
+
+  jwBenchPanel(id, def, rec, slots, hit, worn) {
+    const esc = (s) => this.escapeHtml(s);
+    const J = Jeweler;
+    const idx = J.pick && J.pick.id === id ? J.pick.idx : -1;
+    if (idx < 0) {
+      const star = hit ? `<p class="jw-lit">Горит «${esc(hit.star.name)}»: ${esc(starText(hit.star, hit.scale))}${worn ? "" : " (когда наденете)"}</p>` : "";
+      const res = def.resonance ? `<p class="jw-lit">Резонанс: ${esc(GEM_TYPES[def.resonance].resText)}</p>` : "";
+      const tip = !slots.length ? (J.level() < JEWEL_DRILL_LEVEL ? `Гнёзд пока нет. Сверлить ювелир научится на ${JEWEL_DRILL_LEVEL} уровне: гранит камни и растите.` : "Гнёзд пока нет. Нажмите на сверло в круге, чтобы сделать первое.")
+        : slots.some((g) => !g) ? "Нажмите на пустое гнездо, чтобы вставить камень." : "Нажмите на камень, чтобы вынуть его.";
+      return `<div class="jw-panel"><h3>${esc(def.name)}${worn ? " · на вас" : ""}</h3><p>${esc(Hunt.bonusBitsOf(def).join(", "))}</p>${star}${res}<p>${tip}</p></div>`;
+    }
+    const gid = slots[idx];
+    if (gid) {
+      const g = gemParse(gid);
+      return `<div class="jw-panel"><h3>${esc(ITEMS[gid].name)}</h3><p>${esc(gemStatText(g.type, g.grade))}. Три одинаковых камня в вещи дают резонанс: ${esc(GEM_TYPES[g.type].resText)}.</p>
+        <div class="jw-two"><button type="button" class="forge-act" data-jw-remove="0">Вынуть · ${J.removeCost(gid)} зол.</button><button type="button" class="bs-salvage" data-jw-remove="1">Разбить бесплатно</button></div></div>`;
+    }
+    if (idx < slots.length) {
+      const gems = J.gemsOwned().sort((a, b) => b.grade - a.grade);
+      if (!gems.length) return `<div class="jw-panel"><h3>Камней нет</h3><p>Они выпадают в охоте, чаще с элиты и мини-боссов, и при разборе эпических вещей.</p></div>`;
+      return `<div class="jw-panel"><h3>Выберите камень</h3><div class="jw-pick-list">${gems.map((g) => {
+        const star = J.wouldLight(rec, idx, g.id);
+        return `<button type="button" class="jw-pick-gem${star ? " is-star" : ""}" data-jw-insert="${g.id}">${this.jwGem(g.id)}<b>${esc(ITEMS[g.id].name)}</b><span>${star ? "зажжёт «" + esc(star.name) + "»" : esc(gemStatText(g.type, g.grade)) + " · ×" + g.n}</span></button>`;
+      }).join("")}</div></div>`;
+    }
+    // следующее гнездо: сверло
+    if (idx > slots.length) return `<div class="jw-panel"><h3>${idx + 1}-е гнездо</h3><p>Откроется с ${JEWEL_SOCKET_HERO_LVL[idx]} уровня героя, после ${idx}-го.</p></div>`;
+    const chk = J.canDrill(id);
+    const d = J.drillFor(rec);
+    if (chk.heroLock || J.level() < JEWEL_DRILL_LEVEL) return `<div class="jw-panel"><h3>${idx + 1}-е гнездо</h3><p>${esc(chk.message)}</p></div>`;
+    const c = J.drillCost(idx);
+    const mk = J.canMakeDrill(idx);
+    return `<div class="jw-panel"><h3>${idx + 1}-е гнездо</h3>
+      <div class="jw-dtop"><img class="jw-dimg" alt="" src="${Art.file("item", d.id)}" onerror="this.classList.add('art-failed')">
+        <div class="jw-dmeta"><b>${esc(d.name)}</b><span>Удача ${Math.round(d.chance * 100)}% · у вас ${J.have(d.id)}</span>${d.chance < 1 ? "<span>При неудаче сломается сверло, вещь останется целой.</span>" : ""}</div></div>
+      ${chk.ok ? `<button type="button" class="forge-act" style="width:100%" data-jw-drill="${esc(id)}">Сверлить</button>`
+        : `<div class="jw-dcost">${c.gold} зол.${c.ether ? " · " + c.ether + " эф." : ""} · ${c.matId ? this.forgeNeedHtml(c.matId, c.matN) : ""} · ${Forge.fmtTime(c.sec)}</div>
+           <button type="button" class="forge-act" style="width:100%" data-jw-mkdrill="${idx}" ${mk.ok ? "" : "disabled"}>Сделать сверло</button>${mk.ok ? "" : `<p>${esc(mk.message)}</p>`}`}</div>`;
+  },
+
+  // Огранка: камень на диске, три удара по золотой метке
+  jwCut() {
+    const esc = (s) => this.escapeHtml(s);
+    const J = Jeweler;
+    const bench = `background-image:url('${Art.named("ui_jw_bench.webp")}')`;
+    const j = J.job();
+    if (j && j.kind === "cut") {
+      const ready = J.jobReady();
+      const left = J.strikesLeft();
+      const hits = Array.isArray(j.hits) ? j.hits : [];
+      const dots = [0, 1, 2].map((i) => `<i class="${hits[i] || ""}"></i>`).join("");
+      const name = gemName(j.type, j.grade) + (j.n > 1 ? " ×" + j.n : "");
+      const say = ready ? (j.lucky ? "Безупречная работа! Один камень удалось сохранить." : "Камень готов.")
+        : left ? "Бейте, когда стрелка войдёт в золотую метку. Самая светлая часть ускорит работу на 30%, края на 15%. Можно и не бить: камень дойдёт сам."
+          : hits.every((h) => h === "perfect") ? (j.lucky ? "Три идеальных удара! Один камень удалось сохранить." : "Три идеальных удара!") : "Мастер доводит грани.";
+      return `<div class="jw-stage" id="jw-cutstage" style="${bench}">
+          ${left ? `<svg class="jw-ring" viewBox="0 0 100 100" aria-hidden="true"><path class="good" id="jw-good"/><path class="perfect" id="jw-perf"/><line class="needle" id="jw-needle" x1="50" y1="5.5" x2="50" y2="17.5"/></svg>` : ""}
+          <div class="jw-biggem${ready ? " is-ready" : " is-raw"}" id="jw-biggem">${this.jwGem(gemId(j.type, ready ? j.grade : Math.max(1, j.grade - 1)))}</div>
+          ${ready ? "" : `<div class="jw-stagetime" id="jw-stage-left">${Forge.fmtTime(J.jobLeft())}</div>`}
+          <div class="jw-hits">${dots}</div>
         </div>
-        <button type="button" class="btn-primary" data-jw-amulet ${chk.ok ? "" : "disabled"}>Сделать амулет</button>
-        ${chk.ok ? "" : `<p class="rest-note">${esc(chk.message)}</p>`}`;
+        ${ready ? `<button type="button" class="jw-strike" data-jw-claim>Забрать</button>` : left ? `<button type="button" class="jw-strike" data-jw-strike>Удар · осталось ${left}</button>` : ""}
+        <div class="jw-panel"><h3>${esc(name)}</h3><p>${say}</p>
+          <span id="jw-job-bar" hidden></span><span id="jw-job-left" hidden></span></div>`;
     }
-    root.innerHTML = `
-      <div class="forge-head"><button type="button" class="forge-back" data-jw-back>Назад</button><h2>Ювелир</h2></div>
-      <div class="forge-lvl">
-        <div class="top"><span>Уровень ювелира</span><b>${st.lvl}${max ? " · макс." : ""}</b></div>
-        ${max ? "" : `<div class="bar"><i style="width:${Math.min(100, Math.round(st.xp / need * 100))}%"></i></div>`}
-        <div class="next">${max ? "Ювелир прокачан до предела." : `Опыт: ${st.xp} / ${need}. Опыт дают огранка, вставка камней, сверление и амулеты.`}${next ? ` Дальше: ${esc(next.text)} на ${next.lvl} ур.` : ""}</div>
+    const type = J.cutType;
+    const t = GEM_TYPES[type];
+    const grade = J.cutGrade;
+    J.cutN = Math.max(1, Math.min(J.cutN, J.batchMax(type, grade)));
+    const n = J.cutN;
+    const target = grade + 1;
+    const chk = J.canCut(type, grade, n);
+    const types = Object.keys(GEM_TYPES).map((id) => {
+      const total = [1, 2, 3, 4, 5].reduce((a, g) => a + J.have(gemId(id, g)), 0);
+      const canAny = [1, 2, 3, 4].some((g) => J.have(gemId(id, g)) >= 3 && J.level() >= GEM_GRADE_LEVEL[g]);
+      return `<button type="button" class="jw-pickbtn${id === type ? " is-on" : ""}${total ? "" : " is-zero"}${canAny ? " is-ready" : ""}" data-jw-type="${id}">${this.jwGem(gemId(id, 3))}<em>${total}</em>${esc(GEM_TYPES[id].name)}</button>`;
+    }).join("");
+    const grades = [1, 2, 3, 4].map((g) => {
+      const have = J.have(gemId(type, g));
+      const open = J.level() >= GEM_GRADE_LEVEL[g];
+      return `<button type="button" class="jw-pickbtn${g === grade ? " is-on" : ""}${have ? "" : " is-zero"}${have >= 3 && open ? " is-ready" : ""}" data-jw-grade="${g}">${this.jwGem(gemId(type, g))}<em>${have}</em>${open ? esc(GEM_GRADES[g - 1].toLowerCase()) : "с " + GEM_GRADE_LEVEL[g] + " ур."}</button>`;
+    }).join("");
+    const cost = [GEM_CUT_GOLD[grade] * n + " зол.", GEM_CUT_ETHER[grade] ? GEM_CUT_ETHER[grade] * n + " эф." : "", Forge.fmtTime(GEM_CUT_SEC[grade] * n)].filter(Boolean).join(" · ");
+    return `<div class="jw-stage is-low" style="${bench}"><div class="jw-biggem is-idle">${this.jwGem(gemId(type, target))}</div></div>
+      <div class="jw-row">${types}</div>
+      <div class="jw-row is-grades">${grades}</div>
+      <div class="jw-panel"><h3>${3 * n} × ${esc(gemName(type, grade).toLowerCase())} → ${n > 1 ? n + " × " : ""}${esc(gemName(type, target).toLowerCase())}</h3>
+        <p>${esc(gemStatText(type, target))} в гнезде. ${cost}.</p>
+        ${J.batchMax(type, grade) > 1 ? `<div class="jw-step"><button type="button" data-jw-n="-1" aria-label="Меньше" ${n <= 1 ? "disabled" : ""}>−</button><b>${n} шт.</b><button type="button" data-jw-n="1" aria-label="Больше" ${n >= J.batchMax(type, grade) ? "disabled" : ""}>+</button></div>` : ""}
+        <button type="button" class="forge-act" style="width:100%" data-jw-cut ${chk.ok ? "" : "disabled"}>Положить на верстак</button>
+        ${chk.ok ? "" : `<p style="margin-top:6px">${esc(chk.message)}</p>`}
       </div>
-      ${flash}${job}
-      <div class="inv-tabs">${tabs}</div>
-      <div class="jw-body">${body}</div>`;
+      <p class="rest-note">Резонанс: три камня «${esc(t.name)}» в одной вещи, ${esc(t.resText)}.</p>`;
+  },
+
+  // стрелка бежит по кругу, метка каждый раз в новом месте
+  jwSpin() {
+    const J = Jeweler;
+    const k = 3 - J.strikesLeft();
+    const mark = 40 + Math.random() * 280;
+    const arc = (half) => {
+      const p = (deg) => { const a = (deg - 90) * Math.PI / 180; return (50 + 38.6 * Math.cos(a)).toFixed(2) + " " + (50 + 38.6 * Math.sin(a)).toFixed(2); };
+      return "M" + p(mark - half) + " A38.6 38.6 0 0 1 " + p(mark + half);
+    };
+    const needle = document.getElementById("jw-needle");
+    if (!needle) return;
+    document.getElementById("jw-good").setAttribute("d", arc(JEWEL_STRIKE.good));
+    document.getElementById("jw-perf").setAttribute("d", arc(JEWEL_STRIKE.perfect));
+    const spin = this._jwSpin = { mark, angle: 0, t0: 0, done: false };
+    const speed = JEWEL_STRIKE.speed[k] || 180;
+    const step = (now) => {
+      if (spin.done || this._jwSpin !== spin || !needle.isConnected) return;
+      if (!spin.t0) spin.t0 = now;
+      spin.angle = ((now - spin.t0) / 1000 * speed) % 360;
+      needle.setAttribute("transform", "rotate(" + spin.angle.toFixed(1) + " 50 50)");
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  },
+
+  jewelerStrike() {
+    const spin = this._jwSpin;
+    if (!spin || spin.done || !spin.t0) return;
+    spin.done = true;
+    const diff = ((spin.angle - spin.mark + 540) % 360) - 180;
+    const kind = Jeweler.strike(diff);
+    if (!kind) { this.renderJeweler(); return; }
+    if (typeof Sound !== "undefined") Sound.play(kind === "perfect" ? "crit" : "hit");
+    if (navigator.vibrate) { try { navigator.vibrate(kind === "perfect" ? 40 : 15); } catch { /* */ } }
+    const stage = document.getElementById("jw-cutstage");
+    if (stage) {
+      document.getElementById("jw-biggem")?.classList.add("is-hit");
+      const w = document.createElement("div");
+      w.className = "jw-word" + (kind === "miss" ? " is-miss" : "");
+      w.textContent = kind === "perfect" ? "Идеально! −30% времени" : kind === "good" ? "Точно! −15% времени" : "Мимо";
+      stage.appendChild(w);
+      for (let i = 0; i < (kind === "perfect" ? 16 : kind === "good" ? 8 : 0); i += 1) {
+        const s = document.createElement("i");
+        const a = Math.random() * Math.PI * 2;
+        const r = 60 + Math.random() * 90;
+        s.className = "jw-spark";
+        s.style.setProperty("--x", Math.cos(a) * r + "px");
+        s.style.setProperty("--y", Math.sin(a) * r + "px");
+        stage.appendChild(s);
+      }
+    }
+    Jeweler.flash = null;
+    setTimeout(() => { if (document.getElementById("view-jeweler")?.classList.contains("active")) this.renderJeweler(); }, 800);
+  },
+
+  // Созвездия: карта сочетаний, неизвестные открываются пробой
+  jwStars() {
+    const esc = (s) => this.escapeHtml(s);
+    const J = Jeweler;
+    const found = J.found();
+    const lit = J.litStars();
+    const list = JEWEL_STARS.slice().reverse();
+    const cards = list.map((star) => {
+      const known = found.includes(star.id);
+      const on = lit[star.id];
+      const gems = Object.entries(star.need).flatMap(([t, n]) => Array(n).fill(t));
+      const lines = star.pts.map((pt, i) => { const q = star.pts[i + 1] || (star.pts.length > 4 ? star.pts[0] : null); return q ? `<line x1="${pt[0]}" y1="${pt[1]}" x2="${q[0]}" y2="${q[1]}"/>` : ""; }).join("");
+      const dots = star.pts.map((pt, i) => `<div class="st${known || i === 0 ? "" : " un"}" style="left:${pt[0]}%;top:${pt[1]}%">${known || i === 0 ? this.jwGem(gemId(gems[i], on ? on.grade : 3)) : ""}</div>`).join("");
+      return `<div class="jw-card${known ? " is-found" : ""}${on ? " is-lit" : ""}${this._jwStar === star.id ? " is-new" : ""}">
+        <div class="jw-dome" style="background-image:url('${Art.named("ui_jw_sky.webp")}')"><svg viewBox="0 0 100 100" aria-hidden="true">${lines}</svg>${dots}</div>
+        <b>${known ? esc(star.name) : "Неизвестное · " + star.pts.length + " камн" + (star.pts.length > 4 ? "ей" : "я")}</b>
+        <span>${known ? esc(starText(star, on ? on.scale : 1)) + (on ? "" : " с сияющими камнями") : esc(star.hint)}</span>
+        ${on ? `<span class="on">Горит на вас</span>` : ""}
+      </div>`;
+    }).join("");
+    return `<div class="jw-panel"><h3>Открыто ${found.length} из ${JEWEL_STARS.length}</h3>
+        <p>Соберите узор из камней в одной вещи, и созвездие загорится. Чем лучше самый слабый камень узора, тем сильнее бонус. Одинаковые созвездия на разных вещах не складываются.</p></div>
+      <div class="jw-sky">${cards}</div>`;
+  },
+
+  jwAmulet() {
+    const esc = (s) => this.escapeHtml(s);
+    const J = Jeweler;
+    const st = J.state();
+    const r = J.amuletRarity;
+    const a = JEWEL_AMULET[r];
+    const c = J.amuletCost(r);
+    const rar = Object.entries(JEWEL_AMULET).map(([id, x]) => `<button type="button" class="forge-rare r-${id}${r === id ? " is-on" : ""}" data-jw-arar="${id}" ${st.lvl < x.lvl ? "disabled" : ""}>${esc(HUNT_RARITY_NAME[id])}${st.lvl < x.lvl ? " · " + x.lvl + " ур." : ""}</button>`).join("");
+    const types = Object.entries(GEM_TYPES).map(([id, t]) => `<button type="button" class="jw-pickbtn${J.amuletGem === id ? " is-on" : ""}" data-jw-agem="${id}">${this.jwGem(gemId(id, Math.max(1, J.amuletGrade)))}<span>${esc(t.name)}</span></button>`).join("");
+    const grades = [1, 2, 3, 4, 5].map((g) => `<button type="button" class="forge-tab${J.amuletGrade === g ? " is-on" : ""}" data-jw-agrade="${g}">${esc(GEM_GRADES[g - 1])} · ${J.have(gemId(J.amuletGem, g))}</button>`).join("");
+    const chk = J.canAmulet(r, J.amuletGem, J.amuletGrade);
+    const gid = gemId(J.amuletGem, J.amuletGrade);
+    return `<p class="rest-note">Амулет ювелира на 10% сильнее обычного, и камни в нём уже стоят.</p>
+      <div class="forge-rares">${rar}</div>
+      <div class="jw-row">${types}</div>
+      <div class="jw-grades">${grades}</div>
+      <div class="forge-cost">
+        <div>Гнёзд: ${c.sockets} · ${esc(ITEMS[gid].name)} ×${c.sockets} <span class="${J.have(gid) >= c.sockets ? "ok" : "lack"}">(есть ${J.have(gid)})</span></div>
+        <div>Золото: ${c.gold} · ${c.matId ? this.forgeNeedHtml(c.matId, c.matN) : ""}</div>
+        <div>Уровень вещи: ${c.level} (${esc(c.zone.name)}) · Время: ${Forge.fmtTime(a.sec)}</div>
+        <div>Камни дадут: ${esc(gemStatText(J.amuletGem, J.amuletGrade))} ×${c.sockets}${c.sockets >= 3 ? " и резонанс: " + esc(GEM_TYPES[J.amuletGem].resText) : ""}</div>
+      </div>
+      <button type="button" class="btn-primary" data-jw-amulet ${chk.ok ? "" : "disabled"}>Сделать амулет</button>
+      ${chk.ok ? "" : `<p class="rest-note">${esc(chk.message)}</p>`}`;
   },
 
   jewelerAction(res) {
     Jeweler.flash = { ok: !!res.success, text: res.message };
+    if (res.star) { this._jwStar = res.star.id; if (typeof Sound !== "undefined") Sound.play("quest"); }
     this.addLog(res.message);
     this.renderPlayerPanel();
     this.renderJeweler();
@@ -28769,6 +29153,8 @@ const UI = {
   tickJewelerJob() {
     if (typeof Jeweler === "undefined") return;
     const j = Jeweler.job();
+    const big = document.getElementById("jw-stage-left");
+    if (big && j) big.textContent = Forge.fmtTime(Jeweler.jobLeft());
     const bar = document.getElementById("jw-job-bar");
     const label = document.getElementById("jw-job-left");
     if (!j || !bar || !label) return;
@@ -30338,6 +30724,7 @@ const UI = {
       <div class="ig-head">Камни ${gems.filter(Boolean).length}/${gems.length}${names.length ? ": " + this.escapeHtml(names.join(", ")) : ""}</div>
       <div class="ig-row">${cells}</div>
       ${def.resonance ? `<div class="ig-res">Резонанс: ${this.escapeHtml(GEM_TYPES[def.resonance].resText)}</div>` : ""}
+      ${(() => { const hit = Jeweler.starOf({ s: "x", d: gems.length, j: gems }); return hit ? `<div class="ig-res">Созвездие «${this.escapeHtml(hit.star.name)}»: ${this.escapeHtml(starText(hit.star, hit.scale))}</div>` : ""; })()}
     </div>`;
   },
 
