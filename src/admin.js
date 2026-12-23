@@ -1,3 +1,4 @@
+import { grantPass, liveSeason, PASS_PRICE } from "./pass.js";
 import { etherLog, setEther, walletBalance } from "./ether.js";
 import { forgetHero } from "./hero-cleanup.js";
 import { listFlags, clearFlags } from "./anticheat.js";
@@ -144,12 +145,14 @@ export function validateSeasonPayload(body, now = Date.now()) {
   if (!Number.isFinite(start)) return { error: "Неверная дата начала" };
   const days = Math.round(Number((body && body.days) || PASS_DAYS));
   if (!Number.isFinite(days) || days < 1 || days > 90) return { error: "Длительность: от 1 до 90 дней" };
-  return { season: { name, startsAt: new Date(start).toISOString(), endsAt: new Date(start + days * 86400000).toISOString() } };
+  const price = body && body.price !== undefined && body.price !== "" ? Math.trunc(Number(body.price)) : PASS_PRICE;
+  if (!Number.isFinite(price) || price < 0 || price > 5000) return { error: "Цена золотой дорожки: от 0 до 5000 Эфирита" };
+  return { season: { name, price, startsAt: new Date(start).toISOString(), endsAt: new Date(start + days * 86400000).toISOString() } };
 }
 export function publicSeason(row) {
   if (!row) return null;
   const iso = (v) => (v ? new Date(v).toISOString() : null);
-  return { id: row.id, name: row.name, startsAt: iso(row.starts_at || row.startsAt), endsAt: iso(row.ends_at || row.endsAt), createdLogin: row.created_login || null };
+  return { id: row.id, name: row.name, startsAt: iso(row.starts_at || row.startsAt), endsAt: iso(row.ends_at || row.endsAt), price: Number(row.price ?? PASS_PRICE), owners: Number(row.owners || 0), createdLogin: row.created_login || null };
 }
 // текущий сезон: начался и не закончился; если таких несколько — последний начатый
 export function currentSeason(rows, now = Date.now()) {
@@ -740,7 +743,7 @@ export async function handlePublicAnnouncements(req, res, ctx) {
     const items = rows.map(publicEvent).filter((row) => eventIsLive(row, now));
     let season = null;
     try {
-      const srows = await sql`SELECT id, name, starts_at, ends_at FROM pass_seasons WHERE ends_at > NOW() - INTERVAL '1 day' ORDER BY starts_at DESC LIMIT 5`;
+      const srows = await sql`SELECT id, name, starts_at, ends_at, price FROM pass_seasons WHERE ends_at > NOW() - INTERVAL '1 day' ORDER BY starts_at DESC LIMIT 5`;
       season = currentSeason(srows, now);
     } catch (e) { season = null; }
     return send(req, res, 200, {
@@ -865,7 +868,7 @@ export async function handleAdmin(req, res, ctx) {
   }
 
   if (method === "GET" && rest === "/pass") {
-    const rows = await sql`SELECT id, name, starts_at, ends_at, created_login FROM pass_seasons ORDER BY starts_at DESC LIMIT 30`;
+    const rows = await sql`SELECT s.id, s.name, s.starts_at, s.ends_at, s.price, s.created_login, (SELECT COUNT(*)::int FROM pass_owners o WHERE o.season_id = s.id) AS owners FROM pass_seasons s ORDER BY s.starts_at DESC LIMIT 30`;
     return send(req, res, 200, { seasons: rows.map(publicSeason), current: currentSeason(rows), days: PASS_DAYS });
   }
 
@@ -877,7 +880,7 @@ export async function handleAdmin(req, res, ctx) {
     const clash = await sql`SELECT id FROM pass_seasons WHERE starts_at < ${ss.endsAt} AND ends_at > ${ss.startsAt} LIMIT 1`;
     if (clash.length) return send(req, res, 409, { error: "В эти даты уже идёт другой сезон. Сначала завершите его." });
     const id = randomUUID();
-    await sql`INSERT INTO pass_seasons (id, name, starts_at, ends_at, created_login) VALUES (${id}, ${ss.name}, ${ss.startsAt}, ${ss.endsAt}, ${admin.login})`;
+    await sql`INSERT INTO pass_seasons (id, name, starts_at, ends_at, price, created_login) VALUES (${id}, ${ss.name}, ${ss.startsAt}, ${ss.endsAt}, ${ss.price}, ${admin.login})`;
     await insertAudit(sql, ctx, admin, "pass.create", id, ss);
     return send(req, res, 200, { success: true, id });
   }
@@ -889,6 +892,29 @@ export async function handleAdmin(req, res, ctx) {
     if (!r.length) return send(req, res, 404, { error: "Not found" });
     await insertAudit(sql, ctx, admin, "pass.end", id, {});
     return send(req, res, 200, { success: true });
+  }
+
+  const passPrice = /^\/pass\/([A-Za-z0-9-]{8,64})\/price$/.exec(rest);
+  if (method === "POST" && passPrice) {
+    const body = await readBody(req);
+    const price = Math.trunc(Number(body && body.price));
+    if (!Number.isFinite(price) || price < 0 || price > 5000) return send(req, res, 400, { error: "Цена: от 0 до 5000 Эфирита" });
+    const r = await sql`UPDATE pass_seasons SET price = ${price} WHERE id = ${passPrice[1]} RETURNING id`;
+    if (!r.length) return send(req, res, 404, { error: "Not found" });
+    await insertAudit(sql, ctx, admin, "pass.price", passPrice[1], { price });
+    return send(req, res, 200, { success: true, price });
+  }
+
+  // подарить золотую дорожку текущего сезона
+  const passGive = rest.match(/^\/players\/([0-9a-f-]+)\/pass$/i);
+  if (method === "POST" && passGive && isUuid(passGive[1])) {
+    const season = await liveSeason(sql);
+    if (!season) return send(req, res, 409, { error: "Сейчас сезона нет" });
+    const hero = await sql`SELECT id FROM players WHERE id = ${passGive[1]}`;
+    if (!hero.length) return send(req, res, 404, { error: "Not found" });
+    const fresh = await grantPass(sql, passGive[1], season.id, "admin", 0);
+    if (fresh) await insertAudit(sql, ctx, admin, "pass.give", passGive[1], { season: season.id });
+    return send(req, res, 200, { success: true, already: !fresh, season: season.name });
   }
 
   if (method === "GET" && rest === "/events") {

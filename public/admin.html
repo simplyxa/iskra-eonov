@@ -191,6 +191,7 @@
           <label class="wide">Название сезона<input id="pass-name" maxlength="60" placeholder="Сезон Затмения" required /></label>
           <label>Начало<input id="pass-start" type="datetime-local" /></label>
           <label>Дней<input id="pass-days" type="number" min="1" max="90" value="30" /></label>
+          <label>Цена золотой дорожки, Эфирит<input id="pass-price" type="number" min="0" max="5000" value="500" /></label>
         </div>
         <p class="summary" style="margin:0;">Пустое начало — сезон стартует сразу. У игроков он появится в течение 5 минут.</p>
         <div class="actions"><button type="submit" id="pass-submit">Начать сезон</button></div>
@@ -284,6 +285,7 @@
       </form>
       <details id="ether-box" style="margin-top:12px;"><summary>Журнал Эфирита</summary><div class="list" id="ether-list"></div></details>
       <div class="actions">
+        <button type="button" class="ghost" id="btn-give-pass">Открыть золотую дорожку</button>
         <button type="button" class="ghost" id="btn-reset">Сбросить квесты</button>
         <button type="button" class="ghost" id="btn-reset-talents">Сбросить дерево</button>
         <button type="button" class="ghost" id="btn-refill-stamina">Пополнить выносливость</button>
@@ -569,6 +571,11 @@
         talentLine.textContent = noHero ? "" : (stam + "Очки развития: " + (p.talentPoints ?? 0) + " свободно, вложено " + (p.talentSpent ?? 0) + " из " + (p.talentEarned ?? 0));
       }
       document.getElementById("btn-ban").textContent = p.banned ? "Разблокировать" : "Заблокировать";
+      const gp = document.getElementById("btn-give-pass");
+      gp.hidden = noHero;
+      gp.onclick = async () => {
+        try { const r = await api("/api/admin/players/" + p.playerId + "/pass", { method: "POST", body: "{}" }); toast(r.already ? "Дорожка уже открыта" : "Золотая дорожка открыта: " + r.season); } catch (err) { fail(err); }
+      };
       const ebox = document.getElementById("ether-box");
       ebox.hidden = noHero;
       ebox.open = false;
@@ -577,7 +584,7 @@
     }
 
     const ETHER_REASONS = {
-      open: "Кошелёк открыт", daily: "Поручение", streak: "Все поручения дня", gift: "Дар Искры", quest: "Сюжет", pass: "Боевой пропуск",
+      open: "Кошелёк открыт", daily: "Поручение", streak: "Все поручения дня", gift: "Дар Искры", quest: "Сюжет", pass: "Боевой пропуск", passg: "Пропуск, золотая дорожка", passbuy: "Купил золотую дорожку",
       boss: "Мировой босс", raid: "Рейд Пантеона", arena: "Арена", pantheon: "Основание Пантеона", admin: "Изменил админ", rejected: "Отклонено сервером",
       spend_alloy: "Сплав", spend_craft: "Ковка", spend_enhance: "Заточка", spend_lodging: "Ночлег", spend_merchant: "Торговец",
       spend_gemcut: "Огранка", spend_drill: "Сверло", spend_extract: "Снятие заточки", spend_rename: "Смена имени"
@@ -747,9 +754,19 @@
         const t = document.createElement("div");
         t.innerHTML = "<b></b><div class='sub'></div>";
         t.querySelector("b").textContent = ss.name;
-        t.querySelector(".sub").textContent = (st > now ? "ждёт начала" : en > now ? "идёт сейчас" : "закончился") + " · " + fmtTime(ss.startsAt) + " → " + fmtTime(ss.endsAt);
+        t.querySelector(".sub").textContent = (st > now ? "ждёт начала" : en > now ? "идёт сейчас" : "закончился") + " · " + fmtTime(ss.startsAt) + " → " + fmtTime(ss.endsAt) + " · золотая " + ss.price + " эф., открыли: " + ss.owners;
         row.append(t);
         if (en > now) {
+          const pr = document.createElement("button");
+          pr.type = "button";
+          pr.className = "quiet";
+          pr.textContent = "Цена";
+          pr.addEventListener("click", async () => {
+            const v = prompt("Цена золотой дорожки в Эфирите", ss.price);
+            if (v === null || v.trim() === "") return;
+            try { await api("/api/admin/pass/" + ss.id + "/price", { method: "POST", body: JSON.stringify({ price: Number(v) }) }); toast("Цена изменена"); loadPass().catch(fail); } catch (err) { fail(err); }
+          });
+          row.append(pr);
           const b = document.createElement("button");
           b.type = "button";
           b.className = "quiet";
@@ -949,7 +966,7 @@
     document.getElementById("pass-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const st = document.getElementById("pass-start").value;
-      const payload = { name: document.getElementById("pass-name").value.trim(), days: Number(document.getElementById("pass-days").value || 30), startsAt: st ? new Date(st).toISOString() : null };
+      const payload = { name: document.getElementById("pass-name").value.trim(), days: Number(document.getElementById("pass-days").value || 30), price: Number(document.getElementById("pass-price").value || 0), startsAt: st ? new Date(st).toISOString() : null };
       try {
         await api("/api/admin/pass", { method: "POST", body: JSON.stringify(payload) });
         toast("Сезон создан");

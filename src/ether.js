@@ -6,7 +6,14 @@ import { jerusalemDay } from "./world-boss.js";
 
 export const QUEST_ETHER = { first_awakening: 3, act1: 5, act2: 8, act3: 15 };
 export const GIFT_ETHER = { 6: 10, 13: 15, 27: 30 };
-export const PASS_ETHER = { 4: 15, 14: 25, 24: 40 };
+// боевой пропуск: номер уровня с нуля → Эфирит; золотую дорожку сервер платит только купившим
+export const PASS_ETHER = { 9: 15, 19: 20, 29: 25, 39: 30 };
+export const PASS_GOLD_ETHER = { 0: 50, 9: 50, 19: 60, 29: 70, 39: 80 };
+// выше этого уровня к этому времени не подняться: 2 уровня в день и 3 в неделю, с запасом на смену суток
+export function passMaxLevel(msFromStart) {
+  const d = Math.floor(Math.max(0, msFromStart) / 86400_000);
+  return 2 * (d + 2) + 3 * (Math.floor(d / 7) + 2);
+}
 export const ETHER = { maxOps: 400, dayBackMs: 7 * 86400_000, giftRepeatMs: 25 * 86400_000, giftGapMs: 5 * 86400_000, spendMax: 5000, enrollSlack: 50, overspendFlag: 20 };
 
 const DAY = 86400_000;
@@ -69,11 +76,14 @@ export function judge(op, ctx) {
     }
     return ctx.giftX2 ? Math.min(op.n, base * 2) : base;
   }
-  if (p[0] === "pass" && p.length === 3) {
+  if ((p[0] === "pass" || p[0] === "passg") && p.length === 3) {
     const lvl = p[2];
+    const table = p[0] === "passg" ? PASS_GOLD_ETHER : PASS_ETHER;
     const s = (ctx.seasons || []).find((x) => String(x.id) === p[1]);
-    if (!s || !Object.hasOwn(PASS_ETHER, lvl) || now < s.starts || now > s.ends + 2 * DAY) return null;
-    return PASS_ETHER[lvl];
+    if (!s || !Object.hasOwn(table, lvl) || now < s.starts || now > s.ends + 2 * DAY) return null;
+    if (Number(lvl) + 1 > passMaxLevel(now - s.starts)) return null;
+    if (p[0] === "passg" && !s.owned) return null;
+    return table[lvl];
   }
   return null;
 }
@@ -113,6 +123,24 @@ export async function etherMove(sql, playerId, opId, reason, amount) {
   const n = Math.trunc(Number(amount) || 0);
   if (!sql || !playerId || !n) return null;
   return commit(sql, playerId, [{ op_id: opId, reason, amount: n }]);
+}
+
+// Покупка: списать ровно один раз и только если хватает. Повтор той же покупки денег не берёт.
+export async function commitOnce(sql, playerId, opId, reason, amount) {
+  const r = await sql`
+    WITH pay AS (
+      UPDATE ether_wallet SET balance = balance + ${amount}::int
+      WHERE player_id = ${playerId} AND balance + ${amount}::int >= 0
+        AND NOT EXISTS (SELECT 1 FROM ether_ledger WHERE player_id = ${playerId} AND op_id = ${opId})
+      RETURNING player_id, balance
+    ), log AS (
+      INSERT INTO ether_ledger (player_id, op_id, reason, amount) SELECT player_id, ${opId}, ${reason}, ${amount}::int FROM pay
+    )
+    SELECT balance FROM pay`;
+  if (r.length) return { ok: true, balance: Number(r[0].balance) };
+  const done = await sql`SELECT 1 AS ok FROM ether_ledger WHERE player_id = ${playerId} AND op_id = ${opId}`;
+  const balance = await walletBalance(sql, playerId);
+  return done.length ? { ok: true, balance, repeat: true } : { ok: false, error: balance === null ? "no_wallet" : "no_ether", balance };
 }
 
 // администратор задал остаток
@@ -163,9 +191,12 @@ export async function settleSave(sql, playerId, data, prev, { giftX2 = false, st
       WHERE player_id = ${playerId} AND reason = 'gift' ORDER BY id DESC LIMIT 6`)
       .map((r) => ({ idx: Number(r.op_id.split(":")[2]), at: new Date(r.created_at).getTime() }));
   }
-  if (todo.some((o) => o.i.startsWith("pass:"))) {
-    ctx.seasons = (await sql`SELECT id, starts_at, ends_at FROM pass_seasons ORDER BY starts_at DESC LIMIT 5`)
-      .map((r) => ({ id: r.id, starts: new Date(r.starts_at).getTime(), ends: new Date(r.ends_at).getTime() }));
+  if (todo.some((o) => /^passg?:/.test(o.i))) {
+    ctx.seasons = (await sql`
+      SELECT s.id, s.starts_at, s.ends_at, o.player_id IS NOT NULL AS owned FROM pass_seasons s
+      LEFT JOIN pass_owners o ON o.season_id = s.id AND o.player_id = ${playerId}
+      ORDER BY s.starts_at DESC LIMIT 5`)
+      .map((r) => ({ id: r.id, owned: r.owned === true, starts: new Date(r.starts_at).getTime(), ends: new Date(r.ends_at).getTime() }));
   }
   const rows = [], rejected = [];
   for (const o of todo) {

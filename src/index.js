@@ -19,6 +19,7 @@ import dotenv from "dotenv";
 import { hashToken, newToken } from "./auth-crypto.js";
 import { clientIp } from "./client-ip.js";
 import { ETHER, initEtherTables, settleSave, walletBalance } from "./ether.js";
+import { handlePass, initPassTables } from "./pass.js";
 import { cleanSaveNumbers, saveStamp, storedStamp } from "./save-clean.js";
 import {
   initAuthTables,
@@ -263,6 +264,7 @@ async function initDb() {
   await initErrorTable(sql);
   await initSocialTables(sql);
   await initEtherTables(sql);
+  await initPassTables(sql);
   // Разовая замена старого имени по умолчанию «Бессмертный» на «Игрок_номер».
   await sql`CREATE TABLE IF NOT EXISTS app_migrations (id TEXT PRIMARY KEY, done_at TIMESTAMPTZ DEFAULT NOW())`;
   const nickDone = await sql`SELECT 1 FROM app_migrations WHERE id = 'default_nick_v1'`;
@@ -759,6 +761,10 @@ async function handleRequest(req, res) {
         method, reqPath, url, sql, send, readBody, bearerToken, clientIp, isUuid,
         getSessionUser, playerIdForUser, allowWrite, store: newsStore,
       });
+    }
+
+    if (reqPath === "/api/pass" || reqPath.startsWith("/api/pass/")) {
+      return handlePass(req, res, { method, reqPath, url, sql, send, readBody, bearerToken, clientIp, isUuid, allowWrite });
     }
 
     if (reqPath.startsWith("/api/forum")) {
