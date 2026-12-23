@@ -4724,43 +4724,97 @@ html.reduce-motion .pf-frame { animation: none !important; }
 .boss-panel.is-dim .boss-panel-ico, .boss-panel.is-locked .boss-panel-ico { filter: grayscale(.6) brightness(.7); }
 .boss-panel.is-locked .boss-panel-cta { opacity: .85; }
 /* боевой пропуск */
-.bp-card { max-width: 460px; display: flex; flex-direction: column; max-height: min(88vh, 780px); }
-.bp-head { margin: -.2rem 0 .5rem; text-align: center; }
-.bp-kick { font-size: .66rem; letter-spacing: .16em; text-transform: uppercase; color: #6fc7bb; }
-.bp-head h3 { margin: .15rem 0 .45rem; font-size: 1.2rem; color: #f0d48a; }
-.bp-lvl { display: flex; align-items: center; gap: 8px; }
-.bp-badge { width: 38px; height: 38px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-weight: 800; font-size: 1rem; color: #1a1205; background: radial-gradient(circle at 35% 30%, #ffe3a0, #c9932f); box-shadow: 0 0 0 2px #0b1214, 0 0 12px rgba(240,197,106,.45); }
-.bp-badge.end { width: 30px; height: 30px; font-size: .8rem; color: #9fb0b2; background: #172022; box-shadow: 0 0 0 1px rgba(255,255,255,.12); }
-.bp-xp { flex: 1; display: grid; gap: 3px; }
-.bp-xpbar { height: 10px; border-radius: 5px; background: rgba(255,255,255,.07); overflow: hidden; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
-.bp-xpbar i { display: block; height: 100%; border-radius: 5px; background: linear-gradient(90deg, #3fb3a6, #f0c56a); }
-.bp-xp span { font-size: .7rem; color: #9fb0b2; }
-.bp-body { flex: 1; min-height: 0; overflow-y: auto; margin: 0 -.3rem; padding: 0 .3rem .3rem; }
-.bp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.bp-cell { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 18px 4px 6px; border-radius: 12px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.025); color: inherit; font: inherit; opacity: .55; }
-.bp-cell img { width: 40px; height: 40px; object-fit: contain; }
-.bp-cell .bp-lv { position: absolute; top: 4px; left: 6px; font-size: .64rem; font-weight: 800; color: #8b9799; }
-.bp-cell .bp-nm { font-size: .62rem; line-height: 1.2; color: #c9d2d4; text-align: center; min-height: 2.4em; }
-.bp-cell.big { border-color: rgba(181,124,255,.45); background: radial-gradient(circle at 50% 30%, rgba(181,124,255,.14), rgba(255,255,255,.02)); }
-.bp-cell.next { opacity: .85; border-style: dashed; border-color: rgba(240,197,106,.5); }
-.bp-cell.ready { opacity: 1; border-color: #f0c56a; background: radial-gradient(circle at 50% 30%, rgba(240,197,106,.2), rgba(255,255,255,.02)); box-shadow: 0 0 12px rgba(240,197,106,.3); animation: bp-pulse 1.8s ease-in-out infinite; }
-.bp-cell.got { opacity: .75; }
-.bp-cell.got img { filter: grayscale(.5) brightness(.75); }
-@keyframes bp-pulse { 50% { box-shadow: 0 0 20px rgba(240,197,106,.55); } }
-.bp-mark { font-size: .6rem; font-weight: 800; color: #6fe0a4; }
-.bp-mark.take { padding: 1px 7px; border-radius: 999px; color: #1a1205; background: #f0c56a; }
-.bp-all { display: block; width: 100%; margin-bottom: 8px; padding: .55rem; border-radius: 12px; border: 1px solid #f0c56a; background: linear-gradient(160deg, rgba(240,197,106,.25), rgba(240,197,106,.07)); color: #ffe3a0; font: inherit; font-weight: 800; }
-.bp-q { display: flex; align-items: center; gap: 8px; padding: .55rem .6rem; margin-bottom: 5px; border-radius: 12px; border: 1px solid rgba(255,255,255,.07); background: rgba(255,255,255,.025); }
-.bp-q.ready { border-color: rgba(240,197,106,.6); background: rgba(240,197,106,.07); }
+.bp-screen { position: fixed; inset: 0; z-index: 9000; display: flex; justify-content: center; background: #05070a; }
+.bp-screen[hidden] { display: none; }
+.bp-page { position: relative; width: 100%; max-width: 520px; height: 100%; display: flex; flex-direction: column; overflow: hidden; background: linear-gradient(180deg, #0a0d11, #070a0d 60%); }
+.bp-hero { position: relative; flex: none; padding: calc(12px + var(--sa-top, env(safe-area-inset-top, 0px))) 14px 10px; min-height: calc(196px + var(--sa-top, env(safe-area-inset-top, 0px))); display: flex; flex-direction: column; justify-content: flex-end; background: center 12% / cover no-repeat; }
+.bp-hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,7,10,.15) 0%, rgba(5,7,10,.05) 40%, rgba(8,11,14,.82) 78%, #0a0d11 100%); }
+.bp-hero > * { position: relative; }
+.bp-x { position: absolute !important; top: calc(10px + var(--sa-top, env(safe-area-inset-top, 0px))); right: 12px; z-index: 3; width: 40px; height: 40px; padding: 0; border-radius: 50%; font-size: 1.5rem; line-height: 1; color: #f1e3bd; background: rgba(5,7,10,.7); border: 1px solid rgba(240,197,106,.5); }
+.bp-left { position: absolute !important; top: calc(14px + var(--sa-top, env(safe-area-inset-top, 0px))); left: 12px; padding: 4px 11px; border-radius: 999px; font-size: .74rem; font-weight: 700; color: #f1e3bd; background: rgba(5,7,10,.7); border: 1px solid rgba(240,197,106,.35); }
+.bp-hero h3 { margin: 0 0 8px; font-size: 1.45rem; line-height: 1.1; color: #ffe6ae; text-shadow: 0 2px 12px #000, 0 0 22px rgba(255,190,80,.35); }
+.bp-prog { display: flex; align-items: center; gap: 11px; }
+.bp-medal { position: relative; flex: none; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(#ffcf6a var(--p), rgba(255,255,255,.12) 0); box-shadow: 0 0 16px rgba(240,197,106,.35); }
+.bp-medal b { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-size: 1.3rem; color: #ffe6ae; background: radial-gradient(circle at 50% 30%, #26303a, #0b0f13); border: 1px solid rgba(240,197,106,.5); }
+.bp-prog > div:last-child { flex: 1; min-width: 0; }
+.bp-prog strong { display: block; font-size: .84rem; color: #f1e3bd; }
+.bp-prog span { font-size: .76rem; color: #b4c0c4; }
+.bp-bar { height: 9px; margin: 5px 0 4px; border-radius: 5px; overflow: hidden; background: rgba(255,255,255,.1); }
+.bp-bar i { display: block; height: 100%; border-radius: 5px; background: linear-gradient(90deg, #2fa89b, #7ff0e2 45%, #ffcf6a); box-shadow: 0 0 10px rgba(127,240,226,.5); }
+.bp-tabs { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px 12px 8px; }
+.bp-tabs button { min-height: 42px; border-radius: 11px; font-size: .88rem; font-weight: 700; color: #aab7bb; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); }
+.bp-tabs button.active { color: #ffe6ae; background: linear-gradient(180deg, #3a3018, #1d180d); border-color: rgba(240,197,106,.65); }
+.bp-tabs em { display: inline-block; margin-left: 6px; min-width: 20px; padding: 1px 6px; border-radius: 999px; font-style: normal; font-size: .72rem; color: #1a1205; background: #f0c56a; }
+.bp-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 0 12px 16px; }
+.bp-cols { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: 1fr 46px 1fr; align-items: center; margin: 0 -12px 6px; padding: 5px 12px 7px; background: linear-gradient(180deg, #090c10 82%, rgba(9,12,16,0)); }
+.bp-cols div { position: relative; height: 74px; border-radius: 14px; overflow: hidden; background: #05070a; }
+.bp-cols img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+.bp-cols div::after { content: ""; position: absolute; inset: 0; border-radius: 13px; background: linear-gradient(180deg, transparent 48%, rgba(4,7,10,.9) 86%); }
+.bp-cols b { position: absolute; left: 0; right: 0; bottom: 5px; z-index: 1; text-align: center; font-size: .95rem; letter-spacing: .06em; text-shadow: 0 1px 4px #000, 0 0 10px #000; }
+.bp-cols .f { grid-column: 1; color: #d5f4ff; border: 1px solid rgba(120,200,255,.6); box-shadow: 0 0 14px rgba(80,170,255,.22); }
+.bp-cols .g { grid-column: 3; color: #ffe6ae; border: 1px solid rgba(240,197,106,.7); box-shadow: 0 0 14px rgba(240,180,70,.22); }
+.bp-row { position: relative; display: grid; grid-template-columns: 1fr 46px 1fr; align-items: stretch; padding: 4px 0; }
+.bp-row::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 4px; margin-left: -2px; background: rgba(255,255,255,.1); }
+.bp-row.is-open::before { background: linear-gradient(180deg, #ffcf6a, #e0a94a); box-shadow: 0 0 8px rgba(255,207,106,.45); }
+.bp-num { position: relative; align-self: center; justify-self: center; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: .84rem; font-weight: 800; color: #93a0a4; background: #12181d; border: 2px solid rgba(255,255,255,.16); }
+.is-open .bp-num { color: #1a1205; background: linear-gradient(180deg, #ffdf94, #c98f36); border-color: #ffe9b8; }
+.is-next .bp-num { color: #ffe6ae; border-color: #7ff0e2; box-shadow: 0 0 12px rgba(127,240,226,.5); }
+.bp-row.is-big .bp-num { width: 42px; height: 42px; font-size: .96rem; }
+.bp-cell { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; height: auto; min-width: 0; min-height: 92px; padding: 8px 6px 7px; border-radius: 14px; line-height: 1.2; color: #dbe4e6; background: radial-gradient(circle at 50% 30%, rgba(95,208,196,.13), rgba(12,17,21,.96) 72%); border: 1px solid rgba(95,208,196,.28); }
+.bp-cell.g { background: radial-gradient(circle at 50% 30%, rgba(240,180,70,.2), rgba(20,16,10,.96) 72%); border-color: rgba(240,197,106,.42); }
+.bp-cell img.ic { width: 46px; height: 46px; object-fit: cover; border-radius: 10px; -webkit-mask-image: radial-gradient(circle, #000 62%, transparent 76%); mask-image: radial-gradient(circle, #000 62%, transparent 76%); }
+.bp-cell .nm { font-size: .72rem; text-align: center; overflow-wrap: anywhere; }
+.bp-cell .n { position: absolute; right: 7px; top: 5px; font-size: .8rem; font-weight: 800; color: #fff; text-shadow: 0 1px 3px #000; }
+.is-big .bp-cell { min-height: 128px; border-width: 2px; }
+.is-big .bp-cell img.ic { width: 76px; height: 76px; }
+.is-big .bp-cell .nm { font-size: .78rem; font-weight: 700; color: #ffe6ae; }
+.is-big .bp-cell.g { border-color: rgba(255,207,106,.8); box-shadow: 0 0 16px rgba(240,180,70,.2); }
+.bp-cell.ready { border-color: #ffcf6a; box-shadow: 0 0 14px rgba(255,207,106,.45); animation: bpReady 1.9s ease-in-out infinite; }
+@keyframes bpReady { 50% { box-shadow: 0 0 22px rgba(255,207,106,.8); } }
+.bp-cell .take { padding: 2px 10px; border-radius: 999px; font-size: .72rem; font-weight: 800; color: #1a1205; background: #ffcf6a; }
+.bp-cell.got { opacity: .62; }
+.bp-cell.got img.ic { filter: grayscale(.6) brightness(.7); }
+.bp-cell .ok { position: absolute; left: 50%; top: 40%; width: 32px; height: 32px; margin: -16px 0 0 -16px; border-radius: 50%; display: grid; place-items: center; font-size: 1.05rem; color: #06251b; background: #6fe0a4; }
+.bp-cell .lk { position: absolute; left: 7px; top: 6px; width: 15px; height: 15px; color: #f0c56a; }
+.bp-cell.wait img.ic { filter: brightness(.75); }
+.bp-foot { flex: none; padding: 9px 12px calc(10px + var(--sa-bottom, env(safe-area-inset-bottom, 0px))); background: linear-gradient(180deg, rgba(9,12,16,.6), #090c10 30%); border-top: 1px solid rgba(240,197,106,.25); display: grid; gap: 7px; }
+.bp-foot.two { grid-template-columns: 1fr 1fr; }
+.bp-gold, .bp-main { display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; min-height: 50px; padding: 4px 8px; border-radius: 14px; font-size: .88rem; font-weight: 800; line-height: 1.15; color: #1a1206; background: linear-gradient(180deg, #ffe09a, #c98f36); border: 1px solid #fff0c4; box-shadow: 0 3px 14px rgba(201,143,54,.35); }
+.bp-main { color: #06231f; background: linear-gradient(180deg, #9ff5ea, #2fa89b); border-color: #c9fff8; box-shadow: 0 3px 14px rgba(47,168,155,.35); }
+.bp-flash { position: absolute; left: 50%; bottom: calc(84px + var(--sa-bottom, env(safe-area-inset-bottom, 0px))); z-index: 4; transform: translateX(-50%); width: max-content; max-width: 88%; padding: 8px 14px; border-radius: 12px; text-align: center; font-size: .82rem; font-weight: 700; color: #ffe6ae; background: rgba(8,11,14,.95); border: 1px solid rgba(240,197,106,.6); animation: bpFlash 2.6s ease-out forwards; pointer-events: none; }
+@keyframes bpFlash { 0% { opacity: 0; transform: translate(-50%, 10px); } 10%, 80% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }
+.bp-sep { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 10px 2px 7px; }
+.bp-sep b { font-size: .98rem; color: #f1e3bd; }
+.bp-sep span { font-size: .74rem; color: #9fb0b2; }
+.bp-note { margin: 0 2px 8px; font-size: .78rem; line-height: 1.35; color: #b4c0c4; }
+.bp-q { display: flex; align-items: center; gap: 10px; min-height: 62px; margin-bottom: 7px; padding: 9px 11px; border-radius: 13px; background: linear-gradient(170deg, rgba(47,168,155,.1), rgba(12,17,21,.95)); border: 1px solid rgba(95,208,196,.25); }
+.bp-q.w { background: linear-gradient(170deg, rgba(240,180,70,.13), rgba(18,15,10,.95)); border-color: rgba(240,197,106,.35); }
+.bp-q.ready { border-color: #ffcf6a; box-shadow: 0 0 12px rgba(255,207,106,.3); }
 .bp-q.got { opacity: .55; }
-.bp-qt { flex: 1; min-width: 0; display: grid; gap: 3px; }
-.bp-qt b { font-size: .8rem; color: #e3e9ea; font-weight: 600; }
-.bp-qbar { height: 5px; border-radius: 3px; background: rgba(255,255,255,.07); overflow: hidden; }
-.bp-qbar i { display: block; height: 100%; background: #5fd0c4; border-radius: 3px; }
-.bp-qn { font-size: .64rem; color: #7d898b; }
-.bp-pts { font-size: .74rem; font-weight: 800; color: #c9a464; }
-.bp-take { padding: .35rem .7rem; border-radius: 999px; border: 0; background: linear-gradient(160deg, #f0c56a, #b98a3a); color: #1a1205; font: inherit; font-size: .78rem; font-weight: 800; animation: bp-pulse 1.8s ease-in-out infinite; }
-.bp-got { font-size: .9rem; color: #6fe0a4; }
+.bp-qt { flex: 1; min-width: 0; }
+.bp-qt b { display: block; font-size: .84rem; font-weight: 600; line-height: 1.25; color: #e3e9ea; }
+.bp-qt small { font-size: .72rem; color: #9fb0b2; }
+.bp-qt .bp-bar { height: 6px; margin: 5px 0 2px; }
+.bp-qr { flex: none; min-width: 62px; text-align: center; font-size: .8rem; font-weight: 800; color: #f0c56a; }
+.bp-q button { flex: none; min-width: 78px; min-height: 42px; padding: 0 10px; border-radius: 11px; font-size: .84rem; font-weight: 800; color: #1a1206; background: linear-gradient(180deg, #ffe09a, #c98f36); border: 1px solid #fff0c4; }
+.bp-qr svg { width: 18px; height: 18px; display: block; margin: 0 auto 2px; }
+.bp-sheet { position: absolute; inset: 0; z-index: 6; display: flex; align-items: flex-end; background: rgba(0,0,0,.72); }
+.bp-sheet > div { width: 100%; max-height: 88%; overflow-y: auto; padding: 16px 16px calc(16px + var(--sa-bottom, env(safe-area-inset-bottom, 0px))); border-radius: 22px 22px 0 0; text-align: center; background: radial-gradient(100% 50% at 50% 0%, rgba(240,180,70,.25), transparent), #0c1014; border-top: 1px solid rgba(240,197,106,.7); animation: bpUp .28s ease-out; }
+@keyframes bpUp { from { transform: translateY(40%); opacity: 0; } }
+.bp-seal { display: block; width: calc(100% + 32px); height: 150px; margin: -16px -16px 0; object-fit: cover; border-radius: 22px 22px 0 0; -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
+.bp-sheet h4 { margin: 8px 0 6px; font-size: 1.2rem; color: #ffe6ae; }
+.bp-sheet ul { margin: 0 0 10px; padding: 0; list-style: none; text-align: left; font-size: .84rem; line-height: 1.4; color: #d3dcde; }
+.bp-sheet li { padding: 3px 0 3px 22px; position: relative; }
+.bp-sheet li::before { content: "◆"; position: absolute; left: 3px; color: #f0c56a; font-size: .7rem; top: 6px; }
+.bp-best { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin: 0 0 12px; }
+.bp-best div { position: relative; padding: 6px 3px; border-radius: 12px; font-size: .7rem; line-height: 1.2; color: #d3dcde; background: rgba(240,180,70,.08); border: 1px solid rgba(240,197,106,.35); }
+.bp-best img { width: 50px; height: 50px; object-fit: cover; border-radius: 10px; display: block; margin: 0 auto 4px; }
+.bp-best i { position: absolute; right: 6px; top: 4px; font-style: normal; font-weight: 800; font-size: .78rem; color: #fff; text-shadow: 0 1px 3px #000; }
+.bp-sheet p { margin: 0 0 10px; font-size: .82rem; color: #b4c0c4; }
+.bp-sheet p.err { color: #ffb0a4; }
+.bp-later { width: 100%; min-height: 44px; margin-top: 7px; font-size: .86rem; color: #aab7bb; background: transparent; border: 0; box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .bp-cell.ready, .bp-sheet > div { animation: none; } }
+@media (max-height: 700px) { .bp-hero { min-height: calc(158px + var(--sa-top, env(safe-area-inset-top, 0px))); } }
 /* чат: приветствия, удаление админом, кнопка онлайна */
 #chat-sheet .m.sys { justify-content: center; flex-wrap: wrap; gap: 6px; padding: 6px 8px; margin: 4px 0; border-radius: 12px; background: linear-gradient(90deg, rgba(95,208,196,.06), rgba(240,197,106,.1), rgba(95,208,196,.06)); border: 1px solid rgba(240,197,106,.25); text-align: center; }
 #chat-sheet .cs-sys { font-size: .8rem; color: #e6d8b0; }
@@ -17771,42 +17825,64 @@ const Gift = {
   }
 };
 
-// ---- Боевой пропуск: сезон задаёт админ, очки — за задания пропуска, награды — 30 уровней ----
-const PASS_LEVELS = 30;
-const PASS_LEVEL_PTS = 150;
-// награды бесплатной дорожки (формат как у Дара Искры); каждые 5 уровней — особая
-const PASS_REWARDS = [
-  { kind: "gold", k: 2 }, { kind: "item", id: "health_potion", n: 3 }, { kind: "res", n: 8 }, { kind: "gem", grade: 1, n: 3 }, { kind: "etherit", n: 15 },
-  { kind: "gold", k: 3 }, { kind: "item", id: "res_scrap_ether", n: 10 }, { kind: "mat", n: 2 }, { kind: "item", id: "minor_divine_shard", n: 2 }, { kind: "gear", rarity: "rare" },
-  { kind: "gold", k: 4 }, { kind: "res", n: 15 }, { kind: "gem", grade: 2, n: 1 }, { kind: "item", id: "master_seal", n: 1 }, { kind: "etherit", n: 25 },
-  { kind: "gold", k: 5 }, { kind: "item", id: "summon_shard_radiant", n: 1 }, { kind: "mat", n: 4 }, { kind: "item", id: "res_scrap_ether", n: 20 }, { kind: "gear", rarity: "epic" },
-  { kind: "gold", k: 6 }, { kind: "res", n: 25 }, { kind: "gem", grade: 2, n: 2 }, { kind: "item", id: "summon_shard_divine", n: 1 }, { kind: "etherit", n: 40 },
-  { kind: "gold", k: 8 }, { kind: "mat", n: 6 }, { kind: "item", id: "summon_shard_divine", n: 2 }, { kind: "gear", rarity: "legendary" }, { kind: "weapon", rarity: "legendary", later: "legendary" }
+// ---- Боевой пропуск: сезон задаёт админ. 50 уровней, два пути: Сириус (открыт всем, claimed) и Солнце (покупается, gold) ----
+// Задания дня дают ровно два уровня в день, задания недели (ещё три уровня) открывает Путь Солнца.
+// Кто открыл Солнце, решает сервер: /api/pass.
+const PASS_LEVELS = 50;
+const PASS_LEVEL_PTS = 100;
+// формат как у Дара Искры; каждый десятый уровень особый. Эфирит сверяет сервер (src/ether.js)
+const PASS_FREE = [
+  { kind: "gold", k: 2 }, { kind: "item", id: "health_potion", n: 3 }, { kind: "res", n: 8 }, { kind: "gem", grade: 1, n: 2 }, { kind: "gold", k: 2 },
+  { kind: "item", id: "res_scrap_ether", n: 6 }, { kind: "mat", n: 1 }, { kind: "item", id: "minor_divine_shard", n: 1 }, { kind: "gold", k: 3 }, { kind: "etherit", n: 15 },
+  { kind: "res", n: 10 }, { kind: "item", id: "health_potion", n: 4 }, { kind: "gold", k: 3 }, { kind: "gem", grade: 1, n: 3 }, { kind: "gear", rarity: "rare" },
+  { kind: "item", id: "res_scrap_ether", n: 8 }, { kind: "gold", k: 3 }, { kind: "mat", n: 2 }, { kind: "item", id: "summon_shard", n: 1 }, { kind: "etherit", n: 20 },
+  { kind: "gold", k: 4 }, { kind: "res", n: 14 }, { kind: "item", id: "minor_divine_shard", n: 2 }, { kind: "gem", grade: 2, n: 1 }, { kind: "gear", rarity: "epic" },
+  { kind: "gold", k: 4 }, { kind: "item", id: "res_scrap_ether", n: 12 }, { kind: "mat", n: 2 }, { kind: "item", id: "master_seal", n: 1 }, { kind: "etherit", n: 25 },
+  { kind: "gold", k: 5 }, { kind: "res", n: 18 }, { kind: "item", id: "health_potion", n: 6 }, { kind: "gem", grade: 2, n: 1 }, { kind: "item", id: "summon_shard_radiant", n: 1 },
+  { kind: "gold", k: 5 }, { kind: "item", id: "res_scrap_ether", n: 15 }, { kind: "mat", n: 3 }, { kind: "item", id: "minor_divine_shard", n: 2 }, { kind: "etherit", n: 30 },
+  { kind: "gold", k: 6 }, { kind: "res", n: 22 }, { kind: "gem", grade: 2, n: 2 }, { kind: "mat", n: 3 }, { kind: "gear", rarity: "epic" },
+  { kind: "gold", k: 6 }, { kind: "item", id: "res_scrap_ether", n: 20 }, { kind: "item", id: "summon_shard_radiant", n: 1 }, { kind: "gold", k: 8 }, { kind: "weapon", rarity: "legendary", later: "legendary" }
 ];
-// задания пропуска: type — то же событие, что у поручений (Dailies.note), плюс gift, contract, boss_hit
+const PASS_GOLD = [
+  { kind: "etherit", n: 50 }, { kind: "gold", k: 5 }, { kind: "gem", grade: 2, n: 2 }, { kind: "mat", n: 3 }, { kind: "gear", rarity: "epic" },
+  { kind: "item", id: "res_scrap_ether", n: 20 }, { kind: "gold", k: 6 }, { kind: "item", id: "summon_shard_radiant", n: 1 }, { kind: "item", id: "master_seal", n: 1 }, { kind: "etherit", n: 50 },
+  { kind: "gold", k: 7 }, { kind: "res", n: 30 }, { kind: "gem", grade: 3, n: 1 }, { kind: "mat", n: 4 }, { kind: "gear", rarity: "epic" },
+  { kind: "gold", k: 7 }, { kind: "item", id: "minor_divine_shard", n: 4 }, { kind: "item", id: "jw_drill_2", n: 1 }, { kind: "item", id: "summon_shard_divine", n: 1 }, { kind: "etherit", n: 60 },
+  { kind: "gold", k: 8 }, { kind: "item", id: "res_scrap_ether", n: 30 }, { kind: "gem", grade: 3, n: 1 }, { kind: "mat", n: 5 }, { kind: "gear", rarity: "legendary" },
+  { kind: "gold", k: 9 }, { kind: "res", n: 40 }, { kind: "item", id: "summon_shard_radiant", n: 2 }, { kind: "item", id: "master_seal", n: 1 }, { kind: "etherit", n: 70 },
+  { kind: "gold", k: 10 }, { kind: "gem", grade: 3, n: 2 }, { kind: "mat", n: 6 }, { kind: "item", id: "jw_drill_3", n: 1 }, { kind: "gear", rarity: "legendary" },
+  { kind: "gold", k: 11 }, { kind: "item", id: "res_scrap_ether", n: 40 }, { kind: "item", id: "minor_divine_shard", n: 6 }, { kind: "item", id: "summon_shard_divine", n: 1 }, { kind: "etherit", n: 80 },
+  { kind: "gold", k: 12 }, { kind: "res", n: 50 }, { kind: "gem", grade: 4, n: 1 }, { kind: "mat", n: 8 }, { kind: "gear", rarity: "legendary" },
+  { kind: "gold", k: 14 }, { kind: "item", id: "master_seal", n: 2 }, { kind: "gem", grade: 4, n: 1 }, { kind: "item", id: "summon_shard_divine", n: 2 }, { kind: "weapon", rarity: "mythic", later: "mythic" }
+];
+// задания: type — то же событие, что у поручений (Dailies.note), плюс gift, contract, boss_hit
+const PASS_DAILY_N = 4;
+const PASS_DAILY_PTS = 50;
+const PASS_WEEKLY_PTS = 100;
 const PASS_DAILY = [
-  { id: "d_waves", type: "hunt_waves", goal: 15, pts: 40, text: "Пройдите {n} волн охоты" },
-  { id: "d_kills", type: "hunt_kills", goal: 40, pts: 40, text: "Победите {n} врагов на охоте" },
-  { id: "d_elite", type: "hunt_elite", goal: 3, pts: 50, text: "Победите {n} элитных врагов или мини-боссов" },
-  { id: "d_enh", type: "enhance", goal: 3, pts: 40, text: "Улучшите снаряжение {n} раза" },
-  { id: "d_gift", type: "gift", goal: 1, pts: 30, text: "Заберите Дар Искры" },
-  { id: "d_contract", type: "contract", goal: 2, pts: 40, text: "Выполните {n} поручения" },
-  { id: "d_dungeon", type: "dungeon_floor", goal: 1, pts: 50, text: "Пройдите этаж подземелья", minLevel: 3 },
-  { id: "d_boss", type: "boss_hit", goal: 1, pts: 50, text: "Ударьте Мирового босса", minLevel: 10 },
-  { id: "d_craft", type: "craft", goal: 1, pts: 35, text: "Выкуйте вещь в кузнице" }
+  { id: "d_waves", type: "hunt_waves", goal: 15, text: "Пройдите {n} волн охоты" },
+  { id: "d_kills", type: "hunt_kills", goal: 40, text: "Победите {n} врагов на охоте" },
+  { id: "d_elite", type: "hunt_elite", goal: 3, text: "Победите {n} элитных врагов или мини-боссов" },
+  { id: "d_enh", type: "enhance", goal: 3, text: "Улучшите снаряжение {n} раза" },
+  { id: "d_gift", type: "gift", goal: 1, text: "Заберите Дар Искры" },
+  { id: "d_contract", type: "contract", goal: 2, text: "Выполните {n} поручения" },
+  { id: "d_dungeon", type: "dungeon_floor", goal: 1, text: "Пройдите этаж подземелья", minLevel: 3 },
+  { id: "d_boss", type: "boss_hit", goal: 1, text: "Ударьте Мирового босса", minLevel: 10 },
+  { id: "d_craft", type: "craft", goal: 1, text: "Выкуйте вещь в кузнице" }
 ];
 const PASS_WEEKLY = [
-  { id: "w_waves", type: "hunt_waves", goal: 120, pts: 150, text: "Пройдите {n} волн охоты" },
-  { id: "w_kills", type: "hunt_kills", goal: 300, pts: 150, text: "Победите {n} врагов на охоте" },
-  { id: "w_elite", type: "hunt_elite", goal: 20, pts: 150, text: "Победите {n} элитных врагов или мини-боссов" },
-  { id: "w_contract", type: "contract", goal: 12, pts: 150, text: "Выполните {n} поручений" },
-  { id: "w_gift", type: "gift", goal: 5, pts: 120, text: "Заберите Дар Искры {n} раз" },
-  { id: "w_enh", type: "enhance", goal: 15, pts: 120, text: "Улучшите снаряжение {n} раз" },
-  { id: "w_dungeon", type: "dungeon_floor", goal: 7, pts: 150, text: "Пройдите {n} этажей подземелий", minLevel: 3 },
-  { id: "w_boss", type: "boss_hit", goal: 5, pts: 200, text: "Ударьте Мирового босса {n} раз", minLevel: 10 }
+  { id: "w_waves", type: "hunt_waves", goal: 120, text: "Пройдите {n} волн охоты" },
+  { id: "w_kills", type: "hunt_kills", goal: 300, text: "Победите {n} врагов на охоте" },
+  { id: "w_elite", type: "hunt_elite", goal: 20, text: "Победите {n} элитных врагов или мини-боссов" },
+  { id: "w_contract", type: "contract", goal: 12, text: "Выполните {n} поручений" },
+  { id: "w_gift", type: "gift", goal: 5, text: "Заберите Дар Искры {n} раз" },
+  { id: "w_enh", type: "enhance", goal: 15, text: "Улучшите снаряжение {n} раз" },
+  { id: "w_dungeon", type: "dungeon_floor", goal: 7, text: "Пройдите {n} этажей подземелий", minLevel: 3 },
+  { id: "w_boss", type: "boss_hit", goal: 5, text: "Ударьте Мирового босса {n} раз", minLevel: 10 }
 ];
 
 const Pass = {
+  info: null, // ответ сервера: { season, premium, price }
   season() { return (typeof Board !== "undefined" && Board.season) || null; },
   active() {
     const s = this.season();
@@ -17827,13 +17903,66 @@ const Pass = {
     const s = this.season();
     let st = GameState.flags.pass;
     if (!st || typeof st !== "object" || (s && st.season !== s.id)) {
-      st = GameState.flags.pass = { season: s ? s.id : null, pts: 0, claimed: [], daily: null, weekly: null };
+      st = GameState.flags.pass = { v: 2, season: s ? s.id : null, pts: 0, claimed: [], gold: [], premium: false, daily: null, weekly: null };
+    }
+    // прежний пропуск на 30 уровней по 150 очков: уровень сохраняется
+    if (st.v !== 2) {
+      const p = Math.max(0, Number(st.pts) || 0);
+      st.pts = Math.floor(p / 150) * PASS_LEVEL_PTS + Math.round(((p % 150) / 150) * PASS_LEVEL_PTS);
+      st.daily = null; st.weekly = null; st.v = 2;
     }
     if (!Array.isArray(st.claimed)) st.claimed = [];
+    if (!Array.isArray(st.gold)) st.gold = [];
     st.pts = Math.max(0, Math.trunc(Number(st.pts) || 0));
     return st;
   },
+  premium() { return !!this.state().premium; },
+  price() { const s = this.season(); return this.info ? this.info.price : (s && Number.isFinite(s.price) ? s.price : 500); },
   level() { return Math.min(PASS_LEVELS, Math.floor(this.state().pts / PASS_LEVEL_PTS)); },
+  // спросить сервер, открыт ли Путь Солнца
+  async sync() {
+    if (!this.active() || !GameState.playerId || typeof cloudHeaders !== "function") return;
+    try {
+      const res = await fetch("/api/pass?playerId=" + encodeURIComponent(GameState.playerId), { cache: "no-store", headers: cloudHeaders(false) });
+      const body = await res.json();
+      if (!body.ok || !this.season() || body.season !== this.season().id) return;
+      this.info = { season: body.season, price: body.price };
+      if (body.known && this.state().premium !== body.premium) {
+        this.state().premium = body.premium;
+        Game.save();
+        if (typeof Board !== "undefined") Board.render();
+      }
+      if (this.isOpen()) this.paint();
+    } catch { /* без связи остаётся то, что в сохранении */ }
+  },
+  async buy() {
+    if (this.busy || this.premium()) return;
+    this.busy = true;
+    this.buyError = "";
+    this.paint();
+    try {
+      await Game.flushNow(); // сервер должен знать обо всех тратах до покупки
+      const res = await fetch("/api/pass/buy", { method: "POST", headers: cloudHeaders(true), body: JSON.stringify({ playerId: GameState.playerId, season: this.season().id }) });
+      const body = await res.json().catch(() => ({}));
+      if (body.ok && body.premium) {
+        this.state().premium = true;
+        if (Number.isFinite(body.etherit)) GameState.etherit = Math.max(0, body.etherit + Ether.ops().reduce((s, o) => s + o.n, 0));
+        this.sheet = "";
+        this.flash = "Путь Солнца открыт!";
+        if (typeof Sound !== "undefined") Sound.play("levelup");
+        Game.save();
+        if (typeof UI !== "undefined" && UI.renderPlayerPanel) UI.renderPlayerPanel();
+      } else {
+        this.buyError = body.error === "no_ether" ? "Не хватает эфирита: нужно " + body.price + ", у вас " + body.etherit + "."
+          : body.error === "no_season" ? "Этот сезон уже закончился." : "Не получилось. Эфирит не списан, попробуйте ещё раз.";
+      }
+    } catch {
+      this.buyError = "Нет связи. Проверьте интернет и попробуйте ещё раз.";
+      this.sync(); // вдруг покупка прошла, а ответ потерялся
+    }
+    this.busy = false;
+    this.paint();
+  },
   // задания на день/неделю: выбор зависит от даты, чтобы не менялся при перезагрузке
   roll(pool, count, key) {
     const lvl = (GameState.player && GameState.player.level) || 1;
@@ -17848,12 +17977,14 @@ const Pass = {
     const st = this.state();
     const day = localDayKey();
     const week = this.weekKey();
-    if (!st.daily || st.daily.key !== day) st.daily = { key: day, list: this.roll(PASS_DAILY, 3, "d" + day) };
+    if (!st.daily || st.daily.key !== day) st.daily = { key: day, list: this.roll(PASS_DAILY, PASS_DAILY_N, "d" + day) };
     if (!st.weekly || st.weekly.key !== week) st.weekly = { key: week, list: this.roll(PASS_WEEKLY, 3, "w" + week) };
     return st;
   },
   def(q) { return PASS_DAILY.find((x) => x.id === q.id) || PASS_WEEKLY.find((x) => x.id === q.id) || null; },
-  // общий вход для прогресса: вызывается из Dailies.note и отдельных мест (дар, поручение, босс)
+  isWeekly(id) { return PASS_WEEKLY.some((x) => x.id === id); },
+  // общий вход для прогресса: вызывается из Dailies.note и отдельных мест (дар, поручение, босс).
+  // Недельные копятся и без Солнца: откроет — сразу заберёт сделанное.
   note(type, n) {
     if (!this.active() || !GameState.player) return;
     const st = this.quests();
@@ -17873,37 +18004,69 @@ const Pass = {
   },
   claimQuest(id) {
     const st = this.quests();
-    const q = st.daily.list.concat(st.weekly.list).find((x) => x.id === id);
-    const d = q && this.def(q);
-    if (!q || !d || !q.done || q.claimed) return 0;
+    const weekly = this.isWeekly(id);
+    if (weekly && !this.premium()) return 0;
+    const q = (weekly ? st.weekly : st.daily).list.find((x) => x.id === id);
+    if (!q || !q.done || q.claimed) return 0;
     q.claimed = true;
+    const pts = weekly ? PASS_WEEKLY_PTS : PASS_DAILY_PTS;
     const before = this.level();
-    st.pts += d.pts;
+    st.pts += pts;
     Game.save();
-    this.flash = "+" + d.pts + " очков" + (this.level() > before ? " · новый уровень пропуска!" : "");
-    return d.pts;
+    const up = this.level() > before;
+    if (typeof Sound !== "undefined") Sound.play(up ? "levelup" : "quest");
+    this.flash = up ? "Уровень пропуска " + this.level() + "!" : "+" + pts + " очков";
+    return pts;
   },
-  reward(i) { return Gift.previewOf(PASS_REWARDS[i], i); },
-  canClaim(i) { const st = this.state(); return i < this.level() && !st.claimed.includes(i); },
-  readyCount() {
-    if (!this.active()) return 0;
-    const st = this.quests();
+  // Солнце берёт камень другого вида, чем Сириус
+  reward(i, gold) { return gold ? Gift.previewOf(PASS_GOLD[i], i + 3) : Gift.previewOf(PASS_FREE[i], i); },
+  taken(gold) { const st = this.state(); return gold ? st.gold : st.claimed; },
+  canClaim(i, gold) { return i >= 0 && i < this.level() && (!gold || this.premium()) && !this.taken(gold).includes(i); },
+  waiting(gold) {
+    const got = this.taken(gold);
     let n = 0;
-    for (let i = 0; i < this.level(); i++) if (!st.claimed.includes(i)) n++;
-    st.daily.list.concat(st.weekly.list).forEach((q) => { if (q.done && !q.claimed) n++; });
+    for (let i = 0; i < this.level(); i++) if (!got.includes(i)) n++;
     return n;
   },
-  claimLevel(i) {
-    if (!this.canClaim(i)) return null;
-    const pv = this.reward(i);
+  rewardsReady() { return this.waiting(false) + (this.premium() ? this.waiting(true) : 0); },
+  questsReady() {
+    const st = this.quests();
+    const n = (list) => list.filter((q) => q.done && !q.claimed).length;
+    return n(st.daily.list) + (this.premium() ? n(st.weekly.list) : 0);
+  },
+  readyCount() { return this.active() ? this.rewardsReady() + this.questsReady() : 0; },
+  claimLevel(i, gold) {
+    if (!this.canClaim(i, gold)) return null;
+    const pv = this.reward(i, gold);
     if (!pv) return null;
     const out = Gift.give(pv, 1);
-    this.state().claimed.push(i);
-    if (pv.kind === "etherit") Ether.note("pass:" + this.season().id + ":" + i, pv.amount);
+    this.taken(gold).push(i);
+    if (pv.kind === "etherit") Ether.note((gold ? "passg:" : "pass:") + this.season().id + ":" + i, pv.amount);
+    return { pv, out };
+  },
+  // забрать одну награду или все сразу
+  claim(list) {
+    const got = list.map(([i, gold]) => this.claimLevel(i, gold)).filter(Boolean);
+    if (!got.length) return 0;
     Game.save();
-    if (typeof UI !== "undefined" && UI.renderAll) UI.renderAll();
-    this.flash = "Награда уровня " + (i + 1) + ": " + pv.name + (pv.amount > 1 ? " ×" + pv.amount : "");
-    return out;
+    if (typeof UI !== "undefined" && UI.renderAll) { try { UI.renderAll(); } catch (err) { console.error(err); } }
+    if (typeof Sound !== "undefined") Sound.play("quest");
+    if (got.length === 1) this.flash = got[0].pv.name + (got[0].pv.amount > 1 ? " ×" + got[0].pv.amount : "");
+    else {
+      const sum = new Map();
+      got.forEach(({ pv }) => {
+        const k = pv.kind + (pv.id || "") + (pv.rarity || "");
+        if (sum.has(k)) sum.get(k).amount += pv.amount; else sum.set(k, { ...pv });
+      });
+      this.gotList = [...sum.values()];
+      this.sheet = "got";
+    }
+    return got.length;
+  },
+  claimAll() {
+    const list = [];
+    for (let i = 0; i < this.level(); i++) [false, true].forEach((g) => { if (this.canClaim(i, g)) list.push([i, g]); });
+    return this.claim(list);
   },
   daysLeft() {
     const s = this.season();
@@ -17930,100 +18093,147 @@ const Pass = {
     return Math.floor(h / 24) + " дн";
   },
 
-  // ---- окно ----
+  // ---- экран ----
   tab: "rewards",
+  sheet: "",
+  buyError: "",
+  busy: false,
   isOpen() { const el = document.getElementById("pass-overlay"); return !!(el && !el.hidden); },
   open(tab) {
     if (!this.active()) {
       if (typeof UI !== "undefined") UI.showSoon("Боевой пропуск", "Сейчас сезона нет. Новый сезон откроется совсем скоро — следите за новостями.", "");
       return;
     }
-    this.tab = tab || (this.readyCount() && this.quests().daily.list.concat(this.quests().weekly.list).some((q) => q.done && !q.claimed) ? "quests" : "rewards");
+    this.tab = tab || (this.questsReady() ? "quests" : "rewards");
     this.flash = "";
+    this.sheet = "";
     let el = document.getElementById("pass-overlay");
     if (!el) {
       el = document.createElement("div");
       el.id = "pass-overlay";
-      el.className = "rk-overlay";
+      el.className = "bp-screen";
+      el.setAttribute("role", "dialog");
+      el.setAttribute("aria-label", "Боевой пропуск");
       el.hidden = true;
       el.addEventListener("click", (e) => this.click(e));
       document.body.append(el);
     }
     el.hidden = false;
     this.paint(true);
+    this.sync();
   },
   close() { const el = document.getElementById("pass-overlay"); if (el) el.hidden = true; if (typeof Board !== "undefined") Board.render(); },
   click(e) {
-    const el = document.getElementById("pass-overlay");
-    if (e.target === el || e.target.closest("[data-x]")) { this.close(); return; }
-    const t = e.target.closest("[data-ptab]");
-    if (t) { this.tab = t.dataset.ptab; this.flash = ""; this.paint(true); return; }
-    const c = e.target.closest("[data-pclaim]");
-    if (c) { this.claimLevel(Number(c.dataset.pclaim)); this.paint(false); return; }
-    const all = e.target.closest("[data-pall]");
-    if (all) {
-      const st = this.state();
-      let n = 0;
-      for (let i = 0; i < this.level(); i++) if (!st.claimed.includes(i)) { this.claimLevel(i); n++; }
-      this.flash = n ? "Забрано наград: " + n : "";
-      this.paint(false);
-      return;
+    const t = e.target.closest("button");
+    if (this.sheet && (e.target.classList.contains("bp-sheet") || (t && t.hasAttribute("data-pback")))) { if (!this.busy) { this.sheet = ""; this.paint(); } return; }
+    if (!t || t.disabled) return;
+    if (t.hasAttribute("data-x")) { this.close(); return; }
+    if (t.dataset.ptab) { this.tab = t.dataset.ptab; this.paint(true); return; }
+    if (t.hasAttribute("data-pgold")) { this.sheet = "buy"; this.buyError = ""; this.paint(); return; }
+    if (t.hasAttribute("data-pbuy")) { this.buy(); return; }
+    if (t.hasAttribute("data-pall")) { this.claimAll(); this.paint(); return; }
+    if (t.dataset.pquest) { this.claimQuest(t.dataset.pquest); this.paint(); return; }
+    if (t.dataset.pcell) {
+      const [i, g] = t.dataset.pcell.split(":").map(Number);
+      if (this.canClaim(i, !!g)) this.claim([[i, !!g]]);
+      else if (g && !this.premium() && i < this.level()) { this.sheet = "buy"; this.buyError = ""; }
+      else {
+        const pv = this.reward(i, !!g);
+        this.flash = this.taken(!!g).includes(i) ? "Эта награда уже у вас" : pv.name + (pv.amount > 1 ? " ×" + pv.amount : "") + " · " + (i + 1) + " уровень" + (g && !this.premium() ? " Пути Солнца" : "");
+      }
+      this.paint();
     }
-    const q = e.target.closest("[data-pquest]");
-    if (q) { this.claimQuest(q.dataset.pquest); this.paint(false); }
   },
-  paint(scrollToCurrent) {
+  lockSvg: '<svg class="lk" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17 9V7A5 5 0 0 0 7 7v2H5v13h14V9h-2zm-8 0V7a3 3 0 0 1 6 0v2H9z"/></svg>',
+  paint(jump) {
     const el = document.getElementById("pass-overlay");
     if (!el) return;
+    const esc = (t) => String(t == null ? "" : t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const s = this.season();
     const st = this.quests();
     const lvl = this.level();
-    const pts = st.pts;
+    const prem = this.premium();
     const max = lvl >= PASS_LEVELS;
-    const inLvl = max ? PASS_LEVEL_PTS : pts - lvl * PASS_LEVEL_PTS;
-    const esc = (t) => String(t == null ? "" : t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    const qDone = st.daily.list.concat(st.weekly.list).filter((q) => q.done && !q.claimed).length;
-    let rCount = 0;
-    for (let i = 0; i < lvl; i++) if (!st.claimed.includes(i)) rCount++;
-    let body = "";
-    if (this.tab === "quests") {
-      const row = (q) => {
-        const d = this.def(q);
-        if (!d) return "";
-        const pct = Math.round(((q.prog || 0) / d.goal) * 100);
-        const act = q.claimed ? '<span class="bp-got">✓</span>'
-          : q.done ? `<button type="button" class="bp-take" data-pquest="${q.id}">+${d.pts}</button>`
-          : `<span class="bp-pts">+${d.pts}</span>`;
-        return `<div class="bp-q${q.done && !q.claimed ? " ready" : ""}${q.claimed ? " got" : ""}"><div class="bp-qt"><b>${esc(d.text.replace("{n}", d.goal))}</b>
-          <span class="bp-qbar"><i style="width:${pct}%"></i></span><span class="bp-qn">${Math.min(q.prog || 0, d.goal)} / ${d.goal}</span></div>${act}</div>`;
-      };
-      body = `<div class="rt-sep">Задания дня · обновятся через ${this.untilText("day")}</div>${st.daily.list.map(row).join("")}
-        <div class="rt-sep">Задания недели · обновятся через ${this.untilText("week")}</div>${st.weekly.list.map(row).join("")}`;
-    } else {
-      const cells = PASS_REWARDS.map((_, i) => {
-        const pv = this.reward(i);
-        if (!pv) return "";
-        const got = st.claimed.includes(i);
-        const open = i < lvl;
-        const big = (i + 1) % 5 === 0;
-        const cls = "bp-cell" + (got ? " got" : open ? " ready" : "") + (big ? " big" : "") + (i === lvl ? " next" : "");
-        return `<button type="button" class="${cls}" ${open && !got ? `data-pclaim="${i}"` : "disabled"}>
-          <span class="bp-lv">${i + 1}</span><img alt="" src="${pv.icon}"><span class="bp-nm">${esc(pv.name)}${pv.amount > 1 ? " ×" + pv.amount : ""}</span>
-          ${got ? '<span class="bp-mark">✓</span>' : open ? '<span class="bp-mark take">Забрать</span>' : ""}</button>`;
-      }).join("");
-      body = (rCount > 1 ? `<button type="button" class="bp-all" data-pall>Забрать всё (${rCount})</button>` : "") + `<div class="bp-grid">${cells}</div>`;
+    const inLvl = max ? PASS_LEVEL_PTS : st.pts - lvl * PASS_LEVEL_PTS;
+    const rReady = this.rewardsReady();
+    const qReady = this.questsReady();
+    const old = el.querySelector(".bp-body");
+    const top = old && !jump ? old.scrollTop : 0;
+    const seal = Art.named("ui_pass_sun.webp");
+    el.innerHTML = `<div class="bp-page">
+      <div class="bp-hero" style="background-image:url('${Art.named("ui_pass_banner.webp")}')">
+        <button type="button" class="bp-x" data-x aria-label="Закрыть">×</button><span class="bp-left">${esc(this.leftText())}</span>
+        <h3>${esc(s ? s.name : "")}</h3>
+        <div class="bp-prog"><div class="bp-medal" style="--p:${inLvl / PASS_LEVEL_PTS * 100}%"><b>${lvl}</b></div>
+          <div><strong>${max ? "Пропуск пройден!" : "До " + (lvl + 1) + " уровня " + (PASS_LEVEL_PTS - inLvl) + " очков"}</strong><div class="bp-bar"><i style="width:${lvl / PASS_LEVELS * 100}%"></i></div><span>${lvl} из ${PASS_LEVELS} уровней${prem ? " · Путь Солнца" : ""}</span></div></div>
+      </div>
+      <div class="bp-tabs"><button type="button" class="${this.tab === "rewards" ? "active" : ""}" data-ptab="rewards">Награды${rReady ? `<em>${rReady}</em>` : ""}</button><button type="button" class="${this.tab === "quests" ? "active" : ""}" data-ptab="quests">Задания${qReady ? `<em>${qReady}</em>` : ""}</button></div>
+      <div class="bp-body">${this.tab === "quests" ? this.questsHtml(esc, st, prem) : this.trackHtml(esc, lvl, prem, seal)}</div>
+      ${this.footHtml(prem, rReady, seal)}
+      ${this.flash ? `<div class="bp-flash" role="status">${esc(this.flash)}</div>` : ""}
+      ${this.sheet ? this.sheetHtml(esc, seal) : ""}
+    </div>`;
+    this.flash = "";
+    const body = el.querySelector(".bp-body");
+    if (jump && this.tab === "rewards") {
+      const row = body.querySelector(".bp-cell.ready")?.closest(".bp-row") || body.querySelector(".bp-row.is-next");
+      if (row) body.scrollTop = Math.max(0, row.offsetTop - body.offsetTop - 96);
+    } else body.scrollTop = top;
+  },
+  trackHtml(esc, lvl, prem, seal) {
+    const cell = (i, gold) => {
+      const pv = this.reward(i, gold);
+      const got = this.taken(gold).includes(i);
+      const ready = this.canClaim(i, gold);
+      const locked = gold && !prem;
+      return `<button type="button" class="bp-cell${gold ? " g" : ""}${got ? " got" : ready ? " ready" : i >= lvl || locked ? " wait" : ""}" data-pcell="${i}:${gold ? 1 : 0}" aria-label="${esc((gold ? "Путь Солнца, " : "Путь Сириуса, ") + (i + 1) + " уровень: " + pv.name + (pv.amount > 1 ? " " + pv.amount : ""))}">
+        ${locked ? this.lockSvg : ""}${pv.amount > 1 ? `<span class="n">×${pv.amount}</span>` : ""}
+        <img class="ic" alt="" loading="lazy" src="${pv.icon}"><span class="nm">${esc(pv.name)}</span>${got ? '<span class="ok">✓</span>' : ready ? '<span class="take">Забрать</span>' : ""}</button>`;
+    };
+    let rows = "";
+    for (let i = 0; i < PASS_LEVELS; i++) {
+      rows += `<div class="bp-row${i < lvl ? " is-open" : ""}${i === lvl ? " is-next" : ""}${(i + 1) % 10 === 0 ? " is-big" : ""}">${cell(i, false)}<span class="bp-num">${i + 1}</span>${cell(i, true)}</div>`;
     }
-    el.innerHTML = `<div class="rk-card rt-card bp-card"><button type="button" class="st-x" data-x aria-label="Закрыть">×</button>
-      <div class="bp-head"><span class="bp-kick">Боевой пропуск · ${esc(this.leftText())}</span><h3>${esc(s ? s.name : "")}</h3>
-        <div class="bp-lvl"><span class="bp-badge">${lvl}</span><div class="bp-xp"><div class="bp-xpbar"><i style="width:${Math.round((inLvl / PASS_LEVEL_PTS) * 100)}%"></i></div>
-        <span>${max ? "Пропуск пройден!" : inLvl + " / " + PASS_LEVEL_PTS + " до " + (lvl + 1) + " уровня"}</span></div><span class="bp-badge end">${PASS_LEVELS}</span></div></div>
-      <div class="rt-tabs"><button type="button" class="${this.tab === "rewards" ? "active" : ""}" data-ptab="rewards">Награды${rCount ? " · " + rCount : ""}</button><button type="button" class="${this.tab === "quests" ? "active" : ""}" data-ptab="quests">Задания${qDone ? " · " + qDone : ""}</button></div>
-      ${this.flash ? `<p class="sx-msg">${esc(this.flash)}</p>` : ""}
-      <div class="bp-body">${body}</div></div>`;
-    if (scrollToCurrent && this.tab === "rewards") {
-      const next = el.querySelector(".bp-cell.ready, .bp-cell.next");
-      if (next) next.scrollIntoView({ block: "center" });
+    return `<div class="bp-cols"><div class="f"><img alt="" src="${Art.named("ui_pass_sirius.webp")}"><b>Сириус</b></div><div class="g"><img alt="" src="${seal}"><b>Солнце</b></div></div>${rows}`;
+  },
+  questsHtml(esc, st, prem) {
+    const row = (q, weekly) => {
+      const d = this.def(q);
+      if (!d) return "";
+      const pts = weekly ? PASS_WEEKLY_PTS : PASS_DAILY_PTS;
+      const locked = weekly && !prem;
+      const act = q.claimed ? '<span class="bp-qr">✓</span>'
+        : locked ? `<span class="bp-qr">${this.lockSvg}+${pts}</span>`
+        : q.done ? `<button type="button" data-pquest="${q.id}">+${pts}</button>`
+        : `<span class="bp-qr">+${pts}</span>`;
+      return `<div class="bp-q${weekly ? " w" : ""}${q.done && !q.claimed && !locked ? " ready" : ""}${q.claimed ? " got" : ""}"><div class="bp-qt"><b>${esc(d.text.replace("{n}", d.goal))}</b>
+        <div class="bp-bar"><i style="width:${Math.round(((q.prog || 0) / d.goal) * 100)}%"></i></div><small>${Math.min(q.prog || 0, d.goal)} / ${d.goal}</small></div>${act}</div>`;
+    };
+    return `<div class="bp-sep"><b>Задания дня</b><span>новые через ${this.untilText("day")}</span></div>
+      <p class="bp-note">Все четыре дают два уровня пропуска.</p>${st.daily.list.map((q) => row(q, false)).join("")}
+      <div class="bp-sep"><b>Задания недели</b><span>новые через ${this.untilText("week")}</span></div>
+      <p class="bp-note">${prem ? "Каждое даёт целый уровень." : "Открываются на Пути Солнца, каждое даёт целый уровень. Прогресс уже копится."}</p>${st.weekly.list.map((q) => row(q, true)).join("")}`;
+  },
+  footHtml(prem, ready, seal) {
+    const all = this.tab === "rewards" && ready > 1 ? `<button type="button" class="bp-main" data-pall>Забрать всё · ${ready}</button>` : "";
+    const gold = prem ? "" : `<button type="button" class="bp-gold" data-pgold>Открыть Путь Солнца</button>`;
+    return all || gold ? `<div class="bp-foot${all && gold ? " two" : ""}">${all}${gold}</div>` : "";
+  },
+  sheetHtml(esc, seal) {
+    const tile = (pv) => `<div>${pv.amount > 1 ? `<i>×${pv.amount}</i>` : ""}<img alt="" src="${pv.icon}">${esc(pv.name)}</div>`;
+    if (this.sheet === "got") {
+      return `<div class="bp-sheet"><div role="dialog" aria-label="Награды получены"><h4>Награды получены</h4><div class="bp-best">${(this.gotList || []).map(tile).join("")}</div><button type="button" class="bp-main" data-pback>Отлично</button></div></div>`;
     }
+    const price = this.price();
+    const have = GameState.etherit || 0;
+    const now = this.waiting(true);
+    const ether = PASS_GOLD.reduce((a, d) => a + (d.kind === "etherit" ? d.n : 0), 0);
+    return `<div class="bp-sheet"><div role="dialog" aria-label="Путь Солнца"><img class="bp-seal" alt="" src="${seal}"><h4>Путь Солнца</h4>
+      <div class="bp-best">${[49, 24, 18, 42].map((i) => tile(this.reward(i, true))).join("")}</div>
+      <ul><li>Вторая награда на каждом из ${PASS_LEVELS} уровней</li><li>Задания недели: ещё до трёх уровней каждую неделю</li><li>${ether} эфирита вернётся наградами за все уровни</li>${now ? `<li>Сразу откроются награды за пройденные уровни: ${now}</li>` : ""}<li>Действует до конца сезона, ${esc(this.leftText())}</li></ul>
+      ${this.buyError ? `<p class="err">${esc(this.buyError)}</p>` : `<p>У вас ${have} эфирита</p>`}
+      <button type="button" class="bp-gold" data-pbuy ${this.busy || have < price ? "disabled" : ""}>${this.busy ? "Открываем…" : have < price ? "Нужно " + price + " эфирита" : "Открыть за " + price + " эфирита"}</button>
+      <button type="button" class="bp-later" data-pback>Не сейчас</button></div></div>`;
   }
 };
 
@@ -22527,6 +22737,7 @@ const Board = {
       const srv = body.now ? Date.parse(body.now) : 0;
       this.skew = srv ? srv - Date.now() : 0;
       this.season = body.season || null;
+      if (typeof Pass !== "undefined") Pass.sync();
     } catch {
       if (!this.events.length) {
         this.events = [{
@@ -24309,7 +24520,7 @@ const SceneMenus = {
         { id: "rumors", icon: "ui_rumors", name: "Слухи", desc: "Бармен, контракты, вести площади и торговец." },
         { id: "contracts", icon: "ui_contracts", name: "Ежедневные поручения", desc: "Контракты дня и серия наград." },
         { id: "ratings", icon: "ui_ratings", name: "Рейтинги", desc: "Сильнейшие герои и Пантеоны." },
-        { id: "pass", icon: "ui_pass", name: "Боевой пропуск", desc: "Задания сезона и 30 уровней наград." }
+        { id: "pass", icon: "ui_pass", name: "Боевой пропуск", desc: "50 уровней, Путь Сириуса и Путь Солнца." }
       ]
     },
     market: {
