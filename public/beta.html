@@ -2393,9 +2393,12 @@ button {
   font-size: 0.9rem;
   transition: all 0.15s;
 }
-button:hover:not(:disabled) {
-  background: var(--accent2);
-  border-color: var(--accent);
+/* на телефоне наведения нет: после нажатия кнопка не должна оставаться другого цвета */
+@media (hover: hover) {
+  button:where(:hover:not(:disabled)) {
+    background: var(--accent2);
+    border-color: var(--accent);
+  }
 }
 button:disabled {
   opacity: 0.45;
@@ -4778,7 +4781,8 @@ html.reduce-motion .pf-frame { animation: none !important; }
 .bp-cell .lk { position: absolute; left: 7px; top: 6px; width: 15px; height: 15px; color: #f0c56a; }
 .bp-cell.wait img.ic { filter: brightness(.75); }
 .bp-foot { flex: none; padding: 9px 12px calc(10px + var(--sa-bottom, env(safe-area-inset-bottom, 0px))); background: linear-gradient(180deg, rgba(9,12,16,.6), #090c10 30%); border-top: 1px solid rgba(240,197,106,.25); display: grid; gap: 7px; }
-.bp-foot.two { grid-template-columns: 1fr 1fr; }
+.bp-foot { grid-template-columns: 1fr 1fr; }
+.bp-gold.is-own { opacity: 1; color: #ffe6ae; background: linear-gradient(180deg, #3a3018, #1d180d); border-color: rgba(240,197,106,.65); box-shadow: none; }
 .bp-gold, .bp-main { display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; min-height: 50px; padding: 4px 8px; border-radius: 14px; font-size: .88rem; font-weight: 800; line-height: 1.15; color: #1a1206; background: linear-gradient(180deg, #ffe09a, #c98f36); border: 1px solid #fff0c4; box-shadow: 0 3px 14px rgba(201,143,54,.35); }
 .bp-main { color: #06231f; background: linear-gradient(180deg, #9ff5ea, #2fa89b); border-color: #c9fff8; box-shadow: 0 3px 14px rgba(47,168,155,.35); }
 .bp-flash { position: absolute; left: 50%; bottom: calc(84px + var(--sa-bottom, env(safe-area-inset-bottom, 0px))); z-index: 4; transform: translateX(-50%); width: max-content; max-width: 88%; padding: 8px 14px; border-radius: 12px; text-align: center; font-size: .82rem; font-weight: 700; color: #ffe6ae; background: rgba(8,11,14,.95); border: 1px solid rgba(240,197,106,.6); animation: bpFlash 2.6s ease-out forwards; pointer-events: none; }
@@ -18063,7 +18067,10 @@ const Pass = {
     }
     return got.length;
   },
+  // сначала очки за выполненные задания, потом все открывшиеся награды
   claimAll() {
+    const st = this.quests();
+    st.daily.list.concat(st.weekly.list).forEach((q) => this.claimQuest(q.id));
     const list = [];
     for (let i = 0; i < this.level(); i++) [false, true].forEach((g) => { if (this.canClaim(i, g)) list.push([i, g]); });
     return this.claim(list);
@@ -18215,9 +18222,11 @@ const Pass = {
       <p class="bp-note">${prem ? "Каждое даёт целый уровень." : "Открываются на Пути Солнца, каждое даёт целый уровень. Прогресс уже копится."}</p>${st.weekly.list.map((q) => row(q, true)).join("")}`;
   },
   footHtml(prem, ready, seal) {
-    const all = this.tab === "rewards" && ready > 1 ? `<button type="button" class="bp-main" data-pall>Забрать всё · ${ready}</button>` : "";
-    const gold = prem ? "" : `<button type="button" class="bp-gold" data-pgold>Открыть Путь Солнца</button>`;
-    return all || gold ? `<div class="bp-foot${all && gold ? " two" : ""}">${all}${gold}</div>` : "";
+    // обе кнопки на месте всегда, на любой вкладке
+    const n = ready + this.questsReady();
+    const all = `<button type="button" class="bp-main" data-pall ${n ? "" : "disabled"}>Забрать всё${n ? " · " + n : ""}</button>`;
+    const gold = prem ? `<button type="button" class="bp-gold is-own" disabled>Путь Солнца открыт</button>` : `<button type="button" class="bp-gold" data-pgold>Открыть Путь Солнца</button>`;
+    return `<div class="bp-foot">${all}${gold}</div>`;
   },
   sheetHtml(esc, seal) {
     const tile = (pv) => `<div>${pv.amount > 1 ? `<i>×${pv.amount}</i>` : ""}<img alt="" src="${pv.icon}">${esc(pv.name)}</div>`;
