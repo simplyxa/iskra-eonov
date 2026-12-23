@@ -17824,9 +17824,9 @@ const Gift = {
   }
 };
 
-// ---- Боевой пропуск: сезон задаёт админ. 50 уровней, две дорожки: бесплатная и золотая ----
-// Задания дня дают ровно два уровня в день, задания недели (ещё три уровня) открывает золотая дорожка.
-// Кто открыл золотую, решает сервер: /api/pass.
+// ---- Боевой пропуск: сезон задаёт админ. 50 уровней, два пути: Сириус (открыт всем, claimed) и Солнце (покупается, gold) ----
+// Задания дня дают ровно два уровня в день, задания недели (ещё три уровня) открывает Путь Солнца.
+// Кто открыл Солнце, решает сервер: /api/pass.
 const PASS_LEVELS = 50;
 const PASS_LEVEL_PTS = 100;
 // формат как у Дара Искры; каждый десятый уровень особый. Эфирит сверяет сервер (src/ether.js)
@@ -17918,7 +17918,7 @@ const Pass = {
   premium() { return !!this.state().premium; },
   price() { const s = this.season(); return this.info ? this.info.price : (s && Number.isFinite(s.price) ? s.price : 500); },
   level() { return Math.min(PASS_LEVELS, Math.floor(this.state().pts / PASS_LEVEL_PTS)); },
-  // спросить сервер, открыта ли золотая дорожка
+  // спросить сервер, открыт ли Путь Солнца
   async sync() {
     if (!this.active() || !GameState.playerId || typeof cloudHeaders !== "function") return;
     try {
@@ -17947,7 +17947,7 @@ const Pass = {
         this.state().premium = true;
         if (Number.isFinite(body.etherit)) GameState.etherit = Math.max(0, body.etherit + Ether.ops().reduce((s, o) => s + o.n, 0));
         this.sheet = "";
-        this.flash = "Золотая дорожка открыта!";
+        this.flash = "Путь Солнца открыт!";
         if (typeof Sound !== "undefined") Sound.play("levelup");
         Game.save();
         if (typeof UI !== "undefined" && UI.renderPlayerPanel) UI.renderPlayerPanel();
@@ -17983,7 +17983,7 @@ const Pass = {
   def(q) { return PASS_DAILY.find((x) => x.id === q.id) || PASS_WEEKLY.find((x) => x.id === q.id) || null; },
   isWeekly(id) { return PASS_WEEKLY.some((x) => x.id === id); },
   // общий вход для прогресса: вызывается из Dailies.note и отдельных мест (дар, поручение, босс).
-  // Недельные копятся и без золотой дорожки: откроет — сразу заберёт сделанное.
+  // Недельные копятся и без Солнца: откроет — сразу заберёт сделанное.
   note(type, n) {
     if (!this.active() || !GameState.player) return;
     const st = this.quests();
@@ -18017,7 +18017,7 @@ const Pass = {
     this.flash = up ? "Уровень пропуска " + this.level() + "!" : "+" + pts + " очков";
     return pts;
   },
-  // золотая берёт камень другого вида, чем бесплатная
+  // Солнце берёт камень другого вида, чем Сириус
   reward(i, gold) { return gold ? Gift.previewOf(PASS_GOLD[i], i + 3) : Gift.previewOf(PASS_FREE[i], i); },
   taken(gold) { const st = this.state(); return gold ? st.gold : st.claimed; },
   canClaim(i, gold) { return i >= 0 && i < this.level() && (!gold || this.premium()) && !this.taken(gold).includes(i); },
@@ -18138,7 +18138,7 @@ const Pass = {
       else if (g && !this.premium() && i < this.level()) { this.sheet = "buy"; this.buyError = ""; }
       else {
         const pv = this.reward(i, !!g);
-        this.flash = this.taken(!!g).includes(i) ? "Эта награда уже у вас" : pv.name + (pv.amount > 1 ? " ×" + pv.amount : "") + " · " + (i + 1) + " уровень" + (g && !this.premium() ? " золотой дорожки" : "");
+        this.flash = this.taken(!!g).includes(i) ? "Эта награда уже у вас" : pv.name + (pv.amount > 1 ? " ×" + pv.amount : "") + " · " + (i + 1) + " уровень" + (g && !this.premium() ? " Пути Солнца" : "");
       }
       this.paint();
     }
@@ -18164,7 +18164,7 @@ const Pass = {
         <button type="button" class="bp-x" data-x aria-label="Закрыть">×</button><span class="bp-left">${esc(this.leftText())}</span>
         <h3>${esc(s ? s.name : "")}</h3>
         <div class="bp-prog"><div class="bp-medal" style="--p:${inLvl / PASS_LEVEL_PTS * 100}%"><b>${lvl}</b></div>
-          <div><strong>${max ? "Пропуск пройден!" : "До " + (lvl + 1) + " уровня " + (PASS_LEVEL_PTS - inLvl) + " очков"}</strong><div class="bp-bar"><i style="width:${lvl / PASS_LEVELS * 100}%"></i></div><span>${lvl} из ${PASS_LEVELS} уровней${prem ? " · золотая дорожка" : ""}</span></div></div>
+          <div><strong>${max ? "Пропуск пройден!" : "До " + (lvl + 1) + " уровня " + (PASS_LEVEL_PTS - inLvl) + " очков"}</strong><div class="bp-bar"><i style="width:${lvl / PASS_LEVELS * 100}%"></i></div><span>${lvl} из ${PASS_LEVELS} уровней${prem ? " · Путь Солнца" : ""}</span></div></div>
       </div>
       <div class="bp-tabs"><button type="button" class="${this.tab === "rewards" ? "active" : ""}" data-ptab="rewards">Награды${rReady ? `<em>${rReady}</em>` : ""}</button><button type="button" class="${this.tab === "quests" ? "active" : ""}" data-ptab="quests">Задания${qReady ? `<em>${qReady}</em>` : ""}</button></div>
       <div class="bp-body">${this.tab === "quests" ? this.questsHtml(esc, st, prem) : this.trackHtml(esc, lvl, prem, seal)}</div>
@@ -18185,7 +18185,7 @@ const Pass = {
       const got = this.taken(gold).includes(i);
       const ready = this.canClaim(i, gold);
       const locked = gold && !prem;
-      return `<button type="button" class="bp-cell${gold ? " g" : ""}${got ? " got" : ready ? " ready" : i >= lvl || locked ? " wait" : ""}" data-pcell="${i}:${gold ? 1 : 0}" aria-label="${esc((gold ? "Золотая, " : "Бесплатная, ") + (i + 1) + " уровень: " + pv.name + (pv.amount > 1 ? " " + pv.amount : ""))}">
+      return `<button type="button" class="bp-cell${gold ? " g" : ""}${got ? " got" : ready ? " ready" : i >= lvl || locked ? " wait" : ""}" data-pcell="${i}:${gold ? 1 : 0}" aria-label="${esc((gold ? "Путь Солнца, " : "Путь Сириуса, ") + (i + 1) + " уровень: " + pv.name + (pv.amount > 1 ? " " + pv.amount : ""))}">
         ${locked ? this.lockSvg : ""}${pv.amount > 1 ? `<span class="n">×${pv.amount}</span>` : ""}
         <img class="ic" alt="" loading="lazy" src="${pv.icon}"><span class="nm">${esc(pv.name)}</span>${got ? '<span class="ok">✓</span>' : ready ? '<span class="take">Забрать</span>' : ""}</button>`;
     };
@@ -18193,7 +18193,7 @@ const Pass = {
     for (let i = 0; i < PASS_LEVELS; i++) {
       rows += `<div class="bp-row${i < lvl ? " is-open" : ""}${i === lvl ? " is-next" : ""}${(i + 1) % 10 === 0 ? " is-big" : ""}">${cell(i, false)}<span class="bp-num">${i + 1}</span>${cell(i, true)}</div>`;
     }
-    return `<div class="bp-cols"><div class="f">Бесплатная</div><div class="g"><img alt="" src="${seal}">Золотая</div></div>${rows}`;
+    return `<div class="bp-cols"><div class="f"><img alt="" src="${Art.named("ui_pass_sirius.webp")}">Сириус</div><div class="g"><img alt="" src="${seal}">Солнце</div></div>${rows}`;
   },
   questsHtml(esc, st, prem) {
     const row = (q, weekly) => {
@@ -18211,11 +18211,11 @@ const Pass = {
     return `<div class="bp-sep"><b>Задания дня</b><span>новые через ${this.untilText("day")}</span></div>
       <p class="bp-note">Все четыре дают два уровня пропуска.</p>${st.daily.list.map((q) => row(q, false)).join("")}
       <div class="bp-sep"><b>Задания недели</b><span>новые через ${this.untilText("week")}</span></div>
-      <p class="bp-note">${prem ? "Каждое даёт целый уровень." : "Открываются с золотой дорожкой, каждое даёт целый уровень. Прогресс уже копится."}</p>${st.weekly.list.map((q) => row(q, true)).join("")}`;
+      <p class="bp-note">${prem ? "Каждое даёт целый уровень." : "Открываются на Пути Солнца, каждое даёт целый уровень. Прогресс уже копится."}</p>${st.weekly.list.map((q) => row(q, true)).join("")}`;
   },
   footHtml(prem, ready, seal) {
     const all = this.tab === "rewards" && ready > 1 ? `<button type="button" class="bp-main" data-pall>Забрать всё · ${ready}</button>` : "";
-    const gold = prem ? "" : `<button type="button" class="bp-gold" data-pgold><img alt="" src="${seal}">Открыть золотую</button>`;
+    const gold = prem ? "" : `<button type="button" class="bp-gold" data-pgold><img alt="" src="${seal}">Открыть Путь Солнца</button>`;
     return all || gold ? `<div class="bp-foot${all && gold ? " two" : ""}">${all}${gold}</div>` : "";
   },
   sheetHtml(esc, seal) {
@@ -18227,7 +18227,7 @@ const Pass = {
     const have = GameState.etherit || 0;
     const now = this.waiting(true);
     const ether = PASS_GOLD.reduce((a, d) => a + (d.kind === "etherit" ? d.n : 0), 0);
-    return `<div class="bp-sheet"><div role="dialog" aria-label="Золотая дорожка"><img class="bp-seal" alt="" src="${seal}"><h4>Золотая дорожка</h4>
+    return `<div class="bp-sheet"><div role="dialog" aria-label="Путь Солнца"><img class="bp-seal" alt="" src="${seal}"><h4>Путь Солнца</h4>
       <div class="bp-best">${[49, 24, 18, 42].map((i) => tile(this.reward(i, true))).join("")}</div>
       <ul><li>Вторая награда на каждом из ${PASS_LEVELS} уровней</li><li>Задания недели: ещё до трёх уровней каждую неделю</li><li>${ether} эфирита вернётся наградами за все уровни</li>${now ? `<li>Сразу откроются награды за пройденные уровни: ${now}</li>` : ""}<li>Действует до конца сезона, ${esc(this.leftText())}</li></ul>
       ${this.buyError ? `<p class="err">${esc(this.buyError)}</p>` : `<p>У вас ${have} эфирита</p>`}
@@ -24519,7 +24519,7 @@ const SceneMenus = {
         { id: "rumors", icon: "ui_rumors", name: "Слухи", desc: "Бармен, контракты, вести площади и торговец." },
         { id: "contracts", icon: "ui_contracts", name: "Ежедневные поручения", desc: "Контракты дня и серия наград." },
         { id: "ratings", icon: "ui_ratings", name: "Рейтинги", desc: "Сильнейшие герои и Пантеоны." },
-        { id: "pass", icon: "ui_pass", name: "Боевой пропуск", desc: "50 уровней и две дорожки наград." }
+        { id: "pass", icon: "ui_pass", name: "Боевой пропуск", desc: "50 уровней, Путь Сириуса и Путь Солнца." }
       ]
     },
     market: {

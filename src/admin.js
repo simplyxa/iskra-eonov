@@ -146,7 +146,7 @@ export function validateSeasonPayload(body, now = Date.now()) {
   const days = Math.round(Number((body && body.days) || PASS_DAYS));
   if (!Number.isFinite(days) || days < 1 || days > 90) return { error: "Длительность: от 1 до 90 дней" };
   const price = body && body.price !== undefined && body.price !== "" ? Math.trunc(Number(body.price)) : PASS_PRICE;
-  if (!Number.isFinite(price) || price < 0 || price > 5000) return { error: "Цена золотой дорожки: от 0 до 5000 Эфирита" };
+  if (!Number.isFinite(price) || price < 0 || price > 5000) return { error: "Цена Пути Солнца: от 0 до 5000 Эфирита" };
   return { season: { name, price, startsAt: new Date(start).toISOString(), endsAt: new Date(start + days * 86400000).toISOString() } };
 }
 export function publicSeason(row) {
@@ -905,7 +905,7 @@ export async function handleAdmin(req, res, ctx) {
     return send(req, res, 200, { success: true, price });
   }
 
-  // подарить золотую дорожку текущего сезона
+  // подарить Путь Солнца текущего сезона
   const passGive = rest.match(/^\/players\/([0-9a-f-]+)\/pass$/i);
   if (method === "POST" && passGive && isUuid(passGive[1])) {
     const season = await liveSeason(sql);
